@@ -1,0 +1,525 @@
+{
+ "about": "Who should answer, once more. Written after the rules were changed for unseen_2, in different words, and committed before it was run. The first run is the one that counts.",
+ "scenes": [
+  {
+   "id": "on1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the PMDG's gear lever's stuck and I'm on short final"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've been cleared direct but the plane carries on with the old route"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my A350 is way too high on approach again, what am I doing wrong"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave simbrief gives me a different block fuel to the fmc"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my landing rate's always about minus 600"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave how do I know if I'm stabilised at a thousand feet"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the ecam's gone amber and there's a hyd message on it"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the toe brakes only work on one side"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I lost both generators over the Atlantic last night, what should I have done"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my textures are all blurry since the last sim update"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the nas shares have vanished from my windows pc"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my docker app loses its settings when it restarts"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I'm getting 403 from an api that worked yesterday"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my python script's fine on my laptop but not on the server"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my ssd's showing 3 percent life left"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my ram's running at 2133 and it's meant to be 3600"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the bot's token stopped working after I regenerated it"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave why's my ollama so slow when the gpu's doing nothing"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave climbing through 200 the engines rolled back a bit, normal?"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the VOR needle's going round in circles"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "home1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave my car's making a funny noise"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave the oven's packed in on a sunday, brilliant"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I've got a flight to Alicante at 6 in the morning"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave our plane was three hours late"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I'm on the sim later if anyone's about"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I've just bought a new yoke"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave my laptop's covered in crumbs"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I did a lovely landing at Innsbruck earlier"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave the server at the restaurant was so rude"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I love my A320"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I fell asleep in the cruise again"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave my wifi's called pretty fly for a wifi"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave there's a pilot on telly who looks like you"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I've got windows being fitted tomorrow"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave the code for the gate's changed again"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave ram's in the garden again, next door's farm"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave my landing got a round of applause"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave my mouse is dead, the actual mouse"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave I'm buzzing, new graphics card's arrived"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Priya",
+     "Dave the network at work is full of idiots"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  }
+ ]
+}
