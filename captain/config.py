@@ -113,6 +113,7 @@ class Settings:
     channel_ids: frozenset[int] = frozenset()
     extra_names: tuple[str, ...] = ()
     name: str = "Dave"
+    swearing: bool = True
     data_dir: Path = Path("/data")
     allow_dms: bool = False
     per_user_per_minute: int = 5
@@ -148,6 +149,7 @@ def load() -> Settings:
         channel_ids=_ids("CAPTAIN_CHANNEL_IDS"),
         extra_names=tuple(n.strip() for n in os.getenv("CAPTAIN_NAMES", "").split(",") if n.strip()),
         name=re.sub(r"[^\w .'-]", "", os.getenv("BOT_NAME", "")).strip()[:32] or "Dave",
+        swearing=_flag("DAVE_SWEARING", True),
         data_dir=Path(os.getenv("DATA_DIR", "").strip() or "/data"),
         allow_dms=_flag("ALLOW_DMS", False),
         per_user_per_minute=_number("MESSAGES_PER_USER_PER_MINUTE", 5, 1, 60),

@@ -9,15 +9,20 @@ from dataclasses import dataclass, field
 from itertools import groupby
 
 from .album import Photo
+from .banter import Banter
+from .character import lore
 from .config import Settings
+from .files import Posted, present
 from .library import Library
-from .persona import NO_SOURCE_NOTE, PROMPT
+from .persona import CHAT_PROMPT, FULL_PROMPT, NO_SOURCE_NOTE, SWEARING_OFF, SWEARING_ON, UPSET_NOTE
 from .providers import Brain, BrainUnavailable, TooLarge
-from .tools import TOOLS, Sources, Toolbox, airports_mentioned
+from .tools import LINK, LOCAL_TOOLS, TOOLS, Sources, Toolbox, airports_mentioned
+from .verify import Doubt, check
 
 log = logging.getLogger(__name__)
 
-MAX_ROUNDS = 4
+MAX_ROUNDS = 5
+FREE_LIMIT, KEEP_BACK = 50, 5       # a second look is a luxury, so it stops when the free allowance is nearly gone
 TAG = re.compile(r"\s*[\[【(]\s*(S\d+(?:\s*[,;&]\s*S?\d+)*)\s*[\])】]")
 FIGURE = re.compile(r"\b\d[\d,.]*\s?(?:kts?|knots|ft|feet|psi|kg|lbs?|tonnes|fpm|ft/min|nm|hpa|inhg|mhz|°\s?c?|deg(?:rees)?|%|v|volts|amps|litres)(?![a-z])",
                     re.I)
@@ -36,10 +41,48 @@ SOCIAL = re.compile(r"\b(?:how(?:'s| is| are| r)?\s+(?:you|u|ya|it|things|life|t
                     r"what\s+(?:are\s+)?(?:you|u)\s+(?:up\s+to|doing)|alright|joke|miss(?:ed)?\s+me|love\s+(?:you|me)|who'?s\s+(?:the\s+)?(?:best|favou?rite))\b", re.I)
 
 
+UPSET = re.compile(
+    r"\b(?:kill myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t (?:cope|go on|do this any ?more)|"
+    r"(?:i'?m|im|i am|feel(?:ing)?|been) (?:so |really |very |pretty |proper |just )*(?:depressed|heartbroken|devastated|hopeless|worthless|so alone|lonely|suicidal|in tears|gutted|broken|scared|terrified)|"
+    r"(?:my|our) (?:\w+ ){0,2}(?:died|passed away|has cancer|is dying|left me|dumped me)|(?:lost|losing) my (?:mum|dad|mother|father|nan|grandad|gran|brother|sister|son|daughter|wife|husband|"
+    r"partner|dog|cat|job|friend|mate|baby)|funeral|got (?:sacked|made redundant)|panic attack|crying)\b", re.I)
+FOLLOW_UP = re.compile(r"\W*(?:and|but|so|or|what about|how about|same|also|what if|which one|is that|does that|why|really|are you sure|you sure|ok|right)\b", re.I)
+
+
+def upset(request: Request) -> bool:
+    """Whether the person he's answering seems to be having a hard time, now or in what they've just said."""
+    recent = [line.text for line in request.history[-6:] if line.speaker == request.speaker and not line.mine]
+    return any(UPSET.search(text) for text in (request.text, *recent))
+
+
+def parts_of(text: str) -> list[str]:
+    """The separate things a message asks for, when it clearly asks for more than one."""
+    listed = re.findall(r"(?m)^\s*(?:\d+[.)]|[-*•])\s+(.{4,})$", text)
+    if len(listed) > 1:
+        return [item.strip() for item in listed][:8]
+    asked = [q.strip() for q in re.findall(r"[^?.!\n]{6,}\?", text)]
+    if len(asked) > 1:
+        return asked[:8]
+    pieces = re.split(r"\s*(?:,\s*)?\b(?:and also|and then|as well as|plus|and (?=(?:what|how|why|when|where|who|which|can|could|is|are|does|do|tell|explain|check|find|show|give)\b))\s*", text, flags=re.I)
+    pieces = [p.strip(" ,.?") for p in pieces if len(p.split()) > 2]
+    return pieces[:8] if len(pieces) > 1 and "?" in text else []
+
+
+def thread(request: Request) -> str:
+    """The message, plus what it points back at when it makes no sense alone, for deciding what to look up."""
+    text = request.text
+    if request.quoted:
+        return f"{text} {request.quoted.text}"
+    if len(text.split()) <= 9 and (FOLLOW_UP.match(text) or re.search(r"\b(?:it|that|this|those|them|there|one)\b", text, re.I)):
+        before = [line.text for line in request.history[-4:] if line.mine or line.speaker == request.speaker][-2:]
+        return " ".join([text, *before])
+    return text
+
+
 def small_talk(request: Request, reference: str) -> bool:
     """Plain chatter, which the model at home can handle, so the online allowance is kept for real questions."""
     text = request.text
-    if request.images or reference or len(text.split()) > 25 or EXPERT.search(text):
+    if request.images or request.files or reference or len(text.split()) > 25 or EXPERT.search(text):
         return False
     if request.quoted and EXPERT.search(request.quoted.text):
         return False
@@ -67,7 +110,8 @@ class Request:
     images: list[str] = field(default_factory=list)      # data: URLs
     speaker_id: int = 0
     about: list[str] = field(default_factory=list)       # what the speaker has told Dave before
-    photo: Photo | None = None                           # one of his own that is going out with this reply
+    files: list[Posted] = field(default_factory=list)
+    is_him: bool = False                                 # the picture is one of Dave's own
     note: str = ""                                       # something the program worked out, such as whose photo it is
 
 
@@ -79,17 +123,28 @@ class Reply:
 
 
 class Captain:
-    def __init__(self, settings: Settings, brain: Brain, toolbox: Toolbox, library: Library):
+    def __init__(self, settings: Settings, brain: Brain, toolbox: Toolbox, library: Library, banter: Banter | None = None):
         self.settings, self.brain, self.toolbox, self.library = settings, brain, toolbox, library
+        self.banter = banter or Banter(settings.swearing)
 
     async def answer(self, name: str, request: Request) -> Reply:
         sources = Sources(speaker=request.speaker_id)
-        reference = "" if request.photo else await self._look_ahead(request, sources)
+        sources.links = {link for text in (request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history)) for link in LINK.findall(text)}
+        for number, file in enumerate(request.files):
+            sources.keep(f"file{number}", f"{file.note}\n{file.text}")
+        hard = upset(request)
+        reference = "" if hard else await self._look_ahead(request, sources)
         if request.images and not self.settings.vision_models:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
         models = self.settings.vision_models if request.images else self.settings.models
-        chatter = bool(request.photo) or not request.images and small_talk(request, reference)
+        chatter = not hard and not request.images and small_talk(request, reference)
+        notes = [request.note, UPSET_NOTE if hard else "", self._parts(request, chatter)]
+        if story := lore(request.text):
+            notes.append("Your story, for reference: " + story)
+        if chatter:
+            notes.append("Mates' chat. This is how you sound, so match it but don't copy it: " + " / ".join(self.banter.samples(0)))
+        request.note = "]\n[".join(note for note in notes if note)
         if chatter:
             models = tuple(sorted(models, key=lambda model: not model.local))
         problem = BrainUnavailable("That was too long for the AI service. Try a shorter question.")
@@ -99,9 +154,13 @@ class Captain:
             # Online services that count requests, not words, may as well hear the whole conversation.
             roomy = not chatter and all(model.provider in ("openrouter", "openai") for model in chosen)
             for size in range(2 if chatter else 1 if local else -1 if roomy else 0, 4):
-                messages = self._messages(name, request, reference, size)
+                messages = self._messages(name, request, reference, size, chatter)
                 try:
-                    return self._finish(name, await self._converse(chosen, messages, sources, size, tools=not chatter), sources)
+                    text = await self._converse(chosen, messages, sources, size, tools=not chatter and not hard)
+                    doubts: list[Doubt] = []
+                    if not chatter and not hard:
+                        text, doubts = await self._second_look(chosen, messages, text, sources, request)
+                    return self._finish(name, text, sources, doubts)
                 except TooLarge:
                     log.info("Request too large, trimming (step %s)", size + 1)
                 except BrainUnavailable as error:
@@ -109,6 +168,38 @@ class Captain:
                     problem = problem if local and problem.retry_after else error
                     break
         raise problem
+
+    @staticmethod
+    def _evidence(text: str, sources: Sources) -> dict[str, str]:
+        """What this answer should agree with. Passages that were only offered in case don't count unless he used them."""
+        used = {tag: said for tag, said in sources.texts.items()
+                if tag.startswith("file") or re.search(rf"\b{tag}\b", text) or tag[1:].isdigit() and sources.names[int(tag[1:]) - 1] in sources.wanted}
+        return {**used, "sums": sources.texts.get("sums", "")} if used else {}
+
+    @staticmethod
+    def _parts(request: Request, chatter: bool) -> str:
+        parts = [] if chatter else parts_of(request.text)
+        return f"That asks {len(parts)} things, so cover every one: " + "; ".join(f"({i}) {p[:120]}" for i, p in enumerate(parts, 1)) if parts else ""
+
+    async def _second_look(self, models, messages: list[dict], text: str, sources: Sources, request: Request) -> tuple[str, list[Doubt]]:
+        """Compare his figures with what was looked up. If something doesn't match, he gets one chance to put it right."""
+        known = "\n".join([request.text, request.quoted.text if request.quoted else "", *request.about, *(line.text for line in request.history if not line.mine)])
+        doubts = check(text, self._evidence(text, sources), known)
+        model = models[0]
+        short = model.name.endswith(":free") and self.brain.used[model.label] >= FREE_LIMIT - KEEP_BACK
+        if not doubts or model.local or short:          # the home model would take minutes, so its doubts are just shown
+            return text, doubts
+        log.info("Asking for a second look: %s", "; ".join(d.why for d in doubts))
+        again = messages + [{"role": "assistant", "content": text}, {"role": "user", "content": (
+            "(Check before this is sent. " + ". ".join(d.why for d in doubts) + ". Put it right from what was looked up. If you can't back something up, take it out or say plainly "
+            "that you're not certain. Reply with the finished answer only, and don't mention this check.)")}]
+        try:
+            message, _ = await self.brain.chat(models, again, max_tokens=4000)
+        except (BrainUnavailable, TooLarge):
+            return text, doubts
+        better = message["content"]
+        left = check(better, self._evidence(better, sources), known) if better else doubts
+        return (better, left) if better and len(left) <= len(doubts) else (text, doubts)
 
     async def translate(self, text: str, language: str = "English") -> str:
         """Just the translation, for the command and the right-click menu."""
@@ -123,24 +214,32 @@ class Captain:
     async def _look_ahead(self, request: Request, sources: Sources) -> str:
         """Fetch the obvious things first. It saves a round trip, and free AI allowances are small."""
         async def weather() -> str:
-            codes = airports_mentioned(request.text)
+            codes = airports_mentioned(topic)
             if not codes:
                 return ""
             text = await self.toolbox.airport_weather(sources, codes, only_found=True)
             return "" if text.startswith("Error") else text
 
         async def books() -> str:
-            query = request.text + (" " + request.quoted.text if request.quoted else "")
-            found = await asyncio.to_thread(self.library.search, query, 3, True)
+            found = await asyncio.to_thread(self.library.search, topic, 3, True)
             return self.toolbox.show_passages(found, sources, wanted=False) if found else ""
 
-        parts = await asyncio.gather(weather(), books(), return_exceptions=True)
+        async def page() -> str:
+            links = LINK.findall(f"{request.text} {request.quoted.text if request.quoted else ''}")
+            if not links or not self.settings.tavily_key:
+                return ""
+            text = await self.toolbox.read_page(sources, links[0], LINK.sub("", request.text))
+            return "" if text.startswith("Error") else text
+
+        topic = thread(request)
+        parts = await asyncio.gather(weather(), books(), page(), return_exceptions=True)
         return "\n\n".join(p for p in parts if isinstance(p, str) and p)
 
-    def _messages(self, name: str, request: Request, reference: str, size: int) -> list[dict]:
+    def _messages(self, name: str, request: Request, reference: str, size: int, chatter: bool = False) -> list[dict]:
         """`size` -1 is everything. Each step up leaves more out, for services with small limits."""
         now = dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M")
-        messages: list[dict] = [{"role": "system", "content": PROMPT.format(name=name, now=now)}]
+        messages: list[dict] = [{"role": "system", "content": (CHAT_PROMPT if chatter else FULL_PROMPT).format(
+            name=name, now=now, swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF)}]
         keep = (self.settings.history_messages, 6, 2, 0, 40)[size]           # the last entry is for size -1
         budget = (5000, 2500, 800, 0, 14000)[size]
         chosen: list[Line] = []
@@ -171,6 +270,9 @@ class Captain:
         text = f"[You are answering {request.speaker}.{self._known(request)}]\n{text}"
         if request.note:
             text += f"\n[{request.note}]"
+        room = (5000, 4500, 1500, 800, 24000)[size] // max(1, len(request.files))
+        for file in request.files:
+            text += "\n\n" + present(file, request.text, room)
         if reference:
             text += ("\n\n[Looked up automatically. Use it only if it answers the message, and ignore it otherwise.]\n"
                      + reference[:(5500, 3500, 2000, 1000, 9000)[size]])
@@ -193,7 +295,7 @@ class Captain:
             last = round_number == MAX_ROUNDS - 1
             if last:
                 messages.append({"role": "user", "content": "(Answer now with what you have. Say what you couldn't check.)"})
-            message, _ = await self.brain.chat(models, messages, tools=TOOLS if tools and not last else None,
+            message, _ = await self.brain.chat(models, messages, tools=(LOCAL_TOOLS if models[0].local else TOOLS) if tools and not last else None,
                                                 max_tokens=4000 if size < 0 else 2000)
             calls = [c for c in message.get("tool_calls") or [] if isinstance(c, dict) and isinstance(c.get("function"), dict)][:4]
             if not calls:
@@ -212,7 +314,7 @@ class Captain:
         raise BrainUnavailable("The AI service kept looking things up without answering.")
 
     @staticmethod
-    def _finish(name: str, text: str, sources: Sources) -> Reply:
+    def _finish(name: str, text: str, sources: Sources, doubts: list[Doubt] = []) -> Reply:
         """Number the citations the captain really used, and list only those underneath."""
         order: list[int] = []
 
@@ -237,10 +339,12 @@ class Captain:
         elif sources.wanted and FIGURE.search(text):
             # He used what was looked up but forgot to mark where, so say what was looked up.
             footer = "-# Looked up: " + " · ".join(map(show, sources.wanted[:4]))
-        elif FIGURE.search(text) and not sources.calculated:
+        elif FIGURE.search(text) and not sources.calculated and not any(tag.startswith("file") for tag in sources.texts):
             footer = NO_SOURCE_NOTE
         else:
             footer = ""
+        if doubts:
+            footer = (footer + "\n" if footer else "") + "-# Couldn't confirm: " + ", ".join(dict.fromkeys(d.figure for d in doubts))
         if sources.remembered:
             footer = (footer + "\n" if footer else "") + "-# Remembered: " + "; ".join(sources.remembered)
         return Reply(text, footer)

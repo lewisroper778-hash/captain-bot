@@ -64,26 +64,30 @@ async def test_two_people_with_the_same_name(room):  # noqa: F811
     assert sent[-2]["content"] == "Lewis: my packs are off" and "You are answering Lewis (lewis_two)" in sent[-1]["content"]
 
 
-async def test_selfie_on_request(room, monkeypatch):  # noqa: F811
-    sent = []
+async def test_selfie_song_and_video_need_no_ai(room, monkeypatch):  # noqa: F811
     monkeypatch.setattr(discord, "File", lambda path: path)
-    room.world.script = [say("Looking sharp, as ever.")]
-    message = room.say("Lewis", "Dave, send us a selfie")
+    for ask, name, words in (("Dave, send us a selfie", "Dave_Selfie", ""), ("Dave, what do you look like?", "Dave_Selfie", "gold chain"), ("Dave, sing us a song", "Dave_Empty_Sofa", "The Empty Sofa"),
+                             ("Dave, are you real?", "Dave_Wave", "I'm a real bot, not a human"), ("Dave, show us you and Harry", "Dave_Harry", "Harry")):
+        sent, message = [], room.say("Adam", ask)
+        room.bot.recent.clear()
 
-    async def reply(text, file=None, **_):
-        sent.append((text, file))
-    message.reply = reply
-    await room.bot.on_message(message)
-    assert sent[0][0] == "Looking sharp, as ever." and sent[0][1].name.startswith("Dave_Selfie") and sent[0][1].is_file()
-    assert "You're attaching this photo" in room.world.asked[0]["messages"][-1]["content"]
+        async def reply(text, file=None, **_):
+            sent.append((text, file))
+        message.reply = reply
+        await room.bot.on_message(message)
+        assert words in sent[0][0] and sent[0][1].name.startswith(name) and sent[0][1].is_file(), ask
+    assert not room.world.asked
 
 
 async def test_he_knows_his_own_photo_and_not_a_stranger(room):  # noqa: F811
     photo = room.bot.album.photos[2]
     mine, other = png(), png((900, 700))
     mine.data = photo.path.read_bytes()
-    room.world.script = [say("That's me!"), say("No idea who that is.")]
-    await room.bot.on_message(room.say("Lewis", "Dave, who's this?", files=[mine]))
+    room.world.script = [say("Lisbon, that was. Cracking coffee."), say("No idea who that is.")]
+    short = room.say("Lewis", "Dave, who's this?", files=[mine])
+    await room.bot.on_message(short)
+    assert short.replies == ["Iye mush, thats me"] and not room.world.asked
+    await room.bot.on_message(room.say("Lewis", "Dave, who is this and what on earth is he wearing in the sunshine?", files=[mine]))
     assert "it's one of your own photos: you in a cream blazer" in str(room.world.asked[0]["messages"][-1]["content"])
     await room.bot.on_message(room.say("Lewis", "Dave, is this you?", files=[other]))
     assert "it is not one of your own photos" in str(room.world.asked[1]["messages"][-1]["content"])

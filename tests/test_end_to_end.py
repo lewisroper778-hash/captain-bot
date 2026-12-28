@@ -115,5 +115,5 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
     assert reply["message_reference"]["message_id"] == "501" or str(reply["message_reference"]["message_id"]) == "501"
     assert reply["allowed_mentions"]["parse"] == [] and not reply["allowed_mentions"].get("replied_user")
     asked = world.asked[0]["messages"]
-    assert asked[0]["content"].startswith("You are Dave, an airline captain") and asked[1]["content"] == "Tom: windy up here"
+    assert asked[0]["content"].startswith("You are Dave, chatting in a Discord server with your mates.") and asked[1]["content"] == "Tom: windy up here"
     assert "RWY 23R: headwind" in asked[-1]["content"]

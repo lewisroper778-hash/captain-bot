@@ -6,7 +6,10 @@ import pytest
 from PIL import Image, ImageEnhance, ImageOps
 
 from captain import album
-from captain.album import CLOSE, PHOTOS, Album, wanted
+from captain.album import CLOSE, Album, wanted
+from captain.album import PHOTOS as ALL
+
+PHOTOS = tuple(p for p in ALL if p.kind not in ("wave", "song"))
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +24,7 @@ def saved(image, kind="JPEG", **options):
 
 
 def test_all_his_photos_are_there(book):
-    assert len(book.photos) == len(PHOTOS) == 12
+    assert len(book.photos) == len(ALL) == 15 and len(PHOTOS) == 13
 
 
 @pytest.mark.parametrize("photo", PHOTOS, ids=lambda p: p.file)
@@ -63,7 +66,8 @@ def test_every_photo_gets_a_turn(book):
     ("another selfie", "me"), ("send me your best photo", "me"), ("describe yourself", "me"), ("show us a picture of you and Harry", "harry"),
     ("can we see your husband", "harry"), ("show us what Harry got you for christmas", "christmas"), ("got a pic of you", "me"),
     ("send me a photo of the ECAM", None), ("what does the fault look like?", None), ("can you see the pic I sent you", None), ("show me a picture of a A350", None),
-    ("I took a photo", None), ("who's Harry", None), ("send me the chart", None), ("look at this screenshot of your cockpit", None),
+    ("I took a photo", None), ("who's Harry", None), ("sing us a song", "song"), ("are you real?", "wave"), ("show us your corner photo", "corner"), ("wave at us", "wave"),
+    ("are you real sure about that limit", None), ("sing the praises of Airbus", None), ("sharp corner on the taxiway photo", None), ("send me the chart", None), ("look at this screenshot of your cockpit", None),
 ])
 def test_knowing_when_someone_wants_to_see_him(text, kind):
     assert wanted(text) == kind

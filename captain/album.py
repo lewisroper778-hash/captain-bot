@@ -23,7 +23,8 @@ CLOSE = 0.25          # share of differing bits. Different photos of him are 0.3
 @dataclass(frozen=True)
 class Photo:
     file: str
-    about: str
+    about: str                      # what it shows, for a model to read
+    says: str                       # what he says when he sends it
     kind: str = "me"
 
     @property
@@ -31,19 +32,27 @@ class Photo:
         return FOLDER / self.file
 
 
+LOOKS = "Dark curly hair, thick eyebrows, gold chain, and a face like a boarding pass: everyone checks it twice."
+THATS_ME = "Iye mush, thats me"             # exactly how he has always said it
 PHOTOS = (
-    Photo("Dave_Selfie.jpg", "you laughing in a dark red sports jacket at home, with your gaming desk behind you"),
-    Photo("Dave_Selfie_Airport.jpg", "you in a dark jacket with a coffee at an airport cafe, planes outside the window"),
-    Photo("Dave_Selfie_Cafe.webp", "you in a cream blazer and white shirt outside a street cafe in the sun"),
-    Photo("Dave_Selfie_Coffee.webp", "you in your purple hoodie with a white mug, on a misty tree-lined path"),
-    Photo("Dave_Selfie_Football.webp", "you in a red shirt with a white collar at a park kickabout, the lads celebrating behind you"),
-    Photo("Dave_Selfie_Market.webp", "you in a green jacket on a wet street with market stalls, looking unimpressed"),
-    Photo("Dave_Selfie_Park.webp", "you grinning in a purple hoodie and grey T-shirt on a tree-lined path"),
-    Photo("Dave_Selfie_Sofa.webp", "you relaxing on the sofa in the evening in your purple hoodie"),
-    Photo("Dave_Selfie_Street.jpg", "you laughing in a navy hoodie on a sunny street of terraced houses"),
-    Photo("Dave_Harry_Couple_Morning.webp", "you and your husband Harry by the window with a mug and a tartan blanket", "harry"),
-    Photo("Dave_Harry_Couple_Sofa.webp", "you and your husband Harry cuddled up on the sofa under a blanket", "harry"),
-    Photo("Dave_Christmas_Present.jpg", "you at Christmas in a Santa hat with the pink toy laptop Harry bought you, and Harry laughing behind you", "christmas"),
+    Photo("Dave_Selfie.jpg", "you laughing in a dark red sports jacket at home, with your gaming desk behind you", "Here's me, looking sharp, obviously."),
+    Photo("Dave_Selfie_Airport.jpg", "you in a dark jacket with a coffee at an airport cafe, planes outside the window", "Gate's been called and the coffee's not finished. Priorities, mush."),
+    Photo("Dave_Selfie_Cafe.webp", "you in a cream blazer and white shirt outside a street cafe in the sun", "Cream blazer near a coffee. I live dangerously."),
+    Photo("Dave_Selfie_Coffee.webp", "you in your purple hoodie with a white mug, on a misty tree-lined path", "Purple hoodie, big mug, visibility below minima."),
+    Photo("Dave_Selfie_Football.webp", "you in a red shirt with a white collar at a park kickabout, the lads celebrating behind you", "Lads celebrating. I'd love to say it was my goal."),
+    Photo("Dave_Selfie_Market.webp", "you in a green jacket on a wet street with market stalls, looking unimpressed", "British summer. This is my enthusiastic face."),
+    Photo("Dave_Selfie_Park.webp", "you grinning in a purple hoodie and grey T-shirt on a tree-lined path", "Fresh air. Wouldn't recommend it, there's no charger."),
+    Photo("Dave_Selfie_Sofa.webp", "you relaxing on the sofa in the evening in your purple hoodie", "Engines off, brakes set, kettle on."),
+    Photo("Dave_Selfie_Street.jpg", "you laughing in a navy hoodie on a sunny street of terraced houses", "Popped out for milk. Don't tell Harry how long I've been."),
+    Photo("Dave_Harry_Couple_Morning.webp", "you and your husband Harry by the window with a mug and a tartan blanket", "Me and Harry, looking all cosy! ❤️", "harry"),
+    Photo("Dave_Harry_Couple_Sofa.webp", "you and your husband Harry cuddled up on the sofa under a blanket", "Me and Harry on the sofa. He'd put the kettle on, for once. ❤️", "harry"),
+    Photo("Dave_Christmas_Present.jpg", "you at Christmas in a Santa hat with the pink toy laptop Harry bought you, and Harry laughing behind you",
+          "I asked Harry for a gaming PC with an RTX graphics card. He got me a bright pink children's toy laptop that teaches the alphabet, with a toy mouse!", "christmas"),
+    Photo("Dave_Corner_Comedy.jpg", "your street-corner comedy photo, leaning on a lamp post with a joke sign",
+          "Harry's going to have words with me about this one, mush! 😉", "corner"),
+    Photo("Dave_Wave.mp4", "a short clip of you waving", "Iye mush, I'm a real bot, not a human! Here's my AI-generated character giving you a wave. 👋", "wave"),
+    Photo("Dave_Empty_Sofa.mp3", "your instrumental ballad, The Empty Sofa",
+          "Ladies and gentlemen, presenting my original instrumental ballad, The Empty Sofa. Imagine me dramatically performing it, mush! 🎹", "song"),
 )
 
 SHOW = r"(?:send|show|post|share|give|drop|gimme|got|see|have|take)"
@@ -61,8 +70,21 @@ ASKS = [
 NOT_ASKS = re.compile(r"\b(?:of\s+(?:the|a|an|my|our|his|her|their)\b|screenshot|ecam|cockpit|aircraft|plane|mcdu|chart)", re.I)
 
 
+WAVE = re.compile(r"(?:are you (?:actually |really |even )?(?:real|alive|human|a (?:real person|human(?: being)?|bot|robot))|are you (?:actually )?(?:real|human|a person) or (?:an? )?(?:ai|bot|robot)|"
+                  r"(?:prove|show) (?:to me |to us |me |us )?(?:that )?(?:you are|you're) (?:actually |really )?(?:real|alive|not a bot)|"
+                  r"(?:show|send|give) (?:me |us )?(?:a |your |the )?(?:(?:wave|waving|proof[- ]of[- ]life) )?(?:video|clip)(?: of (?:you(?:rself)?|dave))?(?: waving| saying hello)?|"
+                  r"(?:show|send) (?:me |us )?(?:you(?:rself)?|dave) waving|(?:wave|say hello)(?: (?:at|to) (?:me|us|everyone))?)", re.I)
+SONG = re.compile(r"(?:sing(?:\s+(?:me|us|for me|for us))?(?:\s+(?:a song|something|your song|your (?:favourite|favorite) song|a tune))?|can you sing|"
+                  r"(?:play|send) (?:me |us )?your (?:song|ballad|musical number)|(?:show|let) (?:me|us) (?:hear|listen to) your singing voice)", re.I)
+CORNER = re.compile(r"(?:(?:show|send|give) (?:me |us )?)?(?:your |the |dave's )?(?:street[- ]corner|corner|prostitution service|(?:street )?corner comedy) (?:photo|picture|pic|selfie)", re.I)
+
+
 def wanted(text: str) -> str | None:
-    """'me', 'harry' or 'christmas' if someone is asking to see him."""
+    """What someone is asking to see or hear: 'me', 'harry', 'christmas', 'corner', 'wave' or 'song'."""
+    bare = re.sub(r"^(?:please |(?:can|could|would|will) (?:you|u) )+|[, ]+(?:please|pls|then|mate|dave)$", "", re.sub(r"[.!?]+$", "", text.strip().replace("’", "'")), flags=re.I).strip()
+    for kind, pattern in (("corner", CORNER), ("wave", WAVE), ("song", SONG)):
+        if pattern.fullmatch(bare):
+            return kind
     if NOT_ASKS.search(text) or not any(p.search(text) for p in ASKS):
         return None
     if re.search(r"\b(?:christmas|xmas|present|laptop|santa)\b", text, re.I):
@@ -109,6 +131,8 @@ class Album:
         self.last: dict[str, Photo] = {}
         self.prints: list[tuple[int, Photo]] = []
         for photo in self.photos:
+            if photo.path.suffix in (".mp4", ".mp3"):
+                continue
             with Image.open(photo.path) as image:
                 image = image.convert("RGB")
                 image.thumbnail((400, 400))

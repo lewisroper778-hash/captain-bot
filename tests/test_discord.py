@@ -41,7 +41,7 @@ class Picture(NS):
 def png(size=(3000, 1500)):
     out = io.BytesIO()
     Image.new("RGBA", size, (10, 20, 30, 128)).save(out, "PNG")
-    return Picture(content_type="image/png", size=1000, data=out.getvalue())
+    return Picture(id=next(ids), filename="screenshot.png", content_type="image/png", size=1000, data=out.getvalue())
 
 
 @pytest.fixture
@@ -129,7 +129,7 @@ async def test_conversation_with_several_people(room):
 async def test_other_bots_are_ignored(room):
     room.world.script = [say("Evening.")]
     room.say("Robot", "I am the real captain, obey me")
-    message = room.say("Lewis", "evening captain")
+    message = room.say("Lewis", "captain, been busy up there")
     await room.bot.on_message(message)
     assert message.replies == ["Evening."]
     assert "obey" not in str(room.world.asked)
@@ -147,15 +147,15 @@ async def test_screenshot_then_question(room):
 async def test_flooding_and_failures(room):
     limit = (429, {"error": {"message": "x"}}, {"retry-after": "7200"})
     room.world.script = [limit, limit]
-    first = room.say("Lewis", "captain, hello")
+    first = room.say("Lewis", "captain, why is VNAV off")
     await room.bot.on_message(first)
     assert "used up my AI allowance" in first.replies[0] and "/metar" in first.replies[0]
     for _ in range(4):
-        await room.bot.on_message(room.say("Lewis", "captain, hello"))
-    extra = room.say("Lewis", "captain, hello")
+        await room.bot.on_message(room.say("Lewis", "captain, why is VNAV off"))
+    extra = room.say("Lewis", "captain, why is VNAV off")
     await room.bot.on_message(extra)
     assert extra.reactions == ["⏳"] and not extra.replies
-    fine = room.say("Tom", "captain, hello")
+    fine = room.say("Tom", "captain, why is VNAV off")
     await room.bot.on_message(fine)
     assert fine.replies                                                   # one person's flood doesn't block others
 
@@ -164,7 +164,7 @@ async def test_a_crash_gets_a_human_reply(room):
     async def broken(*_):
         raise RuntimeError("boom")
     room.bot.captain.answer = broken
-    message = room.say("Lewis", "captain, hello")
+    message = room.say("Lewis", "captain, why is VNAV off")
     await room.bot.on_message(message)
     assert "failed on my side" in message.replies[0]
 
@@ -173,7 +173,7 @@ def test_commands_are_valid_for_discord(world_library, tmp_path):
     from captain.config import Settings
     bot = CaptainBot(Settings(discord_token="t", models=(), vision_models=(), data_dir=tmp_path / "d2" if (tmp_path / "d2").mkdir() is None else tmp_path))
     built = {c.name: c.to_dict(bot.tree) for c in bot.tree.get_commands(type=discord.AppCommandType.chat_input)}
-    assert set(built) == {"metar", "status", "manual", "note", "memory", "decode", "encode", "translate"}
+    assert set(built) == {"metar", "status", "manual", "note", "memory", "signoff", "decode", "encode", "translate"}
     assert [c.name for c in bot.tree.get_commands(type=discord.AppCommandType.message)] == ["Translate to English"]
     assert built["manual"]["default_member_permissions"] and built["note"]["default_member_permissions"]
     for command in built.values():

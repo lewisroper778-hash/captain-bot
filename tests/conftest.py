@@ -40,6 +40,7 @@ class Fake:
 
     def __init__(self):
         self.script, self.asked, self.weather_down, self.weather_hits, self.tavily = [], [], set(), [], None
+        self.wiki = {}
 
     async def ai(self, request):
         body = await request.json()
@@ -50,7 +51,9 @@ class Fake:
 
     async def weather(self, request):
         base, product = request.match_info["base"], request.match_info["product"]
-        self.weather_hits.append((base, product, request.query["ids"]))
+        self.weather_hits.append((base, product, request.query.get("ids")))
+        if base == "wiki":
+            return web.json_response(self.wiki)
         if base in self.weather_down:
             return web.Response(status=404)
         codes = request.query["ids"].split(",")

@@ -14,9 +14,11 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION, album, codes
-from .captain import Captain, Line, Reply, Request
+from . import VERSION, album, codes, files
+from .banter import LINES, Banter
+from .captain import Captain, Line, Reply, Request, upset
 from .config import Settings
+from .database import upgrade
 from .library import SUFFIXES, Library
 from .people import People
 from .providers import Brain, BrainUnavailable, TooLarge
@@ -32,6 +34,9 @@ HISTORY_SECONDS = 6 * 3600
 LONGEST_HISTORY = 40
 QUEUE = 4
 CHATTER = re.compile(r"(?:lo+l+|lmf?ao+|ha(?:ha)+|ok(?:ay)?|k|yes|yeah|yep|no|nope|nah|nice|cool|brb|gg|same|true|wow|omg|\W+)[\s!.]*", re.I)
+CANT_READ = "can't read: "
+FILE_SECONDS = 1200
+ABOUT_A_FILE = re.compile(r"\b(?:it|this|that|these|those|file|log|pdf|doc(?:ument)?|spreadsheet|sheet|csv|attach\w*|report|page|line|row|column|error|crash\w*)\b", re.I)
 CUSTOM_EMOJI = re.compile(r"<a?(:\w+:)\d+>")
 
 
@@ -71,6 +76,13 @@ def without_name(text: str, names: set[str]) -> str:
     return re.sub(rf"\s*,\s*(?:{either})\s*([?!.]*)\s*$", r"\1", text, count=1, flags=re.I).strip()
 
 
+def as_dave(text: str, names: set[str]) -> str:
+    """'Good morning skipper' -> 'good morning dave', and 'Captain, roast me' -> 'roast me', to match his own lines."""
+    either = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    text = re.sub(rf"@?\b(?:{either})\b", "dave", text, flags=re.I).strip()
+    return re.sub(r"^dave\b[\s,:!.]*(?=\w)", "", text, count=1, flags=re.I)
+
+
 def called_by_name(text: str, names: set[str]) -> bool:
     """'Captain, why...', 'hey cap ...' or '..., captain?', but not 'the captain said'."""
     text = text.strip()
@@ -106,9 +118,13 @@ class CaptainBot(discord.Client):
                          activity=discord.Activity(type=discord.ActivityType.listening, name="121.5"))
         self.settings = settings
         self.tree = app_commands.CommandTree(self)
+        upgrade(settings.database)
         self.library = Library(settings.database, settings.library_dir)
         self.people = People(settings.database)
         self.album = album.Album()
+        self.banter = Banter(settings.swearing)
+        self.signed: dict[int, int] = {}
+        self.opened: dict[int, files.Posted] = {}       # files already read, so a second question is instant
         self.brain: Brain
         self.toolbox: Toolbox
         self.captain: Captain
@@ -128,7 +144,7 @@ class CaptainBot(discord.Client):
         self.brain = Brain(self.http_session, local_context=self.settings.local_context, local_threads=self.settings.local_threads)
         self.residence = Residence(self.http_session, self.settings, self.brain)
         self.toolbox = Toolbox(self.http_session, self.settings, self.library, self.brain, self.people)
-        self.captain = Captain(self.settings, self.brain, self.toolbox, self.library)
+        self.captain = Captain(self.settings, self.brain, self.toolbox, self.library, self.banter)
         self._start(self._watch_manuals())
         self._start(self.residence.run())
 
@@ -253,11 +269,8 @@ class CaptainBot(discord.Client):
         try:
             async with message.channel.typing():
                 request = await self._gather(message)
-                exact = codes.answer(without_name(message.content, self._names(message.guild)), request.quoted.text if request.quoted else "")
-                if exact:
-                    reply = Reply(exact)
-                else:
-                    reply = await self._answer(request)
+                reply = self._without_ai(message, request) or await self.captain.answer(self.settings.name, request)
+                self._sign_off(message, request, reply)
         except BrainUnavailable as error:
             log.warning("No answer: %s", error)
             reply = Reply(self._apology(error))
@@ -289,15 +302,33 @@ class CaptainBot(discord.Client):
                     return
         self.talking_to[message.channel.id] = (message.author.id, time.monotonic())
 
-    async def _answer(self, request: Request) -> Reply:
-        try:
-            reply = await self.captain.answer(self.settings.name, request)
-        except BrainUnavailable:
-            if not request.photo:
-                raise
-            reply = Reply("There you go.")          # the photo still goes, even with nothing to say about it
-        reply.photo = request.photo
-        return reply
+    def _without_ai(self, message: discord.Message, request: Request) -> Reply | None:
+        """Everything he can answer from code or his own lines: instant, free, and the same whichever model is running."""
+        names = self._names(message.guild)
+        said = without_name(message.content, names)
+        exact = codes.answer(said, request.quoted.text if request.quoted else "")
+        if exact:
+            return Reply(exact)
+        if request.note.startswith(CANT_READ):
+            return Reply(request.note.removeprefix(CANT_READ))
+        if request.is_him and len(request.text.split("\n")[0].split()) <= 7:
+            return Reply(album.THATS_ME)
+        if request.images or request.files or upset(request):
+            return None
+        kind = album.wanted(said)
+        if kind and (photo := self.album.pick(kind)):
+            text = album.LOOKS if re.search(r"look\s+like|describe", said, re.I) else photo.says
+            return Reply(text, photo=photo)
+        line = self.banter.reply(as_dave(message.content, names), message.channel.id)
+        return Reply(line) if line else None
+
+    def _sign_off(self, message: discord.Message, request: Request, reply: Reply) -> None:
+        """A running joke for the few people who have one. Kept off anything serious, sourced or coded."""
+        lines = LINES["signoffs"].get(self.people.signoff(message.author.id) or "")
+        plain = not (reply.footer or reply.photo or len(reply.text) > 500 or any(mark in reply.text for mark in ("```", "http", "Takeover")))
+        if lines and plain and not upset(request):
+            turn = self.signed[message.author.id] = self.signed.get(message.author.id, -1) + 1
+            reply.text += "\n\n" + lines[turn % len(lines)]
 
     @staticmethod
     def _apology(error: BrainUnavailable) -> str:
@@ -313,12 +344,15 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         elif message.guild and message.guild.me:
             text = re.sub(rf"^@{re.escape(message.guild.me.display_name)}\s*", "", text)
         if any(self._is_picture(a) for a in message.attachments):
             text = (text + " [picture attached]").strip()
+        for attachment in message.attachments:
+            if files.readable(attachment.filename):
+                text = (text + f" [posted a file: {files.scrub(attachment.filename)[:60]}]").strip()
         return text
 
     def _line(self, message: discord.Message) -> Line:
@@ -353,24 +387,60 @@ class CaptainBot(discord.Client):
             if self._has_picture(original) and not self._has_picture(message):
                 picture_from = original
         current = self._line(message)
-        text = re.sub(r"\s*\[picture attached\]$", "", current.text)
+        text = re.sub(r"\s*\[(?:picture attached|posted a file: [^\]]*)\]", "", current.text).strip()
         if owners.get(current.speaker, message.author.id) != message.author.id:
             current.speaker += f" ({message.author.name})"
         images, mine = await self._pictures(picture_from)
-        note, photo = "", None
+        note = ""
         if mine:
             note = f"The program has checked the picture, and it's one of your own photos: {mine.about}. React as yourself."
         elif images and re.search(r"\b(?:you|u|your|who|dave|harry|recogni[sz]e|familiar)\b", text, re.I):
             note = "The program has checked the picture, and it is not one of your own photos, so don't say it's you or Harry."
-        elif not images and (kind := album.wanted(without_name(text, self._names(message.guild)))) and (photo := self.album.pick(kind)):
-            note = (f"You're attaching this photo to your reply: {photo.about}. Write one or two short lines to go with it, as yourself"
-                    + (", saying what you look like." if re.search(r"look\s+like|describe", text, re.I) else "."))
+        posted, problem = await self._files(message, original, text)
+        if problem:
+            note = CANT_READ + problem
         if images:
             text += "\n(Look at the attached picture.)"
-        on = self.people.is_on(message.author.id)
-        about = [fact for _, fact in self.people.facts(message.author.id)] if on else []
-        return Request(history, current.speaker, text or "(called your name)", quoted, images, speaker_id=message.author.id,
-                       about=about, photo=photo, note=note)
+        about = [fact for _, fact in self.people.facts(message.author.id)] if self.people.is_on(message.author.id) else []
+        return Request(history, current.speaker, text or ("(posted a file)" if posted else "(called your name)"), quoted, images,
+                       speaker_id=message.author.id, about=about, files=posted, note=note, is_him=bool(mine))
+
+    async def _files(self, message: discord.Message, original, text: str) -> tuple[list[files.Posted], str]:
+        """The files this message is about: attached to it, to the one it replies to, or just posted by the same person."""
+        def documents(source) -> list:
+            return [a for a in source.attachments if not self._is_picture(a) and files.extension(a.filename)]
+
+        found = documents(message) or (documents(original) if isinstance(original, discord.Message) else [])
+        if not found and ABOUT_A_FILE.search(text):
+            async for old in message.channel.history(limit=12, before=message):
+                if (message.created_at - old.created_at).total_seconds() > FILE_SECONDS:
+                    break
+                if old.author.id == message.author.id and documents(old):
+                    found = documents(old)
+                    break
+        posted, problems = [], []
+        for attachment in found[:3]:
+            if attachment.id in self.opened:
+                posted.append(self.opened[attachment.id])
+                continue
+            try:
+                if attachment.size > files.BIGGEST:
+                    raise files.Unreadable("it's over 15 MB")
+                if not files.readable(attachment.filename):
+                    raise files.Unreadable("it isn't a type I can read. PDF, Word, Excel, CSV, code, text and logs are fine")
+                file = await asyncio.to_thread(files.read, attachment.filename, await attachment.read())
+            except files.Unreadable as error:
+                problems.append(f"I can't read {files.scrub(attachment.filename)[:80]}: {error}.")
+                continue
+            except discord.HTTPException:
+                problems.append(f"I couldn't download {attachment.filename[:80]} from Discord. Try posting it again.")
+                continue
+            if len(self.opened) >= 20:
+                self.opened.pop(next(iter(self.opened)))
+            self.opened[attachment.id] = file
+            posted.append(file)
+        # Only worth a mention when it was attached to this very message and there's nothing else to go on.
+        return posted, " ".join(problems) if problems and not posted and documents(message) else ""
 
     def _has_picture(self, message: discord.Message) -> bool:
         return any(self._is_picture(a) for a in message.attachments)
@@ -547,6 +617,30 @@ def add_commands(bot: CaptainBot) -> None:
             return
         await translated(interaction, message.clean_content, "English", True)
 
+    signoff = app_commands.Group(name="signoff", description="Dave's running-joke sign-offs", guild_only=True)
+
+    @signoff.command(name="set", description="Give someone a running-joke sign-off (server managers only)")
+    @app_commands.choices(style=[app_commands.Choice(name="Royal: 'As you wish, Your Majesty.'", value="royal"),
+                                 app_commands.Choice(name="Charmer: 'Smooth as a freshly polished runway.'", value="charmer"),
+                                 app_commands.Choice(name="None", value="none")])
+    async def signoff_set(interaction: discord.Interaction, person: discord.Member, style: app_commands.Choice[str]):
+        if not interaction.permissions.manage_guild:
+            await interaction.response.send_message("Only people who manage the server can do that.", **quiet)
+            return
+        done = bot.people.set_signoff(person.id, None if style.value == "none" else style.value)
+        await interaction.response.send_message(f"Done for {person.display_name}." if done else f"{person.display_name} has asked not to have one.", **quiet)
+
+    @signoff.command(name="stop", description="Stop Dave using a sign-off with you")
+    async def signoff_stop(interaction: discord.Interaction):
+        bot.people.stop_signoff(interaction.user.id, True)
+        await interaction.response.send_message("Fair enough, I'll behave.", **quiet)
+
+    @signoff.command(name="allow", description="Let Dave use a sign-off with you again")
+    async def signoff_allow(interaction: discord.Interaction):
+        bot.people.stop_signoff(interaction.user.id, False)
+        await interaction.response.send_message("Back in the good books.", **quiet)
+
+    tree.add_command(signoff)
     tree.add_command(memory)
     tree.add_command(manual)
     tree.add_command(note)

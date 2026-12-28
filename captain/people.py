@@ -7,6 +7,8 @@ import threading
 import time
 from pathlib import Path
 
+from .database import upgrade
+
 MOST = 30
 LONGEST = 160
 # Things that don't belong in a chat bot's memory, whoever says them.
@@ -16,6 +18,7 @@ PRIVATE = re.compile(r"password|passcode|\bpin\b|api.?key|token|bank|sort code|c
 
 class People:
     def __init__(self, database: Path):
+        upgrade(database)
         self.lock = threading.RLock()
         self.db = sqlite3.connect(database, check_same_thread=False)
         self.db.executescript("""
@@ -39,6 +42,32 @@ class People:
                 self.db.execute("DELETE FROM memory_off WHERE person=?", (person,))
             else:
                 self.db.execute("INSERT OR IGNORE INTO memory_off VALUES(?)", (person,))
+
+    # Running jokes that belong to one person, set by whoever runs the server and stoppable by that person.
+    def signoff(self, person: int) -> str | None:
+        with self.lock:
+            row = self.db.execute("SELECT style FROM signoffs WHERE person=? AND stopped=0", (person,)).fetchone()
+        return row[0] if row else None
+
+    def set_signoff(self, person: int, style: str | None) -> bool:
+        """False if this person has said they don't want one."""
+        with self.lock, self.db:
+            row = self.db.execute("SELECT stopped FROM signoffs WHERE person=?", (person,)).fetchone()
+            if row and row[0]:
+                return False
+            if style is None:
+                self.db.execute("DELETE FROM signoffs WHERE person=?", (person,))
+            else:
+                self.db.execute("INSERT INTO signoffs(person,style) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET style=excluded.style", (person, style))
+        return True
+
+    def stop_signoff(self, person: int, stop: bool) -> None:
+        with self.lock, self.db:
+            if stop:
+                self.db.execute("INSERT INTO signoffs(person,style,stopped) VALUES(?,'',1) ON CONFLICT(person) DO UPDATE SET stopped=1", (person,))
+            else:
+                self.db.execute("DELETE FROM signoffs WHERE person=? AND style=''", (person,))
+                self.db.execute("UPDATE signoffs SET stopped=0 WHERE person=?", (person,))
 
     def remember(self, person: int, text: str) -> str:
         """Returns the fact as saved, or raises ValueError saying why not."""

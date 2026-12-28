@@ -7,6 +7,7 @@ import json
 import logging
 import re
 import time
+import urllib.parse
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -22,6 +23,7 @@ log = logging.getLogger(__name__)
 
 # The US Aviation Weather Center covers the whole world. It has used both of these addresses.
 WEATHER_BASES = ("https://aviationweather.gov/api/data", "https://aviationweather.gov/api/site")
+WIKIPEDIA = "https://en.wikipedia.org/w/api.php"
 AGENT = f"CaptainDiscordBot/{VERSION} (private flight simulation group)"
 ICAO = re.compile(r"[A-Z][A-Z0-9]{3}")
 LIKELY_REGION = re.compile(r"E[BDEFGHIKNPSTVY]|L[BCDEFGHIKLMOPQRSTUWXYZ]|K[A-Z]|O[BEIJKLMOPRTY]|C[YZ]|V[AHIOTVY]|Y[BMPS]|G[CM]|BI|FA|RJ|Z[BGS]")
@@ -43,6 +45,11 @@ class Sources:
     wanted: list[str] = field(default_factory=list)     # looked up for this question, not just offered in case
     speaker: int = 0                                    # Discord ID, set by the program and never by the model
     remembered: list[str] = field(default_factory=list)
+    texts: dict[str, str] = field(default_factory=dict)      # tag -> what it said, for checking the answer against
+    links: set[str] = field(default_factory=set)             # pages he may open: ones people posted, or that a search found
+
+    def keep(self, tag: str, text: str) -> None:
+        self.texts[tag] = (self.texts.get(tag, "") + "\n" + text).strip()
 
     def add(self, name: str, wanted: bool = True) -> str:
         if name not in self.names:
@@ -64,9 +71,11 @@ TOOLS = [
               {"icao_codes": {"type": "array", "items": _TEXT, "description": "e.g. EGLL"}}, ["icao_codes"]),
     _function("search_manuals", "Search the group's own aircraft manuals and notes. Try this for limits, procedures and system logic.",
               {"query": {"type": "string", "description": "key words, e.g. A320 pack fault reset"}}, ["query"]),
-    _function("web_search", "Search the web. Use for add-on bugs and updates, sim settings, regulations, accidents, news, "
-              "and any exact figure you can't find in the manuals.",
-              {"query": _TEXT}, ["query"]),
+    _function("web_search", "Search the web. Use for add-on bugs and updates, sim settings, regulations, accidents, news, people, prices, "
+              "and any exact figure you can't find in the manuals. Search again with different words if the first try misses.",
+              {"query": _TEXT, "recent": {"type": "boolean", "description": "true for news and anything that changes often"}}, ["query"]),
+    _function("read_page", "Read one whole web page: a link somebody posted, or a search result whose snippet isn't enough.",
+              {"url": _TEXT, "looking_for": _TEXT}, ["url"]),
     _function("route_distance", "Great circle distance and initial track between two airports.",
               {"from_icao": _TEXT, "to_icao": _TEXT}, ["from_icao", "to_icao"]),
     _function("code", "Encode or decode text exactly: binary, hex, octal, Base32/58/64/85, Morse, NATO phonetic, URL, HTML, Unicode, ROT13, Caesar, "
@@ -86,6 +95,43 @@ TOOLS = [
 ]
 
 
+# On a home processor every extra word costs time, so the local model gets the essentials only.
+LOCAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"airport_weather", "search_manuals", "web_search", "flight_math", "route_distance", "memory"}]
+
+OFFICIAL = re.compile(r"(?:^|\.)(?:gov|mil)(?:\.\w+)?$|(?:^|\.)(?:gov\.uk|caa\.co\.uk|faa\.gov|easa\.europa\.eu|icao\.int|eurocontrol\.int|nats\.aero|nats\.co\.uk|skybrary\.aero|aaib\.gov\.uk|"
+                      r"ntsb\.gov|airbus\.com|boeing\.com|cfmaeroengines\.com|fenixsim\.com|pmdg\.com|flybywiresim\.com|inibuilds\.com|toliss\.com|x-plane\.com|"
+                      r"flightsimulator\.com|microsoft\.com|navigraph\.com|simbrief\.com|vatsim\.net|ivao\.aero|fsdreamteam\.com|fsuipc\.com|nvidia\.com|discord\.com|python\.org|"
+                      r"truenas\.com|nhs\.uk|metoffice\.gov\.uk)$", re.I)
+CHATTY = re.compile(r"(?:^|\.)(?:reddit\.com|quora\.com|facebook\.com|x\.com|twitter\.com|tiktok\.com|youtube\.com|pprune\.org|avsim\.com|medium\.com|answers\.\w+)$|(?:^|\.)forums?\.", re.I)
+LINK = re.compile(r"https?://[^\s<>()\[\]\"'|]+[^\s<>()\[\]\"'|.,;:!?]")
+
+
+def standing(url: str) -> str:
+    """'official', 'forum' or '' for a web address."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if CHATTY.search(host):                 # before official, so that forums.flightsimulator.com counts as a forum
+        return "forum"
+    return "official" if OFFICIAL.search(host) else ""
+
+
+def years_old(published: str, url: str) -> tuple[int, int] | None:
+    """(year, age) when a page gives its date away."""
+    found = re.search(r"\b(20[0-3]\d)\b", published or "") or re.search(r"/(20[0-3]\d)[/-]", url)
+    if not found:
+        return None
+    year = int(found[1])
+    age = dt.datetime.now(dt.timezone.utc).year - year
+    return (year, age) if age >= 0 else None
+
+
+def label(url: str, published: str = "") -> str:
+    parts = [standing(url)] if standing(url) else []
+    dated = years_old(published, url)
+    if dated:
+        parts.append(f"{dated[0]}, may be out of date" if dated[1] >= 2 else str(dated[0]))
+    return f" ({'; '.join(parts)})" if parts else ""
+
+
 def _age(iso: str) -> str:
     try:
         then = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
@@ -95,6 +141,24 @@ def _age(iso: str) -> str:
     if minutes < 100:
         return ""
     return f" WARNING: this report is {minutes / 60:.0f} hours old."
+
+
+def _in_words(metar: dict) -> str:
+    """The main figures decoded from the report's own data, so nobody has to read them out of the code."""
+    parts = []
+    if isinstance(metar.get("wspd"), (int, float)):
+        direction = metar.get("wdir")
+        where = "variable" if direction == "VRB" else f"{int(direction):03d} true" if isinstance(direction, (int, float)) else "unknown direction"
+        gust = f", gusting {metar['wgst']} kt" if metar.get("wgst") else ""
+        parts.append("Wind calm" if not metar["wspd"] else f"Wind {where} at {metar['wspd']} kt{gust}")
+    if isinstance(metar.get("altim"), (int, float)):
+        parts.append(f"QNH {metar['altim']:.0f} hPa ({metar['altim'] / 33.8639:.2f} inHg)")
+    if metar.get("temp") is not None:
+        parts.append(f"temperature {metar['temp']}°C, dewpoint {metar.get('dewp')}°C")
+    clouds = [f"{c.get('cover')} {c.get('base')} ft" for c in metar.get("clouds") or [] if isinstance(c, dict) and c.get("base")]
+    if clouds:
+        parts.append("cloud " + ", ".join(clouds))
+    return ". ".join(parts) + "." if parts else ""
 
 
 def runway_winds(metar: dict, airport: dict) -> list[str]:
@@ -208,6 +272,7 @@ class Toolbox:
             lines = [f"[{tag}] {code} {name}"]
             if metar:
                 lines.append(f"{metar.get('rawOb', '')}{_age(metar.get('reportTime', ''))}")
+                lines.append(_in_words(metar))
             else:
                 lines.append("No current METAR.")
             lines.append(taf.get("rawTAF", "") if taf else "No TAF available.")
@@ -219,6 +284,7 @@ class Toolbox:
                     lines += runway_winds(metar, airport)[:10]
                 lines.append("(This does not say which runway is in use.)")
             parts.append("\n".join(line for line in lines if line))
+            sources.keep(tag, parts[-1])
         return "\n\n".join(parts)
 
     async def search_manuals(self, sources: Sources, query=None) -> str:
@@ -229,35 +295,96 @@ class Toolbox:
 
     @staticmethod
     def show_passages(found, sources: Sources, wanted: bool = True) -> str:
-        return "\n\n".join(f"[{sources.add(p.source, wanted)}] {p.source}\n{p.text}" for p in found)
+        parts = []
+        for passage in found:
+            tag = sources.add(passage.source, wanted)
+            sources.keep(tag, passage.text)
+            parts.append(f"[{tag}] {passage.source}\n{passage.text}")
+        return "\n\n".join(parts)
 
-    async def web_search(self, sources: Sources, query=None) -> str:
+    async def web_search(self, sources: Sources, query=None, recent=False) -> str:
         query = re.sub(r"\s+", " ", str(query or "")).strip()[:300]
         if not query:
             return "Error: query is required."
-        for search in ([self._tavily] if self.settings.tavily_key else []) + ([self._groq_search] if self.settings.groq_key else []):
+        recent = recent is True or str(recent).lower() == "true"
+        ways = ([self._tavily] if self.settings.tavily_key else []) + ([self._groq_search] if self.settings.groq_key else []) + [self._wikipedia]
+        for search in ways:
             try:
-                results = await self._cached(("web", search.__name__, query.lower()), 3600, lambda s=search: s(query))
+                results = await self._cached(("web", search.__name__, query.lower(), recent), 900 if recent else 3600, lambda s=search: s(query, recent))
             except (LookupError, aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
                 log.warning("Web search failed: %s", error)
                 continue
             if results:
-                return "\n\n".join(f"[{sources.add(url)}] {title}\n{text}" for title, url, text in results)
+                # Official pages first and forums last, otherwise in the order the search gave them.
+                results = sorted(results, key=lambda r: {"official": 0, "": 1, "forum": 2}[standing(r[1])])
+                parts = []
+                for title, url, text, published in results:
+                    tag = sources.add(url)
+                    sources.keep(tag, text)
+                    sources.links.add(url)
+                    parts.append(f"[{tag}] {title}{label(url, published)}\n{text}")
+                return "\n\n".join(parts)
         sources.web_failed = True
         return "Error: web search isn't available right now. Say what you couldn't check, and don't invent it."
 
-    async def _tavily(self, query: str) -> list[tuple[str, str, str]]:
-        async with self.session.post(
-                "https://api.tavily.com/search", headers={"Authorization": f"Bearer {self.settings.tavily_key}"},
-                json={"query": query, "max_results": 4, "search_depth": "basic"},
-                timeout=aiohttp.ClientTimeout(total=20)) as response:
-            if response.status != 200:
-                raise LookupError(f"Tavily error {response.status}")
-            data = await response.json(content_type=None)
-        return [(str(r.get("title") or "")[:120], str(r["url"]), str(r.get("content") or "")[:900])
-                for r in data.get("results") or [] if str(r.get("url", "")).startswith("http")][:4]
+    async def read_page(self, sources: Sources, url=None, looking_for=None) -> str:
+        url = str(url or "").strip().rstrip(".,;")
+        if url not in sources.links:
+            return "Error: only open links that someone posted or that a search found."
+        if not self.settings.tavily_key:
+            return "Error: reading pages isn't set up. Say so, and work from what you have."
+        aim = re.sub(r"\s+", " ", str(looking_for or "")).strip()[:200]
 
-    async def _groq_search(self, query: str) -> list[tuple[str, str, str]]:
+        async def fetch() -> str:
+            body: dict[str, Any] = {"urls": [url], "format": "text"}
+            if aim:
+                body.update(query=aim, chunks_per_source=5)
+            async with self.session.post("https://api.tavily.com/extract", json=body, timeout=aiohttp.ClientTimeout(total=40),
+                                         headers={"Authorization": f"Bearer {self.settings.tavily_key}"}) as response:
+                if response.status != 200:
+                    raise LookupError(f"Tavily error {response.status}")
+                data = await response.json(content_type=None)
+            page = next((r for r in data.get("results") or [] if isinstance(r, dict)), None)
+            return re.sub(r"\n{3,}", "\n\n", str((page or {}).get("raw_content") or "")).strip()[:12000]
+
+        try:
+            text = await self._cached(("page", url, aim), 3600, fetch)
+        except (LookupError, aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+            log.warning("Couldn't read a page: %s", error)
+            text = ""
+        if not text:
+            return "Error: that page couldn't be read. It may need a login or block readers. Say so, and don't guess what's on it."
+        tag = sources.add(url)
+        sources.keep(tag, text)
+        return f"[{tag}] {url}{label(url)}\n{text}"
+
+    async def _wikipedia(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
+        """Free and needs no key, so it is there when the other searches aren't."""
+        async with self.session.get(WIKIPEDIA, headers={"User-Agent": AGENT}, timeout=aiohttp.ClientTimeout(total=15), params={
+                "action": "query", "format": "json", "generator": "search", "gsrsearch": query, "gsrlimit": "3", "prop": "extracts|info",
+                "exintro": "1", "explaintext": "1", "exlimit": "3", "inprop": "url"}) as response:
+            if response.status != 200:
+                raise LookupError(f"Wikipedia error {response.status}")
+            data = await response.json(content_type=None)
+        pages = sorted(((data.get("query") or {}).get("pages") or {}).values(), key=lambda p: p.get("index", 99))
+        return [(f"{p.get('title')} (Wikipedia)", str(p["fullurl"]), str(p.get("extract") or "")[:1200], "") for p in pages if p.get("fullurl") and p.get("extract")]
+
+    async def _tavily(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
+        body: dict[str, Any] = {"query": query, "max_results": 5, "search_depth": "basic", "include_published_date": True}
+        tries = [{**body, "time_range": "month"}, body] if recent else [body]
+        for attempt in tries:                   # nothing this month? Then the newest there is, with its date shown
+            async with self.session.post("https://api.tavily.com/search", json=attempt, timeout=aiohttp.ClientTimeout(total=20),
+                                         headers={"Authorization": f"Bearer {self.settings.tavily_key}"}) as response:
+                if response.status != 200:
+                    raise LookupError(f"Tavily error {response.status}")
+                data = await response.json(content_type=None)
+            found = [(str(r.get("title") or "")[:120], str(r["url"]), str(r.get("content") or "")[:1000], str(r.get("published_date") or ""))
+                     for r in data.get("results") or [] if isinstance(r, dict) and str(r.get("url", "")).startswith("http")][:5]
+            if found:
+                return found
+        return []
+
+    async def _groq_search(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
         """Groq's own browser. No extra key needed, but it uses up the free AI allowance faster."""
         payload = {
             "model": "openai/gpt-oss-20b", "reasoning_effort": "low", "max_completion_tokens": 2048,
@@ -276,7 +403,7 @@ class Toolbox:
         address = re.search(r"https?://[^\s)>\]\"'*|]+", text)
         if not address:
             raise LookupError("the search gave no web address, so it can't be checked")
-        return [("Web search summary", address[0].rstrip(".,;"), text[:2200])]
+        return [("Web search summary", address[0].rstrip(".,;"), text[:2200], "")]
 
     async def route_distance(self, sources: Sources, from_icao=None, to_icao=None) -> str:
         codes = [str(c or "").strip().upper() for c in (from_icao, to_icao)]
@@ -289,6 +416,7 @@ class Toolbox:
         except (LookupError, KeyError, TypeError, ValueError):
             return "Error: couldn't find both airports."
         sources.calculated = True
+        sources.keep("sums", f"{distance:.0f} nm {track:.0f} degrees")
         return f"{codes[0]} to {codes[1]}: {distance:,.0f} nm great circle, initial track {track:03.0f} true. A filed route is longer."
 
     async def code(self, sources: Sources, action=None, text=None, kind=None, key=None) -> str:
@@ -331,6 +459,7 @@ class Toolbox:
         except aero.BadInput as error:
             return f"Error: {error}"
         sources.calculated = True
+        sources.keep("sums", result)
         return result
 
     async def run(self, name: str, arguments: str, sources: Sources) -> str:
