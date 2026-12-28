@@ -16,7 +16,7 @@ import aiohttp
 from . import VERSION, aero, codes
 from .config import Settings
 from .library import Library
-from .people import People
+from .people import NotSaved, People
 from .providers import PROVIDER_GROQ_URL, Brain
 
 log = logging.getLogger(__name__)
@@ -44,6 +44,11 @@ class Sources:
     web_failed: bool = False
     wanted: list[str] = field(default_factory=list)     # looked up for this question, not just offered in case
     speaker: int = 0                                    # Discord ID, set by the program and never by the model
+    speaker_name: str = ""
+    trusted: bool = False                               # may correct Dave for everybody
+    asked: bool = False                                 # they said "remember", in so many words
+    place: int = 0
+    open: bool = False
     remembered: list[str] = field(default_factory=list)
     texts: dict[str, str] = field(default_factory=dict)      # tag -> what it said, for checking the answer against
     links: set[str] = field(default_factory=set)             # pages he may open: ones people posted, or that a search found
@@ -84,6 +89,8 @@ TOOLS = [
     _function("memory", "Remember or forget one lasting fact about the person you are answering, in the third person, "
               "e.g. 'flies the Fenix A320 in MSFS'. Never passwords, addresses, health, money, or anything about someone else.",
               {"action": {"type": "string", "enum": ["remember", "forget"]}, "fact": _TEXT}, ["action", "fact"]),
+    _function("correction", "Use when someone puts right a fact about aircraft, sims or the group that you got wrong. Write the correct fact in full.",
+              {"fact": _TEXT}, ["fact"]),
     _function("flight_math",
               "Exact calculations. Always use it for sums. Inputs by operation: "
               "wind(wind_direction, wind_speed, runway_heading, gust) kt; descent(from_altitude, to_altitude, groundspeed, angle=3) ft/kt; "
@@ -96,7 +103,7 @@ TOOLS = [
 
 
 # On a home processor every extra word costs time, so the local model gets the essentials only.
-LOCAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"airport_weather", "search_manuals", "web_search", "flight_math", "route_distance", "memory"}]
+LOCAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"airport_weather", "search_manuals", "web_search", "flight_math", "route_distance", "memory", "correction"}]
 
 OFFICIAL = re.compile(r"(?:^|\.)(?:gov|mil)(?:\.\w+)?$|(?:^|\.)(?:gov\.uk|caa\.co\.uk|faa\.gov|easa\.europa\.eu|icao\.int|eurocontrol\.int|nats\.aero|nats\.co\.uk|skybrary\.aero|aaib\.gov\.uk|"
                       r"ntsb\.gov|airbus\.com|boeing\.com|cfmaeroengines\.com|fenixsim\.com|pmdg\.com|flybywiresim\.com|inibuilds\.com|toliss\.com|x-plane\.com|"
@@ -434,12 +441,23 @@ class Toolbox:
             gone = await asyncio.to_thread(self.people.forget, sources.speaker, str(fact or ""))
             return f"Forgot {gone} thing(s)." if gone else "Nothing saved matched that. They can see and clear everything with /memory."
         try:
-            saved = await asyncio.to_thread(self.people.remember, sources.speaker, fact)
-        except ValueError as error:
+            saved = await asyncio.to_thread(lambda: self.people.remember(sources.speaker, fact, asked=sources.asked, place=sources.place, open=sources.open))
+        except NotSaved as error:
             return f"Not saved: {error}."
         if saved:
             sources.remembered.append(saved)
         return "Saved." if saved else "Already known."
+
+    async def correction(self, sources: Sources, fact=None) -> str:
+        fact = re.sub(r"\s+", " ", str(fact or "")).strip()[:500]
+        if len(fact) < 8:
+            return "Error: write the correct fact in full."
+        if sources.trusted:
+            await asyncio.to_thread(self.library.add_note, fact, sources.speaker_name or "a server manager")
+            sources.remembered.append(fact + " (for everyone)")
+            return "Saved for everyone."
+        await asyncio.to_thread(self.people.suggest, sources.speaker, sources.speaker_name, fact)
+        return "Noted, but a server manager has to approve it before you use it with other people. Say so briefly. Check it yourself before agreeing that it's right."
 
     async def flight_math(self, sources: Sources, operation=None, inputs=None, **loose) -> str:
         run = aero.OPERATIONS.get(str(operation))

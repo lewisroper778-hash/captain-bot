@@ -1,0 +1,180 @@
+"""Finding memories by what they mean, and noticing things worth remembering. All of it runs on the home server."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import math
+import re
+import time
+
+import aiohttp
+
+from .people import cosine, words
+
+log = logging.getLogger(__name__)
+MODEL = "all-minilm:22m"            # 46 MB. Turns a sentence into numbers that are close together when the meanings are
+ENOUGH = 0.36                       # how alike two sentences must be to count as about the same thing
+
+
+class Meaning:
+    """Works out what a sentence means. If Ollama can't, recall falls back to matching words."""
+
+    def __init__(self, session: aiohttp.ClientSession, url: str):
+        self.session, self.url = session, url
+        self.rest_until = 0.0
+        self.recent: dict[str, tuple[float, ...]] = {}
+
+    async def of(self, texts: list[str]) -> list[tuple[float, ...] | None]:
+        texts = [re.sub(r"\s+", " ", t)[:900] for t in texts]
+        new = [t for t in dict.fromkeys(texts) if t not in self.recent]
+        if new and self.url and time.monotonic() >= self.rest_until:
+            try:
+                async with self.session.post(f"{self.url}/api/embed", json={"model": MODEL, "input": new, "keep_alive": -1, "truncate": True},
+                                             timeout=aiohttp.ClientTimeout(total=8)) as response:
+                    if response.status != 200:
+                        raise ValueError(f"error {response.status}")
+                    vectors = (await response.json(content_type=None))["embeddings"]
+                if len(vectors) != len(new):
+                    raise ValueError("wrong number of answers")
+                if len(self.recent) > 400:
+                    self.recent.clear()
+                for text, vector in zip(new, vectors):
+                    size = math.sqrt(sum(v * v for v in vector)) or 1.0
+                    self.recent[text] = tuple(v / size for v in vector)
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError) as error:
+                self.rest_until = time.monotonic() + 60
+                log.info("Remembering by words for now, not meaning (%s)", error or type(error).__name__)
+        return [self.recent.get(t) for t in texts]
+
+
+def alike(query: str, meaning, text: str, vector) -> float:
+    """0 to 1. Meaning first, helped along by shared words, or shared words alone when there's no meaning to go on."""
+    asked, there = words(query), words(text)
+    shared = len(asked & there) / max(1, min(len(asked), len(there), 6))
+    if meaning and vector:
+        return min(1.0, cosine(meaning, vector) + 0.15 * shared)
+    return 0.8 * shared if len(asked & there) >= (1 if min(len(asked), len(there)) <= 2 else 2) else 0.0
+
+
+def closest(query: str, meaning, items: list, read, limit: int, enough: float = ENOUGH) -> list:
+    enough = enough if meaning else min(enough, 0.3)          # sharing words scores on its own, lower scale
+    scored = sorted(((alike(query, meaning, read(item), item.vector), n, item) for n, item in enumerate(items)), key=lambda s: (-s[0], s[1]))
+    return [item for score, _, item in scored[:limit] if score >= enough]
+
+
+# ---------------------------------------------------------------- jokes or the truth?
+JOKING = re.compile(r"\b(?:lo+l+|lma?o+|rofl|ha(?:ha)+|jk|j/k|just kidding|kidding|joking|only messing|messing with you|as if|yeah right|obviously not|not really|sarcasm)\b|/s\b|[😂🤣😜😝🙃😉]|;\)", re.I)
+UNSURE = re.compile(r"^\W*(?:if|when|should|would|could|can|do|does|did|is|are|what|why|how|imagine|pretend|suppose|say|let'?s say|maybe|might|wish|i wish|i used to|used to|in the past|one day)\b|\?\s*$"
+                    r"|\b(?:i'?d love to|i want to|i might|i wish|used to|don'?t|never|not)\b", re.I)
+
+
+def joking(text: str) -> bool:
+    return bool(JOKING.search(text))
+
+
+# ---------------------------------------------------------------- plain statements, spotted without any AI
+CRAFT = (r"(?:(?:the|a|an|my)\s+)?(?:(?:fenix|pmdg|fly\s?by\s?wire|fbw|inibuilds|ini|toliss|zibo|leonardo|aerosoft|just ?flight|headwind|captain ?sim|felis|hot ?start|a2a|carenado|black ?square)\s*)?"
+         r"(?:a\s?-?3[0-8]\d(?:[\s-]?(?:neo|ceo|\d{3,4}|xlr|lr))?|a220|7[0-8]7(?:[\s-]?(?:max|ng|\d{1,3}(?:er|lr|f)?))?|md-?\d\d|crj[\s-]?\d*|e-?1[79][05]|atr[\s-]?\d*|dash\s?8|q400|bae\s?146|concorde|cessna(?:\s?\d+)?|c1[57]2|"
+         r"piper\w*(?: \w+)?|pa-?\d\d|da-?\d\d|tbm(?:\s?\d+)?|king air|spitfire|f-?1[4568]|f-?35|h1[24]5|r[24]4)(?:\s?neo)?")
+SIM = r"(?:msfs(?:\s?20(?:20|24))?|microsoft flight sim\w*(?:\s20(?:20|24))?|x-?plane(?:\s?1[12])?|p3d(?:v\d)?|prepar3d|fsx|dcs)"
+KIT = r"(?:(?:nvidia |geforce |amd |radeon )*(?:rtx|gtx|rx)\s?\d{3,4}(?:\s?(?:ti|super|xtx|xt))*|(?:amd |intel )?(?:ryzen\s?\d(?:\s?\d{4}\w*)?|i[3579]-?\s?\d{4,5}\w*)|\d+\s?gb (?:of )?(?:ram|memory|ddr\d))"
+STATEMENTS: tuple[tuple[re.Pattern[str], str, int], ...] = tuple((re.compile(pattern, re.I), fact, weight) for pattern, fact, weight in (
+    (rf"\bi (?P<how>mainly |mostly |usually |only |now |also )?fly (?P<x>{CRAFT})(?: (?:now|these days|as well|too|most of the time))?", "{how}flies {x}", 4),
+    (rf"\bi(?:'ve| have) (?:just )?(?:switched|moved|gone|swapped)(?: over)? (?:to|onto) (?P<x>{CRAFT})", "now flies {x}", 4),
+    (rf"\bi(?:'ve| have)? (?:just )?(?:switched|moved|gone|swapped|upgraded)(?: over)? to (?P<x>{SIM})", "now uses {x}", 4),
+    (rf"\bi (?P<how>mainly |mostly |now |also )?(?:use|run|play|fly on|fly in|am on) (?P<x>{SIM})", "{how}uses {x}", 4),
+    (rf"\bi(?:'m| am) on (?P<x>{SIM})", "uses {x}", 4),
+    (r"\bmy (?:home|local) (?:airport|base|field) is (?P<x>[\w' ]{3,30})", "home airport is {x}", 4),
+    (r"\bi(?:'m| am) based (?:at|out of) (?P<x>[A-Z]{4})\b", "home airport is {x}", 4),
+    (rf"\b(?:i(?:'ve| have) (?:just )?(?:got|bought|installed|upgraded to)|my (?:gpu|cpu|graphics card|processor|pc|rig|card) (?:is|has|runs)|i(?:'m| am) (?:running|using)) (?:an? |the )?(?:new )?(?P<x>{KIT})", "computer has {x}", 4),
+    (r"\b(?P<n>(?-i:[A-Z])[\w-]{2,20})(?:'s| is) my (?P<x>(?:little |big |older |younger |twin |best |ex-?)?(?:brother|sister|husband|wife|boyfriend|girlfriend|partner|fianc[eé]e?|cousin|mate|friend|flatmate|"
+     r"housemate|boss|son|daughter|dad|mum|father|mother|uncle|aunt|nephew|niece|grandad|nan))\b", "{n} is their {x}", 4),
+    (r"\b(?:just )?call me (?P<x>(?-i:[A-Z])[\w'-]{1,20})\b(?! (?:when|if|later|back|crazy|old|stupid|an?))", "likes to be called {x}", 5),
+    (r"\bmy favou?rite (?P<k>aircraft|plane|airline|airport|game|food|drink|band|music|colou?r|film|football team|team) is (?P<x>(?!not\b)[\w' &-]{2,40})", "favourite {k} is {x}", 3),
+    (r"\bi(?:'m| am) (?:learning|training for|studying for|working on|building) (?P<x>(?:my |the |a |an )?[\w' -]{4,60})", "is working on {x}", 3),
+))
+
+
+NOT_NAMES = {"this", "that", "he", "she", "it", "who", "what", "dave", "harry", "here", "there", "which", "flying", "aviation", "airbus", "boeing", "one", "today"}
+RELATED = re.compile(r"^(?P<name>\w[\w-]+) is their (?P<how>.+)$")
+
+
+def spot(text: str) -> list[tuple[str, int]]:
+    """(fact, weight) for clear first-person statements. Fussy on purpose: missing one is fine, inventing one isn't."""
+    if joking(text) or len(text) > 600:
+        return []
+    found = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+|;|,? but ", text):
+        if UNSURE.search(sentence):
+            continue
+        for pattern, template, weight in STATEMENTS:
+            match = pattern.search(sentence)
+            if match:
+                parts = {k: re.sub(r"\s+", " ", v or "").strip(" .,!") for k, v in match.groupdict().items()}
+                if template.endswith("{x}") and "how" in parts and parts["how"]:
+                    parts["how"] += " "
+                x = re.split(r"\b(?:and|because|so|since|which|at the moment|right now)\b", parts["x"])[0].strip()
+                x = re.sub(r"^my\s+", "", x)
+                if parts.get("n", "").lower() in NOT_NAMES:
+                    continue
+                if len(x) >= 2:
+                    also = " as well" if re.search(r"\b(?:as well|too)\b", sentence, re.I) and "also" not in parts.get("how", "") else ""
+                    found.append((template.format(**{**parts, "x": x}).replace("  ", " ") + also, weight))
+    return found
+
+
+_VERBS = {"have": "has", "'ve": "has", "'ve got": "has", "have got": "has", "am": "is", "'m": "is", "do": "does", "go": "goes", "was": "was", "can't": "can't", "can": "can", "don't": "doesn't",
+          "didn't": "didn't", "will": "will", "'ll": "will", "won't": "won't", "need": "needs", "used": "used"}
+
+
+def in_third_person(text: str) -> str:
+    """'I hate NDB approaches' -> 'hates NDB approaches', so that a memory reads properly later."""
+    text = text.strip(" .!")
+    match = re.match(r"i(?P<verb>'ve got|'ve|'m|'ll| have got| \w+(?:'t)?)\b\s*(?P<rest>.*)", text, re.I | re.S)
+    if match:
+        verb = match["verb"].strip().lower()
+        if verb not in _VERBS:
+            verb = verb[:-1] + "ies" if re.search(r"[^aeiou]y$", verb) else verb + "es" if re.search(r"(?:s|sh|ch|x|z)$", verb) else verb if verb.endswith("ed") else verb + "s"
+        text = f"{_VERBS.get(verb, verb)} {match['rest']}"
+    for mine, theirs in ((r"\bmy\b", "their"), (r"\bmyself\b", "themselves"), (r"\bme\b", "them"), (r"\bmine\b", "theirs"), (r"\bi'm\b", "they're"), (r"\bi've\b", "they've"), (r"\bi\b", "they")):
+        text = re.sub(mine, theirs, text, flags=re.I)
+    return text
+
+
+REMEMBER = re.compile(r"\W*(?:please |can you |could you |will you )*(?:remember|don'?t forget|make a note|note|bear in mind|keep in mind)(?: (?:that|this|for me|about me))*\s*[:,-]?\s+(?P<what>(?!when\b|what\b|who\b|where\b|how\b|why\b|the time\b|to\b).{4,200})", re.I | re.S)
+FORGET = re.compile(r"\W*(?:please |can you |could you )*(?:forget|stop remembering|delete what you know)(?: (?:that|about|what i (?:said|told you)(?: about)?|the (?:bit|thing|fact) (?:about|that)))*\s+(?P<what>.{2,150})", re.I | re.S)
+EVERYTHING = re.compile(r"(?:everything|all of it|it all|me|all about me|everything (?:about me|you know(?: about me)?|i(?:'ve)? (?:said|told you)))\W*(?:please)?\W*", re.I)
+
+
+def grounded(fact: str, said: str) -> bool:
+    """Whether this person really said it: most of the fact's own words have to be among theirs."""
+    need = words(re.sub(r"\b(?:flies|uses|likes|loves|hates|prefers|plays|works?|wants|now|main|mainly|mostly|usually|often|enjoys|is|thinks|working on|currently)\b", " ", fact))
+    return bool(need) and len(need & words(said)) >= 0.7 * len(need)
+
+
+# ---------------------------------------------------------------- what people ask of him
+ASKS_MEMORY = re.compile(
+    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:fly|use|like|prefer|say|tell|call|drive|play|run|have|want)\b|"
+    r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
+    r"\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)
+ALL_ABOUT_ME = re.compile(r"\W*(?:so )?(?:(?:tell me )?what (?:do|can) you (?:know|remember)|what have you (?:got|remembered|saved)|what'?s in your memory|tell me (?:everything|what) you know) (?:about|on) me\W*(?:then|mate)?\W*", re.I)
+STOP_BANTER = re.compile(r"\b(?:stop (?:joking|taking the (?:piss|mick)|with the (?:jokes|banter)|being (?:funny|a dick)|swearing at me|the (?:jokes|banter))|(?:that|this|it)(?:'s| is|s)? (?:not|isn'?t) funny|not in the mood|"
+                         r"(?:be|get) serious|(?:no|enough) (?:more )?(?:jokes|banter)|that (?:was|went) too far|leave it out,? (?:dave|mate)|don'?t (?:joke|take the (?:piss|mick)))\b", re.I)
+START_BANTER = re.compile(r"\b(?:you can (?:joke|take the (?:piss|mick)|be funny|banter)|(?:banter|jokes)(?:'s| is| are)? (?:fine|ok|okay|back on|allowed)|(?:bring back|start) the (?:banter|jokes)|be yourself again)\b", re.I)
+SHORT = re.compile(r"\b(?:keep (?:it|your answers?|answers|replies) short|(?:i (?:like|prefer|want) )?(?:short|shorter|brief) (?:answers|replies)|be (?:brief|concise) with me)\b.*\b(?:always|from now on|with me|please|for me|in future|answers|replies|short)\b", re.I)
+LONG = re.compile(r"\b(?:i (?:like|prefer|want) (?:long|longer|detailed|full|in-depth) (?:answers|replies|explanations)|give me (?:more detail|the full detail) (?:from now on|always|in future))\b", re.I)
+CLEAN = re.compile(r"\b(?:don'?t|stop|please don'?t|no) swear(?:ing)?(?: (?:at|around|with|to) me)?\b|\bkeep it clean (?:with|for|around) me\b", re.I)
+SWEARY = re.compile(r"\b(?:you can swear|swearing(?:'s| is) (?:fine|ok|okay))\b", re.I)
+
+
+def manners_in(text: str) -> tuple[dict, str] | None:
+    """(what to change, what he says) when someone tells him how to talk to them."""
+    if len(text.split()) > 20:
+        return None
+    for pattern, changes, says in (
+            (START_BANTER, {"banter": True}, "Oh thank God. Normal service resumes."), (STOP_BANTER, {"banter": False}, "Fair enough, sorry. I'll knock it off. Just say \"you can joke\" when you want it back."),
+            (SWEARY, {"clean": False}, "Bloody lovely."), (CLEAN, {"clean": True}, "No problem, I'll keep it clean with you."),
+            (SHORT, {"length": "short"}, "Short it is."), (LONG, {"length": "long"}, "Right, you'll get the full version from now on.")):
+        if pattern.search(text):
+            return changes, says
+    return None

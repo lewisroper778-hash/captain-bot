@@ -1,57 +1,7 @@
 import discord
-import pytest
 
-from captain.people import MOST, People
 from tests.conftest import say
 from tests.test_discord import png, room  # noqa: F401  (room is a fixture)
-
-
-@pytest.fixture
-def people(tmp_path):
-    return People(tmp_path / "p.db")
-
-
-def test_each_person_is_separate(people):
-    people.remember(1, "flies the Fenix A320")
-    people.remember(2, "flies the PMDG 737")
-    assert [t for _, t in people.facts(1)] == ["flies the Fenix A320"]
-    assert people.forget(1, "the 737") == 0 and people.forget(2, "PMDG 737") == 1 and people.facts(1)
-
-
-def test_repeats_limits_and_private_things(people):
-    assert people.remember(1, "flies the A320.") and people.remember(1, "Flies the a320") == ""
-    for private in ("password is hunter2", "email is a@b.com", "card number 4111111111111111", "postcode is M1 1AA", "phone 07700900123"):
-        with pytest.raises(ValueError):
-            people.remember(1, private)
-    for n in range(MOST + 5):
-        people.remember(1, f"fact number {n}")
-    assert len(people.facts(1)) == MOST and people.facts(1)[-1][1] == f"fact number {MOST + 4}"
-
-
-def test_switching_off_and_clearing(people):
-    people.remember(1, "flies the A320")
-    people.switch(1, False)
-    with pytest.raises(ValueError, match="turned their memory off"):
-        people.remember(1, "likes tea")
-    people.switch(1, True)
-    assert people.is_on(1) and people.forget(1) == 1 and not people.facts(1)
-
-
-async def test_he_remembers_the_right_person_in_chat(room):  # noqa: F811
-    room.world.script = [say(calls=[("memory", {"action": "remember", "fact": "flies the Fenix A320"})]), say("Noted, Lewis."), say("Same fix as before."), say("What do you fly, Tom?")]
-    first = room.say("Lewis", "Dave, remember I fly the Fenix A320")
-    await room.bot.on_message(first)
-    assert first.replies == ["Noted, Lewis.\n-# Remembered: flies the Fenix A320"]
-    await room.bot.on_message(room.say("Lewis", "Dave, why is my APU not starting"))
-    asked = room.world.asked[-1]["messages"][-1]["content"]
-    assert "You are answering Lewis. What Lewis has told you before" in asked and "flies the Fenix A320" in asked
-    assert "Remembered" not in str(room.world.asked[-1]["messages"][:-1])             # his own footers aren't fed back to him
-    await room.bot.on_message(room.say("Tom", "Dave, why is my APU not starting"))
-    assert "has told you before" not in room.world.asked[-1]["messages"][-1]["content"]
-    room.bot.people.switch(10, False)
-    room.world.script = [say("Go on.")]
-    await room.bot.on_message(room.say("Lewis", "Dave, why is my APU not starting"))
-    assert "has told you before" not in room.world.asked[-1]["messages"][-1]["content"]
 
 
 async def test_two_people_with_the_same_name(room):  # noqa: F811

@@ -7,8 +7,9 @@ import logging
 
 import aiohttp
 
-from .config import Settings
+from .config import Model, Settings
 from .providers import Brain
+from .recall import MODEL as MEANING
 
 log = logging.getLogger(__name__)
 QUICK = aiohttp.ClientTimeout(total=20)
@@ -23,6 +24,8 @@ class Residence:
         self.session, self.settings, self.brain, self.pause = session, settings, brain, pause
         every = {m.name: m for m in (*settings.models, *settings.vision_models) if m.local}
         self.wanted = list(every.values())
+        if self.wanted:                         # 46 MB, so that he can remember by meaning
+            self.wanted.append(Model("ollama", MEANING, self.wanted[0].url))
         self.state = "starting" if self.wanted else ""
         self.others: list[str] = []
         self.moved_out = False
@@ -58,7 +61,10 @@ class Residence:
             self.state = "loading into memory"
             log.info("Loading %s into memory", model.name)
             # An empty request loads the model. keep_alive -1 means it stays until told otherwise.
-            await self._post("generate", {"model": model.name, "keep_alive": -1, "options": self.brain.local_load}, 600)
+            if model.name == MEANING:
+                await self._post("embed", {"model": model.name, "input": "hello", "keep_alive": -1}, 120)
+            else:
+                await self._post("generate", {"model": model.name, "keep_alive": -1, "options": self.brain.local_load}, 600)
             if not any(same(n, model.name) for n in await self._names("ps")):
                 raise LookupError(f"{model.name} didn't stay in memory, the server may be short of RAM")
             log.info("%s is loaded and will stay in memory", model.name)

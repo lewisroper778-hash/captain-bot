@@ -34,6 +34,10 @@ class TooLarge(RuntimeError):
     """The request is bigger than every available model accepts."""
 
 
+class Interrupted(BrainUnavailable):
+    """Background work gave way to a person."""
+
+
 def _extras(model: Model, max_tokens: int) -> dict[str, Any]:
     """Options that differ between model families."""
     extra: dict[str, Any] = {}
@@ -88,6 +92,7 @@ class Brain:
         # Ollama reloads a model whenever these change, so every request must send the same ones.
         self.local_load = {"num_ctx": local_context, "num_thread": local_threads}
         self.local_lock = asyncio.Lock()        # one answer at a time on a home processor
+        self.diary: asyncio.Task | None = None  # background work, dropped as soon as somebody wants an answer
         self.local_timeout = aiohttp.ClientTimeout(total=420)
         self.resting: dict[str, float] = {}
         self.used: Counter[str] = Counter()
@@ -159,6 +164,8 @@ class Brain:
             "options": {**self.local_load, "num_predict": min(max_tokens, 700), "temperature": 0.3}}
         if tools:
             payload["tools"] = tools
+        if self.diary:
+            self.diary.cancel()                 # closing the connection makes Ollama stop straight away
         async with self.local_lock:
             self._count(model)
             try:
@@ -181,6 +188,35 @@ class Brain:
         if not content and not calls:
             raise BrainUnavailable("sent an empty answer")
         return {"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})}
+
+    async def form(self, model: Model, text: str, shape: dict) -> dict:
+        """Have the home model fill in a form. Used for the diary, and never sent anywhere else."""
+        if not model.local:
+            raise BrainUnavailable("the diary is only ever read by the home model")
+        payload = {"model": model.name, "messages": [{"role": "user", "content": text}], "stream": False, "think": False, "keep_alive": -1, "format": shape,
+                   "options": {**self.local_load, "num_predict": 600, "temperature": 0.1}}
+        async def write():
+            async with self.session.post(f"{model.url}/api/chat", json=payload, timeout=self.local_timeout) as response:
+                if response.status != 200:
+                    raise BrainUnavailable(f"Ollama error {response.status}")
+                return json.loads((await response.json(content_type=None))["message"]["content"])
+
+        async with self.local_lock:
+            self._count(model)
+            self.diary = asyncio.ensure_future(write())
+            try:
+                await asyncio.wait({self.diary})
+                if self.diary.cancelled():
+                    raise Interrupted("somebody wanted an answer")
+                form = self.diary.result()
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError) as error:
+                raise BrainUnavailable(f"no usable answer ({type(error).__name__})") from None
+            finally:
+                self.diary.cancel()
+                self.diary = None
+        if not isinstance(form, dict):
+            raise BrainUnavailable("no usable answer")
+        return form
 
     async def _one(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int) -> dict:
         if model.local:

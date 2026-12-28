@@ -8,7 +8,10 @@ import discord
 import pytest
 from PIL import Image
 
+from captain.captain import UPSET
 from captain.discord_bot import CaptainBot, called_by_name, shrink_image, split_message
+from captain.keeper import Keeper
+from captain.recall import Meaning
 from tests.conftest import say
 
 ids = itertools.count(1000)
@@ -50,6 +53,10 @@ async def room(world, monkeypatch):
     me = NS(id=1, bot=True, display_name="Dodgy Dave")
     monkeypatch.setattr(CaptainBot, "user", property(lambda self: me))
     bot.brain, bot.toolbox, bot.captain, bot.library, bot.people = world.brain, world.toolbox, world.captain, world.library, world.people
+    bot.meaning = Meaning(world.session, "")
+    bot.keeper = Keeper(bot.people, bot.brain, bot.meaning, None, bot._conversation, lambda text: bool(UPSET.search(text)))
+    for person in (10, 11, 12):                 # they've all been told that he remembers things, unless a test says otherwise
+        bot.people.set_manners(person, told=True)
     channel, guild = Channel(), NS(id=9, me=me)
     people = {n: NS(id=10 + i, bot=False, display_name=n) for i, n in enumerate(("Lewis", "Tom", "Adam"))}
     people["Robot"] = NS(id=99, bot=True, display_name="Robot")
@@ -81,7 +88,7 @@ async def room(world, monkeypatch):
 def test_name_calling():
     names = {"captain", "skipper", "Dodgy Dave", "Dave"}
     for text in ("Captain, why is the pack off?", "hey dave what's V1", "Dave you there?", "dodgy dave, help", "why's it doing that, dave?", "good morning skipper", "what's the trim for, captain?",
-                 "Captain"):
+                 "Captain", "alright Dave", "ey up dave", "night Dave", "nice one Dave", "welcome back Dave", "ta dave"):
         assert called_by_name(text, names), text
     for text in ("the captain said no", "captain's chair is broken", "I was captain", "captain of the ship", "Davey is on", "Dave's asleep", "Dave said it broke", "no cap that's mad"):
         assert not called_by_name(text, names), text

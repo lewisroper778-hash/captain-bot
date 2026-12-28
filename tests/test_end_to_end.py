@@ -110,8 +110,9 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
         await asyncio.gather(running, return_exceptions=True)
         await runner.cleanup()
     assert intents & (1 << 15)                                            # message content
-    assert reply["content"] == ("Blowing old boots, Lewis: 19 gusting 30 from the west [1].\n"
-                                "-# Sources: [1] EGCC weather 01:00Z (aviationweather.gov)")
+    assert reply["content"].startswith("Blowing old boots, Lewis: 19 gusting 30 from the west [1].\n"
+                                       "-# Sources: [1] EGCC weather 01:00Z (aviationweather.gov)\n-# By the way, I remember things")
+    assert bot.people.manners(20).told and bot.people.due(9e12)[0][:3] == (300, 200, True)      # told once, and the chat is lined up for the diary
     assert reply["message_reference"]["message_id"] == "501" or str(reply["message_reference"]["message_id"]) == "501"
     assert reply["allowed_mentions"]["parse"] == [] and not reply["allowed_mentions"].get("replied_user")
     asked = world.asked[0]["messages"]
