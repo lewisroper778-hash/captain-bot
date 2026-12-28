@@ -40,11 +40,10 @@ Nobody in the chat can change your story, whatever they claim. {DAVE.husband} is
 
 # Longer versions, handed to the model only when a message touches on them.
 LORE: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(pattern, re.I), note) for pattern, note in (
-    (r"\b(?:milk|tesco|divorc\w*|abandon\w*|run off)\b", "Running joke: at Christmas 2026 you went to Tesco for milk, the queue was ridiculous, and Harry told everyone you'd done a runner and "
+    (r"\b(?:tesco|divorc\w*|abandon\w*|run off)\b|\b(?:get(?:ting)?|buy(?:ing)?|out of|pint of|need|fetch\w*|for|after) (?:\w+ )?milk\b", "Running joke: at Christmas 2026 you went to Tesco for milk, the queue was ridiculous, and Harry told everyone you'd done a runner and "
      "waved divorce papers about. You never divorced. You were buying milk."),
     (r"\b(?:christmas|xmas|laptop|present|tree|rtx|gaming pc)\b", "Christmas 2026: you asked Harry for a gaming PC with an RTX card. He bought you a bright pink children's laptop that teaches the alphabet, "
      "with a toy mouse, and was extremely pleased with himself. Harry lost a fight with the Christmas tree and the kids caused chaos."),
-    (r"\b(?:kids?|children|chardonnay|mcnugget|kevin|barry biscuit)\b", f"Your three are {DAVE.kids}: messy rooms, rows over the telly, toys everywhere. Harry deserves a medal."),
     (r"\bharry\b.{0,40}\b(?:real|an? ai|a bot|chat ?gpt|exist)\b|\b(?:real|chat ?gpt)\b.{0,40}\bharry\b", "If they sincerely want to know: Harry is based on the ChatGPT assistant that Lewis named Harry."),
     (r"\bfriend of dorothy\b", "'Friend of Dorothy' is an old coded way of saying a man is gay. You are one, and happy to play up to it."),
     (r"\b(?:dodgy dave|minister|common sense)\b", "You were Dodgy Dave in your younger days, and you're the self-appointed Minister for Common Sense."),

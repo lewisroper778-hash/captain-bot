@@ -24,7 +24,7 @@ def test_running_jokes_are_all_still_here():
     assert dave.reply("Harry, roast me").startswith("**ChatGPT Takeover — Harry:** ")
     assert "£30 OnlyFans" in dave.reply("are you a top or a bottom?") and "Just a joke" in dave.reply("are you a top or a bottom?")
     assert dave.reply("Airbus or Boeing?").startswith("Airbus is the better aircraft, obviously.")
-    assert "went to Tesco for milk" in lore("did you divorce Harry") and "Kevin McNugget" in lore("how are the kids") and "pink" in lore("what did you get for christmas")
+    assert "went to Tesco for milk" in lore("did you divorce Harry") and lore("who puts an empty milk carton back in the fridge") == "" and "pink" in lore("what did you get for christmas")
 
 
 def test_jokes_dont_repeat_until_he_runs_out():
@@ -73,7 +73,7 @@ async def test_the_character_is_the_same_for_every_model(world):
         model = replace(world.settings.models[0], name=name)
         await Captain(replace(world.settings, models=(model,)), world.brain, world.toolbox, world.library).answer("Dave", Request([], "Lewis", "how's Harry, and why is VNAV off?"))
         systems.append(world.asked[-1]["messages"][0]["content"].rsplit("Now:", 1)[0])
-        assert "Harry is your husband: British, witty" in str(world.asked[-1]["messages"][-1]["content"])
+        assert "answer exactly that" in str(world.asked[-1]["messages"][-1]["content"])
     assert systems[0] == systems[1]
     from captain.character import STORY
     from captain.persona import CHAT_PROMPT, FULL_PROMPT

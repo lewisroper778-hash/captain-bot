@@ -134,6 +134,8 @@ def _role(before: str, after: str, title: bool, tagged: bool, whole: str) -> str
     # Somewhere in the middle, with no punctuation to go on.
     if asks_him:
         return "to"
+    if b in ("do", "pick", "choose", "go") and a not in _HE_DOES and re.search(rf"\b(?:do|did|would|could|will|should) {_YOU}\b", clause, re.I):             # "what would you do dave if it was you"
+        return "to"
     if b in _TO_HIM or b in _JOINS or a in _HE_DOES:
         return "about"
     return "to"

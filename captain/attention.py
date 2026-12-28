@@ -45,6 +45,7 @@ class Talk:
     spoke: float = 0.0                      # when he last said something
     last: str = ""                          # what it was
     busy: int = 0                           # answers he's still working on
+    elsewhere: dict[int, float] = field(default_factory=dict)       # who has since turned to somebody else, and when
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,7 @@ class Attention:
         talk = self.talks[place]
         talk.busy += 1
         talk.people[person] = self.clock()
+        talk.elsewhere.pop(person, None)
 
     def said(self, place: int, person: int, text: str, at: float | None = None) -> None:
         talk, now = self.talks[place], self.clock() if at is None else at
@@ -120,6 +122,7 @@ class Attention:
     def turned_away(self, place: int, person: int) -> None:
         """They're talking to somebody else now."""
         self.talks[place].people.pop(person, None)
+        self.talks[place].elsewhere[person] = self.clock()
 
     def note(self, message: int, place: int, decision: Decision) -> Decision:
         self.decisions.append((message, place, time.time(), decision))
@@ -176,6 +179,9 @@ class Attention:
         if last and now - last.at < 90 and (last.to == person or QUESTION.search(last.text) and not question):
             score -= 0.35
             found.append("answers somebody else")
+        if person in talk.elsewhere and alike < 0.4 and any(line.at >= talk.elsewhere[person] for line in others):             # "Marta what time's your train", "ten past six", "do you want picking up"
+            score -= 0.35
+            found.append("they're talking to somebody else")
         if not theirs and TO_ALL.search(text) and alike < 0.28:
             score -= 0.15
             found.append("asked everybody")

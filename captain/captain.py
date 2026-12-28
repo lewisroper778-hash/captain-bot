@@ -176,6 +176,7 @@ class Request:
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
     uninvited: bool = False                              # nobody asked him, he's joining in
+    clean: bool = False                                  # nothing flirty or rude for this one, because they've said they're under 18
     getting_at: reading.Reading = field(default_factory=reading.Reading)          # what they seem to be getting at
     lean: float = 0.0                                    # how technical it reads, from 0 to 1
     retried: str = ""                                    # why he had to have another go
@@ -268,7 +269,9 @@ class Captain:
         if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
             notes.append(("From your own life: " if chatter else "Your story, for reference: ") + story)
         if chatter and not hard and reading.asks_after_home(request.text) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
-            notes.append("What's going on at home is yours to make up, so say one daft thing that's happening there")
+            notes.append("What's going on at home is yours to make up, so say one daft thing that's happening there. With three kids it's messy rooms, rows over the telly and toys everywhere")
+        if request.clean and chatter:
+            notes.append("Nothing flirty or rude for this one: turn it into something daft")
         if human.about_his_mind(request.text):
             notes.append(self._about_himself())
         if factual:

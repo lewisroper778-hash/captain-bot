@@ -315,13 +315,13 @@ def read(text: str, speaker: str, history=(), meant_by: Reading = Reading()) -> 
     if (harry := about_harry(text, meant_by)) and not human.about_his_mind(text):
         return Mood("harry", harry.format(who=who), brief=True)
     if meant_by.kind in ("innuendo", "flirting") and not human.about_his_mind(text):       # "you can land on my runway any time" has the look of a wind-up
-        return Mood("getting at", meant_by.note(who), brief=True)
+        return Mood("getting at", meant_by.note(who, text), brief=True)
     if _TEASE.search(text) and not human.about_his_mind(text):
         return Mood("teasing", f"That's a friendly wind-up, and it's about you. Give it back: one quick comeback about {who}, picking up on the words {who} just used. Don't agree with it, explain it or be nice about it", brief=True)
     if view := disagrees(text):
         return Mood("disagrees", f"You don't agree: {view}. Tell {who} so, with one reason, and don't give way")
     if meant_by.kind and not human.about_his_mind(text):
-        return Mood("getting at", pointing + meant_by.note(who), joking=meant_by.kind not in GENTLE, gentle=meant_by.kind in GENTLE, brief=True)
+        return Mood("getting at", pointing + meant_by.note(who, text), joking=meant_by.kind not in GENTLE, gentle=meant_by.kind in GENTLE, brief=True)
     if human.probably_sarcastic(text):
         return Mood("moaning", f"{who} is moaning about that, so moan along about that exact thing")
     if _AGREE.search(text):

@@ -75,6 +75,13 @@ async def test_it_ends_when_they_turn_to_somebody_else_or_leave_it(chat):
     assert await chat.line("Lewis", "Dave you there") and not await chat.line("Lewis", "just been to the shop", 1200)
 
 
+async def test_a_chat_with_somebody_else_stays_theirs(chat):
+    assert await chat.line("Lewis", "Dave what's the capital of Peru")
+    assert not await chat.line("Lewis", "Tom what time's your train", 20) and not await chat.line("Tom", "ten past six", 15)
+    assert not await chat.line("Lewis", "do you want picking up", 15)                        # real: found by the locked set
+    assert await chat.line("Lewis", "Dave is it far to the station", 10) and await chat.line("Lewis", "is it quicker to walk", 20)
+
+
 async def test_a_reaction_is_not_a_question(chat):
     assert await chat.line("Lewis", "Dave, what do you think of Airbus?")
     assert not await chat.line("Lewis", "haha") and not await chat.line("Lewis", "yeah")

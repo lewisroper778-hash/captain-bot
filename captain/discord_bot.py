@@ -35,6 +35,7 @@ from .names import read as read_name
 from .people import SENSITIVE, Memory, NotSaved, People
 from .privacy import MARK, private
 from .providers import TALLY, HomeAsleep, Tally, Brain, BrainUnavailable, TooLarge
+from .reading import Reading, young
 from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, ASKS_MINE, ENOUGH, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, WHEN_IS, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, moaning_about, retell, spot, temporary)
 from .residence import Residence
 from .social import GREETING, NODS, QUOTE, THANKS, asked_about, for_somebody, meant_for
@@ -745,6 +746,10 @@ class CaptainBot(discord.Client):
         request.timeline = bool(TIMELINE.search(said))
         asked = request.memory_question = bool(ASKS_MEMORY.search(said)) or bool(ASKS_MINE.search(said)) and not TECH.search(said) or request.timeline
         await weigh(request, self.meaning)
+        if request.getting_at.kind in ("innuendo", "flirting"):
+            theirs = [said, *(line.text for line in request.history if line.speaker == request.speaker and not line.mine), *(fact.text for fact in await asyncio.to_thread(self.people.facts, person))]
+            if young(theirs):
+                request.clean, request.getting_at = True, Reading()
         if not self.people.is_on(person):                           # he still has to know that it's a memory question, or he makes the answer up
             return
         chat = small_talk(request)
