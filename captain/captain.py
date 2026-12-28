@@ -248,6 +248,8 @@ class Captain:
         await weigh(request, self.meaning)
         hard, route = upset(request), route_of(request)
         home_only = route.strict
+        if request.uninvited and route.where == ONLINE and not self._spare(tuple(m for m in self.settings.models if not m.local)):
+            raise BrainUnavailable("the last of today's online requests are for people who ask him")
         if request.images and not self.settings.vision_models:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
@@ -700,6 +702,8 @@ class Captain:
             parts.append(request.absent)
         if home and request.view and not (mood and mood.name == "disagrees"):
             parts.append(request.view)
+        if request.uninvited:
+            parts.append("Nobody asked you by name, so only say something that helps or makes them laugh, and keep it short.")
         parts.append(f"Say it to {mood.to}, not to {who}." if mood and mood.to else f"Reply to {who}.")
         parts.append("Keep it short, and sound like yourself." if request.memory_question else "Two or three short sentences." if mood and mood.name in ("roast", "funny", "sides") else "One short line is plenty." if mood and mood.name == "leaving" else "One or two short sentences." if mood and mood.brief
                      else human.shape(CALLED.sub("", request.text), [line.text for line in request.history if line.mine]))
