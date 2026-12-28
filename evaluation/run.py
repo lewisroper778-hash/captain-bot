@@ -186,7 +186,7 @@ async def play(scene: dict, answers: dict, meaning) -> dict:
         for who, text in scene["chat"][:-1]:
             message = say(who, text, "general")
             if who != "Dave":
-                bot._notice(message)
+                getattr(bot, "_notice", lambda m: None)(message)     # not in versions before 2.2
                 last = message.author.id
             else:
                 bot.talking_to[1] = (last, time.monotonic())
