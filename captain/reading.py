@@ -36,11 +36,11 @@ def signs(text: str) -> list[float]:
 
 
 def _whoever(text: str) -> tuple[str, str]:
-    """Who else is in it, for the start of a sentence and the end of one: ("She", "her"), or a name if there is one."""
+    """Who else is in it, as ("she", "her"), or by name if there is one."""
     if named := re.search(r"(?<!^)\b(?!I\b|Dave\b)[A-Z][a-z]{2,}\b(?='s\b| (?:is|was|has|said|says|keeps|always|never|will)\b)|^(?!I\b|Dave\b)[A-Z][a-z]{2,}(?= (?:said|says|has|is|was|keeps|always|never)\b)", text):
         return named[0], named[0]
     word = re.search(r"\b(he|she|his|her|him)\b", text, re.I)
-    return ("Somebody", "somebody") if not word else ("He", "him") if word[1].lower().startswith("h") and word[1].lower() != "her" else ("She", "her")
+    return ("somebody", "them") if not word else ("he", "him") if word[1].lower() in ("he", "his", "him") else ("she", "her")
 
 
 @dataclass(frozen=True)
@@ -60,7 +60,8 @@ class Reading:
 
     def note(self, who: str, text: str = "") -> str:
         they, them = _whoever(text)
-        return SAYS[self.kind].format(who=who, They=they, them=them) if self.kind else ""
+        kind = "my excuse" if self.kind == "excuse" and they == "somebody" else self.kind
+        return SAYS[kind].format(who=who, they=they, them=them) if kind else ""
 
 
 def of(text: str, vector) -> Reading:
@@ -76,22 +77,23 @@ def of(text: str, vector) -> Reading:
     return Reading(best, found[best] if best else 0.0, plain)
 
 
-# What Gemma is told about each. Said as what's going on and what to do about it, never what to say.
+# What Gemma is told about each. Told only what's going on, she'd go on and answer the words anyway, so most of these say what to tell them. How it's said is up to her.
 SAYS = {
     "innuendo": "That's innuendo, said for a laugh, and you got it straight away. Give back something just as cheeky that keeps the double meaning going. Nothing explicit, and stick to the joke",
     "flirting": "{who} is flirting for a laugh. Enjoy it and be cheeky back, but you're Harry's",
     "marriage": "{who} is teasing you about you and Harry. Answer about the two of you, cheeky and fond, and stick to the joke",
     "windup": "That's a friendly wind-up, and it's about you. Give it back: one quick comeback about {who}, picking up on the words {who} just used. Don't agree with it, explain it or be nice about it",
-    "went badly": "{who} is being sarcastic: it went badly. Take {who}'s side and be funny about how bad it was",
-    "no good": "What {who} is really saying is that it was terrible, and nobody would admit it. React to how bad it must have been",
-    "keen": "{They} obviously fancies {who}, and {who} hasn't noticed. Tell {who} so, and take the mick out of {who} for missing it",
-    "turned down": "That was a polite no, and {who} has been turned down. See through it, commiserate, and be funny about it",
-    "in trouble": "That means somebody's in big trouble. Say so, and enjoy it a bit",
-    "excuse": "That's an excuse to get out of something, and nobody believes it. Say so, and have a laugh about it",
-    "not really fine": "{who} says it's fine, and it isn't: somebody feels left out or hurt. Say you've noticed, kindly, and ask about it. Don't take the words at face value",
-    "no answer wanted": "{who} doesn't want an answer to that. It's a moan, so join in with it",
+    "went badly": "{who} is being sarcastic. Tell {who} how bad that sounds, and be funny about the worst bit of it",
+    "no good": "Tell {who} it must have been awful for anybody to say that, and laugh about it with {who}",
+    "keen": "Tell {who} that {they} fancies {who}, and that {who} must be blind not to see it",
+    "turned down": "Tell {who} that was a polite no, then commiserate with a joke",
+    "in trouble": "Tell {who} that sounds like big trouble, and enjoy it a bit",
+    "excuse": "{who} means {they} is making excuses. Agree with {who}, and take the mick out of {them} about it",
+    "my excuse": "{who} is making excuses to get out of something, and not good ones. Say you're not falling for it, and laugh about it with {who}",
+    "not really fine": "Tell {who} you don't believe that's fine for a second, and ask kindly what's really up",
+    "no answer wanted": "That isn't a question. Take {who}'s side and have a moan about it as well",
     "wants to be asked": "{who} wants somebody to ask. So ask, and make a bit of a fuss about it",
-    "dig at somebody": "{who} is having a dig at {them}. Get it, and join in, about the very thing {who} said",
+    "dig at somebody": "{who} means {they} is useless. Agree with {who}, and take the mick out of {them} about it",
 }
 GENTLE = frozenset(("not really fine",))
 

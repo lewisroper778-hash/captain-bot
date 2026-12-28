@@ -1,6 +1,7 @@
 """When he speaks and when he keeps out of it, without asking a model that writes. Whole chats with timings are in evaluation/, and these are the rules one at a time."""
 import asyncio
 import datetime as dt
+from dataclasses import replace
 
 import discord
 import pytest
@@ -9,7 +10,7 @@ from captain import attention
 from captain.attention import Attention, Setting
 from captain.discord_bot import explain, why_report
 from captain.meaning import Meaning
-from tests.conftest import say  # noqa: F401
+from tests.conftest import say as api  # noqa: F401
 from tests.test_discord import Channel, room  # noqa: F401
 from tests.test_local import nas  # noqa: F401
 from tests.test_privacy import LEWIS, TOM, gemma, home, left_the_server  # noqa: F401
@@ -50,6 +51,7 @@ async def test_nor_does_another_bot(chat):
     assert await chat.line("Lewis", "Dave, what do you think of Airbus?")
     assert not await chat.line("Robot", "Now playing: Sandstorm")
     assert await chat.line("Lewis", "What about Boeing?")
+    assert not any("Sandstorm" in line.text for line in chat.bot.attention.lines[1])          # and nothing it says counts as somebody talking
 
 
 async def test_typing_while_he_is_still_answering(chat):
@@ -121,6 +123,35 @@ def test_a_talk_wears_off():
     now[0] = 1310
     assert a.carrying_on(1, 10, "I flew one last week", 0.0)[0] == 0 and a.carrying_on(1, 10, "I flew one last week", 0.0, "high")[0] > 0.38
     assert a.carrying_on(1, 10, "I flew one last week", 0.0, "low")[0] == 0
+
+
+def test_it_moves_on_without_him():
+    now = [1000.0]
+    a = Attention(lambda: now[0])
+    a.said(1, 10, "Airbus all the way.")
+    for n in range(attention.MOVED_ON - 1):
+        a.heard(1, 20 + n % 2, "anybody want a brew")
+    assert a.carrying_on(1, 10, "what about you?", 0.0)[0] > 0
+    a.heard(1, 20, "go on then")
+    assert a.carrying_on(1, 10, "what about you?", 0.0) == (0.0, ("they've been talking among themselves",))
+
+
+def test_he_knows_who_he_is_answering_before_he_has_answered():
+    a = Attention(lambda: 1000.0)
+    a.answering(1, 10)
+    assert a.carrying_on(1, 10, "I flew one last week", 0.0)[0] > a.carrying_on(1, 11, "I flew one last week", 0.0)[0] + 0.3
+
+
+def test_he_has_said_plenty():
+    now = [5000.0]
+    a = Attention(lambda: now[0])
+    for n in range(4):
+        a.heard(1, 20, "right")
+        a.said(1, 20, "Right.")
+    now[0] += 200
+    a.heard(1, 21, "evening")
+    found = a.join_in(1, 20, "who invented the zip?", 0.95, Setting("join", "normal", 0, True), True)
+    assert not found.speak and not found.wait and found.why == "he has said plenty already"
 
 
 # ---------------------------------------------------------------- nobody has called him
@@ -224,6 +255,15 @@ async def test_joining_in_that_goes_wrong_is_kept_to_himself(chat, inviting):
     chat.nas.replies = []
     assert not await chat.line("Lewis", "how are you today?", 5000)                          # no apology for something nobody asked for
     assert chat.bot.attention.talks[1].busy == 0
+
+
+async def test_the_last_of_the_allowance_is_for_people_who_ask(chat, inviting):
+    question, captain = "does anyone know what the VLS of an A320 depends on?", chat.bot.captain
+    captain.settings = replace(captain.settings, models=tuple(m if m.local else replace(m, name=m.name + ":free") for m in captain.settings.models))
+    chat.world.script = [api("Weight, mostly.")] * 6
+    chat.bot.brain.used[next(m for m in captain.settings.models if not m.local).label] = 31
+    assert not await chat.line("Lewis", question, 5000) and not chat.world.asked
+    assert await chat.line("Lewis", "Dave " + question, 5000) and chat.world.asked
 
 
 # ---------------------------------------------------------------- saying why

@@ -51,12 +51,22 @@ def test_asking_after_home(text, asks):
 # ---------------------------------------------------------------- what Gemma is told
 def test_every_kind_has_something_to_say_and_never_what_to_say():
     kinds = set(json.loads((reading.Path(reading.__file__).parent / "reading.json").read_text())["kinds"])
-    assert kinds == {*SAYS, "plain"}
+    assert {*kinds, "my excuse"} == {*SAYS, "plain"}
     assert all('"' not in note and len(note.split()) < 45 for note in SAYS.values())                                # a direction, not a line to repeat
 
 
+@pytest.mark.parametrize("text, says", [("she keeps asking me to help her park", "that she fancies Gaz"), ("Lou said five minutes an hour ago", "Lou fancies"), ("funny how Tess's back always goes", "Tess fancies"), ("my card was signed with two kisses", "somebody fancies")])
+def test_who_else_is_in_it(text, says):
+    assert says in Reading("keen", 0.8, 0.1).note("Gaz", text)
+    assert "{" not in "".join(Reading(kind, 0.8, 0.1).note("Gaz", text) for kind in SAYS)
+
+
+def test_whose_excuse():
+    assert "means he is making" in Reading("excuse", 0.8, 0.1).note("Gaz", "he's got a dentist appointment again") and "Gaz is making excuses" in Reading("excuse", 0.8, 0.1).note("Gaz", "I'd love to but I've got to wash the cat")
+
+
 def test_what_it_seems_to_mean_changes_the_direction():
-    assert "went badly" in social.read("lovely, the shed's in the pond", "Tom", (), Reading("went badly", 0.8, 0.1)).note
+    assert "sarcastic" in social.read("lovely, the shed's in the pond", "Tom", (), Reading("went badly", 0.8, 0.1)).note
     assert social.read("lovely, the shed's in the pond", "Tom") is None
     assert social.read("no no, you go", "Tom", (), Reading("not really fine", 0.8, 0.1)).gentle
 
@@ -79,7 +89,7 @@ async def test_a_real_question_still_gets_a_real_answer(him, seems):
     assert "wants a real answer" in told(him)
     seems("no answer wanted", 0.8, 0.1)
     await him.tell("Lewis", "Dave how many times do I have to say it?")
-    assert "wants a real answer" not in told(him) and "doesn't want an answer" in told(him)
+    assert "wants a real answer" not in told(him) and "isn't a question" in told(him)
 
 
 def test_jokes_about_flying_stay_at_home_and_faults_do_not():
