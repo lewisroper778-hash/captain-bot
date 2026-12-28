@@ -1,0 +1,525 @@
+{
+ "about": "Who should answer. Written after the first unseen set showed that technical problems told as statements stayed at home, and committed before the rules were looked at or changed. The home half uses the same words for ordinary things, to catch rules that are too greedy.",
+ "scenes": [
+  {
+   "id": "on1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my 737 won't capture the glideslope, it just sails over the top of it"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the fenix won't let me start engine 2, just says fault"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my autopilot disconnects every time I press approach"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave I keep floating down the runway in the A320"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my flight plan won't load into the mcdu"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave navigraph says my cycle's expired but I've updated it"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave vatsim controller told me to hold and I've no idea how to set it up"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my FPS tanks whenever I spawn at a big airport"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave MSFS crashes to desktop when I load the PMDG"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my yoke isn't being picked up in the sim"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave I've got 14 tonnes on board burning 5.2 an hour, need 3 in reserve, how far can I get at 460 knots"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the fan on my nas is going mental and one drive says smart failed"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave can't reach my server from outside the house, port forwarding's all set up"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave docker compose says the port's already allocated"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my regex matches everything instead of just the first bit"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave getting undefined is not a function in my discord bot"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my cpu's hitting 95 degrees in game"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave ollama's using the cpu instead of my graphics card"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave wind 310 at 22 gusting 30, landing 27, is that within limits for a 738"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave tcas went off on climb out and I had no idea what to do"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "home1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my kettle won't switch off"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I keep burning toast"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave the bus crashed into a hedge outside mine"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my nan's landed safely in Alicante"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I'm flying through my book"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave the kids have crashed out on the sofa"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my neighbour's drone keeps waking me up"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I've run out of fuel, need a coffee"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my head's a bit cloudy this morning"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I've got a new job at the airport shop"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave there's a python at the zoo called Colin"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my diet's crashed and burned"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave the approach to my mum's house is all potholes"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I've parked miles away again"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my dinner's gone cold because of the match"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave this queue isn't moving"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I'm on my third load of washing"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave the wind's taken my bin"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave my sister's boyfriend is a pilot and he never shuts up"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Marta",
+     "Dave I can't get the lid off this jar"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  }
+ ]
+}
