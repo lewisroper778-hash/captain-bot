@@ -1,17 +1,21 @@
+# New Dave as his own app, using the Ollama you already have.
 # Stop the original Dave first: both use the same Discord account.
+# To switch back: stop this app, restart Ollama, start the original Dave.
 # TrueNAS: Apps > Discover Apps > three dots > Install via YAML
 services:
-  captain-bot:
+  dave:
     image: ghcr.io/lewisroper778-hash/captain-bot:latest
-    container_name: captain-bot
+    container_name: new-dave
     pull_policy: always
     restart: unless-stopped
     mem_limit: 512m
     environment:
       DISCORD_TOKEN: "PASTE_DAVES_DISCORD_TOKEN_HERE"
       OLLAMA_URL: "PASTE_DAVES_OLLAMA_URL_HERE"
-      GROQ_API_KEY: "PASTE_GROQ_KEY_HERE"
-      TAVILY_API_KEY: ""
+      OPENROUTER_API_KEY: "PASTE_OPENROUTER_KEY_HERE"
+      TAVILY_API_KEY: "PASTE_TAVILY_KEY_HERE"
+      AI_MODELS: "openrouter:nvidia/nemotron-3.5-super-vl:free,ollama:gemma4:e2b-it-qat"
+      AI_VISION_MODELS: "openrouter:nvidia/nemotron-3.5-super-vl:free,ollama:gemma4:e2b-it-qat"
       CAPTAIN_CHANNEL_IDS: ""
     volumes:
       - /mnt/YOUR-POOL/captain-bot:/data
