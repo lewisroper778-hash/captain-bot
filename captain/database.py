@@ -109,6 +109,17 @@ STEPS: tuple[tuple[str, str], ...] = (
             DELETE FROM last_seen WHERE person=OLD.person;
         END;
     """),
+    # The first test build let something said in a private channel change a memory that was open to everyone. It never went live, and what it wrote can't be told apart, so that goes.
+    ("2.2.0-dev2", """
+        CREATE TABLE asides(kind INTEGER, ident INTEGER, place INTEGER, created REAL, text TEXT NOT NULL DEFAULT '', PRIMARY KEY(kind, ident, place)) WITHOUT ROWID;
+                                                                           -- a memory from the open that has since changed, but only in what was said in one private channel. The memory itself is left as it was
+        ALTER TABLE plans ADD COLUMN rough INTEGER NOT NULL DEFAULT 0;     -- "in about a month" and not a day they named
+        UPDATE episodes SET outcome='';
+        DELETE FROM plans;
+        CREATE TRIGGER facts_asides AFTER DELETE ON facts BEGIN DELETE FROM asides WHERE kind=0 AND ident=OLD.id; END;
+        CREATE TRIGGER episodes_asides AFTER DELETE ON episodes BEGIN DELETE FROM asides WHERE kind=1 AND ident=OLD.id; END;
+        CREATE TRIGGER plans_asides AFTER DELETE ON plans BEGIN DELETE FROM asides WHERE kind=6 AND ident=OLD.id; END;
+    """),
 )
 
 

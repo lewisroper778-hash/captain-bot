@@ -155,7 +155,7 @@ def test_forgetting_everything_means_everything(people):
     people.suggest(1, "Lewis", "The limit is 38 kt")
     people.add_event(1, 9, 60, True, "finished five days of flying")
     people.heard_talking(1, 5, True, True)
-    assert people.said_about(1)[0][2] == "Lewis is their brother"
+    assert people.said_about(1, 0, 0)[0][2] == "Lewis is their brother"
     people.forget(1)
     raw = sqlite3.connect(people.path)
     for table in ("episodes", "episode_people", "jokes", "joke_people", "corrections", "linked", "events", "style", "meanings", "terms", "prints"):
@@ -166,9 +166,9 @@ def test_forgetting_everything_means_everything(people):
 def test_somebody_named_can_delete_it(people):
     people.remember(2, "Lewis is their brother")
     fact = people.facts(2)[0].id
-    assert not people.unlink(1, fact)
+    assert not people.unlink(1, fact, 0, 0)
     people.link(2, "Lewis is their brother", 1)
-    assert people.unlink(1, fact) and not people.facts(2)
+    assert people.unlink(1, fact, 0, 0) and not people.facts(2)
 
 
 def test_switching_off(people):
@@ -327,7 +327,7 @@ def test_things_that_came_up_together_are_connected(people):
 def test_when_somebody_says_something_is_over(people):
     people.remember(1, "uses a Honeycomb yoke", vector=(1.0, 0.0))
     people.remember(1, "uses Honeycomb", place=50, open=False)
-    assert people.no_longer(1, "uses a Honeycomb yoke", (1.0, 0.0), 60) == "uses a Honeycomb yoke"
+    assert people.no_longer(1, "uses a Honeycomb yoke", (1.0, 0.0), 60, open=True) == "uses a Honeycomb yoke"
     assert texts(people.facts(1)) == ["uses Honeycomb"] and people.no_longer(1, "uses rudder pedals", None, 60) is None
 
 

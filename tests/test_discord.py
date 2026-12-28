@@ -21,6 +21,10 @@ START = dt.datetime(2026, 12, 28, 1, 0, tzinfo=dt.timezone.utc)
 class Channel:
     def __init__(self, ident=1):
         self.id, self.parent_id, self.log, self.sent = ident, None, [], []
+        self.private, self.guild = False, NS(default_role=None)
+
+    def permissions_for(self, _):
+        return NS(view_channel=not self.private)
 
     def typing(self):
         class Quiet:

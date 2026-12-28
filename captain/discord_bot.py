@@ -535,10 +535,13 @@ class CaptainBot(discord.Client):
     async def _save(self, message: discord.Message, fact: str, *, asked: bool, weight: int = 3, until: float | None = None) -> str:
         """Raises NotSaved with the reason."""
         person, open = message.author.id, self.is_open(message.channel)
+        related = RELATED.match(fact)
+        other = self._named(message.guild, related["name"]) if related else None
+        if other and other != person and not self.people.is_on(other):
+            raise NotSaved("that's about somebody else, so it's theirs to tell me")          # their memory's off, which isn't for anybody else to know
         vector = (await self.meaning.of([fact]))[0]
         saved = await asyncio.to_thread(lambda: self.people.remember(person, fact, asked=asked, weight=weight, place=message.channel.id, open=open, vector=vector, sure=1.0 if asked else 0.9, until=until, guild=message.guild.id if message.guild else 0))
-        related = RELATED.match(fact)
-        if saved and related and (other := self._named(message.guild, related["name"])) and other != person:
+        if saved and other and other != person:
             self.people.link(person, saved, other)
         return saved
 
@@ -745,9 +748,9 @@ class CaptainBot(discord.Client):
             except NotSaved:
                 pass
         if plans.called_off(said):
-            await asyncio.to_thread(self.people.plan_off, person, guild, place, said, (await self.meaning.of([said]))[0])
+            await asyncio.to_thread(self.people.plan_off, person, guild, place, said, (await self.meaning.of([said]))[0], open)
         elif DONE.search(said) and "?" not in said and not joking(said) and not re.search(r"\b(?:not|never|nearly|almost|haven't|hasn't|still|need|got to|have to|going to|gonna|if|when)\b|n't\b", said, re.I):
-            await asyncio.to_thread(self.people.finished, person, guild, place, said, name)
+            await asyncio.to_thread(self.people.finished, person, guild, place, said, name, open)
 
     async def _keep_view(self, said: str, request: Request, reply: Reply, guild: int, place: int, open: bool) -> None:
         """His own opinions, so that he doesn't love something on Monday and hate it on Tuesday. Never one that was written with anybody's memories in front of him, or that's about somebody."""
@@ -1164,7 +1167,7 @@ def add_commands(bot: CaptainBot) -> None:
             if pages > 1:
                 lines.append(f"Page {page} of {pages:,}. `/memory show page:{page + 1}` for more, or `about:` to look for something.")
             if page == 1:
-                lines += [f"**{i}** Someone else told me: {t}" for i, _, t in bot.people.said_about(person)]
+                lines += [f"**{i}** Someone else told me: {t}" for i, _, t in bot.people.said_about(person, guild, place)]
                 chats = bot.people.episodes(person, guild, place, 4)
                 lines += ["", "Lately:"] + [f"- {ago(e.when)}: {e.summary}" for e in chats] if chats else []
             if page == 1 and (ahead := bot.people.plans(person, guild, place)):
@@ -1184,13 +1187,14 @@ def add_commands(bot: CaptainBot) -> None:
         except NotSaved as why:
             await interaction.response.send_message(f"I've not saved that: {why}.", **quiet)
             return
-        await interaction.response.send_message(f"Fixed: {done}" if done else "I haven't got one of yours with that number.", **quiet)
+        said_openly = done and bot.people._one("SELECT open FROM facts WHERE id=?", number)[0]
+        await interaction.response.send_message(f"Fixed: {done}" + ("\n-# That one was said in the open, so I can use it anywhere on this server." if said_openly else "") if done else "I haven't got one of yours with that number.", **quiet)
 
     @memory.command(name="forget", description="Make Dave forget one thing about you, or everything")
     @app_commands.describe(number="The number from /memory show. Leave both out to forget everything, conversations included.", about="Or a word or two, like: Malta trip")
     async def memory_forget(interaction: discord.Interaction, number: int | None = None, about: app_commands.Range[str, 3, 100] | None = None):
         await interaction.response.defer(ephemeral=True)
-        gone = await asyncio.to_thread(bot.people.forget, interaction.user.id, about, number) or (number is not None and bot.people.unlink(interaction.user.id, number))
+        gone = await asyncio.to_thread(bot.people.forget, interaction.user.id, about, number) or (number is not None and bot.people.unlink(interaction.user.id, number, interaction.guild_id or 0, interaction.channel_id or 0))
         await interaction.followup.send(f"Forgotten: {int(gone):,}." if gone else "There was nothing to forget.", **quiet)
 
     @memory.command(name="off", description="Stop Dave using or saving anything about you")

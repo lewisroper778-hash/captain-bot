@@ -101,6 +101,7 @@ class Memory:
     unfinished: str = ""
     ends: float = 0             # for something that hasn't happened yet, the end of its last day
     outcome: str = ""           # how something left unfinished turned out
+    rough: bool = False         # "in about a month", and not a day they named
 
 
 @dataclass
@@ -157,6 +158,24 @@ class People:
     def _scope(open: bool, place: int, guild: int = 0) -> int:
         """0 is usable anywhere, -server anywhere on that server, +channel only in that channel."""
         return (-guild if open and guild else 0 if open else place) or (0 if open else 1)
+
+    # Something said in the open may change anything that can be seen from there. Something said in a private channel may change only what belongs to that channel. When it's about a memory
+    # from the open, that memory stays exactly as it was, and an "aside" notes that here, and only here, it's out of date.
+    @staticmethod
+    def _may_change(open: bool, place: int, its_open, its_place: int) -> bool:
+        return open or not its_open and its_place == place
+
+    def _aside(self, kind: int, ident: int, place: int, text: str = "") -> None:
+        self.db.execute("INSERT OR REPLACE INTO asides VALUES(?,?,?,?,?)", (kind, ident, place, time.time(), text[:160]))
+
+    @staticmethod
+    def _current(kind: int, table: str) -> str:
+        """SQL for "not out of date in this channel". Takes the channel."""
+        return f" AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={kind} AND a.ident={table}.id AND a.place=?)"
+
+    # What's left to do, and how it turned out, as this channel knows it. Where something has been said about it in private, nobody else is told that it's done, or that it isn't. Takes the channel, twice.
+    _LEFT = f"CASE WHEN e.outcome='' AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={EPISODE} AND a.ident=e.id) THEN e.unfinished ELSE '' END"
+    _TURNED_OUT = f"COALESCE((SELECT text FROM asides a WHERE a.kind={EPISODE} AND a.ident=e.id AND a.place=?), e.outcome)"
 
     def _entry(self, kind: int, ident: int) -> tuple[list[int], int, str] | None:
         """(owners, scope, words to file it under) for one memory, straight from its own row."""
@@ -227,13 +246,13 @@ class People:
 
     def facts(self, person: int, place: int | None = None, limit: int = -1, offset: int = 0, guild: int = 0) -> list[Fact]:
         """What's true now, the most important first when only some are wanted. With `place`, only what may be used in that channel."""
-        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)", (guild, place))
+        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)" + self._current(FACT, "facts"), (guild, place, place))
         order = "id" if limit < 0 else "weight+MIN(seen,5) DESC, id DESC"
         rows = self._all(f"SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL{where} ORDER BY {order} LIMIT ? OFFSET ?", person, *values, limit, offset)
         return [Fact(i, t, bool(o), s, p, c) for i, t, o, s, p, c in rows]
 
     def count(self, person: int, place: int | None = None, guild: int = 0) -> int:
-        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)", (guild, place))
+        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)" + self._current(FACT, "facts"), (guild, place, place))
         return self._one(f"SELECT count(*) FROM facts WHERE person=? AND ended IS NULL{where}", person, *values)[0]
 
     def totals(self, person: int) -> dict[str, int]:
@@ -244,8 +263,8 @@ class People:
 
     def essentials(self, person: int, place: int, guild: int = 0) -> list[Fact]:
         """What to call them, and what they fly. Worth having to hand whatever is being talked about."""
-        rows = self._all("SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL AND slot IN ('name','main aircraft','aircraft','sim') AND (open=1 AND guild IN (0,?) OR place=?) "
-                         "ORDER BY slot='name' DESC, weight+MIN(seen,5) DESC, id DESC LIMIT 5", person, guild, place)
+        rows = self._all("SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL AND slot IN ('name','main aircraft','aircraft','sim') AND (open=1 AND guild IN (0,?) OR place=?)"
+                         + self._current(FACT, "facts") + " ORDER BY slot='name' DESC, weight+MIN(seen,5) DESC, id DESC LIMIT 5", person, guild, place, place)
         return [Fact(i, t, bool(o), s, p, c) for i, t, o, s, p, c in rows]
 
     def is_on(self, person: int) -> bool:
@@ -289,14 +308,23 @@ class People:
                     self._refile(repeat, "UPDATE facts SET open=1, seen=seen+1, sure=MIN(0.99,MAX(sure,?)+0.05) WHERE id=?", sure, repeat)
                 else:
                     self.db.execute("UPDATE facts SET seen=seen+1, sure=MIN(0.99,MAX(sure,?)+0.05) WHERE id=?", (sure, repeat))
+                self.db.execute("DELETE FROM asides WHERE kind=? AND ident=? AND (place=? OR ?)", (FACT, repeat, place, open))        # it's true again
+                self._supersede(person, slot, text, key, place, open, guild, until, now, keep=repeat)
                 return ""
-            if slot and not until and (slot in ONE or CHANGED.search(text) and not ALSO.search(text)):
-                for (old,) in self.db.execute("SELECT id FROM facts WHERE person=? AND slot=? AND ended IS NULL AND key<>? AND guild IN (0,?)", (person, slot, key, guild)).fetchall():
-                    self._archive(old, now)
+            self._supersede(person, slot, text, key, place, open, guild, until, now)
             ident = self.db.execute("INSERT INTO facts(person,created,text,slot,weight,place,open,key,episode,sure,until,guild) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                                     (person, now, text, slot, max(1, min(5, int(weight))), place, int(open), key, episode, sure, until, guild)).lastrowid
             self._file(FACT, ident, vector)
         return text
+
+    def _supersede(self, person: int, slot: str, text: str, key: str, place: int, open: bool, guild: int, until: float | None, now: float, keep: int = 0) -> None:
+        """Retires what this replaces: for good where it was said, or only in this channel if it was said in private about something from the open."""
+        if slot and not until and (slot in ONE or CHANGED.search(text) and not ALSO.search(text)):
+            for old, its_open, its_place in self.db.execute("SELECT id,open,place FROM facts WHERE person=? AND slot=? AND ended IS NULL AND key<>? AND id<>? AND guild IN (0,?)", (person, slot, key, keep, guild)).fetchall():
+                if self._may_change(open, place, its_open, its_place):
+                    self._archive(old, now)
+                elif its_open:
+                    self._aside(FACT, old, place)
 
     def _reworded(self, person: int, text: str, vector, place: int, guild: int = 0) -> int | None:
         """A fact that already says this in slightly different words. Anything new in it means it isn't a repeat."""
@@ -329,28 +357,31 @@ class People:
                 self._archive(ident, time.time())
             return len(over)
 
-    def no_longer(self, person: int, what: str, vector, place: int, guild: int = 0) -> str | None:
+    def no_longer(self, person: int, what: str, vector, place: int, guild: int = 0, open: bool = False) -> str | None:
         """Archive the fact somebody has just said isn't true any more, if it's clear which one they mean."""
         with self.lock, self.db:
             hits = sorted(self.index.search(person, tuple({0, -guild, place}), what, vector, (FACT,)), key=lambda h: -(h.meaning + 0.3 * h.shared))
             if not hits or hits[0].meaning < 0.5 and hits[0].shared < 0.6 or hits[0].shared == 0:
                 return None
-            text = self.db.execute("SELECT text FROM facts WHERE id=?", (hits[0].ident,)).fetchone()[0]
-            self._archive(hits[0].ident, time.time())
+            text, its_open, its_place = self.db.execute("SELECT text,open,place FROM facts WHERE id=?", (hits[0].ident,)).fetchone()
+            if self._may_change(open, place, its_open, its_place):
+                self._archive(hits[0].ident, time.time())
+            else:
+                self._aside(FACT, hits[0].ident, place)
             return text
 
     def link(self, person: int, text: str, other: int) -> None:
         """Let somebody who is named in another person's fact see it and delete it."""
         self._do("INSERT OR IGNORE INTO linked SELECT id,? FROM facts WHERE person=? AND key=? AND ended IS NULL", other, person, plain(text))
 
-    def said_about(self, person: int) -> list[tuple[int, int, str]]:
-        """(fact id, who said it, what) for things other people have said that name this person."""
-        return self._all("SELECT f.id,f.person,f.text FROM facts f JOIN linked l ON l.fact=f.id WHERE l.person=? AND f.ended IS NULL ORDER BY f.id", person)
+    def said_about(self, person: int, guild: int, place: int) -> list[tuple[int, int, str]]:
+        """(fact id, who said it, what) for things other people have said that name this person, where they could have heard it: in the open on this server, or in this very channel."""
+        return self._all("SELECT f.id,f.person,f.text FROM facts f JOIN linked l ON l.fact=f.id WHERE l.person=? AND f.ended IS NULL AND (f.open=1 AND f.guild=? OR f.place=?) ORDER BY f.id", person, guild, place)
 
-    def unlink(self, person: int, fact: int) -> bool:
-        """Delete someone else's fact because it is about you."""
+    def unlink(self, person: int, fact: int, guild: int, place: int) -> bool:
+        """Delete someone else's fact because it is about you. Only one that `said_about` would show, or guessing numbers would tell them what's there."""
         with self.lock, self.db:
-            if not self.db.execute("SELECT 1 FROM linked WHERE fact=? AND person=?", (fact, person)).fetchone():
+            if fact not in {ident for ident, _, _ in self.said_about(person, guild, place)}:
                 return False
             self._delete(FACT, fact)
             return True
@@ -441,7 +472,7 @@ class People:
         """Something they did or that happened to them. Kept each time it happens, which is how he notices habits. '' if today's is already there."""
         text, when = self.allowed(person, text, False), when or time.time()
         with self.lock, self.db:
-            if self.db.execute("SELECT 1 FROM events WHERE person=? AND key=? AND created>?", (person, plain(text), when - 20 * 3600)).fetchone():
+            if self.db.execute("SELECT 1 FROM events WHERE person=? AND key=? AND created>? AND guild=? AND (open=1 OR place=? AND ?=0)", (person, plain(text), when - 20 * 3600, guild, place, int(open))).fetchone():
                 return ""
             ident = self.db.execute("INSERT INTO events(person,guild,place,open,created,text,key,weight,episode,because) VALUES(?,?,?,?,?,?,?,?,?,?)",
                                     (person, guild, place, int(open), when, text, plain(text), max(1, min(5, int(weight))), episode, because if because and not SENSITIVE.search(because) and not SECRET.search(because) else "")).lastrowid
@@ -459,13 +490,13 @@ class People:
     def episodes(self, person: int, guild: int, place: int, limit: int = 5) -> list[Episode]:
         """The latest conversations this person was in and that may be mentioned here: this channel's own, or ones held in the open."""
         return [Episode(*row) for row in self._all(
-            "SELECT e.id,e.created,e.summary,e.unfinished FROM episode_people p JOIN episodes e ON p.episode=e.id "
+            f"SELECT e.id,e.created,e.summary,{self._LEFT} FROM episode_people p JOIN episodes e ON p.episode=e.id "
             "WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) ORDER BY p.episode DESC LIMIT ?", person, guild, place, limit)]
 
     def loose_end(self, person: int, guild: int, place: int, name: str = "") -> Episode | None:
         """Something this person, and not somebody else in the chat, left unfinished in the last week that Dave hasn't asked about yet."""
         row = self._one("SELECT e.id,e.created,e.summary,e.unfinished FROM episode_people p JOIN episodes e ON p.episode=e.id WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) "
-                        "AND e.unfinished<>'' AND e.asked=0 AND e.created BETWEEN ? AND ? AND (instr(lower(e.unfinished),lower(?)) OR (SELECT count(*) FROM episode_people x WHERE x.episode=e.id)=1) "
+                        f"AND e.unfinished<>'' AND e.asked=0 AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={EPISODE} AND a.ident=e.id) AND e.created BETWEEN ? AND ? AND (instr(lower(e.unfinished),lower(?)) OR (SELECT count(*) FROM episode_people x WHERE x.episode=e.id)=1) "
                         "ORDER BY p.episode DESC LIMIT 1", person, guild, place, time.time() - 7 * 86400, time.time() - 6 * 3600, name or "\0")
         return Episode(*row) if row else None
 
@@ -474,7 +505,7 @@ class People:
 
     def add_joke(self, guild: int, place: int, open: bool, people: list[int], text: str, vector=None) -> None:
         with self.lock, self.db:
-            if self.db.execute("SELECT 1 FROM jokes WHERE guild=? AND lower(text)=lower(?)", (guild, text)).fetchone():
+            if self.db.execute("SELECT 1 FROM jokes WHERE guild=? AND lower(text)=lower(?) AND (open=1 OR place=? AND ?=0)", (guild, text, place, int(open))).fetchone():
                 return
             ident = self.db.execute("INSERT INTO jokes(guild,place,open,created,text) VALUES(?,?,?,?,?)", (guild, place, int(open), time.time(), text)).lastrowid
             self.db.executemany("INSERT INTO joke_people VALUES(?,?)", [(ident, p) for p in set(people)])
@@ -493,8 +524,8 @@ class People:
         if kind == EVENT:
             return self.db.execute("SELECT text,created,weight,1,'',1,because FROM events WHERE id=? AND person=? AND (open=1 AND guild=? OR place=?)", (ident, person, guild, place)).fetchone()
         if kind == EPISODE:
-            return self.db.execute("SELECT e.summary,e.created,3,1,CASE WHEN e.outcome='' THEN e.unfinished ELSE '' END,1,e.outcome FROM episodes e JOIN episode_people p ON p.episode=e.id AND p.person=? "
-                                   "WHERE e.id=? AND e.guild=? AND (e.open=1 OR e.place=?)", (person, ident, guild, place)).fetchone()
+            return self.db.execute(f"SELECT e.summary,e.created,3,1,{self._LEFT},1,{self._TURNED_OUT} FROM episodes e JOIN episode_people p ON p.episode=e.id AND p.person=? "
+                                   "WHERE e.id=? AND e.guild=? AND (e.open=1 OR e.place=?)", (place, person, ident, guild, place)).fetchone()
         return self.db.execute("SELECT text,created,3,1,'',1,'' FROM jokes WHERE id=? AND guild=? AND (open=1 OR place=?)", (ident, guild, place)).fetchone()
 
     def recall(self, person: int, guild: int, place: int, text: str, vector=None, *, limit: int = 5, enough: float = 0.3, past: bool = False, jokes: bool = False,
@@ -510,7 +541,7 @@ class People:
             hits = [(person, h) for h in self.index.search(person, scopes, text, vector, (FACT, EPISODE, EVENT, OLD) if past else (FACT, EPISODE, EVENT))]
             if jokes and guild:
                 hits += [(-guild, h) for h in self.index.search(-guild, scopes, text, vector, (JOKE,))]
-            found = self._weigh(hits, person, guild, place, enough, limit)
+            found = self._weigh(hits, person, guild, place, enough, limit, past)
             if follow and found and found[0].score >= 0.4:
                 lead = found[0]
                 near = self.index.meaning_of(lead.kind, lead.id)
@@ -522,7 +553,7 @@ class People:
             coming = self.plans_about(person, guild, place, text, vector, past=past or follow)
             return sorted([*found, *coming], key=lambda m: -m.score)[:limit + len(coming)] if coming else found
 
-    def _weigh(self, hits, person: int, guild: int, place: int, enough: float, limit: int) -> list[Memory]:
+    def _weigh(self, hits, person: int, guild: int, place: int, enough: float, limit: int, past: bool = False) -> list[Memory]:
         now, ranked, meant = time.time(), [], any(hit.meaning for _, hit in hits)
         for _, hit in hits:
             if not (hit.meaning >= enough or hit.shared >= 0.34 or hit.rare and hit.shared >= 0.2 and (hit.meaning >= 0.1 or not meant)):
@@ -530,10 +561,15 @@ class People:
             row = self._row(hit.kind, hit.ident, person, guild, place)
             if row:
                 text, when, weight, seen, unfinished, sure, because = row
+                kind = hit.kind
+                if kind == FACT and (changed := self.db.execute("SELECT created FROM asides WHERE kind=? AND ident=? AND place=?", (FACT, hit.ident, place)).fetchone()):
+                    if not past:
+                        continue
+                    kind, when = OLD, changed[0]
                 recent = 0.5 ** (max(0.0, now - when) / (120 * 86400))
-                score = hit.meaning + 0.3 * hit.shared + 0.04 * (weight - 3) + 0.01 * min(seen, 6) + 0.05 * recent + 0.05 * (sure - 0.75) + 0.05 * (hit.kind == OLD)      # only there when they asked about the past
+                score = hit.meaning + 0.3 * hit.shared + 0.04 * (weight - 3) + 0.01 * min(seen, 6) + 0.05 * recent + 0.05 * (sure - 0.75) + 0.05 * (kind == OLD)      # only there when they asked about the past
                 about = {"outcome": because} if hit.kind == EPISODE else {"because": because}
-                ranked.append(Memory(hit.kind, hit.ident, text, when, score, hit.meaning, sure, unfinished=unfinished, **about))
+                ranked.append(Memory(kind, hit.ident, text, when, score, hit.meaning, sure, unfinished=unfinished, **about))
         ranked.sort(key=lambda m: -m.score)
         chosen: list[Memory] = []
         meanings: list = []
@@ -565,6 +601,8 @@ class People:
         found = []
         for kind, ident in rows:
             row = self._row(kind, ident, person, guild, place)
+            if kind == FACT and self.db.execute("SELECT 1 FROM asides WHERE kind=? AND ident=? AND place=?", (FACT, ident, place)).fetchone():
+                continue
             if row and (kind, ident) != (lead.kind, lead.id):
                 found.append(Memory(kind, ident, row[0], row[1], lead.score - 0.1, sure=row[5], unfinished=row[4], **({"outcome": row[6]} if kind == EPISODE else {"because": row[6]})))
         return found
@@ -611,67 +649,100 @@ class People:
         return [m for m in memories if not self._one("SELECT 1 FROM rested WHERE kind=? AND ident=? AND until>?", m.kind, m.id, time.time())]
 
     # What people have coming up ----------------------------------------------------
-    def add_plan(self, person: int, guild: int, place: int, open: bool, text: str, starts: float, ends: float, vector=None) -> str:
-        """Hearing about the same thing again updates its date, so a trip that has moved isn't remembered twice. '' if nothing's new."""
-        text, key = self.allowed(person, text, False), ""
+    def add_plan(self, person: int, guild: int, place: int, open: bool, text: str, starts: float, ends: float, vector=None, rough: bool = False) -> str:
+        """Hearing about the same thing again updates its date, so a trip that has moved isn't remembered twice. '' if nothing's new.
+
+        A new date given in a private channel makes a memory of its own there, and the one everybody can see keeps the date it had."""
+        text = self.allowed(person, text, False)
         key = plain(text)
         with self.lock, self.db:
-            rows = self.db.execute("SELECT id,key,starts,vec,text FROM plans WHERE person=? AND guild=? AND ends>? AND told<4", (person, guild, time.time())).fetchall()
+            rows = self.db.execute("SELECT id,key,starts,vec,text,open,place FROM plans WHERE person=? AND guild=? AND ends>? AND told<4 AND (open=1 OR place=? OR ?)" + self._current(PLAN, "plans") + " ORDER BY place=? DESC, id DESC",
+                                   (person, guild, time.time(), place, int(open), place, place)).fetchall()
             alike = likeness(vector, [r[3] for r in rows])
             # The same thing only if one says everything the other does. "Flying to Oslo" on Friday and "flying to Rome" on Saturday are two trips, however alike they sound.
-            same = next((r for r, close in zip(rows, alike) if r[1] == key or (words(r[4]) <= words(text) or words(text) <= words(r[4])) and telling(r[4]) == telling(text) and (close > 0.8 or abs(r[2] - starts) < 1.5 * 86400)), None)
-            if same:
-                moved = abs(same[2] - starts) > 86400 / 2
-                self.db.execute("UPDATE plans SET starts=?, ends=?, told=CASE WHEN ? THEN 0 ELSE told END WHERE id=?", (starts, ends, int(moved), same[0]))
+            same = [r for r, close in zip(rows, alike) if r[1] == key or (words(r[4]) <= words(text) or words(text) <= words(r[4])) and telling(r[4]) == telling(text) and (close > 0.8 or abs(r[2] - starts) < 1.5 * 86400)]
+            mine = next((r for r in same if bool(r[5]) == open and (open or r[6] == place)), None)
+            for row in same:
+                if row is mine:
+                    continue
+                if not open and abs(row[2] - starts) < 86400 / 2:
+                    return ""                                               # nothing they haven't already said in front of everyone
+                if self._may_change(open, place, row[5], row[6]):
+                    self.db.execute("UPDATE plans SET told=told|4 WHERE id=?", (row[0],))      # they've now said something else in the open
+                else:
+                    self._aside(PLAN, row[0], place)
+            if mine:
+                moved = abs(mine[2] - starts) > 86400 / 2
+                self.db.execute("UPDATE plans SET starts=?, ends=?, rough=?, told=CASE WHEN ? THEN 0 ELSE told END WHERE id=?", (starts, ends, int(rough), int(moved), mine[0]))
                 return text if moved else ""
-            self.db.execute("INSERT INTO plans(person,guild,place,open,created,text,key,starts,ends,vec) VALUES(?,?,?,?,?,?,?,?,?,?)", (person, guild, place, int(open), time.time(), text, key, starts, ends, pack(vector) if vector else None))
+            self.db.execute("INSERT INTO plans(person,guild,place,open,created,text,key,starts,ends,vec,rough) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                            (person, guild, place, int(open), time.time(), text, key, starts, ends, pack(vector) if vector else None, int(rough)))
         return text
 
-    _PLANS = "SELECT id,text,starts,ends,vec,told FROM plans WHERE person=? AND (open=1 AND guild=? OR place=?) AND told<4"
+    _PLANS = ("SELECT id,text,starts,ends,vec,told,rough FROM plans WHERE person=? AND (open=1 AND guild=? OR place=?) AND told<4 "
+              f"AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={PLAN} AND a.ident=plans.id AND a.place=?)")
+    # Something from the open that has since changed in private somewhere. He may be wrong about it, so he doesn't bring it up himself anywhere, and says nothing about why.
+    _SETTLED = f" AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={PLAN} AND a.ident=plans.id)"
 
     def plans(self, person: int, guild: int, place: int) -> list[Memory]:
         """Everything still to come that may be mentioned here, soonest first."""
-        return [Memory(PLAN, i, t, s, 0, ends=e) for i, t, s, e, _, _ in self._all(self._PLANS + " AND ends>? ORDER BY starts", person, guild, place, time.time())]
+        return [Memory(PLAN, i, t, s, 0, ends=e, rough=bool(r)) for i, t, s, e, _, _, r in self._all(self._PLANS + " AND ends>? ORDER BY starts", person, guild, place, place, time.time())]
 
     def worth_asking(self, person: int, guild: int, place: int, now: float | None = None) -> tuple[Memory, bool] | None:
         """(plan, whether it's over) for something worth a word: it has just happened and he hasn't asked, or it's in the next three days and he hasn't mentioned it."""
         now = now or time.time()
-        over = self._one(self._PLANS + " AND told&2=0 AND ends BETWEEN ? AND ? ORDER BY ends DESC LIMIT 1", person, guild, place, now - 21 * 86400, now)
-        row = over or self._one(self._PLANS + " AND told&1=0 AND ends>? AND starts<? ORDER BY starts LIMIT 1", person, guild, place, now, now + 3 * 86400)
-        return (Memory(PLAN, row[0], row[1], row[2], 0.6, ends=row[3]), bool(over)) if row else None
+        over = self._one(self._PLANS + self._SETTLED + " AND told&2=0 AND ends BETWEEN ? AND ? ORDER BY ends DESC LIMIT 1", person, guild, place, place, now - 21 * 86400, now)
+        row = over or self._one(self._PLANS + self._SETTLED + " AND told&1=0 AND ends>? AND starts<? ORDER BY starts LIMIT 1", person, guild, place, place, now, now + 3 * 86400)
+        return (Memory(PLAN, row[0], row[1], row[2], 0.6, ends=row[3], rough=bool(row[6])), bool(over)) if row else None
 
     def told_plan(self, ident: int, over: bool) -> None:
         self._do("UPDATE plans SET told=told|? WHERE id=?", 2 if over else 1, ident)
 
     def plans_about(self, person: int, guild: int, place: int, text: str, vector=None, past: bool = False) -> list[Memory]:
-        rows = self._all(self._PLANS + ("" if past else " AND ends>?"), person, guild, place, *(() if past else (time.time() - 14 * 86400,)))
+        rows = self._all(self._PLANS + ("" if past else self._SETTLED + " AND ends>?") + " ORDER BY ends DESC", person, guild, place, place, *(() if past else (time.time() - 14 * 86400,)))
         asked, found = words(text), []
-        for (ident, said, starts, ends, _, _), close in zip(rows, likeness(vector, [r[4] for r in rows])):
+        for (ident, said, starts, ends, _, _, rough), close in zip(rows, likeness(vector, [r[4] for r in rows])):
             shared = len(asked & words(said)) / (len(asked) or 1)
             if close >= 0.4 or shared >= 0.34:
-                found.append(Memory(PLAN, ident, said, starts, close + 0.3 * shared, close, ends=ends))
+                found.append(Memory(PLAN, ident, said, starts, close + 0.3 * shared, close, ends=ends, rough=bool(rough)))
         return sorted(found, key=lambda m: -m.score)[:2]
 
-    def plan_off(self, person: int, guild: int, place: int, text: str, vector=None) -> str | None:
-        """It isn't happening. Only if it's clear which one they mean."""
-        rows = self._all(self._PLANS + " AND ends>?", person, guild, place, time.time())
+    def plan_off(self, person: int, guild: int, place: int, text: str, vector=None, open: bool = False) -> str | None:
+        """It isn't happening. Only if it's clear which one they mean. Called off in private, it's off in that channel, and he stops bringing it up everywhere else without saying why."""
+        if not self.is_on(person):
+            return None
+        rows = self._all(self._PLANS + " AND ends>?", person, guild, place, place, time.time())
         close = likeness(vector, [r[4] for r in rows])
         fits = sorted(((c + 0.5 * bool(words(text) & words(r[1])), r) for r, c in zip(rows, close)), key=lambda p: -p[0])
         if not fits or fits[0][0] < 0.5:
             return None
-        self._do("UPDATE plans SET told=told|4 WHERE id=?", fits[0][1][0])
+        ident = fits[0][1][0]
+        with self.lock, self.db:
+            its_open, its_place = self.db.execute("SELECT open,place FROM plans WHERE id=?", (ident,)).fetchone()
+            if self._may_change(open, place, its_open, its_place):
+                self.db.execute("UPDATE plans SET told=told|4 WHERE id=?", (ident,))
+            else:
+                self._aside(PLAN, ident, place)
         return fits[0][1][1]
 
     # Things left unfinished ---------------------------------------------------------
-    def finished(self, person: int, guild: int, place: int, text: str, name: str = "") -> int:
-        """They've said something is done, so anything he had down as still to do that it matches is closed, and he won't ask about it. Returns how many."""
+    def finished(self, person: int, guild: int, place: int, text: str, name: str = "", open: bool = False) -> int:
+        """They've said something is done, so anything he had down as still to do that it matches is closed, and he won't ask about it. Returns how many.
+
+        What they said is kept with it only where it was said. Said in private about something from the open, it stays in that channel, and elsewhere he just stops asking."""
+        if not self.is_on(person):
+            return 0
         said, closed = words(text), 0
-        rows = self._all("SELECT e.id,e.unfinished FROM episode_people p JOIN episodes e ON p.episode=e.id WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) AND e.unfinished<>'' AND e.outcome='' "
-                         "AND e.created>? ORDER BY e.id DESC", person, guild, place, time.time() - 180 * 86400)
-        for ident, left in rows:
+        rows = self._all("SELECT e.id,e.unfinished,e.open,e.place FROM episode_people p JOIN episodes e ON p.episode=e.id WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) AND e.unfinished<>'' AND e.outcome='' "
+                         f"AND NOT EXISTS(SELECT 1 FROM asides a WHERE a.kind={EPISODE} AND a.ident=e.id AND a.place=?) AND e.created>? ORDER BY e.id DESC", person, guild, place, place, time.time() - 180 * 86400)
+        for ident, left, its_open, its_place in rows:
             need = words(re.sub(rf"\b(?:{re.escape(name) or 'x'}|needs?|has|have|still|wants?|going|got|to|fix|finish|sort|do)\b", " ", left, flags=re.I))
             if need and len(need & said) >= max(1, round(0.5 * len(need))):
-                self._do("UPDATE episodes SET outcome=?, asked=1 WHERE id=?", text[:160], ident)
+                with self.lock, self.db:
+                    if self._may_change(open, place, its_open, its_place):
+                        self.db.execute("UPDATE episodes SET outcome=?, asked=1 WHERE id=?", (text[:160], ident))
+                    else:
+                        self._aside(EPISODE, ident, place, text)
                 closed += 1
         return closed
 
@@ -679,7 +750,7 @@ class People:
     def add_view(self, guild: int, place: int, open: bool, topic: str, text: str, vector=None) -> None:
         """His own opinion, kept apart from anything about anybody. A newer one on the same thing replaces it."""
         with self.lock, self.db:
-            self.db.execute("DELETE FROM views WHERE guild=? AND key=? AND (open=1 OR place=?)", (guild, plain(topic), place))
+            self.db.execute("DELETE FROM views WHERE guild=? AND key=? AND (open=? AND (open=1 OR place=?))", (guild, plain(topic), int(open), place))
             self.db.execute("INSERT INTO views(guild,place,open,created,topic,key,text,vec) VALUES(?,?,?,?,?,?,?,?)", (guild, place, int(open), time.time(), topic[:160], plain(topic), text[:240], pack(vector) if vector else None))
 
     def view_on(self, guild: int, place: int, topic: str, vector=None) -> str:
@@ -695,9 +766,11 @@ class People:
     # Company ----------------------------------------------------------------------------
     def together(self, guild: int, place: int, one: int, other: int) -> tuple[int, Episode | None]:
         """How many conversations these two have both been in, and the last one that may be mentioned here."""
-        where = "FROM episode_people a JOIN episode_people b ON a.episode=b.episode JOIN episodes e ON e.id=a.episode WHERE a.person=? AND b.person=? AND e.guild=? AND (e.open=1 OR e.place=?)"
+        if not (self.is_on(one) and self.is_on(other)):
+            return 0, None
+        where = "FROM episode_people one JOIN episode_people two ON one.episode=two.episode JOIN episodes e ON e.id=one.episode WHERE one.person=? AND two.person=? AND e.guild=? AND (e.open=1 OR e.place=?)"
         count = self._one(f"SELECT count(*) {where}", one, other, guild, place)[0]
-        row = self._one(f"SELECT e.id,e.created,e.summary,CASE WHEN e.outcome='' THEN e.unfinished ELSE '' END {where} ORDER BY e.id DESC LIMIT 1", one, other, guild, place) if count else None
+        row = self._one(f"SELECT e.id,e.created,e.summary,{self._LEFT} {where} ORDER BY e.id DESC LIMIT 1", one, other, guild, place) if count else None
         return count, Episode(*row) if row else None
 
     def seen(self, person: int, guild: int) -> float:
