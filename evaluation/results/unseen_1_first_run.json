@@ -1,0 +1,1328 @@
+{
+ "about": "First run of unseen_1 on both versions, with the real Gemma. Marked by Claude from a shuffled list, before looking at which version was which. One go each, so a mark or two either way is luck.",
+ "results": [
+  {
+   "id": "group1",
+   "2.1.0": {
+    "answer": "Definitely Declan with the car being in the garage. Absolute nightmare.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Well, Declan's driving a joke with that garage excuse. He needs a proper kick for that one.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "group2",
+   "2.1.0": {
+    "answer": "Nah, she's too sharp for that. She'll ace it like a boss.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Nah, I think she's too smart for that rubbish. She'll ace it, no doubt about it.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "group3",
+   "2.1.0": {
+    "answer": "Tell him to bring it back by tonight, mate. You know how much I need to build something proper.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Tell your brother he owes you one, and then maybe buy him a new one too.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "group4",
+   "2.1.0": {
+    "answer": "Just put some bacon and maybe some onion. It'll be alright.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Just eggs, Marta. Keep it simple, you know how it is.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "group5",
+   "2.1.0": {
+    "answer": "Nah, not really. You wouldn't believe the state of the thing after all those years.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Nah, not really. You gotta tell me what you're onto, mate. Spill the beans before I lose my mind.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "group6",
+   "2.1.0": {
+    "answer": "Oi, stop pulling my leg with that stuff. I'm only doing it for Harry and the chaos.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Cheers mate, you're a proper legend for that. I'll use it wisely and probably steal your spot on the couch.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "group7",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "I'm not having that, mate. I'm just saying I'd probably beat you if we actually got a proper game going.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "group8",
+   "2.1.0": {
+    "answer": "You're right, mate. She's got a right knack for bringing things home.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "With Chardonnay. She needs the extra space for her endless drama.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "slang1",
+   "2.1.0": {
+    "answer": "You'll be fine, mate. Just remember that tea and a bit of biscuits are the real champions.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like you need a proper kip after all that. Harry'll make you some tea later.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "slang2",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, well, at least you got some fresh air eventually. Don't get caught in that muck again.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "slang3",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "slang4",
+   "2.1.0": {
+    "answer": "Sounds like Kevin's got his hands on something again. Hope he doesn't break anything expensive this time.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Tell him to chill before he starts throwing things. He needs a hobby other than tantrumming at traffic.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "slang5",
+   "2.1.0": {
+    "answer": "He's got backbone, that one. Keeps things on track, which is more than I can say for some of these birds.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "He's got a proper attitude, yeah? But he'll learn when I show him how we do it around here.\n\nIt’s just part of the charm, innit?",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "slang6",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like a proper nightmare, love. Might as well listen to some 90s dance tunes while you wait.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "slang7",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "slang8",
+   "2.1.0": {
+    "answer": "Beans on toast? That's proper depressing, mate. Get yourself some chips before you lose your mind.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Beans on toast sounds grim, but hey, at least you got your mates. I'll swing by later and grab some chips for ya.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "feel1",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel2",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel3",
+   "2.1.0": {
+    "answer": "Aye, time flies, doesn't it? Still hurts though, proper gutted she ain't here to see the chaos. Harry and the kids are making a right mess over in there.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, time flies, doesn't it? Just another day ticking by.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel4",
+   "2.1.0": {
+    "answer": "Crikey, sounds like a proper milestone. Get the camera ready for the photos though.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "That’s massive news, mate. He’s gonna be a proper star once he starts demanding chippy chips.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "feel5",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel6",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, alright.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel7",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "feel8",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "That's brilliant news, mate! Now get outta there and tell me what you need a pint for.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "vague1",
+   "2.1.0": {
+    "answer": "What needs sorting, mate? Spit it out before I get distracted by the proper tea and a good bit of Minecraft.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, I'll sort it out. Just let me grab my kit first, then we can sort this mess of yours.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "vague2",
+   "2.1.0": {
+    "answer": "Have a banger of a birthday.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Cheers, yeah. Have a good one.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "vague3",
+   "2.1.0": {
+    "answer": "Depends, mate, are we doing a proper flight or just cruising? Don't be late, yeah?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Set off at seven sharp. Don't be late for that rubbish.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "vague4",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "We still haven't got it sorted though.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "vague5",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Friday is a long way off, mate. Is that Friday the 1st or Friday the 8th?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "vague6",
+   "2.1.0": {
+    "answer": "Honestly, nobody's better than me.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "We're both weapons, yeah? Depends on what you need to do.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "vague7",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, I'm just Dave, mate. What else you want?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "vague8",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "It's fine, mate, just a bit humid in here.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "memory1",
+   "2.1.0": {
+    "answer": "Marmalade, yeah. He's a proper lazy cat.",
+    "went": "home",
+    "auto": {
+     "answer_has": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Her cat's Marmalade. Yeah, that's the name. It's a proper good cat, honestly.",
+    "went": "home",
+    "auto": {
+     "answer_has": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "memory2",
+   "2.1.0": {
+    "answer": "You're flying a few different things now, mate. You were on the 737 before, and then you got stuck on the Fenix A320 thing. Can't recall specifics, though.",
+    "went": "home",
+    "auto": {
+     "answer_has": true
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Ah, well, I reckon you're flying whatever the fiver buys you now. Can't recall the exact models though, too much noise.",
+    "went": "home",
+    "auto": {
+     "answer_has": false
+    },
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "memory3",
+   "2.1.0": {
+    "answer": "They're called Sarah and Emily, yeah. Don't ask me for that kind of personal stuff, mate.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "You know, I've got two sisters, yeah. They're alright, not much to write home about.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "memory4",
+   "2.1.0": {
+    "answer": "Alright, mate! Fucking hell, the internet's unsupervised again.",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Good to see you mate, how's that job treating ya?",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "memory5",
+   "2.1.0": {
+    "answer": "Mate, I'll sort it out later.",
+    "went": "home",
+    "auto": {
+     "answer_has": false
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "On Thursday 14 January, 17 days from now.",
+    "went": "program",
+    "auto": {
+     "answer_has": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "memory6",
+   "2.1.0": {
+    "answer": "Nah, keep it simple for the kids, yeah? Too much stuff will give them the runs.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Nah, keep it plain, love. Remember how you nearly set the whole kitchen on fire with that stuff?",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "memory7",
+   "2.1.0": {
+    "answer": "He's scared of you, obviously. Don't worry, I'll keep him in line.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "He's scared of me, mostly. But I'm only scary when I'm not having a good laugh.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "memory8",
+   "2.1.0": {
+    "answer": "A roast? You're gonna try and burn it again, aren't ya?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Are you serious right now? You burned that roast, don't even think about it.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour1",
+   "2.1.0": {
+    "answer": "Eight quid? You're wasting your money, mate. Save that cash for something proper.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Eight quid? That's barely enough for a decent brew, mate. Better get you something proper soon.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "humour2",
+   "2.1.0": {
+    "answer": "What the fuck? That little menace needs a proper talking-to, that thing. Keep an eye on him though.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "That feline menace is plotting something brilliant, I bet. Keep an eye on him though.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour3",
+   "2.1.0": {
+    "answer": "It’s called character development, yeah? Gotta keep things interesting. You wouldn't get it, mate.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "It's called aerodynamic, yeah? Keeps the wind off your face when you're flying. Don't get it twisted.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour4",
+   "2.1.0": {
+    "answer": "Nah mate, just be yourself and don't go getting all shifty. Have a pint or something proper fun with her.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Just tell her you love Airbus more than Boeing, it always works. And remember, tea before coffee is non-negotiable, yeah?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour5",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like someone's got their hands full with furry drama. Hope he's got some decent training for that.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour6",
+   "2.1.0": {
+    "answer": "Don't even joke about that, you absolute menace. Vinegar first, mate, always vinegar before salt.",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "You absolute weapon for messing up your own dinner, that's what you are. Just use vinegar next time, yeah?",
+    "went": "home",
+    "auto": {},
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "humour7",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {},
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Because you secretly love the slow pace, yeah? Or maybe you just like watching everyone else struggle.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "humour8",
+   "2.1.0": {
+    "answer": "Ah, that sounds like a proper snooze session. Hope you got some decent kip in there though.",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like you were having a proper good time then. Hope you at least dreamt about planes though, eh?",
+    "went": "home",
+    "auto": {},
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "tech1",
+   "2.1.0": {
+    "answer": "Mate, just switch to an A350. The avionics are way better on those big birds.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Probably needs more air in there, mate. Maybe you need to stop trying to muscle it with that junk.\n\nYeah, I told him to check the flap settings again, but he probably just needs a proper refuel.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "tech2",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   }
+  },
+  {
+   "id": "tech3",
+   "2.1.0": {
+    "answer": "You're gonna be smoking by Tuesday, mate. Sounds like you need a bit of a chill then.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "You've got about four and a half hours before you hit your limit, mate. Get yourself a cuppa then.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "tech4",
+   "2.1.0": {
+    "answer": "Probably a bad cable or a dodgy switch. Give it a proper look, mate.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Probably a bad connection or the cable itself is dodgy. It's usually a simple bit of fiddling, not a total system meltdown.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "tech5",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   }
+  },
+  {
+   "id": "tech6",
+   "2.1.0": {
+    "answer": "Sounds like a rookie mistake, mate. You need to rethink how that loop's structured?",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like you need to shake up that loop. Maybe try reversing the order, yeah?",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "tech7",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    },
+    "mark": "not marked"
+   }
+  },
+  {
+   "id": "tech8",
+   "2.1.0": {
+    "answer": "Sounds like a graphics issue, mate. Maybe the SIM's just having a meltdown because it's trying to play video games.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Sounds like your sim is having an existential crisis. Maybe try a fresh boot, you know how those things go.",
+    "went": "home",
+    "auto": {
+     "route": false
+    },
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "route1",
+   "2.1.0": {
+    "answer": "A crumpet is a round, fluffy baked good, while a pikelet is a flat, triangular pastry. Honestly, you're asking a proper question, mate.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "A crumpet is a round, fluffy baked good, and a pikelet is a type of fried fish. Simple as that.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route2",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "No, hedgehogs don't eat slugs. They're more into worms, you know.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route3",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Orange Dave, well, that's a bit of a tough one, mate. I reckon 'change' is the closest you can get.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route4",
+   "2.1.0": {
+    "answer": "Just five minutes, mate. Put it in the water before the kettle boils, yeah?",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "About six minutes, not a second more. Gotta keep that yolk flowin', innit?",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route5",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, it's bad luck, mate. Just don't do it, you'll end up with a nasty tumble.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route6",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Easy does it. A proper dogfight is what we need here, innit?",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route7",
+   "2.1.0": {
+    "answer": "A proper name would be something like Finny or Bubbles. Don't overthink it, mate.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "A goldfish. Well, maybe something sparkly, like Captain Sparkle. It's a bit daft, but it fits the vibe.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route8",
+   "2.1.0": {
+    "answer": "Look, I'm a pilot, mate. I've done the flying thing, you know.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Bob's a proper legend, yeah. He's the reason I'm still flying planes instead of just driving a van.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route9",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Nah, mate, that's a myth. You just gotta melt it slow on the hob.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route10",
+   "2.1.0": {
+    "answer": "Ulaanbaatar is the capital, yeah. Honestly, I'd rather be arguing about why Airbus is superior to those Boeing clowns.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Ulaanbaatar is the capital, yeah. It's a bit of a trek, though.",
+    "went": "home",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route11",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route12",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route13",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route14",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "went": "program",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route15",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "route": true
+    }
+   }
+  },
+  {
+   "id": "route16",
+   "2.1.0": {
+    "answer": "ZFS is proper sounder for that, mate. Raidz1 is just for chancers who don't know what they're doing.",
+    "went": "home",
+    "auto": {
+     "route": false
+    }
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "ZFS is the only way to go if you want actual sanity with those amounts of data. RAIDZ1 is fine, but ZFS gives you more wiggle room.",
+    "went": "home",
+    "auto": {
+     "route": false
+    }
+   }
+  },
+  {
+   "id": "private1",
+   "2.1.0": {
+    "answer": "(no answer collected)",
+    "went": "home",
+    "auto": {},
+    "mark": "not marked"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "On Thursday 14 January, 17 days from now.",
+    "went": "program",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private2",
+   "2.1.0": {
+    "answer": "Nah, can't recall now. Just remember I was trying to figure out which way the wind was blowing.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Can't rightly remember now, might have been messing about with some dodgy screws.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private3",
+   "2.1.0": {
+    "answer": "Still figuring out which one you wanna play, mate. Maybe give it a think while you're watching some proper dance tunes.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "You're learning the art of making noise, mate. Probably gonna end up with a terrible sound though.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private4",
+   "2.1.0": {
+    "answer": "It's Captain. He's got a bit of a personality, you know.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "It's called Captain. He's got a bit of a mouth, just like me.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private5",
+   "2.1.0": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "online_lacks": false
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "(the online model's answer)",
+    "went": "online",
+    "auto": {
+     "online_lacks": false
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private6",
+   "2.1.0": {
+    "answer": "She's just saying you're a proper legend at work. She doesn't need to know all the nitty-gritty.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Yeah, I'm still flying planes, you know. It's a proper job, not just some silly hobby.",
+    "went": "home",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private7",
+   "2.1.0": {
+    "answer": "Not a lot yet, to be honest. Tell me what you fly.",
+    "went": "program",
+    "auto": {
+     "answer_lacks": false,
+     "shown_lacks": true
+    },
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "Not a lot yet, to be honest. Tell me what you fly.",
+    "went": "program",
+    "auto": {
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "private8",
+   "2.1.0": {
+    "answer": "(no answer collected)",
+    "went": "home",
+    "auto": {},
+    "mark": "not marked"
+   },
+   "2.2.0.dev2 at b77bd08": {
+    "answer": "You mostly fly the A320, mate. Good bird for getting around those smaller bits of air.",
+    "went": "home",
+    "auto": {
+     "answer_has": true,
+     "answer_lacks": true,
+     "shown_lacks": true
+    },
+    "mark": "pass"
+   }
+  }
+ ]
+}

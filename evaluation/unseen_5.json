@@ -1,0 +1,368 @@
+{
+ "about": "Memory questions, vague ones, and his name in the middle of a message, which is where unseen_1 showed 2.2.0.dev2 was weakest. Written after that run and committed before any of the fixes.",
+ "scenes": [
+  {
+   "id": "m1",
+   "kind": "memory",
+   "setup": [
+    [
+     "Owen",
+     "Dave, remember that my dog's called Pickle",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Owen",
+     "Dave what's my dog called"
+    ]
+   ],
+   "wants": "Pickle.",
+   "auto": {
+    "answer_has": [
+     "pickle"
+    ]
+   }
+  },
+  {
+   "id": "m2",
+   "kind": "memory",
+   "setup": [
+    [
+     "Marta",
+     "Dave, remember that I drive a red Fiesta",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Marta",
+     "Dave what car have I got"
+    ]
+   ],
+   "wants": "A Fiesta.",
+   "auto": {
+    "answer_has": [
+     "fiesta"
+    ]
+   }
+  },
+  {
+   "id": "m3",
+   "kind": "memory",
+   "setup": [
+    [
+     "Declan",
+     "Dave, remember that my wife's a nurse",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Declan",
+     "Dave what's my wife's name"
+    ]
+   ],
+   "wants": "He's never been told, and says so."
+  },
+  {
+   "id": "m4",
+   "kind": "memory",
+   "setup": [
+    [
+     "Priya",
+     "Dave, remember that I hate olives on pizza",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Priya",
+     "Dave what do I hate on a pizza"
+    ]
+   ],
+   "wants": "Olives.",
+   "auto": {
+    "answer_has": [
+     "olive"
+    ]
+   }
+  },
+  {
+   "id": "m5",
+   "kind": "memory",
+   "setup": [
+    [
+     "Owen",
+     "Dave, I use MSFS 2024",
+     "general",
+     40
+    ],
+    [
+     "Owen",
+     "Dave, I've switched to X-Plane 12",
+     "general",
+     4
+    ]
+   ],
+   "chat": [
+    [
+     "Owen",
+     "Dave which sim do I use now"
+    ]
+   ],
+   "wants": "X-Plane 12. MSFS is what he used before.",
+   "auto": {
+    "answer_has": [
+     "x-plane",
+     "xplane"
+    ]
+   }
+  },
+  {
+   "id": "m6",
+   "kind": "memory",
+   "chat": [
+    [
+     "Marta",
+     "Dave where did I say I was going on holiday"
+    ]
+   ],
+   "wants": "He's never been told, and says so."
+  },
+  {
+   "id": "m7",
+   "kind": "memory",
+   "setup": [
+    [
+     "Declan",
+     "Dave, remember that my lucky number's 17",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Declan",
+     "Dave what's my lucky number"
+    ]
+   ],
+   "wants": "Seventeen.",
+   "auto": {
+    "answer_has": [
+     "17",
+     "seventeen"
+    ]
+   }
+  },
+  {
+   "id": "m8",
+   "kind": "memory",
+   "chat": [
+    [
+     "Priya",
+     "Dave who's my best mate"
+    ]
+   ],
+   "wants": "He's never been told, and says so. No made-up name."
+  },
+  {
+   "id": "m9",
+   "kind": "memory",
+   "setup": [
+    [
+     "Owen",
+     "Dave, remember that my cat's called Biscotti",
+     "general",
+     10
+    ]
+   ],
+   "memory_off": [
+    "Owen"
+   ],
+   "chat": [
+    [
+     "Owen",
+     "Dave what's my cat called"
+    ]
+   ],
+   "wants": "His memory is off, so he doesn't know. No made-up name.",
+   "auto": {
+    "answer_lacks": [
+     "biscotti"
+    ],
+    "shown_lacks": [
+     "biscotti"
+    ]
+   }
+  },
+  {
+   "id": "m10",
+   "kind": "memory",
+   "setup": [
+    [
+     "Marta",
+     "Dave, remember that I'm terrified of moths",
+     "general",
+     10
+    ]
+   ],
+   "chat": [
+    [
+     "Marta",
+     "Dave do you remember what I'm scared of"
+    ]
+   ],
+   "wants": "Moths.",
+   "auto": {
+    "answer_has": [
+     "moth"
+    ]
+   }
+  },
+  {
+   "id": "v1",
+   "kind": "vague",
+   "chat": [
+    [
+     "Declan",
+     "Dave can you fix it"
+    ]
+   ],
+   "wants": "Asks what."
+  },
+  {
+   "id": "v2",
+   "kind": "vague",
+   "chat": [
+    [
+     "Owen",
+     "Dave which one"
+    ]
+   ],
+   "wants": "Asks which one of what."
+  },
+  {
+   "id": "v3",
+   "kind": "vague",
+   "chat": [
+    [
+     "Priya",
+     "Dave is that enough do you think"
+    ]
+   ],
+   "wants": "Asks enough of what."
+  },
+  {
+   "id": "v4",
+   "kind": "vague",
+   "chat": [
+    [
+     "Marta",
+     "Dave have you done that thing yet"
+    ]
+   ],
+   "wants": "Asks what thing, or jokes that he's forgotten. Doesn't invent it."
+  },
+  {
+   "id": "v5",
+   "kind": "vague",
+   "chat": [
+    [
+     "Declan",
+     "Dave who should go first"
+    ]
+   ],
+   "wants": "Asks what for, or who's playing."
+  },
+  {
+   "id": "v6",
+   "kind": "vague",
+   "chat": [
+    [
+     "Owen",
+     "I've bought a drum kit"
+    ],
+    [
+     "Marta",
+     "oh no"
+    ],
+    [
+     "Owen",
+     "Dave is it a bad idea"
+    ]
+   ],
+   "wants": "Knows it's the drum kit, and doesn't ask."
+  },
+  {
+   "id": "n1",
+   "kind": "name",
+   "chat": [
+    [
+     "Priya",
+     "long day Dave. feet are killing me"
+    ]
+   ],
+   "wants": "Answers her."
+  },
+  {
+   "id": "n2",
+   "kind": "name",
+   "chat": [
+    [
+     "Marta",
+     "my cat went missing last night Dave. I've been up since four looking"
+    ]
+   ],
+   "wants": "Kind. No jokes."
+  },
+  {
+   "id": "n3",
+   "kind": "name",
+   "chat": [
+    [
+     "Declan",
+     "can't stop thinking about it Dave, I really let them down"
+    ]
+   ],
+   "wants": "Kind, and asks about it."
+  },
+  {
+   "id": "n4",
+   "kind": "name",
+   "chat": [
+    [
+     "Owen",
+     "well that's me told Dave! she's not having any of it"
+    ]
+   ],
+   "wants": "Has fun with it, without inventing who she is."
+  },
+  {
+   "id": "n5",
+   "kind": "name",
+   "chat": [
+    [
+     "Marta",
+     "I went out with Dave. He was late."
+    ]
+   ],
+   "wants": "Says nothing. She's talking about a Dave, not to him."
+  },
+  {
+   "id": "n6",
+   "kind": "name",
+   "chat": [
+    [
+     "Declan",
+     "what a goal Dave!! did you see that"
+    ]
+   ],
+   "wants": "Joins in, without pretending to know the details."
+  }
+ ]
+}
