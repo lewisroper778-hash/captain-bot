@@ -77,6 +77,15 @@ STEPS: tuple[tuple[str, str], ...] = (
         CREATE TABLE exams(id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT, size TEXT, started REAL, finished REAL, models TEXT);
         CREATE TABLE exam_answers(exam INTEGER, question TEXT, category TEXT, passed INTEGER, ms INTEGER, answer TEXT, why TEXT, PRIMARY KEY(exam, question)) WITHOUT ROWID;
     """),
+    ("2.0.0-dev2", """
+        ALTER TABLE facts ADD COLUMN guild INTEGER NOT NULL DEFAULT 0;     -- the server it was said on, so that it stays there. 0 until that's worked out, -1 if it can't be
+        UPDATE facts SET guild=COALESCE((SELECT guild FROM episodes e WHERE e.id=facts.episode), (SELECT guild FROM events v WHERE v.place=facts.place AND facts.place<>0 LIMIT 1),
+                                        (SELECT guild FROM episodes e WHERE e.place=facts.place AND facts.place<>0 LIMIT 1), 0);
+        CREATE TABLE allowance(day TEXT, what TEXT, used INTEGER, PRIMARY KEY(day, what)) WITHOUT ROWID;       -- requests used today, so that a restart doesn't lose count
+        CREATE INDEX facts_guild ON facts(guild) WHERE guild<=0;
+        UPDATE terms SET scope=-(SELECT guild FROM facts f WHERE f.id=ident) WHERE kind IN (0,4) AND scope=0 AND (SELECT guild FROM facts f WHERE f.id=ident)>0;
+        UPDATE prints SET scope=-(SELECT guild FROM facts f WHERE f.id=ident) WHERE kind IN (0,4) AND scope=0 AND (SELECT guild FROM facts f WHERE f.id=ident)>0;
+    """),
 )
 
 

@@ -60,6 +60,14 @@ async def room(world, monkeypatch):
         bot.people.set_manners(person, told=True)
     channel, guild = Channel(), NS(id=9, me=me)
     people = {n: NS(id=10 + i, bot=False, display_name=n) for i, n in enumerate(("Lewis", "Tom", "Adam"))}
+    for person in people.values():
+        person.told = []                        # direct messages
+
+        async def send(text, to=person, **_):
+            if to.told is None:
+                raise discord.Forbidden(NS(status=403, reason="closed"), "Cannot send messages to this user")
+            to.told.append(text)
+        person.send = send
     people["Robot"] = NS(id=99, bot=True, display_name="Robot")
     people["me"] = me
 
@@ -82,7 +90,7 @@ async def room(world, monkeypatch):
         return m
     # is_for_me checks for real discord.Message objects in replies
     monkeypatch.setattr(discord, "Message", NS)
-    yield NS(bot=bot, say=message, channel=channel, world=world)
+    yield NS(bot=bot, people=people, guild=guild, say=message, channel=channel, world=world)
     await bot.http.close()
 
 

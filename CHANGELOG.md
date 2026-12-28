@@ -2,6 +2,36 @@
 
 ## 2.0.0 (in development, not live)
 
+### Second development version (2.0.0.dev2)
+
+Quality, privacy and reliability only. No new features apart from the answer checker.
+
+#### Answers that make sense
+- Found out why the home model sometimes talked nonsense. The example replies were written inside its instructions, and it used them as its own memories: a message about a Windows update got an answer about a keyboard. They're now given as earlier turns of a chat, which stopped it.
+- The hint about sarcasm made it explain the joke ("that means you're..."). It's now told to moan along instead.
+- "Tea" is explained as the evening meal when that's what is meant, and he's told to stay on the subject and use plain words.
+- A checker reads every answer before it's sent. It catches repetition, gibberish, the wrong language, talk about his own instructions, things borrowed from the examples, talking about somebody instead of to them, wandering off the subject and contradicting himself. He gets one more go, and one only, shared with the check of his figures. If that's no good either, he says so instead of sending it. `/status` counts what was stopped.
+- Questions about Dave himself are answered at home, not with the online allowance.
+
+- He puts people right when they try to change his story, won't pass on or make up what somebody else has told him, and looks up the chat for an answer before joking.
+- His favourite word, "proper", is rationed by the program.
+
+#### Privacy
+- "What do you know about me?" used to list your saved details in the channel. They now go in a direct message, or he points to `/memory show`.
+- Saved facts stay on the Discord server they were said on. Before this they followed people to any server Dave was on. Facts from older versions are filed under the right server at the first start.
+- Health, money and similar details that people asked him to save are never said in a channel.
+- Screenshots are read on this server first, and names in file paths, email addresses, passwords, keys, phone numbers and public internet addresses are painted over before the picture goes online. A picture that can't be checked stays at home.
+- The same details are taken out of everything typed, quoted or looked up, at the last step before anything goes online. Bank card numbers, product keys, phone numbers, hardware addresses, private keys and Windows names with a space in them are new to the list.
+
+#### Reliability
+- The count of online requests used today survives a restart, for people and for the benchmark. Before this, a restart gave the benchmark a new allowance.
+- The benchmark stops early enough that even its longest question can't touch the 20 requests kept for people.
+- Tests can't reach the internet any more. One run on GitHub failed because it reached the real Wikipedia.
+
+#### Known limits
+- The checker can't tell a weak joke from a good one, or spot an answer that's well put but wrong or beside the point. It caught 5 of 12 real bad replies, and stopped none of 25 good ones. Having Gemma judge its own replies was tried and dropped: it approved the bad ones too, and added about four seconds.
+- The screenshot check reads print. It can miss blurred or very small words, and doesn't recognise faces.
+
 ### First development version (2.0.0.dev1)
 
 #### Thinks harder when it's worth it

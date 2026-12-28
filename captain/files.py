@@ -25,11 +25,20 @@ READABLE = {"pdf", "docx"} | TABLES | CODE | TEXT | LOGS
 TROUBLE = re.compile(r"\b(?:error|exception|fatal|fail(?:ed|ure|s)?|crash(?:ed)?|denied|refused|timed?\s?out|timeout|traceback|unhandled|corrupt(?:ed)?|missing|"
                      r"not found|access violation|0xc[0-9a-f]{7}|critical|severe|panic|aborted|cannot|could not|unable to|faulting)\b", re.I)
 SECRET = (
-    (re.compile(r"\b(?:gsk_|sk-(?:or-)?|tvly-|ghp_|github_pat_|xox[bap]-|AIza)[\w-]{12,}"), "[key removed]"),
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S), "[private key removed]"),
+    (re.compile(r"(?<=://)[^\s/:@]+:[^\s/@]+@"), "[login removed]@"),
+    (re.compile(r"\b(?:gsk_|sk-(?:or-|ant-|proj-)?|tvly-|hf_|glpat-|AKIA|npm_|ghp_|github_pat_|xox[bap]-|AIza)[\w-]{12,}"), "[key removed]"),
     (re.compile(r"\b[MNO][\w-]{23,27}\.[\w-]{6}\.[\w-]{27,}"), "[Discord token removed]"),
     (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*"), "[login token removed]"),
     (re.compile(r"(?i)\b(password|passwd|pwd|secret|api[_-]?key|token|authorization)\b(\s*[=:]\s*)(?:bearer\s+)?[\"']?[^\s\"',;]{4,}[\"']?"), r"\1\2[removed]"),
+    (re.compile(r"(?i)([a-z]:\\+users\\+)[^\\/\"':;<>|\r\n]{1,40}(?=\\)"), r"\1[name]"),              # Windows names can have spaces in
     (re.compile(r"(?i)([a-z]:\\+users\\+|/users/|/home/)[^\\/\s\"':;]+"), r"\1[name]"),
+    (re.compile(r"\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b"), "[product key removed]"),
+    (re.compile(r"\b(?:\d[ -]?){13,18}\d\b(?=(?:\D|$))"), "[number removed]"),
+    (re.compile(r"(?<![\w.+-])(?:\+44\s?(?:\(0\))?\s?|0)(?:7\d{3}|1\d{2,3}|2\d)[\s-]?\d{3,4}[\s-]?\d{3,4}(?![\w.])"), "[phone number removed]"),
+    (re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b"), "[hardware address removed]"),
+    # Public internet addresses. The ones inside a home network say nothing about where anybody is, and are often the point of the question.
+    (re.compile(r"(?i)(?<![\w.])(?<!build )(?<!version )(?<!driver )(?<!release )(?<!\bv )(?!(?:10|127|0|255)\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|(?:1\.1\.1\.1|8\.8\.[84]\.[84])\b)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w.])"), "[internet address removed]"),
     (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b"), "[email removed]"),
 )
 

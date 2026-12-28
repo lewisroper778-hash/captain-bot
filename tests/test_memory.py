@@ -218,7 +218,7 @@ def test_a_failed_upgrade_changes_nothing(tmp_path, monkeypatch):
     with pytest.raises(sqlite3.Error):
         database.upgrade(path)
     raw = sqlite3.connect(path)
-    assert raw.execute("PRAGMA user_version").fetchone()[0] == 3 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
+    assert raw.execute("PRAGMA user_version").fetchone()[0] == len(database.STEPS) - 1 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
 
 
 def test_tidying_folds_repeats_together_and_deletes_nothing(people):
@@ -368,7 +368,9 @@ async def test_remember_and_forget_in_plain_words(room):  # noqa: F811
     assert await tell("Lewis", "Dave, remember that my sister's called Jo") == "Noted, mate.\n-# Remembered: their sister's called Jo"
     assert "Noted" in await tell("Lewis", "Dave, remember I'm allergic to nuts") and "private" in await tell("Lewis", "Dave, remember my password is hunter2")
     listed = await tell("Lewis", "Dave, what do you know about me?")
-    assert "- is allergic to nuts" in listed and "hunter2" not in listed
+    assert "nuts" not in listed and "sister" not in listed and "not the whole channel's" in listed        # never in the channel, only to them
+    sent = "".join(room.people["Lewis"].told)
+    assert "- is allergic to nuts" in sent and "hunter2" not in sent and not room.people["Tom"].told
     assert "Not a lot yet" in await tell("Tom", "Dave, what do you remember about me?")
     assert await tell("Tom", "Dave, forget that my sister's called Jo") == "I haven't got anything saved about that. `/memory show` has the list."
     assert await tell("Lewis", "Dave, forget about the nuts") == "Gone. Never heard of it."

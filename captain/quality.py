@@ -1,0 +1,135 @@
+"""Reads his answer before anybody else does, and catches the ones that make no sense.
+
+Everything here is plain rules and one quick comparison of meaning, so it adds next to nothing to the wait. It can spot an answer that repeats itself, talks about its own
+instructions, borrows from the examples, answers the wrong person, wanders off the subject or contradicts itself. It can't tell a weak joke from a good one, and a wrong answer that
+is well put will get past it: figures are checked separately, in `verify`.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from .index import words
+from .thinking import argues_with_itself
+
+
+@dataclass(frozen=True)
+class Problem:
+    kind: str               # what /status counts it under
+    why: str                # said to the model when it's asked for another go
+    bad: bool = True        # bad enough that saying nothing clever is better than sending it
+
+
+FENCE = re.compile(r"```.*?```", re.S)
+BRIEF = re.compile(r"<\|?/?(?:start|end)_of_turn|<\|?(?:im_|channel|turn|think)|\b(?:two or three|one or two) short sentences\b|\bone short line is plenty\b|\bfrom your own life\b|\bstage direction|"
+                   r"\bwind \w+ up about it\b|\b(?:the|my|these) (?:brackets|instructions|system prompt)\b|\bas an ai (?:language )?model\b|\bhow (?:can|may) i (?:assist|help) you\b|"
+                   r"\b(?:that's|that is|it's|probably|ain't|isn't) (?:just )?(?:probably )?sarcas(?:m|tic)\b|\breply to \w+[.:]|^\W*(?:(?:nah|no|yeah|aye|ah|oh)\W+)?(?:(?:it|that|this)? ?probably means|(?:he|she|they) means?|(?:it|that) means) (?:you|there|that|it|he|she|they)\b", re.I)
+THEM = r"(?:is|was|has|does|needs|wants|thinks|means|reckons|said|says|sounds|keeps|still)"
+SCRIPT = re.compile(r"[\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def _loops(text: str) -> bool:
+    """Stuck in a groove: the same few words over and over."""
+    said = re.findall(r"[\w']+", FENCE.sub(" ", text).lower())
+    if len(said) < 12:
+        return len(said) >= 6 and len(set(said)) == 1 and not re.fullmatch(r"(?:ha|he|lo)+l?", said[0])
+    runs = Counter(tuple(said[i:i + 5]) for i in range(len(said) - 4))
+    return max(runs.values()) >= 3 and len(set(said)) < 0.6 * len(said) or any(len(set(said[i:i + 12])) <= 3 for i in range(len(said) - 11))
+
+
+def _garbled(text: str) -> bool:
+    plain = re.sub(r"https?://\S+|`[^`]*`", " ", FENCE.sub(" ", text))
+    if plain.count("\ufffd") > 1:
+        return True
+    long = [w for w in re.findall(r"[^\W\d_]{4,}", plain) if w.isascii() and not w.isupper()]
+    odd = [w for w in long if not re.search(r"[aeiouy]", w, re.I) or len(w) > 28 or re.search(r"(.)\1{4,}", w) and not re.fullmatch(r"\w*?(\w)\1+\w?", w)]
+    return len(long) >= 6 and len(odd) > 0.15 * len(long)
+
+
+def _strays(answer: str, known: str, house: frozenset[str]) -> list[str]:
+    """Things he brings up more than once that nobody had mentioned."""
+    counts = Counter(re.sub(r"'s$", "", w) for w in re.findall(r"[a-z][a-z'-]{3,}", answer.lower().replace("’", "'")) if words(w))
+    here = words(known) | house
+    return [w for w, n in counts.items() if n > 1 and not words(w) & here and w.rstrip("s") not in EVERYDAY]
+
+
+EVERYDAY = frozenset("proper mate actually honestly really thing stuff bloody fucking absolute something nothing always never maybe probably sounds look right better good great think need want time today again back "
+                     "keep make making going gonna people work working know feel little whole bit lads lad shit daft every bother sort sorted come still even just much more most last first might must there here".split())
+
+
+def look(answer: str, *, said: str, speaker: str = "", others: Iterable[str] = (), known: str = "", examples: str = "", house: str = "", chat: bool = True, earlier: Iterable[str] = (),
+         translating: bool = False) -> list[Problem]:
+    """What's wrong with this answer, worst first. `known` is everything that was in front of him, and `house` is his own story, which he may always bring up."""
+    text, found = answer.strip(), []
+    if not re.search(r"\w", text) and not re.search(r"[\U0001f300-\U0001faff\u2600-\u27bf]", text):
+        return [Problem("nonsense", "it was empty")]
+    if _loops(text):
+        found.append(Problem("nonsense", "it said the same words over and over"))
+    if _garbled(text):
+        found.append(Problem("nonsense", "it had words in it that aren't words"))
+    if not translating and len(SCRIPT.findall(text)) > 3 and not SCRIPT.search(said + known):
+        found.append(Problem("nonsense", "it switched to another language"))
+    if (leak := BRIEF.search(text)) and leak[0].lower() not in said.lower():
+        found.append(Problem("talked about his instructions", "it talked about the directions in the brackets when nobody can see them"))
+    if examples:
+        borrowed = (words(examples) - words(f"{said} {known} {house}") - {w[:6] for w in EVERYDAY}) & words(text)
+        if len(borrowed) >= 3:
+            found.append(Problem("borrowed from an example", f"it was about something that happened to somebody else, not to {speaker or 'them'}"))
+    if chat and speaker and (name := re.escape(speaker.split()[0])):
+        # "Tell Lewis to..." said to Lewis, or his line written for him.
+        if re.search(rf"^\s*(?:{name}|dave)\s*:", text, re.I | re.M) or re.search(rf"\btell(?:ing)? {name}\b|\b{name}(?:'s| {THEM})\b(?! (?:that|this|it)\b)", text, re.I) and not re.search(rf"\b{name}(?:'s| {THEM})\b", said, re.I):
+            found.append(Problem("talked about them, not to them", f"it talked about {speaker} when it's {speaker} you're talking to, so say \"you\"", bad=False))
+    if chat and (doubts := argues_with_itself(text, list(earlier))):
+        found.append(Problem("contradicted himself", doubts[0].why))
+    if chat and (stray := _strays(text, f"{said} {known}", frozenset(words(house)))):
+        found.append(Problem("wandered off", f"it went on about {stray[0]}, which nobody mentioned", bad=False))
+    return sorted(found, key=lambda p: not p.bad)
+
+
+def off_subject(answer: str, question: str, likeness: float, chat: bool) -> Problem | None:
+    """`likeness` is how close the two are in meaning, from 0 to 1. Banter is allowed to be loose, so only something with no connection at all counts there."""
+    if len(answer.split()) < 9 or len(words(question)) < (3 if chat else 2) or words(answer) & words(question):
+        return None
+    return Problem("off the subject", "it had nothing to do with what they said", bad=not chat) if likeness < (0.05 if chat else 0.15) else None
+
+
+def tidy_end(text: str) -> str:
+    """If he ran out of room half way through a sentence, stop at the end of the one before."""
+    text = text.rstrip()
+    if len(text) < 80 or re.search(r"[.!?…)\]*`\"'’”:|]$|[\U0001f300-\U0001faff\u2600-\u27bf]\W*$", text) or "```" in text or "\n" in text:
+        return text
+    end = max(text.rfind(mark) for mark in (". ", "! ", "? "))
+    return text[:end + 1] if end > 0.4 * len(text) else text
+
+
+_PROPER = re.compile(r"\b(?:(an? ))?proper (?=[a-z0-9])(?!channels|noun)", re.I)
+_MATE = re.compile(r",? (?:mate|innit)(?=[,.!?])")
+
+
+def fewer_tics(text: str, before: Iterable[str]) -> str:
+    """The home model says "proper" in nearly every line, whatever it's told. He gets it once, and not again for a few messages. The same goes for "mate" twice in one breath."""
+    before = " ".join(before).lower()
+    allowed = 0 if re.search(r"\bproper\b", before) else 1
+
+    def trim(found: re.Match) -> str:
+        nonlocal allowed
+        allowed -= 1
+        if allowed >= 0:
+            return found[0]
+        after = found.string[found.end():found.end() + 1]
+        article = "" if not found[1] else ("An " if found[1][0] == "A" else "an ") if after.lower() in "aeiou" else ("A " if found[1][0] == "A" else "a ")
+        return article
+    text = _PROPER.sub(trim, text)
+    said = list(_MATE.finditer(text))
+    for extra in reversed(said[1:]):
+        text = text[:extra.start()] + text[extra.end():]
+    return re.sub(r"(^|[.!?] )([a-z])", lambda m: m[1] + m[2].upper(), text)
+
+
+# Said when both goes were no good. Better a plain line than nonsense.
+LOST = ("My brain's just stalled on that one. Say it again?", "Nope, lost my thread completely there. Run that by me again?", "I had a line for that and it's fallen apart on me. Try me again.",
+        "That came out as absolute gibberish in my head, so I've binned it. Go again?")
+LISTENING = "I'm here, and I'm listening. Tell me what's going on. If you're not safe right now, please ring 999, or Samaritans on 116 123, free at any time."
+LOST_ANSWER = "I had two goes at that and neither made sense, so I'm not going to send you rubbish. Ask it another way, or give me a bit more to go on."

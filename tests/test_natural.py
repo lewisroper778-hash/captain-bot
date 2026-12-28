@@ -6,7 +6,7 @@ import pytest
 from captain.captain import Line, Request, small_talk, stays_home
 from captain.index import EPISODE, EVENT, FACT, JOKE
 from captain.people import Memory
-from captain.persona import EXAMPLES
+from captain.persona import EXAMPLE_TEXT as EXAMPLES
 from captain.privacy import copied
 from captain.recall import best_first, loosely, mood, retell, without_inventions
 from tests.conftest import say
@@ -44,7 +44,7 @@ async def test_a_memory_that_fits_is_put_in_front_of_him(home):  # noqa: F811
     message = await home.tell("Lewis", "Dave, I've just finished another five days of flying.")
     sent = home.nas.chats[0]["messages"][-1]["content"]
     assert "fell asleep mid-sentence" in sent and "at least" in sent and "They sound worn out" in sent and sent.index("Lewis: Dave, I've just") < sent.index("(You remember")
-    assert home.nas.chats[0]["options"]["temperature"] == 0.9 and not home.world.asked
+    assert home.nas.chats[0]["options"]["temperature"] == 0.8 and not home.world.asked
     assert message.replies == ["Another five? Last time you swore at everybody and fell asleep mid-sentence. Food, then bed."]          # no footer to spoil it
     # and what he's just been told is itself remembered for next time
     assert people._one("SELECT count(*) FROM events WHERE text='finished another five days of flying'")[0] == 1
@@ -87,7 +87,7 @@ async def test_his_own_lines_step_in_when_no_model_can_answer(home):  # noqa: F8
 
 
 async def test_reciting_an_example_gets_written_again(home):  # noqa: F811
-    home.nas.replies = [gemma("Another one? The last one sounded like a hailstorm in a cutlery drawer, babe."), gemma("Two keyboards, one brain cell.")]
+    home.nas.replies = [gemma("Check the fridge for your phone, then food, shower, bed."), gemma("Two keyboards, one brain cell.")]
     message = await home.tell("Lewis", "Dave, I've bought a new keyboard mate")
     assert message.replies == ["Two keyboards, one brain cell."]
     assert "Fortnite" not in EXAMPLES and "twelve" not in EXAMPLES and not copied("Five days on the bounce again, Lewis?", EXAMPLES, 4)

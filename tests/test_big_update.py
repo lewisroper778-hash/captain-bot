@@ -260,14 +260,14 @@ async def test_the_benchmark_runs_gives_way_and_reports(home, monkeypatch):  # n
         home.world.brain.resting.clear()
         if not await test.step():
             break
-    assert test.spent[time.strftime("%Y-%m-%d")] >= exam.A_DAY - 2 and test.current()               # stops at its daily budget and stays open
+    assert exam.A_DAY - exam.ONE_QUESTION < home.bot.people.used_today()[exam.MINE] <= exam.A_DAY and test.current()               # stops at its daily budget and stays open
     asked, = home.bot.people._one("SELECT count(*) FROM exam_answers")
     assert 40 <= asked < 60 and "still going" in test.report() and "Privacy and isolation: 6/6" in test.report()
     again = exam.Exam(home.bot.people, home.bot.captain, home.bot.meaning, lambda: False)
     for _ in range(80):
         home.world.brain.resting.clear()
         home.world.brain.used.clear()
-        again.spent.clear()
+        home.bot.people._do("DELETE FROM allowance")
         if not await again.step():
             break
     assert not again.current() and "60 of 60" in again.report()                                      # picked up where it left off

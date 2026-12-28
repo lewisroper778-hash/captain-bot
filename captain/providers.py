@@ -15,6 +15,8 @@ from typing import Any
 import aiohttp
 
 from .config import PROVIDERS, Model
+from . import screenshots
+from .files import scrub
 from .privacy import marked, unmark
 
 log = logging.getLogger(__name__)
@@ -37,6 +39,16 @@ class TooLarge(RuntimeError):
 
 
 BACKGROUND: ContextVar[bool] = ContextVar("background", default=False)     # set while the benchmark is asking, so that it gives way to people
+
+
+def _without_secrets(message: dict) -> dict:
+    """The last thing before anything goes online: passwords, keys, emails, phone numbers and names in file paths come out, wherever they were typed or found."""
+    content = message.get("content")
+    if isinstance(content, str):
+        return {**message, "content": scrub(content)}
+    if isinstance(content, list):
+        return {**message, "content": [{**p, "text": scrub(p["text"])} if p.get("type") == "text" else p for p in content]}
+    return message
 
 
 class Interrupted(BrainUnavailable):
@@ -103,6 +115,7 @@ class Brain:
         self.used: Counter[str] = Counter()
         self.tokens: Counter[str] = Counter()
         self.used_day = self._today()
+        self.keep: Callable[[str], None] | None = None
         self.last_error = ""
         self.pace: dict[str, float] = {}        # how fast the home model reads and writes, measured from its own replies
 
@@ -110,12 +123,22 @@ class Brain:
     def _today() -> dt.date:
         return dt.datetime.now(dt.timezone.utc).date()
 
-    def _count(self, model: Model) -> None:
+    def remember_use(self, today: dict[str, int], keep: Callable[[str], None]) -> None:
+        """Carry on counting from before a restart, and write down each request from here on."""
+        self.used.update(today)
+        self.keep = keep
+
+    def new_day(self) -> None:
         if self.used_day != self._today():
             self.used.clear()
             self.tokens.clear()
             self.used_day = self._today()
+
+    def _count(self, model: Model) -> None:
+        self.new_day()
         self.used[model.label] += 1
+        if self.keep:
+            self.keep(model.label)
 
     def rest_left(self, model: Model) -> float:
         return max(0.0, self.resting.get(model.label, 0) - self.clock())
@@ -182,7 +205,7 @@ class Brain:
         payload: dict[str, Any] = {
             "model": model.name, "messages": converted, "stream": False, "think": False, "keep_alive": -1,
             "options": {**self.local_load, "num_predict": min(max_tokens, 700),
-                        **({"temperature": 0.9, "top_p": 0.95, "top_k": 64, "repeat_penalty": 1.08} if lively else {"temperature": 0.3})}}
+                        **({"temperature": 0.8, "top_p": 0.95, "top_k": 64, "repeat_penalty": 1.08} if lively else {"temperature": 0.3})}}
         if tools:
             payload["tools"] = tools
         if BACKGROUND.get():
@@ -269,9 +292,12 @@ class Brain:
         if marked(messages):
             log.error("Stopped something personal from being sent to %s. This is a bug, please report it.", model.label)
             raise BrainUnavailable("personal memories are never sent online")
+        if any(not screenshots.checked(part["image_url"]["url"]) for m in messages if isinstance(m.get("content"), list) for part in m["content"] if part.get("type") == "image_url"):
+            log.error("Stopped a picture that hadn't been checked from being sent to %s. This is a bug, please report it.", model.label)
+            raise BrainUnavailable("pictures are only sent online after personal details are painted over")
         payload: dict[str, Any] = {
             "model": model.name,
-            "messages": [{k: m[k] for k in MESSAGE_FIELDS if k in m} for m in messages],
+            "messages": [_without_secrets({k: m[k] for k in MESSAGE_FIELDS if k in m}) for m in messages],
             **_extras(model, max_tokens),
         }
         if tools:

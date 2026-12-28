@@ -15,7 +15,7 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 - **Reads posted files:** PDF, Word, Excel, CSV, code and logs. Passwords, keys, email addresses and Windows user names are blanked out before any model sees them.
 - **Has photos.** Ask for a selfie, or one with Harry. If someone posts one of his own photos, he knows it's him, even if it has been resized, compressed, mirrored, screenshotted or lightly cropped. It compares whole pictures, not faces, so he can't recognise a new photo of himself or a real person.
 - **Knows aviation**, sims and add-ons, with live METARs, TAFs and runway winds worldwide, exact flight maths, web search with sources, and your own manuals by page number.
-- **Reads screenshots**, such as an ECAM page or an MCDU error. Personal pictures are only looked at on your own server.
+- **Reads screenshots**, such as an ECAM page or an MCDU error. Personal details in them are painted over before they go online, and personal pictures are only looked at on your own server.
 - **Troubleshoots** logs, settings files, PCs and code, including public GitHub repositories you mention. He can suggest commands but has no way to run them, and the program adds a warning to dangerous ones.
 - **Translates.** "Dave, translate this to Spanish", `/translate`, or right-click a message > Apps > Translate to English.
 - **Decodes and encodes** without using any AI: binary, hexadecimal, octal, ASCII decimal, Base32, Base58, Base64, Base85, Morse, NATO phonetic, URL, HTML entities, Unicode escapes, ROT13, Caesar, Atbash and Vigenere. He also reads JWTs, names common hashes, works out which code something is, and peels off several layers.
@@ -28,7 +28,7 @@ It is on for everyone by default, and he tells each person so the first time he 
 - **What he keeps:** facts (what people fly, their sim and computer, games, projects, likes and dislikes, who their mates and family are), things they did and when, what was talked about, jobs left unfinished, and the group's in-jokes. Clear statements are saved on the spot. The rest is picked up when a conversation he was part of has been quiet for five minutes.
 - **When things change:** a new fact replaces the one it contradicts, and the old one is archived, so he can still answer "what did I used to fly?". Repeats are folded together at night. Only the person themselves can delete anything.
 - **What he leaves out:** jokes and exaggeration, and anything about health, money, love lives, religion, politics, where people live, or passwords. Someone can ask him to remember most of those about themselves ("Dave, remember I'm allergic to nuts"), but never passwords or contact details, and never private things about somebody else.
-- **Whose it is:** each person's memories are filed under their Discord ID and only used when talking to that person. What was said in a channel that not everyone can read is only used in that channel.
+- **Whose it is:** each person's memories are filed under their Discord ID, only used when talking to that person, and only on the Discord server they were said on. Their saved details are never listed in a channel: he sends them in a direct message. What was said in a channel that not everyone can read is only used in that channel.
 - **Keeping it right:** `/memory show` lists everything, a page at a time, or `about:` finds one subject. `correct`, `forget`, `off` and `on` do what they say. Plain words work too: "Dave, what do you know about me?", "forget about the 737". Forgetting is for good, so more than ten things at once needs an "I'm sure".
 - **Corrections for everyone:** when a server manager corrects him about aircraft or how something works, he learns it. When anyone else does, it waits in `/note pending` for a manager to approve. Nothing about a person is ever shared this way.
 - **How sure he is, and for how long:** things he has heard more than once count for more. "This week I'm on the ATR" runs out by itself.
@@ -61,6 +61,10 @@ Measured with real sentences and the real meaning model on two 2.3 GHz server co
 | Database file | 8 MB | 85 MB |
 
 Among 100,000 it found 96% of the true ten closest memories (77 of 80 in eight searches). `tests/test_scale.py` repeats both sizes on every build.
+
+## How he avoids talking nonsense
+
+A checker reads every answer before it's sent, and catches repetition, gibberish, answers about the wrong thing or to the wrong person, and contradictions. He gets one more go. If that fails too, he says he's lost his thread instead of sending it. `/status` shows how often that has happened. It can't tell a weak joke from a good one.
 
 ## How he avoids making things up
 
@@ -102,7 +106,22 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 
 To update him, stop and start his app. To go back to the original Dave, stop him, restart Ollama and start the original.
 
-To go back to 1.4.0 from a later version, first replace `captain.db` in his storage with the `captain-before-...` copy in `backups`. Version 1.4.0 only keeps 30 facts a person, so left with a bigger database it drops the oldest one each time it saves something.
+### Trying a new version safely
+
+Give the test version its own app, its own Discord bot and its own dataset (such as `dave-test`), with `:dev` instead of `:latest`. The live Dave, his image and his memories are then never touched, and going back means stopping the test app.
+
+If both use the same OpenRouter key they share its 50 requests a day, and neither can see what the other has used. Don't run `/benchmark` on the test one while people need the live one.
+
+### Going back to an older version
+
+This is only needed if a new version has been running on the live Dave's own storage.
+
+1. Stop his app.
+2. In his dataset, rename `captain.db` to `captain-new.db`. If there are files called `captain.db-wal` or `captain.db-shm`, rename those too.
+3. Open `backups`, copy the file called `captain-before-...` with the newest date into the dataset, and name the copy `captain.db`.
+4. In the app's settings change the image from `:latest` to `:1.4.0`, then start it.
+
+Everything he knew before the update is back. Anything he learned afterwards is still in `captain-new.db`. Step 3 matters: version 1.4.0 only keeps 30 facts a person, so with a newer database it would drop the oldest one each time it saves something.
 
 He needs the Attach Files permission in Discord to send photos.
 

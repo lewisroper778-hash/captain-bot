@@ -142,18 +142,18 @@ class Keeper:
         if joke and grounded_enough(joke, " ".join(s.text for s in lines) + " " + " ".join(names)):
             self.people.add_joke(guild, place, open, list(names.values()), joke, (await self.meaning.of([joke]))[0])
         for item in form.get("facts") or []:
-            await self._fact(item, names, theirs, place, open, episode)
+            await self._fact(item, names, theirs, place, open, episode, guild)
         for item in form.get("events") or []:
             await self._event(item, names, theirs, guild, place, open, episode)
         for item in form.get("over") or []:
-            await self._over(item, names, theirs, place)
+            await self._over(item, names, theirs, place, guild)
         if self.character:
             try:
                 await self.brain.warm(self.model, self.character)   # so the next hello doesn't wait while he reads who he is
             except BrainUnavailable:
                 pass                                                # somebody's talking to him, which does the same job
 
-    async def _fact(self, item, names: dict[str, int], theirs: list[Said], place: int, open: bool, episode: int | None = None) -> None:
+    async def _fact(self, item, names: dict[str, int], theirs: list[Said], place: int, open: bool, episode: int | None = None, guild: int = 0) -> None:
         if not isinstance(item, dict) or item.get("serious") is not True:
             return
         person = names.get(str(item.get("who") or "").strip())
@@ -166,7 +166,7 @@ class Keeper:
             return
         vector = (await self.meaning.of([fact]))[0]
         try:
-            await asyncio.to_thread(lambda: self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=vector, episode=episode, sure=0.6))
+            await asyncio.to_thread(lambda: self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=vector, episode=episode, sure=0.6, guild=guild))
         except NotSaved:
             log.debug("Left something out")
 
@@ -181,7 +181,7 @@ class Keeper:
         except NotSaved:
             log.debug("Left something out")
 
-    async def _over(self, item, names: dict[str, int], theirs: list[Said], place: int) -> None:
+    async def _over(self, item, names: dict[str, int], theirs: list[Said], place: int, guild: int = 0) -> None:
         """They said something has stopped being true. It's archived only if they really said so, about something he really has."""
         person = names.get(str(item.get("who") or "").strip()) if isinstance(item, dict) else None
         what = bare(item.get("what"), names) if person else ""
@@ -189,7 +189,7 @@ class Keeper:
         said = [s.text for s in theirs if s.person == person and GONE.search(s.text) and not joking(s.text) and not s.text.rstrip().endswith("?")]
         if need and any(len(need & words(text)) >= max(1, 0.5 * len(need)) for text in said):
             vector = (await self.meaning.of([what]))[0]
-            await asyncio.to_thread(self.people.no_longer, person, what, vector, place)
+            await asyncio.to_thread(self.people.no_longer, person, what, vector, place, guild)
 
     @staticmethod
     def _clean(text, longest: int) -> str:

@@ -549,6 +549,8 @@ class Toolbox:
                 raise ValueError
         except ValueError:
             return "Error: the inputs weren't valid JSON."
+        if name in ("web_search", "read_page"):
+            values = {k: scrub(v) if isinstance(v, str) and k != "url" else v for k, v in values.items()}
         if name in OUTWARD and not self._keep_private(values, sources):
             return "Error: you only know that from memory, and nothing from memory leaves the server. Ask them to say it, or answer without looking it up."
         try:

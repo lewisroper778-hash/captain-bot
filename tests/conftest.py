@@ -54,7 +54,7 @@ class Fake:
         self.weather_hits.append((base, product, request.query.get("ids")))
         if base == "wiki":
             return web.json_response(self.wiki)
-        if base in self.weather_down:
+        if base == "no" or base in self.weather_down:
             return web.Response(status=404)
         codes = request.query["ids"].split(",")
         table = {"metar": METARS, "airport": FIELDS}.get(product, {})
@@ -78,6 +78,7 @@ async def world(tmp_path, monkeypatch):
     await site.start()
     root = f"http://127.0.0.1:{runner.addresses[0][1]}"
     monkeypatch.setattr(tools, "WEATHER_BASES", (f"{root}/data", f"{root}/site"))
+    monkeypatch.setattr(tools, "WIKIPEDIA", f"{root}/no/wikipedia")            # nothing in a test reaches the real internet
     monkeypatch.setattr(tools, "PROVIDER_GROQ_URL", f"{root}/ai")
     first, second = Model("groq", "openai/gpt-oss-120b", f"{root}/ai", "k"), Model("groq", "qwen/qwen3.8-27b", f"{root}/ai", "k")
     settings = Settings(discord_token="t", models=(first, second), vision_models=(second,), groq_key="k", data_dir=Path(tmp_path))

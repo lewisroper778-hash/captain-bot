@@ -150,8 +150,8 @@ class People:
     def _entry(self, kind: int, ident: int) -> tuple[list[int], int, str] | None:
         """(owners, scope, words to file it under) for one memory, straight from its own row."""
         if kind in (FACT, OLD):
-            row = self.db.execute("SELECT person,open,place,text,slot FROM facts WHERE id=?", (ident,)).fetchone()
-            return ([row[0]], self._scope(row[1], row[2]), f"{row[3]} {row[4]}") if row else None
+            row = self.db.execute("SELECT person,open,place,guild,text,slot FROM facts WHERE id=?", (ident,)).fetchone()
+            return ([row[0]], self._scope(row[1], row[2], row[3]), f"{row[4]} {row[5]}") if row else None
         if kind == EVENT:
             row = self.db.execute("SELECT person,open,place,guild,text FROM events WHERE id=?", (ident,)).fetchone()
             return ([row[0]], self._scope(row[1], row[2], row[3]), row[4]) if row else None
@@ -203,15 +203,26 @@ class People:
                 self.db.execute(f"UPDATE {self.TABLE[kind]} SET filed=2 WHERE id=?", (ident,))
 
     # Facts -------------------------------------------------------------------
-    def facts(self, person: int, place: int | None = None, limit: int = -1, offset: int = 0) -> list[Fact]:
+    def settle_servers(self, servers: dict[int, int], only: int = 0) -> int:
+        """Facts from before servers were told apart: files each under the server its channel is on, or the only server he's on. The rest are kept for `/memory show` alone. Returns how many moved."""
+        with self.lock, self.db:
+            moved = 0
+            for (place,) in self.db.execute("SELECT DISTINCT place FROM facts WHERE guild=0 AND open=1").fetchall():
+                guild = servers.get(place) or only or -1
+                for table in ("terms", "prints"):
+                    self.db.execute(f"UPDATE {table} SET scope=? WHERE kind IN (0,4) AND scope=0 AND ident IN (SELECT id FROM facts WHERE guild=0 AND open=1 AND place=?)", (-guild, place))
+                moved += self.db.execute("UPDATE facts SET guild=? WHERE guild=0 AND open=1 AND place=?", (guild, place)).rowcount
+            return moved
+
+    def facts(self, person: int, place: int | None = None, limit: int = -1, offset: int = 0, guild: int = 0) -> list[Fact]:
         """What's true now, the most important first when only some are wanted. With `place`, only what may be used in that channel."""
-        where, values = ("", ()) if place is None else (" AND (open=1 OR place=?)", (place,))
+        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)", (guild, place))
         order = "id" if limit < 0 else "weight+MIN(seen,5) DESC, id DESC"
         rows = self._all(f"SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL{where} ORDER BY {order} LIMIT ? OFFSET ?", person, *values, limit, offset)
         return [Fact(i, t, bool(o), s, p, c) for i, t, o, s, p, c in rows]
 
-    def count(self, person: int, place: int | None = None) -> int:
-        where, values = ("", ()) if place is None else (" AND (open=1 OR place=?)", (place,))
+    def count(self, person: int, place: int | None = None, guild: int = 0) -> int:
+        where, values = ("", ()) if place is None else (" AND (open=1 AND guild IN (0,?) OR place=?)", (guild, place))
         return self._one(f"SELECT count(*) FROM facts WHERE person=? AND ended IS NULL{where}", person, *values)[0]
 
     def totals(self, person: int) -> dict[str, int]:
@@ -219,10 +230,10 @@ class People:
         return {"facts": self.count(person), "archived": self._one("SELECT count(*) FROM facts WHERE person=? AND ended IS NOT NULL AND merged IS NULL", person)[0],
                 "events": self._one("SELECT count(*) FROM events WHERE person=?", person)[0], "conversations": self._one("SELECT count(*) FROM episode_people WHERE person=?", person)[0]}
 
-    def essentials(self, person: int, place: int) -> list[Fact]:
+    def essentials(self, person: int, place: int, guild: int = 0) -> list[Fact]:
         """What to call them, and what they fly. Worth having to hand whatever is being talked about."""
-        rows = self._all("SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL AND slot IN ('name','main aircraft','aircraft','sim') AND (open=1 OR place=?) "
-                         "ORDER BY slot='name' DESC, weight+MIN(seen,5) DESC, id DESC LIMIT 5", person, place)
+        rows = self._all("SELECT id,text,open,slot,place,created FROM facts WHERE person=? AND ended IS NULL AND slot IN ('name','main aircraft','aircraft','sim') AND (open=1 AND guild IN (0,?) OR place=?) "
+                         "ORDER BY slot='name' DESC, weight+MIN(seen,5) DESC, id DESC LIMIT 5", person, guild, place)
         return [Fact(i, t, bool(o), s, p, c) for i, t, o, s, p, c in rows]
 
     def is_on(self, person: int) -> bool:
@@ -249,15 +260,16 @@ class People:
         return text
 
     def remember(self, person: int, text: str, *, asked: bool = False, weight: int = 3, place: int = 0, open: bool = True, vector=None, episode: int | None = None,
-                 sure: float = 0.75, until: float | None = None) -> str:
-        """Returns the fact as saved, or '' if it was already known. Something newer replaces what it contradicts, and the old version is archived."""
+                 sure: float = 0.75, until: float | None = None, guild: int = 0) -> str:
+        """Returns the fact as saved, or '' if it was already known. Something newer replaces what it contradicts, and the old version is archived.
+        Each server has its own, so nothing said on one can turn up on another."""
         text = self.allowed(person, text, asked)
         slot, key, now = slot_of(text), plain(text), time.time()
         with self.lock, self.db:
-            same = [(i, bool(o), p) for i, o, p in self.db.execute("SELECT id,open,place FROM facts WHERE person=? AND key=? AND ended IS NULL", (person, key))]
+            same = [(i, bool(o), p) for i, o, p in self.db.execute("SELECT id,open,place FROM facts WHERE person=? AND key=? AND ended IS NULL AND guild IN (0,?)", (person, key, guild))]
             repeat = next((i for i, o, p in same if o or p == place or open), None)
             if repeat is None and vector:
-                repeat = self._reworded(person, text, vector, place)
+                repeat = self._reworded(person, text, vector, place, guild)
             if repeat is not None:
                 # Hearing it again makes it matter more. If it was private and they now say exactly that in the open, it's no longer private.
                 opened = open and any(i == repeat and not o for i, o, _ in same)
@@ -267,16 +279,16 @@ class People:
                     self.db.execute("UPDATE facts SET seen=seen+1, sure=MIN(0.99,MAX(sure,?)+0.05) WHERE id=?", (sure, repeat))
                 return ""
             if slot and not until and (slot in ONE or CHANGED.search(text) and not ALSO.search(text)):
-                for (old,) in self.db.execute("SELECT id FROM facts WHERE person=? AND slot=? AND ended IS NULL AND key<>?", (person, slot, key)).fetchall():
+                for (old,) in self.db.execute("SELECT id FROM facts WHERE person=? AND slot=? AND ended IS NULL AND key<>? AND guild IN (0,?)", (person, slot, key, guild)).fetchall():
                     self._archive(old, now)
-            ident = self.db.execute("INSERT INTO facts(person,created,text,slot,weight,place,open,key,episode,sure,until) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                                    (person, now, text, slot, max(1, min(5, int(weight))), place, int(open), key, episode, sure, until)).lastrowid
+            ident = self.db.execute("INSERT INTO facts(person,created,text,slot,weight,place,open,key,episode,sure,until,guild) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                                    (person, now, text, slot, max(1, min(5, int(weight))), place, int(open), key, episode, sure, until, guild)).lastrowid
             self._file(FACT, ident, vector)
         return text
 
-    def _reworded(self, person: int, text: str, vector, place: int) -> int | None:
+    def _reworded(self, person: int, text: str, vector, place: int, guild: int = 0) -> int | None:
         """A fact that already says this in slightly different words. Anything new in it means it isn't a repeat."""
-        for hit in sorted(self.index.search(person, None, text, vector, (FACT,)), key=lambda h: -h.meaning)[:5]:
+        for hit in sorted(self.index.search(person, tuple({0, -guild, place}), text, vector, (FACT,)), key=lambda h: -h.meaning)[:5]:
             if hit.meaning <= 0.95:
                 return None
             known, open, where = self.db.execute("SELECT text,open,place FROM facts WHERE id=?", (hit.ident,)).fetchone()
@@ -305,10 +317,10 @@ class People:
                 self._archive(ident, time.time())
             return len(over)
 
-    def no_longer(self, person: int, what: str, vector, place: int) -> str | None:
+    def no_longer(self, person: int, what: str, vector, place: int, guild: int = 0) -> str | None:
         """Archive the fact somebody has just said isn't true any more, if it's clear which one they mean."""
         with self.lock, self.db:
-            hits = sorted(self.index.search(person, (0, place), what, vector, (FACT,)), key=lambda h: -(h.meaning + 0.3 * h.shared))
+            hits = sorted(self.index.search(person, tuple({0, -guild, place}), what, vector, (FACT,)), key=lambda h: -(h.meaning + 0.3 * h.shared))
             if not hits or hits[0].meaning < 0.5 and hits[0].shared < 0.6 or hits[0].shared == 0:
                 return None
             text = self.db.execute("SELECT text FROM facts WHERE id=?", (hits[0].ident,)).fetchone()[0]
@@ -455,8 +467,8 @@ class People:
     def _row(self, kind: int, ident: int, person: int, guild: int, place: int):
         """(text, created, weight, seen, unfinished), checked again here to be this person's and allowed in this channel."""
         if kind in (FACT, OLD):
-            return self.db.execute("SELECT text,COALESCE(ended,created),weight,seen,'',sure,'' FROM facts WHERE id=? AND person=? AND merged IS NULL AND (ended IS NULL)=? AND (open=1 OR place=?)",
-                                   (ident, person, kind == FACT, place)).fetchone()
+            return self.db.execute("SELECT text,COALESCE(ended,created),weight,seen,'',sure,'' FROM facts WHERE id=? AND person=? AND merged IS NULL AND (ended IS NULL)=? AND (open=1 AND guild IN (0,?) OR place=?)",
+                                   (ident, person, kind == FACT, guild, place)).fetchone()
         if kind == EVENT:
             return self.db.execute("SELECT text,created,weight,1,'',1,because FROM events WHERE id=? AND person=? AND (open=1 AND guild=? OR place=?)", (ident, person, guild, place)).fetchone()
         if kind == EPISODE:
@@ -649,21 +661,30 @@ class People:
     def tidy(self) -> int:
         """Fold facts that say the same thing into the newest one. The older wording is archived with it, not deleted. Returns how many were folded in."""
         start = (self._one("SELECT value FROM progress WHERE name='tidied'") or (0,))[0]
-        rows = self._all("SELECT id,person,text,open,place FROM facts WHERE id>? AND ended IS NULL AND filed=2 ORDER BY id LIMIT ?", start, TIDY_AT_ONCE)
+        rows = self._all("SELECT id,person,text,open,place,guild FROM facts WHERE id>? AND ended IS NULL AND filed=2 ORDER BY id LIMIT ?", start, TIDY_AT_ONCE)
         folded = 0
-        for ident, person, text, open, place in rows:
+        for ident, person, text, open, place, guild in rows:
             with self.lock, self.db:
                 vector = self.index.meaning_of(FACT, ident)
                 for hit in self.index.search(person, None, text, vector, (FACT,)):
                     if hit.meaning > 0.93 and hit.ident < ident:
-                        old = self.db.execute("SELECT text,open,place,seen FROM facts WHERE id=? AND ended IS NULL", (hit.ident,)).fetchone()
-                        if old and bool(old[1]) == bool(open) and (open or old[2] == place) and telling(old[0]) == telling(text):
+                        old = self.db.execute("SELECT text,open,place,seen,guild FROM facts WHERE id=? AND ended IS NULL", (hit.ident,)).fetchone()
+                        if old and bool(old[1]) == bool(open) and (open or old[2] == place) and old[4] == guild and telling(old[0]) == telling(text):
                             self._unfile(FACT, hit.ident)
                             self.db.execute("UPDATE facts SET ended=?, merged=? WHERE id=?", (time.time(), ident, hit.ident))
                             self.db.execute("UPDATE facts SET seen=seen+?, weight=MAX(weight,(SELECT weight FROM facts WHERE id=?)) WHERE id=?", (old[3], hit.ident, ident))
                             folded += 1
                 self.db.execute("INSERT INTO progress VALUES('tidied',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (ident,))
         return folded
+
+    def use(self, what: str, count: int = 1) -> None:
+        """Count requests against today's allowance. The day changes at midnight UTC, as OpenRouter's does."""
+        with self.lock, self.db:
+            self.db.execute("DELETE FROM allowance WHERE day<date('now')")
+            self.db.execute("INSERT INTO allowance VALUES(date('now'),?,?) ON CONFLICT(day,what) DO UPDATE SET used=used+excluded.used", (what, count))
+
+    def used_today(self) -> dict[str, int]:
+        return dict(self._all("SELECT what,used FROM allowance WHERE day=date('now')"))
 
     def timed(self, kind: str, ms: float) -> None:
         self._do("INSERT INTO timings VALUES(date('now'),?,1,?,?) ON CONFLICT(day,kind) DO UPDATE SET count=count+1, ms=ms+excluded.ms, worst=MAX(worst,excluded.worst)", kind, int(ms), int(ms))

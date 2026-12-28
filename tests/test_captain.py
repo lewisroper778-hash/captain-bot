@@ -89,8 +89,10 @@ async def test_several_people_and_own_messages(world):
 
 
 async def test_pictures_go_to_the_model_that_can_see(world):
+    from captain.discord_bot import shrink_image
+    from tests.test_discord import png
     world.script = [say("That's an ENG 1 FAIL.")]
-    await world.captain.answer("Captain", ask("what's this", images=["data:image/jpeg;base64,AA"]))
+    await world.captain.answer("Captain", ask("what's this", images=[shrink_image(png().data)]))
     assert world.asked[0]["model"] == "qwen/qwen3.8-27b"
     assert world.asked[0]["messages"][-1]["content"][1]["image_url"]["url"].startswith("data:")
 
