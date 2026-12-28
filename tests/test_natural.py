@@ -22,7 +22,7 @@ def test_natters_stay_home_and_real_questions_go_to_the_big_model():
                  "my gran's coming for tea tomorrow", "Dave, should I go to bed or have one more game?" and "Dave, should I go to bed or stay up?", "what have you been up to?", "I bloody love the A350", "that new airport is a dump", "me and Tom flew to Oslo last night",
                  "Dave, what do you reckon to my new haircut?", "why am I so tired", "Leo won't shut up"):
         assert small_talk(Request([], "Lewis", text)), text
-    for text in ("Dave, why won't the packs start on my A320?", "Dave, my game keeps stuttering again", "Dave, what's the capital of Peru?", "Dave, A320 crosswind limit", "metar EGCC", "what does ELAC 1 FAULT mean?", "Dave, what's 15*3",
+    for text in ("Dave, why won't the packs start on my A320?", "Dave, why does my game keep stuttering?", "Dave, what's the capital of Peru?", "Dave, A320 crosswind limit", "metar EGCC", "what does ELAC 1 FAULT mean?", "Dave, what's 15*3",
                  "explain VNAV to me", "my APU has failed", "Dave, translate good morning into French", "how do I fix my GPU driver", "why is VNAV off?", "Dave, what's the weather at Leeds", "who won the 1966 world cup?"):
         assert not small_talk(Request([], "Lewis", text)), text
 

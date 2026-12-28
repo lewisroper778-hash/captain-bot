@@ -8,16 +8,16 @@ import logging
 import random
 import re
 import time
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 
 import aiohttp
 import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION, album, codes, files, human, thinking
+from . import routing, VERSION, album, codes, files, human, thinking
 from .banter import LINES, Banter
-from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, small_talk, thread, upset
+from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, route_of, small_talk, thread, upset
 from .config import Settings
 from .database import upgrade
 from .exam import QUIET, SIZES, Exam
@@ -28,7 +28,7 @@ from .meaning import Meaning
 from .people import SENSITIVE, Memory, NotSaved, People
 from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
 from .privacy import MARK, private
-from .providers import Brain, BrainUnavailable, TooLarge
+from .providers import TALLY, HomeAsleep, Tally, Brain, BrainUnavailable, TooLarge
 from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, retell, spot, temporary)
 from .residence import Residence
 from .tools import Sources, Toolbox
@@ -307,37 +307,40 @@ class CaptainBot(discord.Client):
             pass
 
     async def _reply_to(self, message: discord.Message) -> None:
-        began, who = time.monotonic(), "no AI"
+        began, tally, meta = time.monotonic(), Tally(), False
+        TALLY.set(tally)                                     # everything this answer costs is counted here as it happens
         try:
             async with message.channel.typing():
                 request = await self._gather(message)
-                reply = await self._about_memory(message, request)
+                reply = self._about_routing(message)
+                meta = bool(reply)
+                reply = reply or await self._about_memory(message, request)
                 if not reply:
                     await self._recollect(message, request)
-                    reply = request.told or self._without_ai(message, request, everyday=not ((request.memories or request.loose_end or human.is_hello(request.text) and human.clock(request.text)) and self.home_ready))
+                    reply = request.told or await self._live_weather(message) or self._without_ai(message, request, everyday=not ((request.memories or request.loose_end or human.is_hello(request.text) and human.clock(request.text)) and self.home_ready))
                     try:
                         if not reply:
-                            who = "chat" if small_talk(request) or request.memory_question else "questions"
                             reply = await self.captain.answer(self.settings.name, request)
                             if request.tried and not reply.private:     # added here, after the online model has finished, so it never sees it
                                 line = "-# Already tried, from memory: " + "; ".join(request.tried)
                                 reply.footer = f"{reply.footer}\n{line}" if reply.footer else line
-                    except BrainUnavailable:
+                    except BrainUnavailable as error:
                         reply = self._without_ai(message, request)         # one of his own lines beats an apology
                         if not reply:
                             raise
+                        reply.trace = Trace("program", "one of his own lines, because no model could answer", fallback=str(error)[:160], seconds=tally.seconds, requests=tally.online)
                     self._sign_off(message, request, reply)
                 await self._take_in(message, request, reply)
         except BrainUnavailable as error:
             log.warning("No answer: %s", error)
-            reply = Reply(self._apology(error))
+            reply = Reply(self._apology(error), trace=Trace("program", "an apology, because no model could answer", fallback="; ".join(tally.failed)[:160] or str(error)[:160], seconds=tally.seconds, requests=tally.online))
         except discord.Forbidden:
             log.warning("Missing permissions in channel %s", message.channel.id)
             return
         except Exception:
             log.exception("Couldn't answer a message")
             reply = Reply("Something's failed on my side there, not yours. Give it another go in a minute.")
-        text = reply.text + (f"\n{reply.footer}" if reply.footer else "")
+        text, numbers = reply.text + (f"\n{reply.footer}" if reply.footer else ""), []
         for index, part in enumerate(split_message(text)):
             sent = None
             try:
@@ -358,10 +361,55 @@ class CaptainBot(discord.Client):
                 else:
                     log.warning("Couldn't send a reply: %s", error)
                     return
+            if sent is not None:
+                numbers.append(sent.id)
             if not reply.private:
                 self._public(sent)
-        self.people.timed(who, (time.monotonic() - began) * 1000)
+        trace, total = reply.trace or Trace("program", "worked out by the program, with no AI"), time.monotonic() - began
+        self.people.add_route(numbers, message.channel.id, trace.went, trace.why, trace.model, trace.fallback, trace.retried, trace.seconds, total, trace.requests, meta, trace.searches)
+        log.info("Answered by %s in %.1f s (%.1f s of it the model): %s. Online requests: %s%s%s", trace.model or "the program", total, trace.seconds, trace.why, trace.requests,
+                 f". Not as planned: {trace.fallback}" if trace.fallback else "", f". Second go: {trace.retried}" if trace.retried else "")
+        self.people.timed({"home": "at home", "online": "online"}.get(trace.went, "no AI"), total * 1000)
         self.talking_to[message.channel.id] = (message.author.id, time.monotonic())
+
+    def _about_routing(self, message: discord.Message) -> Reply | None:
+        """"What model answered that?", from the record. No model is ever asked, because it would only guess."""
+        said = without_name(message.content, self._names(message.guild))
+        if not routing.asks_which_model(said):
+            return None
+        original = message.reference.resolved if message.reference else None
+        mine = original.id if isinstance(original, discord.Message) and original.author.id == self.user.id else 0
+        row = self.people.route(mine, message.channel.id)
+        if not row:
+            return Reply("I've got no record for that one. I only started keeping them in version 2.1, and they go after 30 days.")
+        went, why, model, fallback, retried, seconds, _, requests, searches = row
+        cost = f"{requests} online request{'s' if requests != 1 else ''} out of today's allowance" if requests else "no online requests"
+        cost += f", plus {searches} web search{'es' if searches != 1 else ''}" if searches else ""
+        if went == "program":
+            text = f"No model wrote that. It was {why}." + (f" ({fallback})" if fallback else "")
+        else:
+            text = f"That was `{model}`, " + ("running on the server at home" if went == "home" else "online") + f". Reason: {why}. It took {seconds:.0f} seconds and {cost}."
+            text += f" It wasn't the first choice: {fallback}." if fallback else ""
+            text += f" He had a second go at it: {retried}." if retried else ""
+        return Reply(text.replace("He had", "I had"), "-# From the program's own record, not from an AI.")
+
+    async def _live_weather(self, message: discord.Message) -> Reply | None:
+        """A plain request for the weather at an airport. The figures come straight from the report, so no model can get them wrong."""
+        airports = routing.just_weather(without_name(message.content, self._names(message.guild)))
+        if not airports:
+            return None
+        text = await self.toolbox.airport_weather(Sources(), airports, only_found=True)
+        if not text or text.startswith("Error"):
+            return None
+        shown = []
+        for report in text.split("\n\n"):
+            lines = re.sub(r"\[S\d+\] ", "", report).split("\n")
+            raw = [line for line in lines[1:] if re.match(r"(?:METAR|SPECI|TAF) ", line)]
+            runways = [line for line in lines if line.startswith("RWY")]
+            into = [line for line in runways if "TAILWIND" not in line] or runways
+            words = next((line for line in lines if re.match(r"(?:Wind|QNH|temperature|cloud|No current)", line)), "")
+            shown.append("\n".join([f"**{lines[0]}**", words, *into[:3], *(f"-# {line}" for line in raw)]))
+        return Reply("\n\n".join(shown), "-# Straight from aviationweather.gov, with no AI. It doesn't say which runway is in use.", trace=Trace("program", "live weather, straight from the report"))
 
     def _without_ai(self, message: discord.Message, request: Request, everyday: bool = True) -> Reply | None:
         """Everything he can answer from code or his own lines: instant, free, and the same whichever model is running."""
@@ -370,6 +418,8 @@ class CaptainBot(discord.Client):
         exact = codes.answer(said, request.quoted.text if request.quoted else "")
         if exact:
             return Reply(exact)
+        if there := thinking.clock_in(said):
+            return Reply(there)
         if not request.files and not request.images and (total := thinking.sums(said)):
             return Reply(f"{total}.")
         if request.note.startswith(CANT_READ):
@@ -385,7 +435,7 @@ class CaptainBot(discord.Client):
             text = album.LOOKS if re.search(r"look\s+like|describe", said, re.I) else photo.says
             return Reply(text, photo=photo)
         line = (self.tame if request.manners.clean else self.banter).reply(as_dave(message.content, names), message.channel.id, everyday)
-        return Reply(line) if line else None
+        return Reply(line, trace=Trace("program", "one of his own hand-written lines")) if line else None
 
     # Memory ------------------------------------------------------------------
     @staticmethod
@@ -483,8 +533,9 @@ class CaptainBot(discord.Client):
         chat = small_talk(request)
         basics = await asyncio.to_thread(self.people.essentials, person, place, guild)
         # In a natter only the name matters. Told what somebody flies every time, he'd never stop going on about it.
+        plain = chat or route_of(request).where == routing.HOME and not TECH.search(said)      # what they fly has nothing to do with "what's a black hole?"
         request.basics = [private(retell(Memory(FACT, fact.id, fact.text, fact.when, 0), request.speaker)) for fact in basics
-                          if (asked or not chat or fact.slot == "name") and not (fact.slot == "name" and fact.text.casefold().endswith(" " + request.speaker.casefold()))]
+                          if (asked or not plain or fact.slot == "name") and not (fact.slot == "name" and fact.text.casefold().endswith(" " + request.speaker.casefold()))]
         if upset(request) and not asked:
             return
         topic = thread(request, home=True)
@@ -606,6 +657,8 @@ class CaptainBot(discord.Client):
 
     @staticmethod
     def _apology(error: BrainUnavailable) -> str:
+        if isinstance(error, HomeAsleep):
+            return "Give me a minute, my head's not in gear: the part of me that does the chatting isn't answering. If it's a proper question, say \"look it up\" and I'll ask the online brain."
         wait = error.retry_after
         if wait and wait > 90:
             when = f"<t:{int(time.time() + wait)}:R>"
@@ -618,7 +671,7 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).replace(MARK, "").strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|Already tried|Careful).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|Already tried|Careful|Not sure of that one|From memory, so|From the program|Straight from).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         elif message.guild and message.guild.me:
             text = re.sub(rf"^@{re.escape(message.guild.me.display_name)}\s*", "", text)
@@ -633,9 +686,10 @@ class CaptainBot(discord.Client):
         speaker = re.sub(r"[\r\n:\[\]]+", " ", message.author.display_name).strip()[:32] or "Someone"
         mine = message.author.id == self.user.id
         text = self._clean(message)
+        went = (self.people.route(message.id) or ("",))[0] if mine else ""
         if mine and not self.people.is_public(message.id):
-            return Line(speaker, private(text), True, True)
-        return Line(speaker, text, mine)
+            return Line(speaker, private(text), True, True, went)
+        return Line(speaker, text, mine, went=went)
 
     @staticmethod
     def _is_picture(attachment: discord.Attachment) -> bool:
@@ -766,6 +820,8 @@ def memory_report(bot: CaptainBot) -> list[str]:
     if bot.keeper.trouble:
         lines.append(f"The nightly check found a problem with the database: {bot.keeper.trouble}. Use a backup.")
     times = [f"{kind} {average:.0f} s ({count:,})" for kind, count, average, _ in bot.people.timings()]
+    if share := routing_share(bot):
+        lines.append(share)
     if caught := bot.captain.caught:
         lines.append("Answers stopped before they were sent, since he started: " + ", ".join(f"{kind} {count}" for kind, count in caught.most_common()))
     if times:
@@ -774,6 +830,35 @@ def memory_report(bot: CaptainBot) -> list[str]:
     if pace.get("write"):
         lines.append(f"Home model speed: reads {pace.get('read', 0):.0f} and writes {pace['write']:.0f} tokens a second")
     return lines
+
+
+def routing_share(bot: CaptainBot, days: float = 7) -> str:
+    rows = bot.people.routed(days)
+    if not rows:
+        return ""
+    part = lambda name: sum(r[0] == name for r in rows)
+    return (f"Who answered, last {days:.0f} days ({len(rows):,}): Gemma at home {100 * part('home') / len(rows):.0f}%, no AI at all {100 * part('program') / len(rows):.0f}%, "
+            f"online {100 * part('online') / len(rows):.0f}%. Online requests: {sum(r[7] for r in rows):,}. Web searches: {sum(r[9] for r in rows):,}")
+
+
+def routing_report(bot: CaptainBot) -> str:
+    """For /routing. Reasons, models, times and costs, and nothing about who asked or what was said."""
+    rows = bot.people.routed()
+    if not rows:
+        return "Nothing recorded yet. It starts with his next answer."
+    online, fell, again = [r for r in rows if r[0] == "online"], Counter(r[3] for r in rows if r[3]), Counter(r[4] for r in rows if r[4])
+    lines = [f"**{routing_share(bot)}**"]
+    if online:
+        lines += ["Why he went online:"] + [f"- {why}: {n} ({sum(r[7] for r in online if r[1] == why)} requests)" for why, n in Counter(r[1] for r in online).most_common(8)]
+    home = sorted(r[5] for r in rows if r[0] == "home")
+    if home:
+        lines.append(f"Gemma takes {home[len(home) // 2]:.0f} s as a rule, and {home[-1]:.0f} s at worst.")
+    lines.append("Not answered where planned: " + (", ".join(f"{n} × {why}" for why, n in fell.most_common(4)) if fell else "none"))
+    lines.append("Second goes: " + (", ".join(f"{n} × {why}" for why, n in again.most_common(4)) if again else "none"))
+    lines.append("Last ten:")
+    for went, why, model, fallback, retried, seconds, total, requests, when, searches in rows[:10]:
+        lines.append(f"- <t:{int(when)}:t> `{model or 'no AI'}`, {total:.0f} s ({seconds:.0f} s model), {requests} online" + (f", {searches} web search" if searches else "") + f": {why}" + (f". Instead of the plan: {fallback}" if fallback else "") + (f". Second go: {retried}" if retried else ""))
+    return "\n".join(lines)
 
 
 def add_commands(bot: CaptainBot) -> None:
@@ -813,6 +898,12 @@ def add_commands(bot: CaptainBot) -> None:
         books = bot.library.manuals()
         lines.append(f"Manuals: {sum(not p for *_, p in books)} · Notes: {len(bot.library.notes())}")
         await interaction.followup.send("\n".join(lines)[:LIMIT], **quiet)
+
+    @tree.command(name="routing", description="Which model answered lately, why, how long it took and what it cost")
+    @app_commands.default_permissions(manage_guild=True)
+    async def routing_command(interaction: discord.Interaction):
+        for number, part in enumerate(split_message(await asyncio.to_thread(routing_report, bot))):
+            await (interaction.followup.send if number else interaction.response.send_message)(part, **quiet)
 
     manual = app_commands.Group(name="manual", description="Dave's aircraft manuals", guild_only=True,
                                 default_permissions=discord.Permissions(manage_guild=True))
@@ -1014,7 +1105,7 @@ def add_commands(bot: CaptainBot) -> None:
     benchmark = app_commands.Group(name="benchmark", description="Test how good Dave is, with questions that have known answers", guild_only=True, default_permissions=discord.Permissions(manage_guild=True))
 
     @benchmark.command(name="start", description="Start a test. It runs quietly and gives way to people")
-    @app_commands.choices(size=[app_commands.Choice(name="Quick: 60 questions, two or three days", value="quick"), app_commands.Choice(name="Full: 1,000 questions, three to six weeks on the free allowance", value="full")])
+    @app_commands.choices(size=[app_commands.Choice(name="Quick: 60 questions, a day or two", value="quick"), app_commands.Choice(name="Full: 1,000 questions, two to three weeks on the free allowance", value="full")])
     async def benchmark_start(interaction: discord.Interaction, size: app_commands.Choice[str]):
         if not interaction.permissions.manage_guild:
             await interaction.response.send_message("Only people who manage the server can do that.", **quiet)

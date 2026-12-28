@@ -210,6 +210,7 @@ class Keeper:
         except (OSError, sqlite3.Error):
             log.exception("Tonight's backup didn't work")
         gone = await asyncio.to_thread(self.people.tidy)
+        await asyncio.to_thread(self.people.forget_routes)
         self.trouble = await asyncio.to_thread(self.people.healthy)
         if self.trouble:
             log.error("The database check found a problem: %s. The backups are in the backups folder.", self.trouble)

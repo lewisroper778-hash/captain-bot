@@ -163,7 +163,7 @@ async def test_when_everything_is_down_the_wait_is_still_given(nas):
     nas.world.script = [limit, limit]
     nas.replies = [{"role": "assistant", "content": ""}]
     with pytest.raises(BrainUnavailable) as error:
-        await nas.captain.answer("Dave", Request([], "Lewis", "hi"))
+        await nas.captain.answer("Dave", Request([], "Lewis", "why won't my APU start?"))
     assert error.value.retry_after > 3000
 
 
@@ -192,8 +192,8 @@ async def test_chatter_stays_at_home(nas, text):
     assert not nas.world.asked and "tools" not in nas.chats[0]
 
 
-@pytest.mark.parametrize("text", ["why won't my APU start?", "what is VNAV", "the packs keep dropping out", "it says IR ALIGN", "MSFS crashed again",
-                                  "how do I trim it", "who invented the jet engine?", "what's 12 times 9", "best way into Innsbruck?", "is the A350 any good"])
+@pytest.mark.parametrize("text", ["why won't my APU start?", "what is VNAV", "the packs keep dropping out", "it says IR ALIGN", "why does MSFS keep crashing?",
+                                  "how do I trim an A320?", "who invented the jet engine for aircraft?", "A320 crosswind limit", "what do four red PAPI lights mean?"])
 async def test_real_questions_go_to_the_stronger_model(nas, text):
     nas.world.script = [say("Right then.")]
     assert (await nas.captain.answer("Dave", Request([], "Lewis", text))).text == "Right then." and not nas.chats
@@ -202,11 +202,13 @@ async def test_real_questions_go_to_the_stronger_model(nas, text):
 async def test_answering_daves_question_is_not_chatter(nas):
     from captain.captain import Line
     nas.world.script = [say("Got it.")]
-    await nas.captain.answer("Dave", Request([Line("Dave", "Which sim are you in?", mine=True)], "Lewis", "the new one"))
+    await nas.captain.answer("Dave", Request([Line("Dave", "Which sim are you in?", mine=True, went="online")], "Lewis", "the new one"))
     assert nas.world.asked and not nas.chats
 
 
-async def test_chatter_still_gets_a_reply_if_home_is_down(nas):
+async def test_chatter_never_goes_online_even_if_home_is_down(nas):
     nas.world.script = [say("Morning.")]
     nas.replies = [{"role": "assistant", "content": ""}]
-    assert (await nas.captain.answer("Dave", Request([], "Lewis", "morning mate"))).text == "Morning."
+    with pytest.raises(BrainUnavailable):
+        await nas.captain.answer("Dave", Request([], "Lewis", "morning mate"))
+    assert not nas.world.asked                                                  # a hello is never worth one of fifty requests

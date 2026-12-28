@@ -86,6 +86,12 @@ STEPS: tuple[tuple[str, str], ...] = (
         UPDATE terms SET scope=-(SELECT guild FROM facts f WHERE f.id=ident) WHERE kind IN (0,4) AND scope=0 AND (SELECT guild FROM facts f WHERE f.id=ident)>0;
         UPDATE prints SET scope=-(SELECT guild FROM facts f WHERE f.id=ident) WHERE kind IN (0,4) AND scope=0 AND (SELECT guild FROM facts f WHERE f.id=ident)>0;
     """),
+    ("2.1.0", """
+        CREATE TABLE routes(message INTEGER PRIMARY KEY, place INTEGER, created REAL, went TEXT, why TEXT, model TEXT, fallback TEXT, retried TEXT, seconds REAL, total REAL, requests INTEGER, searches INTEGER NOT NULL DEFAULT 0,
+                            about INTEGER NOT NULL DEFAULT 0, part INTEGER NOT NULL DEFAULT 0);      -- who wrote each of his messages and what it took. Nothing about who asked, or what was said
+        CREATE INDEX routes_place ON routes(place, message);
+        CREATE INDEX routes_created ON routes(created);
+    """),
 )
 
 

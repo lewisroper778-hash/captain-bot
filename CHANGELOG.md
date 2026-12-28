@@ -1,6 +1,33 @@
 # Changelog
 
-## 2.0.1
+## 2.1.0 (in development, not live)
+
+### First development version (2.1.0.dev1). Includes 2.0.1, which was never released on its own.
+
+#### Who answers
+- Found out why simple questions used the online model. The rule was the wrong way round: every question went online unless it matched a short list of matey phrases. Now home is the default, and a message only goes online for a reason.
+- The reasons: an aviation question, a technical fault, code, a file or technical picture, a page to read, something that changes and has to be looked up, health, legal, money or safety, planning, a hard question with several signs of difficulty, carrying on with one of those, or being asked to.
+- Aviation stays online because the home model isn't good enough at it. Tried on 18 basic aviation facts it got 7 right, and was sure of itself when wrong. On 30 everyday facts and definitions it got about 25.
+- If the home model is slow or down, chat never moves online. An everyday question can, but only while more than 20 of the 50 daily requests are left.
+- A second go at a poor answer always stays with the model that had the first.
+- Somebody having a hard time is answered at home, not online. If they may be in danger, the program itself adds 999 and Samaritans.
+- Short translations are done at home.
+- "Look it up" sends the last question to the online model. He offers that when he isn't sure, or gives a figure that wasn't checked.
+
+#### Without any AI
+- "What's the weather at EGCC?" is answered straight from the live report. "What time is it in Tokyo?" is worked out by the program.
+- For figures and dates, the program does a quick web search and gives the home model only the sentences that answer it. At most 12 searches a day, then the encyclopaedia.
+
+#### Being able to check
+- "What model answered that?" is answered from a record of what really happened, never by a model. Reply to an older message to ask about that one.
+- `/routing` shows the share answered at home, online and without AI, why he went online, anything that didn't go to plan, second goes, times, and the requests each answer used. Nothing about who asked or what was said is kept, and it's cleared after 30 days.
+- Questions about how he works are answered from his real settings.
+- The benchmark sends each question wherever the real router would.
+
+#### Fixed
+- "What's my dog called?" went online, where memories aren't allowed, so he couldn't know. It's now answered at home.
+
+## 2.0.1 (never released on its own)
 
 - Fixed: Gemma could be unloaded and loaded again on every message. Version 2.0.0 added a second, tiny model in Ollama for finding memories by meaning. Where Ollama had room for only one model at a time, the two kept pushing each other out. The tiny one now runs inside Dave, with the same results, so Gemma is the only model he uses in Ollama.
 - `/status` says if Ollama ever has to load Gemma again, how often and when, and whether memories are being found by meaning or only by matching words.

@@ -1,7 +1,9 @@
 """Works out how much thought a question needs, and catches an answer that argues with itself. Uses no AI, so it's instant and free."""
 from __future__ import annotations
 
+import datetime as dt
 import re
+import zoneinfo
 from dataclasses import dataclass
 
 from . import aero
@@ -95,6 +97,19 @@ def sums(text: str) -> str:
         return aero.arithmetic(text).rsplit("= ", 1)[-1]
     except aero.BadInput:
         return ""
+
+
+def clock_in(text: str) -> str:
+    """"What time is it in Tokyo?", from the time zone database."""
+    match = re.fullmatch(r"\W*(?:so |and )?(?:what(?:'s| is) the time|what time is it|whats the time|time)(?: right now| now)? in ([A-Za-z .'-]{3,30}?)(?: right now| now| atm| at the moment)?\W*", text, re.I)
+    if not match:
+        return ""
+    place = re.sub(r"\s+", "_", match[1].strip()).casefold()
+    zone = next((z for z in sorted(zoneinfo.available_timezones()) if z.rsplit("/", 1)[-1].casefold() == place and "/" in z), "")
+    if not zone:
+        return ""
+    now = dt.datetime.now(zoneinfo.ZoneInfo(zone))
+    return f"{now:%H:%M} on {now:%A} in {match[1].strip().title()}."
 
 
 def argues_with_itself(answer: str, before: list[str] = ()) -> list[Doubt]:

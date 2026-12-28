@@ -131,5 +131,15 @@ def fewer_tics(text: str, before: Iterable[str]) -> str:
 # Said when both goes were no good. Better a plain line than nonsense.
 LOST = ("My brain's just stalled on that one. Say it again?", "Nope, lost my thread completely there. Run that by me again?", "I had a line for that and it's fallen apart on me. Try me again.",
         "That came out as absolute gibberish in my head, so I've binned it. Go again?")
+HELPLINE = "If you're not safe right now, please ring 999. Samaritans are there any time, free, on 116 123."
+OFFER = '-# Not sure of that one. Say "look it up" and I\'ll ask the online brain.'
+UNCHECKED = '-# From memory, so not checked. Say "look it up" and I\'ll ask the online brain.'
+UNSURE = re.compile(r"\b(?:not (?:\w+ )?(?:sure|certain)|no idea|don'?t (?:actually |really )?know|dunno|couldn'?t tell you|haven'?t (?:a|the foggiest|got) (?:clue|idea)|ain'?t got|can'?t (?:remember|recall)|beats me|above my pay grade|off the top of my head)\b", re.I)
+
+
+def unsure(answer: str) -> bool:
+    return bool(UNSURE.search(answer.replace("’", "'")))
+
+
 LISTENING = "I'm here, and I'm listening. Tell me what's going on. If you're not safe right now, please ring 999, or Samaritans on 116 123, free at any time."
 LOST_ANSWER = "I had two goes at that and neither made sense, so I'm not going to send you rubbish. Ask it another way, or give me a bit more to go on."

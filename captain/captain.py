@@ -15,14 +15,15 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, human, quality, screenshots, thinking
+from . import diagnose, human, quality, routing, screenshots, thinking
 from .library import Library
-from .index import FACT
+from .index import FACT, words
 from .people import Manners, Memory
 from .persona import CHAT_PROMPT, EXAMPLE_TEXT, EXAMPLES, FULL_PROMPT, NO_SOURCE_NOTE, SWEARING_OFF, SWEARING_ON, UPSET_NOTE
 from .privacy import copied, marked, unmark
-from .providers import Brain, BrainUnavailable, TooLarge
+from .providers import TALLY, Brain, BrainUnavailable, HomeAsleep, Tally, TooLarge
 from .recall import REMEMBER, FORGET, mood, without_inventions
+from .routing import AVIATION, COMPUTERS, HOME, MAYBE, ONLINE, TROUBLE, Route
 from .tools import LINK, LOCAL_TOOLS, TOOLS, Sources, Toolbox, airports_mentioned
 from .verify import Doubt, check
 
@@ -30,28 +31,18 @@ log = logging.getLogger(__name__)
 
 MAX_ROUNDS = 5
 CLOSE, STRONG = 0.3, 0.45           # how close something that happened, or a plain fact, has to be before he's told to bring it up
+FOR_REAL_WORK = 20                  # requests that an everyday question can't have, even when the home model is down
+SHORT_TRANSLATION = 40              # words
 FREE_LIMIT, KEEP_BACK = 50, 5       # a second look is a luxury, so it stops when the free allowance is nearly gone
 TAG = re.compile(r"\s*[\[【(]\s*(S\d+(?:\s*[,;&]\s*S?\d+)*)\s*[\])】]")
 FIGURE = re.compile(r"\b\d[\d,.]*\s?(?:kts?|knots|ft|feet|psi|kg|lbs?|tonnes|fpm|ft/min|nm|hpa|inhg|mhz|°\s?c?|deg(?:rees)?|%|v|volts|amps|litres)(?![a-z])",
                     re.I)
 
 
-# Is this work for the strongest model, or a mate having a natter? A subject alone doesn't decide it: "I've just done five days of flying" is a natter.
-TECH = re.compile(
-    r"\b(?:a(?:ir|ero|via|uto(?:pilot|land|throttle|brake)|lti|ils?\b|pu\b|tc\b)\w*|plane|jet|fl(?:y|ies|ew|ight|ying|aps?|are)\w*|pilot\w*|cockpit|"
-    r"take\s?-?off|land(?:ing|ed)?|runway\w*|approach\w*|engine\w*|hydraulic\w*|fuel\w*|gear|spoiler\w*|rudder|trim|stall\w*|thrust|pack\w*|bleed\w*|"
-    r"ecam|eicas|mcdu|fmg?c|fms|ils|rnav|rnp|vor|ndb|irs?|adirs|vatsim|ivao|gsx|simbrief|navigraph|fsuipc|simconnect|sim\w*|msfs|"
-    r"x-?plane|p3d|fenix|pmdg|fly\s?by\s?wire|fbw|inibuilds|toliss|boeing|airbus|cessna|a3[1-8]\d|7[0-8]7|pc|computer|laptop|game|server|driver\w*|gpu|windows|discord|software|app|code|python|internet|wi-?fi)\b", re.I)
-TROUBLE = re.compile(r"\b(?:fault|fail\w*|error|broken?|broke|crash\w*|problem|issue|fix|won'?t|doesn'?t|isn'?t|can'?t|not working|(?:didn'?t|hasn'?t|never) (?:work|help|do anything)\w*|stuck|keeps?|freez\w*|stutter\w*|install\w*|updat\w*|setting\w*|black screen|lag\w*)\b", re.I)
+# For the prompts and for what to remember. Who answers is decided in routing.
+TECH = re.compile(f"{AVIATION.pattern}|{MAYBE.pattern}|{COMPUTERS.pattern}", re.I)
 LOOK_UP = re.compile(r"\b(?:qnh|metars?|tafs?|weather|crosswind|checklist|procedure\w*|limit\w*|frequenc\w*|v1|vr|v2|vref|squawk|explain|difference|calculate|convert|define|meaning|(?<!you )means?|"
                      r"translat\w*|in (?:french|spanish|german|italian|polish|dutch|welsh|portuguese|icelandic|arabic|japanese|chinese))\b|\d\s*[-+*/x%^=]\s*\d", re.I)
-ASKS = re.compile(r"\W*(?:\w+\W+)?(?:what|why|how|when|where|who|which|can|could|does|did|is|are|should|would|will)\b|\W*(?:tell me|give me|show me|find|check|look up|compare|list|write|help)\b", re.I)
-SOCIAL = re.compile(r"\byour (?:favou?rite|fave?)\b|\bwho(?: are|'re|'s) (?:you|your) (?:married|husband|other half)\b|\bare you (?:a |an )?(?:real|actual|human|robot|bot|ai|married|single|gay)\b|\b(?:how(?:'s| is| are| r)?\s+(?:you|u|ya|it|things|life|tricks)\b.*|you\s+(?:ok|okay|alright|good|there|awake|up)|(?:what'?s|wots)\s+up|"
-                    r"what\s+(?:are\s+)?(?:you|u)\s+(?:up\s+to|doing)|alright|joke|miss(?:ed)?\s+me|love\s+(?:you|me)|who'?s\s+(?:the\s+)?(?:best|favou?rite))\b", re.I)
-# Questions for a mate, not an encyclopaedia: about him and his family, or about what somebody should do with their evening.
-MATEY = re.compile(r"\b(?:harry|your (?:husband|kids?|day|night|weekend|evening|hair|tea|dinner)|chardonnay|mcnugget|barry biscuit)\b|"
-                   r"\b(?:should|shall|can|may) (?:i|we)\b|\b(?:do you (?:think|reckon|fancy|like|want|ever)|d'?you|you reckon|fancy (?:a|some|going)|guess (?:what|who)|what do you (?:think|reckon)|would you|have you (?:ever|been|had|got|seen))\b|"
-                   r"\b(?:am i|are we|how come i|why (?:am|do) i (?:always|so|such))\b", re.I)
 
 
 UPSET = re.compile(
@@ -59,6 +50,7 @@ UPSET = re.compile(
     r"(?:i'?m|im|i am|feel(?:ing)?|been) (?:so |really |very |pretty |proper |just )*(?:depressed|heartbroken|devastated|hopeless|worthless|so alone|lonely|suicidal|in tears|gutted|broken|scared|terrified)|"
     r"(?:my|our) (?:\w+ ){0,2}(?:died|passed away|has cancer|is dying|left me|dumped me)|(?:lost|losing) my (?:mum|dad|mother|father|nan|grandad|gran|brother|sister|son|daughter|wife|husband|"
     r"partner|dog|cat|job|friend|mate|baby)|funeral|got (?:sacked|made redundant)|panic attack|crying)\b", re.I)
+IN_DANGER = re.compile(r"\b(?:kill(?:ing)? myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t go on)\b", re.I)
 FOLLOW_UP = re.compile(r"\W*(?:and|but|so|or|what about|how about|same|also|what if|which one|is that|does that|why|really|are you sure|you sure|ok|right)\b", re.I)
 
 
@@ -95,24 +87,23 @@ def thread(request: Request, home: bool = False) -> str:
 CALLED = re.compile(r"^\W*(?:(?:hey|hi|oi|ok|right|alright|so|morning|evening)\W+)?(?:dave|captain|skipper|cap)\b\W*|\W*,\s*(?:dave|captain|skipper|mate)\W*$", re.I)
 
 
-OPINION = re.compile(r"(?!\W*(?:what|why|how|when|where|who|which|is|are|does|can|should|would|tell|give|compare)\b).*\b(?:better than|worse than|the best|the worst|(?:over|under)rated|shit|crap|rubbish|ugly|gorgeous|boring|beautiful)\b[^?]*$", re.I | re.S)
+def route_of(request: Request) -> Route:
+    """Who should answer this, and why. Worked out once for each message."""
+    if request.route is None:
+        text = re.sub(r"(?m)^\s*>.*(?:\n|\Z)", "", request.text).strip() or request.text       # not what they've quoted, only what they say
+        text = CALLED.sub("", text)
+        before = request.quoted if request.quoted and request.quoted.mine else next((line for line in reversed(request.history) if line.mine), None)
+        shown = before if before and not before.private else None
+        request.route = routing.choose(
+            text, files=bool(request.files), picture=bool(request.images) and not request.personal, personal_picture=request.personal, memory=stays_home(request), loose_end=bool(request.loose_end),
+            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine))
+    return request.route
 
 
 def small_talk(request: Request) -> bool:
-    """A natter, which the model at home handles with everything he remembers. Anything that needs a right answer goes to the strongest model instead."""
-    text = CALLED.sub("", request.text)
-    if request.images or request.files or LOOK_UP.search(text) or airports_mentioned(text) or LINK.search(text):
-        return False
-    tech, asks = bool(TECH.search(text)), "?" in text or bool(ASKS.match(text)) and not OPINION.match(text)
-    if tech and TROUBLE.search(text) and (asks or not human.probably_sarcastic(text)):       # "oh brilliant, another update" wants a laugh, not a manual
-        return False
-    before = request.quoted if request.quoted and request.quoted.mine else next((line for line in reversed(request.history) if line.mine), None)
-    if before and not before.private and TECH.search(before.text) and (request.quoted or before.text.rstrip().endswith("?") or TROUBLE.search(text)):
-        return False                        # an answer, or a comeback, in the middle of working a problem
-    if asks:
-        return bool(SOCIAL.search(text) or MATEY.search(text)) and not (tech and not re.search(r"\b(?:harry|your)\b", text, re.I)) and len(text.split()) <= 25
-    lively = re.search(r"\b(?:i|i'?m|i'?ve|i'?ll|i'?d|me|my|we|us|our|you|your|he|she|they|it'?s|that'?s|him|her|mate|lads?|harry|landed|flew|finished|done|got|had|was|been|bought|went|came|just|again|finally|is|are|looks?|sounds?)\b", text, re.I)
-    return len(text.split()) <= 60 and bool(lively or not tech or human.probably_sarcastic(text))
+    """A natter, which gets everything he remembers and none of the working-out."""
+    route = route_of(request)
+    return route.where == HOME and not route.answer
 
 
 def stays_home(request: Request) -> bool:
@@ -132,6 +123,7 @@ class Line:
     text: str
     mine: bool = False
     private: bool = False           # Dave may have said this from somebody's memories, so the online model never sees it
+    went: str = ""                  # for his own lines, who wrote it: "home", "online" or "program", from the record
 
 
 @dataclass
@@ -149,6 +141,8 @@ class Request:
     style: str = ""                                      # how they talk
     unlike: str = ""                                     # they don't seem themselves
     timeline: bool = False                               # they want it told in order
+    route: Route | None = None                           # who should answer, and why
+    retried: str = ""                                    # why he had to have another go
     told: "Reply | None" = None                          # already answered in a direct message
     second_go: bool = False                              # one try at putting an answer right is the most he gets
     personal: bool = False                               # a personal picture, which stays at home
@@ -173,6 +167,20 @@ class Reply:
     photo: Photo | None = None
     private: bool = False           # there were memories in front of him, so this reply stays out of anything sent online
     withheld: bool = False          # the online model answered, and didn't know something about them that might have helped
+    trace: Trace | None = None      # what it took to answer
+
+
+@dataclass
+class Trace:
+    """Kept with each answer, so that "what model was that?" and /routing come from the record. It never holds anything that was said."""
+    went: str                       # "home", "online" or "program"
+    why: str
+    model: str = ""
+    fallback: str = ""              # why it wasn't answered where it was meant to be
+    retried: str = ""
+    seconds: float = 0.0            # waiting for models
+    requests: int = 0               # online ones, out of the daily allowance
+    searches: int = 0               # of the web, which have an allowance of their own
 
 
 class Captain:
@@ -183,6 +191,16 @@ class Captain:
         self.caught: Counter[str] = Counter()               # answers that were stopped before anybody saw them, by what was wrong
 
     async def answer(self, name: str, request: Request) -> Reply:
+        """The answer, with a record of who wrote it and what it took."""
+        if TALLY.get():
+            return await self._answer(name, request)
+        token = TALLY.set(Tally())
+        try:
+            return await self._answer(name, request)
+        finally:
+            TALLY.reset(token)
+
+    async def _answer(self, name: str, request: Request) -> Reply:
         sources = Sources(speaker=request.speaker_id, speaker_name=request.speaker, trusted=request.trusted, asked=request.asked, place=request.place, open=request.open)
         seen = [request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history)]
         sources.links = {link for text in seen if not marked(text) for link in LINK.findall(text)}
@@ -190,73 +208,126 @@ class Captain:
         sources.said = " ".join([request.text, *(line.text for line in (*request.history, *([request.quoted] if request.quoted else [])) if not line.private)])
         for number, file in enumerate(request.files):
             sources.keep(f"file{number}", f"{file.note}\n{file.text}")
-        hard = upset(request)
-        home_only = stays_home(request) or request.personal
+        hard, route = upset(request), route_of(request)
+        home_only = route.strict
         if request.images and not self.settings.vision_models:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
         models = self.settings.vision_models if request.images else self.settings.models
-        chatter = not hard and (home_only or bool(request.loose_end) or small_talk(request))
+        local, cloud = tuple(m for m in models if m.local), tuple(m for m in models if not m.local)
+        chatter = route.where == HOME and bool(local or not route.answer)      # briefed for a chat, which is all a small model can take in quickly
+        answering = chatter and route.answer and not request.memory_question
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
-        reference = "" if hard or chatter else await self._look_ahead(request, sources)
+        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact else ""
         notes = [request.note, UPSET_NOTE if hard else "", self._parts(request, chatter), self._manners(request)]
-        if not chatter and not hard:
+        if not chatter:
             notes += [thinking.plan(effort), self._diagnosis(request), human.steady(request.text)]
-        if (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))):
+        if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))):
             notes.append(("From your own life: " + story + " Make up what's going on there today.") if chatter else "Your story, for reference: " + story)
-        if chatter:
+        if human.about_his_mind(request.text):
+            notes.append(self._about_himself())
+        if answering:
+            notes.append(f"{request.speaker} wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess")
+            notes.append(human.plainly(request.text))
+        elif chatter and not hard:
             mine = [line.text for line in request.history if line.mine and not line.private]
             notes += [mood(request.text), human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
             if human.probably_sarcastic(request.text):
                 notes.append(f"{request.speaker} is moaning about that, so moan along about that exact thing.")
             notes.append(human.plainly(request.text))
             notes.append(human.steady(CALLED.sub("", request.text)))
-            if "?" in request.text and request.history and not request.memory_question:
-                notes.append("If the answer is in the chat above, give it first")
+        if chatter and not hard and "?" in request.text and request.history and not request.memory_question:
+            notes.append("If the answer is in the chat above, give it first")
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
         if chatter:
-            models = tuple(sorted(models, key=lambda model: not model.local))
-        if home_only:
-            models = tuple(model for model in models if model.local)
+            # Home first. Online only if home can't answer something that deserves one, and only while there's plenty of the allowance left for real work.
+            models = local if home_only else local + (cloud if hard or answering and self._spare(cloud) else ()) if local else cloud
+        elif not local and route.where == HOME:
+            models = cloud
         clean = await self._cleaned(request) if request.images and any(not m.local for m in models) else []
         if clean is None:                                    # it couldn't be checked for personal details, so it isn't going anywhere
-            models = tuple(model for model in models if model.local)
+            models = local
             if not models:
                 return Reply("I can't check that picture for personal details at the minute, so I'm not sending it anywhere. Type out what it says and I'll have a look.")
+        fallback = "the picture couldn't be checked for personal details" if clean is None else "no home model is set up" if route.where == HOME and not local else ""
+        tally = TALLY.get()
         problem = BrainUnavailable("That was too long for the AI service. Try a shorter question.")
         # Neighbouring online models share one attempt. A home processor gets its own, shorter one.
-        for local, group in groupby(models, key=lambda model: model.local):
+        for at_home, group in groupby(models, key=lambda model: model.local):
             chosen = tuple(group)
-            sources.home = local
-            sources.secrets = [*request.basics, *request.memories, request.loose_end] if local else []
+            if tally.failed and not fallback:
+                fallback = tally.failed[-1][:160]
+            sources.home = at_home
+            sources.secrets = [*request.basics, *request.memories, request.loose_end] if at_home else []
             # Online services that count requests, not words, may as well hear the whole conversation.
             roomy = not chatter and all(model.provider in ("openrouter", "openai") for model in chosen)
-            for size in range(4 if chatter else 1 if local else -1 if roomy else 0, 4 if not chatter else 5):
-                messages = self._messages(name, request, reference, size, chatter, home=local)
+            for size in range(4 if chatter else 1 if at_home else -1 if roomy else 0, 4 if not chatter else 5):
+                messages = self._messages(name, request, reference, size, chatter, home=at_home)
+                lively = chatter and not answering and not hard
                 try:
-                    text = await self._converse(chosen, messages, sources, size, tools=not chatter and not hard, chatter=chatter, room=effort.tokens)
+                    text = await self._converse(chosen, messages, sources, size, tools=not chatter, chatter=chatter, room=effort.tokens, lively=lively)
                     doubts: list[Doubt] = []
-                    if not chatter and not hard:
+                    if not chatter or reference:
                         text, doubts = await self._second_look(chosen, messages, text, sources, request)
-                    text = self._honest(text, request, local)
-                    text = await self._quality(chosen, messages, text, request, sources, size, chatter, request.second_go, hard)
+                    text = self._honest(text, request, at_home)
+                    text = await self._quality(chosen, messages, text, request, sources, size, chatter, request.second_go, hard, lively)
                     if chatter:
                         text = quality.fewer_tics(text, [line.text for line in request.history if line.mine][-4:])
                     reply = self._finish(name, text, sources, doubts)
-                    reply.private = local and (home_only or marked(messages))
+                    if IN_DANGER.search(request.text) and "116" not in reply.text:
+                        reply.text += "\n" + quality.HELPLINE              # whichever model wrote it, this is always there
+                    reply.private = at_home and (home_only or marked(messages))
                     if warned := diagnose.warning(text):
                         reply.footer = "\n".join(p for p in (warned, reply.footer) if p)
-                    reply.withheld = bool(request.basics or request.memories) and not (local or chatter or hard)
+                    if answering and at_home and cloud and (quality.unsure(reply.text) or route.fact and not reference and re.search(r"\d", reply.text)):
+                        reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.OFFER if quality.unsure(reply.text) else quality.UNCHECKED) if p)
+                    reply.withheld = bool(request.basics or request.memories) and not (at_home or chatter or hard)
+                    reply.trace = Trace(HOME if at_home else ONLINE, route.why, tally.answered or chosen[0].name, fallback, request.retried, tally.seconds, tally.online, tally.searches)
                     return reply
                 except TooLarge:
                     log.info("Request too large, trimming (step %s)", size + 1)
                 except BrainUnavailable as error:
                     # Tell people about the wait for the online models, not a hiccup on the local one.
-                    problem = problem if local and problem.retry_after else error
+                    problem = problem if at_home and problem.retry_after else error
                     break
         if home_only:
-            return self.asleep()
-        raise problem
+            reply = self.asleep()
+            reply.trace = Trace("program", route.why, "", fallback or (tally.failed[-1][:160] if tally.failed else "no home model is set up"), "", tally.seconds, tally.online)
+            return reply
+        raise HomeAsleep(str(problem)) if chatter and local and not any(not m.local for m in models) else problem
+
+    def _spare(self, cloud) -> bool:
+        """Whether there's enough of the online allowance left to lend some to an everyday question."""
+        return bool(cloud) and (not cloud[0].name.endswith(":free") or self.brain.used[cloud[0].label] < FREE_LIMIT - FOR_REAL_WORK)
+
+    def _about_himself(self) -> str:
+        """What he really is, from his settings, for questions about his own mind. Otherwise a model makes it up."""
+        home, online = (next((m.name for m in self.settings.models if m.local == where), "") for where in (True, False))
+        made = "You're an AI. Everything true about how you work: " + " ".join(p for p in (
+            f"your everyday brain is {home}, a small AI model running on the server at home." if home else "", f"Harder questions go to {online}, a bigger one online." if online else "",
+            "Sums, codes and live weather are done by ordinary code, not AI.", "You remember what people tell you, kept on that server.") if p)
+        return made + " Answer as yourself, don't list it, and don't claim more than that"
+
+    async def _quick_fact(self, request: Request, sources: Sources) -> str:
+        """The few sentences that answer something with one right answer, since the home model is shaky on figures and dates. Uses no AI model online, and '' if nothing fits."""
+        question = CALLED.sub("", request.text)
+        try:
+            pages = await asyncio.wait_for(self.toolbox.quick_fact(question), 8)
+            lines = [(title, url, line.strip()) for title, url, text, _ in pages[:4] for line in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])|\n+", text) if 25 < len(line.strip()) < 420][:80]
+            if re.search(r"\b(?:how (?:many|much|far|long|old|tall|big|fast|deep|heavy|high|wide|hot|cold)|when|temperature|year|date|speed|height|distance|population)\b", question, re.I):
+                lines = [line for line in lines if re.search(r"\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|zero|hundred|thousand|million|billion)\b", line[2], re.I)]
+            if not lines:
+                return ""
+            asked, *said = await self.meaning.of([question, *(line for _, _, line in lines)]) if self.meaning else [None] * (len(lines) + 1)
+            wanted = words(question)
+            score = lambda n: (sum(a * b for a, b in zip(asked, said[n])) if asked and said[n] else 0.0) + 0.4 * len(wanted & words(lines[n][2])) / max(1, len(wanted))
+            best = sorted((n for n in range(len(lines)) if score(n) >= (0.5 if asked else 0.2)), key=score, reverse=True)[:4]
+            for n in best:
+                sources.keep(sources.add(lines[n][1]), lines[n][2])
+            return "\n".join(f"{lines[n][0].removesuffix(' (Wikipedia)')}: {lines[n][2]}" for n in best)[:900]
+        except Exception as error:                           # it's only a help, so nothing that goes wrong with it matters
+            log.info("No quick fact: %s", type(error).__name__)
+            return ""
 
     @staticmethod
     async def _cleaned(request: Request) -> list[str] | None:
@@ -269,7 +340,7 @@ class Captain:
             log.info("Painted over %s words in a picture", hidden)
         return request.clean_images
 
-    async def _quality(self, models, messages: list[dict], text: str, request: Request, sources: Sources, size: int, chatter: bool, tried: bool, hard: bool = False) -> str:
+    async def _quality(self, models, messages: list[dict], text: str, request: Request, sources: Sources, size: int, chatter: bool, tried: bool, hard: bool = False, lively: bool = False) -> str:
         """Reads the answer before anybody else does. If it makes no sense he gets one more go, and never more than one: `tried` means that a check of his figures has already used it."""
         text = quality.tidy_end(text)
         wrong = await self._wrong(text, request, sources, models[0].local, chatter)
@@ -280,6 +351,7 @@ class Captain:
         short = model.name.endswith(":free") and self.brain.used[model.label] >= FREE_LIMIT - KEEP_BACK
         log.info("That answer wasn't good enough: %s", "; ".join(p.kind for p in wrong))
         if not tried and not short:
+            request.retried = request.retried or "; ".join(p.kind for p in wrong[:2])
             advice = "Your last try was no good: " + "; ".join(p.why for p in wrong[:2]) + f". Say something simpler, about exactly what {request.speaker} said."
             again = [dict(m) for m in messages if m["role"] in ("system", "user", "assistant") and not m.get("tool_calls")] if chatter else [*messages, {"role": "assistant", "content": text}]
             if chatter and isinstance(again[-1]["content"], str) and again[-1]["content"].endswith(")"):
@@ -287,7 +359,7 @@ class Captain:
             else:
                 again.append({"role": "user", "content": f"({advice} Reply with the finished answer only, and don't mention this check.)"})
             try:
-                message, _ = await self.brain.chat(models, again, max_tokens=260 if chatter else 2000 if model.local else 4000, lively=chatter)
+                message, _ = await self.brain.chat(models, again, max_tokens=(320 if chatter else 2000) if model.local else 4000, lively=lively)
                 better = quality.tidy_end(self._honest(message["content"], request, model.local)) if message["content"] else ""
                 still = await self._wrong(better, request, sources, model.local, chatter) if better else wrong
             except (BrainUnavailable, TooLarge):
@@ -379,7 +451,7 @@ class Captain:
         again = messages + [{"role": "assistant", "content": text}, {"role": "user", "content": (
             "(Check before this is sent. " + ". ".join(d.why for d in doubts) + ". Put it right from what was looked up. If you can't back something up, take it out or say plainly "
             "that you're not certain. Reply with the finished answer only, and don't mention this check.)")}]
-        request.second_go = True
+        request.second_go, request.retried = True, "a figure didn't match what was looked up, or he contradicted himself"
         try:
             message, _ = await self.brain.chat(models, again, max_tokens=4000)
         except (BrainUnavailable, TooLarge):
@@ -396,6 +468,8 @@ class Captain:
              "Reply with the translation and nothing else."},
             {"role": "user", "content": f"Translate into {language}:\n<text>\n{text[:1800]}\n</text>"}]
         models = tuple(m for m in self.settings.models if m.local) if home else self.settings.models
+        if len(text.split()) <= SHORT_TRANSLATION:                  # Gemma is good at these, and they're free
+            models = tuple(sorted(models, key=lambda m: not m.local))
         message, _ = await self.brain.chat(models, messages, max_tokens=3000)
         return re.sub(r"</?text>", "", message["content"]).strip()
 
@@ -483,6 +557,8 @@ class Captain:
             who = "you" if quoted.mine else quoted.speaker
             text = f'(replying to {who}, who said: "{quoted.text[:(1500, 1000, 600, 300, 500, 4000)[size]]}")\n{text}'
         if chatter:
+            if reference:                                           # before the direction, for the same reason
+                text += "\n[From the encyclopaedia, looked up just now. Use it if it answers this, and ignore it if it doesn't.\n" + reference[:1400] + "]"
             text += "\n" + self._direction(request, home)          # after the message, since a small model follows whatever it read last
         else:
             known = f" About them: {'; '.join([*request.basics, *request.memories])}." if home and (request.basics or request.memories) else ""
@@ -490,9 +566,9 @@ class Captain:
         room = (5000, 4500, 1500, 800, 800, 24000)[size] // max(1, len(request.files))
         for file in request.files:
             text += "\n\n" + present(file, request.text, room)
-        if reference:
+        if reference and not chatter:
             text += ("\n\n[Looked up automatically. Use it only if it answers the message, and ignore it otherwise.]\n"
-                     + reference[:(5500, 3500, 2000, 1000, 1000, 9000)[size]])
+                     + reference[:(5500, 3500, 2000, 1000, 1400, 9000)[size]])
         images = (request.images if home else request.clean_images)[:(3, 1, 1, 1, 1, 3)[size]]
         content: str | list = text
         if images:
@@ -512,7 +588,7 @@ class Captain:
         elif home and request.memories:
             lead, best = request.memories[0], request.recalled[0] if request.recalled else None
             sure = bool(best and best.meaning >= (STRONG if best.kind == FACT else CLOSE))
-            parts.append((f"You remember, so wind {who} up about it: " if sure and request.manners.banter else "You remember this, and can use it if it really fits: ") + lead + ".")
+            parts.append((f"You remember, so wind {who} up about it: " if sure and request.manners.banter and not (request.route and request.route.answer) else "You remember this, and can use it if it really fits: ") + lead + ".")
             if best and best.times > 1:
                 parts.append(f"This makes at least {best.times + 1} times.")
             if len(request.memories) > 1:
@@ -529,14 +605,14 @@ class Captain:
         parts.append(human.shape(CALLED.sub("", request.text), [line.text for line in request.history if line.mine]) if not request.memory_question else "Keep it short, and sound like yourself.")
         return "(" + " ".join(parts) + ")"
 
-    async def _converse(self, models, messages: list[dict], sources: Sources, size: int, tools: bool = True, chatter: bool = False, room: int = 4000) -> str:
+    async def _converse(self, models, messages: list[dict], sources: Sources, size: int, tools: bool = True, chatter: bool = False, room: int = 4000, lively: bool = False) -> str:
         limit = (4000, 2500, 1500, 1000, 1000, 7000)[size]
         for round_number in range(MAX_ROUNDS):
             last = round_number == MAX_ROUNDS - 1
             if last:
                 messages.append({"role": "user", "content": "(Answer now with what you have. Say what you couldn't check.)"})
             message, _ = await self.brain.chat(models, messages, tools=(LOCAL_TOOLS if models[0].local else TOOLS) if tools and not last else None,
-                                                max_tokens=room if size < 0 else 260 if chatter else 2000, lively=chatter)
+                                                max_tokens=room if size < 0 else (320 if chatter else 2000) if models[0].local else 4000, lively=lively)
             calls = [c for c in message.get("tool_calls") or [] if isinstance(c, dict) and isinstance(c.get("function"), dict)][:4]
             if not calls:
                 if message["content"]:

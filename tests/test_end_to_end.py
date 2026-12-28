@@ -58,7 +58,7 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
                                       "resume_gateway_url": str(request.url), "application": {"id": "1", "flags": 0}})
                 await event("GUILD_CREATE", GUILD)
                 await commands.get()
-                await event("MESSAGE_CREATE", message(501, LEWIS, "Dave, what's the wind doing at EGCC?"))
+                await event("MESSAGE_CREATE", message(501, LEWIS, "Dave, what's the wind doing at EGCC, and which runway suits it best?"))
         return ws
 
     async def rest(request):

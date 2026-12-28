@@ -9,6 +9,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from contextvars import ContextVar
 from typing import Any
 
@@ -34,10 +35,29 @@ class BrainUnavailable(RuntimeError):
         self.retry_after = retry_after
 
 
+class HomeAsleep(BrainUnavailable):
+    """The home model didn't answer, and this wasn't worth an online request."""
+
+
 class TooLarge(RuntimeError):
     """The request is bigger than every available model accepts."""
 
 
+@dataclass
+class Tally:
+    """What it took to write one answer, counted as it happens."""
+    requests: Counter = field(default_factory=Counter)      # every request sent, by model, whether or not it worked
+    seconds: float = 0.0                                    # spent waiting for models
+    answered: str = ""                                      # the model that wrote the words, in its own service's name for it
+    failed: list[str] = field(default_factory=list)
+    searches: int = 0
+
+    @property
+    def online(self) -> int:
+        return sum(n for (_, local), n in self.requests.items() if not local)
+
+
+TALLY: ContextVar[Tally | None] = ContextVar("tally", default=None)
 BACKGROUND: ContextVar[bool] = ContextVar("background", default=False)     # set while the benchmark is asking, so that it gives way to people
 
 
@@ -141,6 +161,8 @@ class Brain:
     def _count(self, model: Model) -> None:
         self.new_day()
         self.used[model.label] += 1
+        if tally := TALLY.get():
+            tally.requests[model.label, model.local] += 1
         if self.keep:
             self.keep(model.label)
 
@@ -174,13 +196,19 @@ class Brain:
             for model in models:
                 if self.rest_left(model):
                     continue
+                tally, began = TALLY.get() or Tally(), time.monotonic()
                 try:
-                    return await self._one(model, messages, tools, max_tokens, lively), model
+                    message = await self._one(model, messages, tools, max_tokens, lively)
+                    tally.answered = message.pop("model", "") or model.name
+                    return message, model
                 except TooLarge:
                     too_large = True
                 except BrainUnavailable as error:
+                    tally.failed.append(f"{model.name}: {error}")
                     self.last_error = f"{model.label}: {error}"
                     log.warning("%s could not answer: %s", model.label, error)
+                finally:
+                    tally.seconds += time.monotonic() - began
             if too_large:
                 raise TooLarge
             waits = [self.rest_left(m) for m in models if self.rest_left(m)]
@@ -249,7 +277,7 @@ class Brain:
                  for i, c in enumerate(message.get("tool_calls") or []) if isinstance(c, dict) and isinstance(c.get("function"), dict)]
         if not content and not calls:
             raise BrainUnavailable("sent an empty answer")
-        return {"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})}
+        return {"role": "assistant", "content": content, "model": str(body.get("model") or ""), **({"tool_calls": calls} if calls else {})}
 
     async def _in_the_background(self, model: Model, payload: dict) -> dict:
         """One request to the home model that is dropped the moment somebody wants an answer."""
@@ -331,7 +359,7 @@ class Brain:
         calls = message.get("tool_calls") or []
         if not content and not calls:
             raise BrainUnavailable("sent an empty answer")
-        clean: dict[str, Any] = {"role": "assistant", "content": content}
+        clean: dict[str, Any] = {"role": "assistant", "content": content, "model": str(body.get("model") or "")}
         if calls:
             clean["tool_calls"] = calls
         return clean

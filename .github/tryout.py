@@ -28,7 +28,7 @@ out = io.BytesIO()
 picture.save(out, "PNG")
 cleaned = screenshots.redact("data:image/png;base64," + base64.b64encode(out.getvalue()).decode())
 assert cleaned and cleaned[1] >= 1, "the screenshot check doesn't work in this image"
-peak = [resource.getrusage(who).ru_maxrss // 1024 for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
-assert sum(peak) < 460, f"too close to the 512 MB limit: {peak}"
-print("Memory used at most, MB:", *peak)
+mine = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+assert mine < 330, f"he takes {mine} MB himself, which leaves too little of his 512 MB for reading a screenshot"
+print("Memory he used at most, MB:", mine)
 print("Version", captain.VERSION, "starts, remembers and cleans screenshots")

@@ -76,7 +76,7 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 ## Testing him
 
-`/benchmark start` asks him questions with known answers, when nobody needs him. **Quick** is 60 questions and takes two or three days. **Full** is 1,000 and takes three to six weeks, because it uses at most 25 of the 50 free online requests a day. `/benchmark results` shows his score by subject beside the last version's. Run a quick one after every update, and a full one before a big release.
+`/benchmark start` asks him questions with known answers, when nobody needs him. **Quick** is 60 questions, about 15 of them online, and takes a day or two. **Full** is 1,000, about 220 of them online, and takes two to three weeks, because it uses at most 25 of the 50 free online requests a day. `/benchmark results` shows his score by subject beside the last version's. Run a quick one after every update, and a full one before a big release.
 
 It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replies so that you can judge.
 
@@ -85,6 +85,7 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | Command | What it does |
 | --- | --- |
 | `/metar` | Live weather and runway winds, without using the AI |
+| `/routing` | Who answered lately, why, how long it took and what it cost |
 | `/status` | AI allowance used today, manuals, version |
 | `/manual add`, `list`, `remove` | His aircraft manuals (PDF, TXT, MD) |
 | `/note add`, `list`, `remove` | Teach or correct him |
@@ -95,7 +96,7 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | `/translate` | Translate something |
 | `/decode`, `/encode` | Codes and ciphers |
 
-`/manual`, `/note` and `/benchmark` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
+`/manual`, `/note`, `/benchmark` and `/routing` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
 
 ## Setup
 
@@ -127,10 +128,16 @@ He needs the Attach Files permission in Discord to send photos.
 
 ## His models
 
-- **Nemotron 3.5 Super VL** on OpenRouter answers real questions and reads pictures. The free allowance is 50 requests a day.
+- **Nemotron 3.5 Super VL** on OpenRouter answers aviation and hard questions, and reads technical pictures. The free allowance is 50 requests a day.
 - **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS. It handles ordinary chat, everything to do with memory, and Dave's diary. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is a small model: good company, but slower and more often wrong on technical questions, which is why those go to Nemotron.
 - **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK.
 - **all-MiniLM** is a tiny model that runs inside Dave, not in Ollama, so that it never pushes Gemma out of memory. It lets him find memories by meaning, not just by the same words.
+
+### Who answers what
+
+Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
+
+Say "look it up" to send the last question online. Ask "what model answered that?" to find out who did, from the record. `/routing` shows the totals, the reasons and what each answer cost.
 
 Answering people always comes first. If somebody speaks while Gemma is writing the diary, the diary is dropped and done later. `/status` shows how fast it reads and writes on your server.
 

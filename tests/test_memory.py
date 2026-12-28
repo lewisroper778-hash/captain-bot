@@ -205,7 +205,7 @@ def test_version_1_4_databases_are_upgraded_with_nothing_lost(tmp_path):
     assert people.db.execute("SELECT text FROM notes").fetchone()[0] == "Packs off"
     people.remember(1, "now flies the A350")
     assert texts(people.facts(1)) == ["now flies the A350"]                               # an old memory can still be brought up to date
-    saved = list((tmp_path / "backups").glob("captain-before-2.0.0-*.db"))
+    saved = list((tmp_path / "backups").glob("captain-before-*.db"))
     assert people.recall(1, 9, 99, "that a350")[0].text == "now flies the A350"
     assert len(saved) == 1 and sqlite3.connect(saved[0]).execute("SELECT text FROM facts").fetchone()[0] == "flies the Fenix A320"
     People(path)

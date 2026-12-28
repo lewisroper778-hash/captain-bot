@@ -13,14 +13,17 @@ import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from pathlib import Path
 
 from . import VERSION, thinking
+from .captain import UPSET, parts_of
 from .exam_questions import AVIATION, EMOTION, GENERAL, HUMOUR, PERSONALITY, PROGRAMMING
 from .people import Manners, People
 from .privacy import private
 from .providers import BACKGROUND, BrainUnavailable, Interrupted, TooLarge
 from .recall import retell
+from .routing import choose
 
 log = logging.getLogger(__name__)
 SIZES = {"quick": 60, "full": 1000}
@@ -172,8 +175,23 @@ def _written(category: str, rows, where: str) -> list[Question]:
     return found
 
 
+def _routed(question: Question) -> Question:
+    """Asked wherever the real router would send it, so that the benchmark tests what people get."""
+    if question.where != "python" and thinking.sums(question.text):
+        return replace(question, where="python")
+    if question.where == "python" or question.memory or question.memories or question.others:
+        return question
+    before = question.history[-1][1] if question.history and question.history[-1][0] == "Dave" else ""
+    return replace(question, where=choose(question.text, parts=len(parts_of(question.text)), before=before, upset=bool(UPSET.search(question.text))).where)
+
+
+@lru_cache(maxsize=2)
 def paper(size: str = "full") -> list[Question]:
     """Always the same questions, so that two versions can be compared fairly. The quick one takes an even share of each kind."""
+    return [_routed(q) for q in _paper(size)]
+
+
+def _paper(size: str) -> list[Question]:
     dice = random.Random(20261228)
     kinds = [_written("General knowledge", GENERAL, "online"), _maths(dice), _logic(dice), _written("Aviation", AVIATION, "online"), _memory(dice), _continuity(dice), _written("Personality consistency", PERSONALITY, "home"),
              _written("Sarcasm and humour", HUMOUR, "home"), _written("Emotional awareness", EMOTION, "online"), _privacy(dice), _written("Programming", PROGRAMMING, "online")]

@@ -118,7 +118,10 @@ async def test_the_fallback_model_gets_the_chat_but_none_of_the_memories(home):
     home.nas.replies = []
     home.world.script = [say("Go on then, one game.")]
     message = await home.tell("Lewis", "Dave, Leo wants me to play Fortnite again")
-    assert message.replies == ["Go on then, one game."] and "came second" in str(home.nas.chats[0])
+    assert "came second" in str(home.nas.chats[0]) and not home.world.asked and message.replies                       # a natter, so nobody online is asked
+    home.world.brain.resting.clear()
+    message = await home.tell("Lewis", "Dave, what's the capital of Peru?")
+    assert message.replies == ["Go on then, one game."] and home.bot.people.route(place=home.channel.id)[0] == "online"   # a real question may be, if home is down
     assert "came second" not in left_the_server(home) and "Gibraltar" not in left_the_server(home)
 
 

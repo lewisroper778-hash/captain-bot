@@ -686,6 +686,25 @@ class People:
     def used_today(self) -> dict[str, int]:
         return dict(self._all("SELECT what,used FROM allowance WHERE day=date('now')"))
 
+    # Who wrote what ---------------------------------------------------------------
+    def add_route(self, messages: list[int], place: int, went: str, why: str, model: str = "", fallback: str = "", retried: str = "", seconds: float = 0, total: float = 0, requests: int = 0, about: bool = False, searches: int = 0) -> None:
+        """One row for each Discord message, so that a long answer can be asked about by any of its parts. Only part 0 is counted."""
+        with self.lock, self.db:
+            for part, message in enumerate(messages):
+                self.db.execute("INSERT OR REPLACE INTO routes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (message, place, time.time(), went, why, model, fallback, retried, seconds, total, requests, searches, int(about), part))
+
+    def route(self, message: int = 0, place: int = 0) -> tuple | None:
+        """(went, why, model, fallback, retried, seconds, total, requests, searches) for that message, or for the last answer in that channel that wasn't itself about this."""
+        sql = "SELECT went,why,model,fallback,retried,seconds,total,requests,searches FROM routes "
+        return self._one(sql + "WHERE message=?", message) if message else self._one(sql + "WHERE place=? AND about=0 ORDER BY message DESC LIMIT 1", place)
+
+    def routed(self, days: float = 7) -> list[tuple]:
+        """The same with when it was, for each answer, newest first."""
+        return self._all("SELECT went,why,model,fallback,retried,seconds,total,requests,created,searches FROM routes WHERE part=0 AND about=0 AND created>? ORDER BY created DESC", time.time() - days * 86400)
+
+    def forget_routes(self, days: float = 30) -> None:
+        self._do("DELETE FROM routes WHERE created<?", time.time() - days * 86400)
+
     def timed(self, kind: str, ms: float) -> None:
         self._do("INSERT INTO timings VALUES(date('now'),?,1,?,?) ON CONFLICT(day,kind) DO UPDATE SET count=count+1, ms=ms+excluded.ms, worst=MAX(worst,excluded.worst)", kind, int(ms), int(ms))
 

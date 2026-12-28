@@ -21,7 +21,7 @@ from .files import scrub
 from .knowledge import Knowledge, disagreements, headline_only
 from .people import SENSITIVE, People
 from .privacy import marked, only_said
-from .providers import PROVIDER_GROQ_URL, Brain
+from .providers import PROVIDER_GROQ_URL, TALLY, Brain
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +38,9 @@ FAST FEEL FLAP FLCH FMGC FUEL FULL GEAR GIVE GOES GOOD HARD HAVE HEAD HEAR HELP 
 LIVE LNAV LOOK LOUD MADE MAKE MANY MATE MCDU MEAN MORE MOST MUCH MSFS NAVS NEAR NEED NEXT NICE NONE ONLY OPEN OVER PART PLAN PLUS PMDG RAIN
 REAL RNAV RUNS SAFE SAME SAYS SHOW SIDE SNOW SOME SOON STAY STOP SURE TAFS TAKE TCAS TELL TEMP THAN THAT THEM THEN THEY THIS TILL TIME TOGA
 TOLD TURN UPON VERY VNAV WAIT WANT WELL WENT WERE WHAT WHEN WILL WIND WITH WORK YEAH YOUR ZERO""".split())
+
+
+QUICK, QUICK_A_DAY = "quick looks", 12       # web searches a day for everyday figures, out of Tavily's 1,000 a month. After that he uses the encyclopaedia
 
 
 @dataclass
@@ -419,7 +422,26 @@ class Toolbox:
         sources.keep(tag, text)
         return f"[{tag}] {url}{label(url)}\n{text}"
 
-    async def _wikipedia(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
+    async def quick_fact(self, question: str) -> list[tuple[str, str, str, str]]:
+        """Pages about something with one right answer, from the web search or the encyclopaedia. No AI is involved, and pages read before are used again."""
+        query = scrub(re.sub(r"\s+", " ", question).strip(" ?!."))[:200]
+        kept, _ = await asyncio.to_thread(self.knowledge.recall, query, False)
+        spare = self.settings.tavily_key and self.people.used_today().get(QUICK, 0) < QUICK_A_DAY
+        for search in (*([self._tavily] if spare else []), lambda q: self._wikipedia(q, longest=6000)):
+            if kept:
+                break
+            if search == self._tavily:
+                self.people.use(QUICK)
+            try:
+                kept = await search(query)
+            except (LookupError, aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+                log.info("A quick look failed: %s", error or type(error).__name__)
+                continue
+            if kept:
+                await asyncio.to_thread(self.knowledge.save, query, False, kept, standing)
+        return kept
+
+    async def _wikipedia(self, query: str, recent: bool = False, longest: int = 1200) -> list[tuple[str, str, str, str]]:
         """Free and needs no key, so it is there when the other searches aren't."""
         async with self.session.get(WIKIPEDIA, headers={"User-Agent": AGENT}, timeout=aiohttp.ClientTimeout(total=15), params={
                 "action": "query", "format": "json", "generator": "search", "gsrsearch": query, "gsrlimit": "3", "prop": "extracts|info",
@@ -428,12 +450,14 @@ class Toolbox:
                 raise LookupError(f"Wikipedia error {response.status}")
             data = await response.json(content_type=None)
         pages = sorted(((data.get("query") or {}).get("pages") or {}).values(), key=lambda p: p.get("index", 99))
-        return [(f"{p.get('title')} (Wikipedia)", str(p["fullurl"]), str(p.get("extract") or "")[:1200], "") for p in pages if p.get("fullurl") and p.get("extract")]
+        return [(f"{p.get('title')} (Wikipedia)", str(p["fullurl"]), str(p.get("extract") or "")[:longest], "") for p in pages if p.get("fullurl") and p.get("extract")]
 
     async def _tavily(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
         body: dict[str, Any] = {"query": query, "max_results": 5, "search_depth": "basic", "include_published_date": True}
         tries = [{**body, "time_range": "month"}, body] if recent else [body]
         for attempt in tries:                   # nothing this month? Then the newest there is, with its date shown
+            if tally := TALLY.get():
+                tally.searches += 1
             async with self.session.post("https://api.tavily.com/search", json=attempt, timeout=aiohttp.ClientTimeout(total=20),
                                          headers={"Authorization": f"Bearer {self.settings.tavily_key}"}) as response:
                 if response.status != 200:

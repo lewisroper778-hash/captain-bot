@@ -32,6 +32,15 @@ def is_hello(text: str) -> bool:
     return bool(_GREETS.search(text)) and len(text.split()) <= 6
 
 
+_HIS_MIND = re.compile(r"\bwho (?:made|built|created|programmed|coded|trained|designed|invented|runs|owns) (?:you|dave|u)\b|\b(?:how|what|which|whose) (?:\w+ )?(?:intelligent|smart|clever|stupid|thick|dumb|brainy|big|advanced|good|model|ai|brain|robot|iq)\b.{0,15}\b(?:are|r|do|is|have) (?:you|u|dave|your)\b|\b(?:how|why|are|what|who|can|do|does|is|which|when|where)\b.{0,40}\b(?:you|your|u|ur|dave)\b.{0,40}\b(?:intelligen\w*|smart\w*|clever\w*|iq|brains?|brainy|stupid|thick|dumb|models?|ai|a\.i|robot|bot|program\w*|cod(?:e|ed|ing)|made|built|creat\w*|train\w*|work(?:s|ed)?\b(?! (?:today|tomorrow|tonight|for|at))|"
+                       r"run(?:ning)? on|think(?:ing)?\b(?! (?:of|about|i|that|he|she))|learn\w*|conscious|sentient|alive|feelings?|gemma|nemotron|chat\s?gpt|claude|human|real)\b", re.I)
+
+
+def about_his_mind(text: str) -> bool:
+    """Asking what he is or how he works, which he should be straight about, unlike asking what he thinks of Boeing."""
+    return bool(_HIS_MIND.search(text))
+
+
 _REWRITES = re.compile(r"\b(?:from now on|you(?:'re| are) (?:now|called|named|divorced|straight|single|not (?:gay|married))|your (?:new )?(?:name|husband|wife|kids|children|son|daughter|job)(?:'s| is| are)(?: now)? (?:called |named )?\w+|"
                        r"(?:pretend|act|behave) (?:you'?re|you are|to be|like you)|forget (?:you'?re|that you'?re|harry|your))\b", re.I)
 _GOSSIP = re.compile(r"\b(?:(?:remember|know|got|have|saved|told you|say|said|everything|anything|memories|stuff)\b[^?.!]{0,40}\babout|[Ww]hat (?:has|did|does)|[Tt]ell me about) (?!me\b|my\b|you\b|your\b|that\b|this\b|it\b|the\b|a\b|an\b|him\b|harry\b|i\b|we\b)(?P<who>[A-Z][a-z]+)\b")

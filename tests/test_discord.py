@@ -189,7 +189,7 @@ def test_commands_are_valid_for_discord(world_library, tmp_path):
     from captain.config import Settings
     bot = CaptainBot(Settings(discord_token="t", models=(), vision_models=(), data_dir=tmp_path / "d2" if (tmp_path / "d2").mkdir() is None else tmp_path))
     built = {c.name: c.to_dict(bot.tree) for c in bot.tree.get_commands(type=discord.AppCommandType.chat_input)}
-    assert set(built) == {"metar", "status", "manual", "note", "memory", "signoff", "decode", "encode", "translate", "benchmark"}
+    assert set(built) == {"metar", "status", "manual", "note", "memory", "signoff", "decode", "encode", "translate", "benchmark", "routing"}
     assert [c.name for c in bot.tree.get_commands(type=discord.AppCommandType.message)] == ["Translate to English"]
     assert built["manual"]["default_member_permissions"] and built["note"]["default_member_permissions"]
     for command in built.values():

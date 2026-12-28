@@ -214,7 +214,7 @@ async def test_health_and_money_are_never_brought_up_in_front_of_people(home):  
 
 
 async def test_one_server_never_hears_about_another(home):  # noqa: F811
-    home.nas.parrot = lambda body: gemma(body["messages"][-1]["content"][-500:])
+    home.nas.parrot = lambda body: gemma("Lovely dog, that " + " and ".join(n for n in ("Quibbleton", "Zanzibar") if n in str(body["messages"])) + ".")          # says every name he was given
     people = home.bot.people
     for guild, dog in ((9, "Quibbleton"), (77, "Zanzibar")):
         home.guild.id = guild

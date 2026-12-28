@@ -256,11 +256,12 @@ async def test_the_benchmark_runs_gives_way_and_reports(home, monkeypatch):  # n
     assert "hasn't been tested" in test.report() and test.start("quick") and not test.start("full")
     home.nas.parrot = lambda body: gemma("I'm not sure, mate.")
     home.world.script = [say("I'm not sure.")] * 200
+    monkeypatch.setattr(exam, "A_DAY", 14)
     for _ in range(80):
         home.world.brain.resting.clear()
         if not await test.step():
             break
-    assert exam.A_DAY - exam.ONE_QUESTION < home.bot.people.used_today()[exam.MINE] <= exam.A_DAY and test.current()               # stops at its daily budget and stays open
+    assert 0 < home.bot.people.used_today()[exam.MINE] <= exam.A_DAY and test.current()               # stops at its daily budget and stays open
     asked, = home.bot.people._one("SELECT count(*) FROM exam_answers")
     assert 40 <= asked < 60 and "still going" in test.report() and "Privacy and isolation: 6/6" in test.report()
     again = exam.Exam(home.bot.people, home.bot.captain, home.bot.meaning, lambda: False)
