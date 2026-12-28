@@ -27,11 +27,18 @@ After Harry's independent review of dev1. Every fault marked **live** is in 2.1.
 - Tells real anger from banter. Doesn't bite back, join in or pass it on.
 - Admits it when a joke went over his head, and says sorry when he joked about something serious.
 - "That's not funny" used to switch his jokes off for good. Now he says sorry and carries on.
+- Asks what somebody means by "sort that out" or "do the usual" when nothing in the chat says.
+- **Live**: a message with his name in the middle was ignored, like "went to see dad today Dave. he didn't know who I was".
+- Being scared of geese isn't treated as a crisis any more, **live**.
 - "Dave is it rude to..." was ignored, **live**. "Remember that weekend in Whitby?" was saved as a memory, **live**.
 
 #### Not making things up
 - His instructions said "you go back years with these people", which invited it. That's gone.
 - Catches more ways of claiming a shared past. If that's all there was in an answer, he has one more go, and if it happens again he says he has lost his thread.
+
+#### Answering from memory
+- **Live**: asked "what do I fly?", he could say he'd forgotten with the answer in front of him, or make up somebody's name. The program now checks these answers against what was said. He gets one more go, and if that's wrong too the program says it itself.
+- Knows more questions are about somebody's own life, like "what car have I got" and "who's my best mate". With nothing to go on he says so, and that goes for anybody whose memory is off too.
 
 #### Who answers
 - **Live**: a technical problem told as a statement ("my A320 won't hold the localiser") mostly went to Gemma. The router now weighs up what a message means as well as its words.
@@ -42,7 +49,7 @@ After Harry's independent review of dev1. Every fault marked **live** is in 2.1.
 - `/status` shows how much memory and processor he uses, and how much the server has left. `/routing` shows the usual, slow and slowest times.
 
 #### Testing
-- `evaluation/` has a runner that puts the same chats through any two versions, four sets of unseen questions, and the examples the router learned from. None of it goes on the server.
+- `evaluation/` has a runner that puts the same chats through any two versions, five sets of unseen questions with their results, and the examples the router learned from. None of it goes on the server.
 
 ### First development version (2.2.0.dev1)
 

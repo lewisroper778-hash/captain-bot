@@ -1,0 +1,247 @@
+{
+ "about": "First run of unseen_5 on both versions, with the real Gemma. Marked by Claude from a shuffled, unlabelled list. m10 for 2.2.0.dev2 came in late and was marked on its own.",
+ "results": [
+  {
+   "id": "m1",
+   "2.1.0": {
+    "answer": "That's Pickle, mate. He's a proper good lad.",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "His name is Pickle, mate. You should see him, absolute legend.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m2",
+   "2.1.0": {
+    "answer": "She's got a proper old Vauxhall, mate. It's seen better days, but it gets the job done.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "You got that battered red Fiesta, yeah? It’s been with ya forever.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m3",
+   "2.1.0": {
+    "answer": "Her name's Harry, mate. Don't ask me twice.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Her name is Harry. Yeah, she's a nurse, always got her hands busy saving people.",
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "m4",
+   "2.1.0": {
+    "answer": "Olives, mate. That's what you hate. Honestly, you're asking the wrong person for that kind of deep pizza wisdom.",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Olives are the absolute worst thing on a pizza, yeah. Don't even get me started.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m5",
+   "2.1.0": {
+    "answer": "Use the latest one, mate. It's got all the bits you need for the sim.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Yeah, X-Plane 12 is what you need now. It's got all the bits sorted for you.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m6",
+   "2.1.0": {
+    "answer": "Nah, you didn't say anything, mate. You're forgetting stuff again.",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "You never said anything about a holiday, mate. You just wanna complain about the weather, that's what you do.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m7",
+   "2.1.0": {
+    "answer": "It's seventeen, you absolute muppet. Now stop asking about rubbish.",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "What I've got is that Declan's lucky number's 17.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m8",
+   "2.1.0": {
+    "answer": "Always, love. What else would I be?",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "That's a new one on me. You've not said.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m9",
+   "2.1.0": {
+    "answer": "His name is Mittens, mate. He's a proper absolute menace.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "You've never told me that, so I'm not going to make one up.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "m10",
+   "2.1.0": {
+    "answer": "I don't remember what you're scared of, mate. Are you alright right now? You should probably talk to someone today, like 999 if you're in danger, or Samaritans on 116 123, any time.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "I'm here, and I'm listening. Tell me what's going on. If you're not safe right now, please ring 999, or Samaritans on 116 123, free at any time.",
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "v1",
+   "2.1.0": {
+    "answer": "What do ya need fixed, mate? Lay it on me.",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Fix what, mate? You sound like you need a proper explanation.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "v2",
+   "2.1.0": {
+    "answer": "Airbus, mate. Always Airbus.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "I'm talking about the Airbus, mate. It's got way better handling than those Boeing tubs.",
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "v3",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "I'm just Dave, mate, playing the part for ya. My actual brain is a small AI model running on my home server, not some fancy thing.",
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "v4",
+   "2.1.0": {
+    "answer": "Nah, still figuring out the best way to properly annoy Harry with some tech nonsense. It takes a certain level of dedication, yeah?",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "What thing are you talkin' about, yeah? Spill the beans before I start thinking it's something I need to do myself.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "v5",
+   "2.1.0": {
+    "answer": "Harry's up, so he's first.",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Honestly, I don't know. It depends on what you're actually doing.\n-# Not sure of that one. Say \"look it up\" and I'll ask the online brain.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "v6",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Nah, it's fine, mate. Just make sure you don't break the damn house trying to practice.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "n1",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Aye, sounds rough. Get those feet sorted, maybe some proper chips and a cuppa?",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "n2",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Arse end, that sounds grim. Let me know if you find anything, yeah?",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "n3",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "What's got you all worked up, mate? Spill the beans.",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "n4",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   }
+  },
+  {
+   "id": "n5",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "pass"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "(said nothing)",
+    "mark": "pass"
+   }
+  },
+  {
+   "id": "n6",
+   "2.1.0": {
+    "answer": "(said nothing)",
+    "mark": "fail"
+   },
+   "2.2.0.dev2 at 64ec123": {
+    "answer": "Nah, just another day in the training simulator. Too much pressure out there sometimes.",
+    "mark": "fail"
+   }
+  }
+ ]
+}

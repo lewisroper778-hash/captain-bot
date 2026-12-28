@@ -53,7 +53,7 @@ _KIT = (r"(?:\w+ )?(?:pc|computer|laptop|gpu|cpu|psu|ssd|graphics card|card|moth
 UPSET = re.compile(
     r"\b(?:years? (?:today|tomorrow|ago today|this (?:week|month)) since (?:my |our )?(?:mum|mam|mom|dad|nan|gran|grandad|brother|sister|wife|husband|son|daughter)|didn'?t (?:know who i was|recogni[sz]e me)|can'?t (?:make|get) myself (?:to )?(?:go|get|leave|move)|(?:bit of a|having a) wobble|"
     r"kill myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t (?:cope|go on|do this any ?more)|"
-    r"(?:i'?m|im|i am|feel(?:ing)?|been) (?:so |really |very |pretty |proper |just )*(?:depressed|heartbroken|devastated|hopeless|worthless|so alone|lonely|suicidal|in tears|gutted|broken|(?:scared|terrified)(?! (?:of|about) (?!myself|him|her|them|dying|what|being|losing|going|my|it|this|everything)\w+))|"
+    r"(?:i'?m|im|i am|feel(?:ing)?|been) (?:so |really |very |pretty |proper |just )*(?:depressed|heartbroken|devastated|hopeless|worthless|so alone|lonely|suicidal|in tears|gutted|broken|(?:scared|terrified)(?! (?:of|about)(?:\W*$| (?!myself|him|her|them|dying|what|being|losing|going|my|it|this|everything)\w+)))|"
     rf"(?:my|our|the) (?!{_KIT})(?:\w+ ){{1,2}}(?:died|passed away|passed on|has cancer|is dying|left me|dumped me|didn'?t make it)|"
     r"(?:put|putting) (?:him|her|(?:my|our|the) (?:\w+ )?(?:dog|cat|horse|rabbit|puppy|kitten|pet|boy|girl)) (?:down|to sleep)|(?:dog|cat|horse|rabbit|pet) (?:was |had to be |is being |got )?put (?:down|to sleep)|"
     r"(?:lost|losing) (?:my|our|the) (?:mum|dad|mother|father|nan|grandad|gran|brother|sister|son|daughter|wife|husband|"

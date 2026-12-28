@@ -119,7 +119,18 @@ Better, and still not good. What it showed, all since worked on:
 - Technical problems went to Gemma.
 - He pretended to know what "sort that out" meant.
 
-@@FIFTH@@
+**The weak spots again, with 22 new questions.** Written after the first run and committed before the fixes, then run once.
+
+| | 2.1.0 | 2.2.0.dev2 |
+|---|---|---|
+| Memory | 4 of 10 | 8 of 10 |
+| Vague requests | 1 of 6 | 4 of 6 |
+| His name in the middle of a message | 1 of 6 | 4 of 6 |
+| **All** | **6 of 22 (27%)** | **16 of 22 (73%)** |
+
+Still wrong: "which one" with nothing before it got "Always Airbus". "Is that enough do you think" got a speech about being an AI. "That's me told Dave!" was ignored. "What a goal Dave!!" got nonsense about a simulator. Two memory answers were wrong and have been fixed since: he said somebody's wife was called Harry, and he took a fear of moths for a crisis.
+
+The router has its own sets, `unseen_2` to `unseen_4`. The numbers under section 7 are from the last of them.
 
 Nemotron's answers couldn't be judged, because it can't be reached from where this is tested. Only whether the question got to it.
 

@@ -14,6 +14,8 @@ Newest first. Each entry says what was decided, why, and what it costs.
 
 **The router learns from examples.** Word lists were tried first. New rules got all 20 of one set of technical messages right, and then 2 of the next 20, because they only knew the wordings they had been written for. Now 389 numbers, worked out from about 690 example messages, are applied to what the message means. It uses the model that already finds memories, so there's no new dependency and no extra request, and it takes about a hundredth of a second. The word lists still decide everything they're sure of, and still work alone if that model is missing. Cost: it can't always be explained why one message went one way, and `/routing` just says "it reads like a technical problem".
 
+**The program checks answers about people's own lives.** The home model said it couldn't remember while the answer was in front of it, and invented names. Three checks catch that: a name nobody has mentioned, an answer when nothing was ever said, and a memory he had and didn't use. Cost: a second go for some memory questions, about 9 seconds more. If that fails as well, what the program says is stiff ("What I've got is that Lewis flies the PMDG 737") but right.
+
 **Tell him who to talk to by how the answer starts.** Asked to "tell him to pack it in", Gemma told the wrong person, or gave in, in both tries. Given "Start with 'Gaz,'", it was right in all three.
 
 **Nothing in his instructions changes from one message to the next.** Ollama keeps the start of what it last read. The clock was in there, so it kept losing its place.
