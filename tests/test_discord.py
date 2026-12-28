@@ -49,7 +49,7 @@ async def room(world, monkeypatch):
     bot = CaptainBot(world.settings)
     me = NS(id=1, bot=True, display_name="Dodgy Dave")
     monkeypatch.setattr(CaptainBot, "user", property(lambda self: me))
-    bot.brain, bot.toolbox, bot.captain, bot.library = world.brain, world.toolbox, world.captain, world.library
+    bot.brain, bot.toolbox, bot.captain, bot.library, bot.people = world.brain, world.toolbox, world.captain, world.library, world.people
     channel, guild = Channel(), NS(id=9, me=me)
     people = {n: NS(id=10 + i, bot=False, display_name=n) for i, n in enumerate(("Lewis", "Tom", "Adam"))}
     people["Robot"] = NS(id=99, bot=True, display_name="Robot")
@@ -122,7 +122,7 @@ async def test_conversation_with_several_people(room):
     await room.bot.on_message(called)
     sent = room.world.asked[-1]["messages"]
     assert sent[1] == {"role": "user", "content": "Lewis: Captain, my IRS won't align"}
-    assert sent[2]["role"] == "assistant" and sent[-1]["content"].startswith("Tom: captain, mine")
+    assert sent[2]["role"] == "assistant" and "[You are answering Tom.]\nTom: captain, mine" in sent[-1]["content"]
     assert "Tom: same here" in sent[-2]["content"]
 
 
@@ -172,8 +172,9 @@ async def test_a_crash_gets_a_human_reply(room):
 def test_commands_are_valid_for_discord(world_library, tmp_path):
     from captain.config import Settings
     bot = CaptainBot(Settings(discord_token="t", models=(), vision_models=(), data_dir=tmp_path / "d2" if (tmp_path / "d2").mkdir() is None else tmp_path))
-    built = {c.name: c.to_dict(bot.tree) for c in bot.tree.get_commands()}
-    assert set(built) == {"metar", "status", "manual", "note"}
+    built = {c.name: c.to_dict(bot.tree) for c in bot.tree.get_commands(type=discord.AppCommandType.chat_input)}
+    assert set(built) == {"metar", "status", "manual", "note", "memory", "decode", "encode", "translate"}
+    assert [c.name for c in bot.tree.get_commands(type=discord.AppCommandType.message)] == ["Translate to English"]
     assert built["manual"]["default_member_permissions"] and built["note"]["default_member_permissions"]
     for command in built.values():
         assert len(command["description"]) <= 100

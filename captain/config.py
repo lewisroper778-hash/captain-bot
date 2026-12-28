@@ -119,7 +119,7 @@ class Settings:
     max_images: int = 2
     history_messages: int = 14
     unload_others: bool = True
-    local_context: int = 6144
+    local_context: int = 8192
     local_threads: int = 4
     log_level: str = "INFO"
 
@@ -154,7 +154,7 @@ def load() -> Settings:
         max_images=_number("MAX_IMAGES", 2, 0, 3),
         history_messages=_number("HISTORY_MESSAGES", 14, 2, 40),
         unload_others=_flag("OLLAMA_UNLOAD_OTHERS", True),
-        local_context=_number("OLLAMA_NUM_CTX", 6144, 4096, 32768),
+        local_context=_number("OLLAMA_NUM_CTX", 8192, 4096, 32768),
         local_threads=_number("OLLAMA_NUM_THREADS", 4, 1, 64),
         log_level=os.getenv("LOG_LEVEL", "INFO").strip().upper() or "INFO",
     )

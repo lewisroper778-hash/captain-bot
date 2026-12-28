@@ -14,11 +14,12 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION
+from . import VERSION, album, codes
 from .captain import Captain, Line, Reply, Request
 from .config import Settings
 from .library import SUFFIXES, Library
-from .providers import Brain, BrainUnavailable
+from .people import People
+from .providers import Brain, BrainUnavailable, TooLarge
 from .residence import Residence
 from .tools import Sources, Toolbox
 
@@ -27,7 +28,8 @@ log = logging.getLogger(__name__)
 Image.MAX_IMAGE_PIXELS = 60_000_000
 LIMIT = 1950
 FOLLOW_UP_SECONDS = 180
-HISTORY_SECONDS = 3 * 3600
+HISTORY_SECONDS = 6 * 3600
+LONGEST_HISTORY = 40
 QUEUE = 4
 CHATTER = re.compile(r"(?:lo+l+|lmf?ao+|ha(?:ha)+|ok(?:ay)?|k|yes|yeah|yep|no|nope|nah|nice|cool|brb|gg|same|true|wow|omg|\W+)[\s!.]*", re.I)
 CUSTOM_EMOJI = re.compile(r"<a?(:\w+:)\d+>")
@@ -57,6 +59,16 @@ def split_message(text: str, limit: int = LIMIT) -> list[str]:
             parts.append(piece)
         text = text.lstrip("\n")
     return parts
+
+
+GREETING = r"(?:(?:hey|hi|hiya|hello|oi|ok|okay|yo|so|right|morning|good\s+(?:morning|afternoon|evening)|evening|cheers|thanks)[\s,]+)?"
+
+
+def without_name(text: str, names: set[str]) -> str:
+    """'Dave, decode this' -> 'decode this'"""
+    either = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    text = re.sub(rf"^\s*{GREETING}@?(?:{either})\b[\s,:!]*", "", text, count=1, flags=re.I)
+    return re.sub(rf"\s*,\s*(?:{either})\s*([?!.]*)\s*$", r"\1", text, count=1, flags=re.I).strip()
 
 
 def called_by_name(text: str, names: set[str]) -> bool:
@@ -95,6 +107,8 @@ class CaptainBot(discord.Client):
         self.settings = settings
         self.tree = app_commands.CommandTree(self)
         self.library = Library(settings.database, settings.library_dir)
+        self.people = People(settings.database)
+        self.album = album.Album()
         self.brain: Brain
         self.toolbox: Toolbox
         self.captain: Captain
@@ -113,7 +127,7 @@ class CaptainBot(discord.Client):
         self.http_session = aiohttp.ClientSession()
         self.brain = Brain(self.http_session, local_context=self.settings.local_context, local_threads=self.settings.local_threads)
         self.residence = Residence(self.http_session, self.settings, self.brain)
-        self.toolbox = Toolbox(self.http_session, self.settings, self.library, self.brain)
+        self.toolbox = Toolbox(self.http_session, self.settings, self.library, self.brain, self.people)
         self.captain = Captain(self.settings, self.brain, self.toolbox, self.library)
         self._start(self._watch_manuals())
         self._start(self.residence.run())
@@ -239,7 +253,11 @@ class CaptainBot(discord.Client):
         try:
             async with message.channel.typing():
                 request = await self._gather(message)
-                reply = await self.captain.answer(self.settings.name, request)
+                exact = codes.answer(without_name(message.content, self._names(message.guild)), request.quoted.text if request.quoted else "")
+                if exact:
+                    reply = Reply(exact)
+                else:
+                    reply = await self._answer(request)
         except BrainUnavailable as error:
             log.warning("No answer: %s", error)
             reply = Reply(self._apology(error))
@@ -252,7 +270,12 @@ class CaptainBot(discord.Client):
         text = reply.text + (f"\n{reply.footer}" if reply.footer else "")
         for index, part in enumerate(split_message(text)):
             try:
-                if index == 0:
+                if index == 0 and reply.photo:
+                    try:
+                        await message.reply(part, mention_author=False, file=discord.File(reply.photo.path))
+                    except discord.Forbidden:
+                        await message.reply("I'd show you, but I'm not allowed to attach files in this channel.", mention_author=False)
+                elif index == 0:
                     await message.reply(part, mention_author=False, suppress_embeds=True)
                 else:
                     await message.channel.send(part, suppress_embeds=True)
@@ -265,6 +288,16 @@ class CaptainBot(discord.Client):
                     log.warning("Couldn't send a reply: %s", error)
                     return
         self.talking_to[message.channel.id] = (message.author.id, time.monotonic())
+
+    async def _answer(self, request: Request) -> Reply:
+        try:
+            reply = await self.captain.answer(self.settings.name, request)
+        except BrainUnavailable:
+            if not request.photo:
+                raise
+            reply = Reply("There you go.")          # the photo still goes, even with nothing to say about it
+        reply.photo = request.photo
+        return reply
 
     @staticmethod
     def _apology(error: BrainUnavailable) -> str:
@@ -280,7 +313,7 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         elif message.guild and message.guild.me:
             text = re.sub(rf"^@{re.escape(message.guild.me.display_name)}\s*", "", text)
@@ -298,13 +331,16 @@ class CaptainBot(discord.Client):
 
     async def _gather(self, message: discord.Message) -> Request:
         history, quoted, picture_from = [], None, message
+        owners: dict[str, int] = {}
         original = message.reference.resolved if message.reference else None
-        async for old in message.channel.history(limit=self.settings.history_messages + 6, before=message):
+        async for old in message.channel.history(limit=LONGEST_HISTORY + 6, before=message):
             if (message.created_at - old.created_at).total_seconds() > HISTORY_SECONDS:
                 break
             if old.author.bot and old.author.id != self.user.id:
                 continue
             line = self._line(old)
+            if not line.mine and owners.setdefault(line.speaker, old.author.id) != old.author.id:
+                line.speaker += f" ({old.author.name})"             # two people using the same display name
             if line.text:
                 history.append(line)
             # "What's this?" straight after posting a screenshot
@@ -318,24 +354,40 @@ class CaptainBot(discord.Client):
                 picture_from = original
         current = self._line(message)
         text = re.sub(r"\s*\[picture attached\]$", "", current.text)
-        images = await self._pictures(picture_from)
+        if owners.get(current.speaker, message.author.id) != message.author.id:
+            current.speaker += f" ({message.author.name})"
+        images, mine = await self._pictures(picture_from)
+        note, photo = "", None
+        if mine:
+            note = f"The program has checked the picture, and it's one of your own photos: {mine.about}. React as yourself."
+        elif images and re.search(r"\b(?:you|u|your|who|dave|harry|recogni[sz]e|familiar)\b", text, re.I):
+            note = "The program has checked the picture, and it is not one of your own photos, so don't say it's you or Harry."
+        elif not images and (kind := album.wanted(without_name(text, self._names(message.guild)))) and (photo := self.album.pick(kind)):
+            note = (f"You're attaching this photo to your reply: {photo.about}. Write one or two short lines to go with it, as yourself"
+                    + (", saying what you look like." if re.search(r"look\s+like|describe", text, re.I) else "."))
         if images:
             text += "\n(Look at the attached picture.)"
-        return Request(history[-self.settings.history_messages:], current.speaker, text or "(called your name)", quoted, images)
+        on = self.people.is_on(message.author.id)
+        about = [fact for _, fact in self.people.facts(message.author.id)] if on else []
+        return Request(history, current.speaker, text or "(called your name)", quoted, images, speaker_id=message.author.id,
+                       about=about, photo=photo, note=note)
 
     def _has_picture(self, message: discord.Message) -> bool:
         return any(self._is_picture(a) for a in message.attachments)
 
-    async def _pictures(self, message: discord.Message) -> list[str]:
-        images = []
+    async def _pictures(self, message: discord.Message) -> tuple[list[str], album.Photo | None]:
+        """The pictures ready to send to the model, and which of his own photos is among them, if any."""
+        images, mine = [], None
         for attachment in [a for a in message.attachments if self._is_picture(a)][:self.settings.max_images]:
             if attachment.size > 20_000_000:
                 continue
             try:
-                images.append(await asyncio.to_thread(shrink_image, await attachment.read()))
+                data = await attachment.read()
+                images.append(await asyncio.to_thread(shrink_image, data))
+                mine = mine or await asyncio.to_thread(self.album.recognise, data)
             except (discord.HTTPException, OSError, ValueError, Image.DecompressionBombError) as error:
                 log.info("Couldn't use a picture: %s", type(error).__name__)
-        return images
+        return images, mine
 
 
 def add_commands(bot: CaptainBot) -> None:
@@ -367,6 +419,7 @@ def add_commands(bot: CaptainBot) -> None:
             lines.append(f"Also in Ollama's memory: {', '.join(bot.residence.others)}. Is the original Dave still running?")
         lines.append("Web search: " + ("Tavily" if bot.settings.tavily_key else "Groq browser" if bot.settings.groq_key else "off"))
         lines.append("Pictures: " + ("on" if bot.settings.vision_models and bot.settings.max_images else "off"))
+        lines.append(f"Photos of himself: {len(bot.album.photos)}")
         books = bot.library.manuals()
         lines.append(f"Manuals: {sum(not p for *_, p in books)} · Notes: {len(bot.library.notes())}")
         await interaction.response.send_message("\n".join(lines), **quiet)
@@ -430,6 +483,71 @@ def add_commands(bot: CaptainBot) -> None:
         done = await asyncio.to_thread(bot.library.remove_note, number)
         await interaction.response.send_message(f"Forgotten note {number}." if done else "There's no note with that number.", **quiet)
 
+    memory = app_commands.Group(name="memory", description="What Dave remembers about you (only you can see this)", guild_only=True)
+
+    @memory.command(name="show", description="See what Dave remembers about you")
+    async def memory_show(interaction: discord.Interaction):
+        facts = bot.people.facts(interaction.user.id)
+        text = "\n".join(f"**{i}** {t}" for i, t in facts) or "Nothing yet. Tell me something like \"Dave, remember I fly the Fenix A320\"."
+        if not bot.people.is_on(interaction.user.id):
+            text = "Your memory is off, so I'm not using or saving anything.\n" + text
+        await interaction.response.send_message(split_message(text)[0], **quiet)
+
+    @memory.command(name="forget", description="Make Dave forget one thing about you, or everything")
+    @app_commands.describe(number="The number from /memory show. Leave it out to forget everything.")
+    async def memory_forget(interaction: discord.Interaction, number: int | None = None):
+        gone = bot.people.forget(interaction.user.id, ident=number)
+        await interaction.response.send_message(f"Forgotten ({gone})." if gone else "There was nothing to forget.", **quiet)
+
+    @memory.command(name="off", description="Stop Dave using or saving anything about you")
+    async def memory_off(interaction: discord.Interaction):
+        bot.people.switch(interaction.user.id, False)
+        await interaction.response.send_message("Memory's off for you. What I already had is kept but not used. `/memory forget` deletes it.", **quiet)
+
+    @memory.command(name="on", description="Let Dave remember things about you again")
+    async def memory_on(interaction: discord.Interaction):
+        bot.people.switch(interaction.user.id, True)
+        await interaction.response.send_message("Memory's on for you.", **quiet)
+
+    choices = [app_commands.Choice(name=c.name, value=c.name) for c in codes.CODES]
+
+    @tree.command(name="decode", description="Decode Morse, binary, Base64, ciphers and more")
+    @app_commands.describe(text="The code to decode", kind="Leave this out and I'll work it out", key="The shift for Caesar, or the key word for Vigenère")
+    @app_commands.choices(kind=choices)
+    async def decode(interaction: discord.Interaction, text: app_commands.Range[str, 1, 3000], kind: app_commands.Choice[str] | None = None,
+                     key: app_commands.Range[str, 1, 40] = ""):
+        answer = codes.decode(codes.BY_NAME[kind.value], text, key) if kind else codes.answer("decode this: " + text)
+        await interaction.response.send_message(answer or "I can't tell what that is. Pick the kind and try again.")
+
+    @tree.command(name="encode", description="Turn text into Morse, binary, Base64, a cipher and more")
+    @app_commands.describe(text="The text to encode", key="The shift for Caesar, or the key word for Vigenère")
+    @app_commands.choices(kind=choices)
+    async def encode(interaction: discord.Interaction, text: app_commands.Range[str, 1, 1500], kind: app_commands.Choice[str],
+                     key: app_commands.Range[str, 1, 40] = ""):
+        await interaction.response.send_message(codes.encode(codes.BY_NAME[kind.value], text, key))
+
+    async def translated(interaction: discord.Interaction, text: str, language: str, private: bool) -> None:
+        await interaction.response.defer(thinking=True, ephemeral=private)
+        try:
+            answer = await bot.captain.translate(text, language)
+        except (BrainUnavailable, TooLarge):
+            answer = "I can't get to my translator at the moment. Try again in a minute."
+        for part in split_message(answer):
+            await interaction.followup.send(part, ephemeral=private)
+
+    @tree.command(name="translate", description="Translate something into another language")
+    @app_commands.describe(text="What to translate", to="The language you want. English if you leave it out.")
+    async def translate(interaction: discord.Interaction, text: app_commands.Range[str, 1, 1800], to: app_commands.Range[str, 2, 40] = "English"):
+        await translated(interaction, text, re.sub(r"[^\w ()-]", "", to), False)
+
+    @tree.context_menu(name="Translate to English")
+    async def translate_message(interaction: discord.Interaction, message: discord.Message):
+        if not message.content.strip():
+            await interaction.response.send_message("There's no text in that message.", **quiet)
+            return
+        await translated(interaction, message.clean_content, "English", True)
+
+    tree.add_command(memory)
     tree.add_command(manual)
     tree.add_command(note)
 

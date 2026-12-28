@@ -80,7 +80,7 @@ def _object(arguments: Any) -> dict:
 
 class Brain:
     def __init__(self, session: aiohttp.ClientSession, clock: Callable[[], float] = time.monotonic,
-                 timeout: float = 75, short_wait: float = 20, local_context: int = 6144, local_threads: int = 4):
+                 timeout: float = 75, short_wait: float = 20, local_context: int = 8192, local_threads: int = 4):
         self.session = session
         self.clock = clock
         self.timeout = aiohttp.ClientTimeout(total=timeout)

@@ -76,7 +76,7 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
         if path.endswith("/commands") and method == "PUT":
             body = await request.json()
             await commands.put(body)
-            return as_json([{**c, "id": str(900 + i), "application_id": "1", "version": "1", "guild_id": "200",
+            return as_json([{"description": "", **c, "id": str(900 + i), "application_id": "1", "version": "1", "guild_id": "200",
                                        "default_member_permissions": c.get("default_member_permissions")} for i, c in enumerate(body)])
         if path.endswith("/messages") and method == "GET":
             return as_json([message(500, {**LEWIS, "id": "21", "username": "tom", "global_name": "Tom"}, "windy up here")])
@@ -115,5 +115,5 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
     assert reply["message_reference"]["message_id"] == "501" or str(reply["message_reference"]["message_id"]) == "501"
     assert reply["allowed_mentions"]["parse"] == [] and not reply["allowed_mentions"].get("replied_user")
     asked = world.asked[0]["messages"]
-    assert asked[0]["content"].startswith("You are Dave, a veteran airline captain") and asked[1]["content"] == "Tom: windy up here"
+    assert asked[0]["content"].startswith("You are Dave, an airline captain") and asked[1]["content"] == "Tom: windy up here"
     assert "RWY 23R: headwind" in asked[-1]["content"]

@@ -9,6 +9,7 @@ from captain import providers, tools
 from captain.captain import Captain
 from captain.config import Model, Settings
 from captain.library import Library
+from captain.people import People
 
 # Taken from the live service on 28 December 2026.
 METARS = {
@@ -80,7 +81,9 @@ async def world(tmp_path, monkeypatch):
     library = Library(settings.database, settings.library_dir)
     async with aiohttp.ClientSession() as session:
         brain = providers.Brain(session, short_wait=1)
-        toolbox = tools.Toolbox(session, settings, library, brain)
+        people = People(settings.database)
+        toolbox = tools.Toolbox(session, settings, library, brain, people)
+        fake.people = people
         fake.settings, fake.library, fake.brain, fake.toolbox = settings, library, brain, toolbox
         fake.captain, fake.root, fake.session = Captain(settings, brain, toolbox, library), root, session
         yield fake

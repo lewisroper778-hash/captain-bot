@@ -12,9 +12,10 @@ from typing import Any
 
 import aiohttp
 
-from . import VERSION, aero
+from . import VERSION, aero, codes
 from .config import Settings
 from .library import Library
+from .people import People
 from .providers import PROVIDER_GROQ_URL, Brain
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class Sources:
     calculated: bool = False
     web_failed: bool = False
     wanted: list[str] = field(default_factory=list)     # looked up for this question, not just offered in case
+    speaker: int = 0                                    # Discord ID, set by the program and never by the model
+    remembered: list[str] = field(default_factory=list)
 
     def add(self, name: str, wanted: bool = True) -> str:
         if name not in self.names:
@@ -66,6 +69,12 @@ TOOLS = [
               {"query": _TEXT}, ["query"]),
     _function("route_distance", "Great circle distance and initial track between two airports.",
               {"from_icao": _TEXT, "to_icao": _TEXT}, ["from_icao", "to_icao"]),
+    _function("code", "Encode or decode text exactly: binary, hex, octal, Base32/58/64/85, Morse, NATO phonetic, URL, HTML, Unicode, ROT13, Caesar, "
+              "Atbash, Vigenere, JWT. Never do these yourself.",
+              {"action": {"type": "string", "enum": ["encode", "decode"]}, "kind": _TEXT, "text": _TEXT, "key": _TEXT}, ["action", "text"]),
+    _function("memory", "Remember or forget one lasting fact about the person you are answering, in the third person, "
+              "e.g. 'flies the Fenix A320 in MSFS'. Never passwords, addresses, health, money, or anything about someone else.",
+              {"action": {"type": "string", "enum": ["remember", "forget"]}, "fact": _TEXT}, ["action", "fact"]),
     _function("flight_math",
               "Exact calculations. Always use it for sums. Inputs by operation: "
               "wind(wind_direction, wind_speed, runway_heading, gust) kt; descent(from_altitude, to_altitude, groundspeed, angle=3) ft/kt; "
@@ -115,8 +124,8 @@ def runway_winds(metar: dict, airport: dict) -> list[str]:
 
 
 class Toolbox:
-    def __init__(self, session: aiohttp.ClientSession, settings: Settings, library: Library, brain: Brain):
-        self.session, self.settings, self.library, self.brain = session, settings, library, brain
+    def __init__(self, session: aiohttp.ClientSession, settings: Settings, library: Library, brain: Brain, people: People):
+        self.session, self.settings, self.library, self.brain, self.people = session, settings, library, brain, people
         self.cache: dict[tuple, tuple[float, Any]] = {}
         self.weather_base = 0
 
@@ -281,6 +290,28 @@ class Toolbox:
             return "Error: couldn't find both airports."
         sources.calculated = True
         return f"{codes[0]} to {codes[1]}: {distance:,.0f} nm great circle, initial track {track:03.0f} true. A filed route is longer."
+
+    async def code(self, sources: Sources, action=None, text=None, kind=None, key=None) -> str:
+        chosen = codes.find(kind) if kind else None
+        if action == "encode":
+            return codes.encode(chosen, str(text or ""), str(key or "")) if chosen else "Error: say which kind."
+        if chosen:
+            return codes.decode(chosen, str(text or ""), str(key or ""))
+        return codes.answer("decode this: " + str(text or "")) or "That doesn't look like any code I know."
+
+    async def memory(self, sources: Sources, action=None, fact=None) -> str:
+        if not sources.speaker:
+            return "Error: memory isn't available here."
+        if action == "forget":
+            gone = await asyncio.to_thread(self.people.forget, sources.speaker, str(fact or ""))
+            return f"Forgot {gone} thing(s)." if gone else "Nothing saved matched that. They can see and clear everything with /memory."
+        try:
+            saved = await asyncio.to_thread(self.people.remember, sources.speaker, fact)
+        except ValueError as error:
+            return f"Not saved: {error}."
+        if saved:
+            sources.remembered.append(saved)
+        return "Saved." if saved else "Already known."
 
     async def flight_math(self, sources: Sources, operation=None, inputs=None, **loose) -> str:
         run = aero.OPERATIONS.get(str(operation))
