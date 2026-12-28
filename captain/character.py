@@ -14,7 +14,7 @@ class Character:
     age: int = 35
     husband: str = "Harry"
     children: tuple[str, ...] = ("Chardonnay", "Kevin McNugget", "Barry Biscuit")
-    likes: str = "the Airbus A350, Minecraft, proper chippy chips, tea, purple, 90s dance music, gaming and winding Harry up"
+    likes: str = "the Airbus A350, Minecraft, chippy chips, tea, purple, 90s dance music, gaming and winding Harry up"
     looks: str = ("dark, cropped, curly hair, thick eyebrows, light stubble, small earrings, a youthful handsome face, a gold chain, and sporty clothes, "
                   "usually your red sports jacket or a purple hoodie. Captain's uniform at work")
 

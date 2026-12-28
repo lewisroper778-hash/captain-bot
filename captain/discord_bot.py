@@ -6,10 +6,12 @@ import base64
 import datetime as dt
 import io
 import logging
+import os
 import random
 import re
 import time
 from collections import Counter, defaultdict, deque
+from pathlib import Path
 
 import aiohttp
 import discord
@@ -1029,6 +1031,27 @@ def memory_report(bot: CaptainBot) -> list[str]:
     return lines
 
 
+def machine_report(bot: CaptainBot, proc: Path = Path("/proc")) -> list[str]:
+    """What he costs the server, measured by the server itself. Anything it won't say is left out."""
+    def kilobytes(file: str, name: str) -> float:
+        found = re.search(rf"^{name}:\s+(\d+) kB", (proc / file).read_text(), re.M)
+        return 1000.0 * int(found[1]) if found else 0.0
+    lines, up = [], max(1.0, time.time() - bot.started)
+    try:
+        lines.append(f"This program: {size_of(kilobytes('self/status', 'VmRSS'))} of memory now, {size_of(kilobytes('self/status', 'VmHWM'))} at most, and {100 * time.process_time() / up:.1f}% of one processor core since he started")
+        lines.append(f"The server: {size_of(kilobytes('meminfo', 'MemAvailable'))} of {size_of(kilobytes('meminfo', 'MemTotal'))} memory free, load {(proc / 'loadavg').read_text().split()[0]} on {os.cpu_count()} threads"
+                     + (f". Gemma takes {size_of(bot.residence.size)}" if bot.residence.size else ""))
+    except (OSError, IndexError):
+        pass
+    return lines
+
+
+def spread(seconds: list[float]) -> str:
+    """The middle one says more than an average, which one slow answer can ruin."""
+    ordered = sorted(seconds)
+    return f"{ordered[len(ordered) // 2]:.0f} s as a rule, {ordered[min(len(ordered) - 1, int(0.9 * len(ordered)))]:.0f} s or less nine times in ten, and {ordered[-1]:.0f} s at worst ({len(ordered):,})"
+
+
 def routing_share(bot: CaptainBot, days: float = 7) -> str:
     rows = bot.people.routed(days)
     if not rows:
@@ -1047,9 +1070,9 @@ def routing_report(bot: CaptainBot) -> str:
     lines = [f"**{routing_share(bot)}**"]
     if online:
         lines += ["Why he went online:"] + [f"- {why}: {n} ({sum(r[7] for r in online if r[1] == why)} requests)" for why, n in Counter(r[1] for r in online).most_common(8)]
-    home = sorted(r[5] for r in rows if r[0] == "home")
-    if home:
-        lines.append(f"Gemma takes {home[len(home) // 2]:.0f} s as a rule, and {home[-1]:.0f} s at worst.")
+    for went, name in (("home", "Gemma"), ("online", "Online"), ("program", "No AI")):
+        if waits := [r[6] for r in rows if r[0] == went]:                    # from the message arriving to his answer being sent
+            lines.append(f"{name}: {spread(waits)}")
     lines.append("Not answered where planned: " + (", ".join(f"{n} × {why}" for why, n in fell.most_common(4)) if fell else "none"))
     lines.append("Second goes: " + (", ".join(f"{n} × {why}" for why, n in again.most_common(4)) if again else "none"))
     lines.append("Last ten:")
@@ -1088,6 +1111,7 @@ def add_commands(bot: CaptainBot) -> None:
                          + (f" and {bot.brain.tokens[model.label]:,} tokens" if bot.brain.tokens[model.label] else "") + " today")
         if bot.residence.others:
             lines.append(f"Also in Ollama's memory: {', '.join(bot.residence.others)}. Is the original Dave still running?")
+        lines += await asyncio.to_thread(machine_report, bot)
         lines += await asyncio.to_thread(memory_report, bot)
         lines.append("Web search: " + ("Tavily" if bot.settings.tavily_key else "Groq browser" if bot.settings.groq_key else "off"))
         lines.append("Pictures: " + ("on" if bot.settings.vision_models and bot.settings.max_images else "off"))

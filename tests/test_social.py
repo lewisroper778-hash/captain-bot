@@ -278,3 +278,132 @@ async def test_the_helplines_are_for_anything_that_could_be_more_than_bad_news(h
     await home.tell("Lewis", f"Dave, {text}")
     sent = home.nas.chats[0]["messages"][-1]["content"]
     assert "No jokes" in sent and ("116 123" in sent) == numbers
+
+
+# ---------------------------------------------------------------- who's "him"?
+def whom(*lines):
+    who, text = lines[-1].split(": ", 1)
+    history = chat(*lines[:-1])
+    for line in history:                                                                # the bot fills this in from names and Discord's own replies
+        line.to = social.meant_for(line.text, {l.speaker for l in history} - {line.speaker})
+    return social.about_whom(text, who, history)
+
+
+def test_him_is_not_just_whoever_spoke_last():
+    found = whom("Gaz: Sam you drive like my nan", "Sam: at least I passed first time", "Gaz: they felt sorry for you", "Lou: evening all", "Sam: Dave tell him to pack it in")
+    assert found.people == ("Gaz",) and found.sure                                      # Harry's review: it used to be Lou, for having said hello
+    found = whom("Tess: pineapple goes on pizza", "Gaz: Tess that's a crime", "Tess: it's fruit, it's healthy", "Lou: anyone seen my charger", "Gaz: Dave tell her")
+    assert found.people == ("Tess",) and found.sure
+
+
+def test_when_it_could_be_either_he_asks():
+    lines = ("Gaz: I've eaten the last samosa", "Lou: I've finished the milk", "Tess: Dave tell him off")
+    found = whom(*lines)
+    assert not found.sure and set(found.people) == {"Gaz", "Lou"}
+    mood = social.read("Dave tell him off", "Tess", chat(*lines[:-1]))
+    assert mood.name == "which one" and "Gaz" in mood.note and "Lou" in mood.note and "Don't guess" in mood.note and not mood.to
+
+
+@pytest.mark.parametrize("lines, away", [
+    (("Tess: my landlord's put the rent up again", "Gaz: joke", "Tess: Dave tell him where to go"), "my landlord"), (("Sam: Leo's forty minutes late again", "Lou: standard", "Sam: Dave what do we do with him"), "Leo"),
+    (("Lou: my boss wants me in on Sunday", "Sam: unlucky", "Lou: Dave should I tell him no"), "my boss"), (("Gaz: hiya", "Lou: Dave, this lad at work never washes his mug"), "this lad at work"), (("Tess: evening", "Sam: Dave, my brother's here, tell him he's a clown"), "my brother")])
+def test_him_can_be_somebody_who_is_not_here(lines, away):
+    found = whom(*lines)
+    assert found.sure and not found.people and found.outside == away, found
+
+
+def test_a_name_in_the_same_breath_settles_it():
+    assert whom("Gaz: hiya", "Lou: hello", "Tess: Dave, Gaz has done it again, tell him").people == ("Gaz",)
+    assert whom("Sam: I drive like my nan", "Lou: Dave tell him").people == ("Sam",)       # "like my nan" isn't about anybody's nan
+
+
+def test_should_i_tell_him_is_not_an_order():
+    mood = social.read("Dave should I tell him no", "Lou", chat("Lou: my boss wants me in on Sunday", "Sam: unlucky"))
+    assert not mood or mood.name != "telling"
+
+
+# ---------------------------------------------------------------- knowing when he doesn't know enough
+@pytest.mark.parametrize("lines, mood", [
+    (("Sam: Dave who's right, me or Gaz",), "no idea"), (("Tess: Lou reckons I'm wrong as usual", "Tess: Dave whose side are you on"), "no idea"), (("Sam: hiya", "Tess: evening", "Tess: Dave who wins"), "no idea"),
+    (("Lou: the window seat is the best seat, you get the view", "Gaz: aisle, you can get up for a wee", "Lou: Dave who wins"), "sides")])
+def test_he_needs_both_sides_before_he_picks_one(lines, mood):
+    who, text = lines[-1].split(": ", 1)
+    assert social.read(text, who, chat(*lines[:-1])).name == mood
+
+
+# ---------------------------------------------------------------- friendly or not?
+FRIENDLY = ("Dave you absolute weapon", "fuck off Dave you daft sod 😂", "Dave you're shit at this mate", "you're all wankers, love you though", "piss off haha", "shut up you muppet", "Dave you're about as much use as a glass hammer", "bore off Dave", "I hate you lol", "you're a dickhead mate",
+            "Dave you're thick as mince", "oh do one you melon", "I'm gonna kill you 😂", "get out 🤣", "you're the worst, never change", "bloody hell Dave that was awful", "what a prick you are, love it", "nobody likes you Dave 😂", "you big daft lump", "call yourself a captain")
+HOSTILE = ("Dave you're a pathetic excuse for a bot and nobody wants you here", "I actually hate you", "don't ever talk to me again", "you're worthless", "I'm sick of you Gaz, get out", "just leave me alone", "go and die", "I can't stand him, he's vile", "shut the fuck up Dave, I'm done with you", "nobody likes you, get out")
+
+
+def test_banter_is_not_hostility():
+    assert [t for t in FRIENDLY if social.meant(t, "Sam") == "hostile"] == []
+    assert [t for t in HOSTILE if social.meant(t, "Sam") != "hostile"] == []
+    assert social.meant("Dave shut up", "Sam") == "unsure"                                 # it could be either, so he keeps it light
+
+
+def test_what_came_before_tips_it():
+    cross = chat("Tess: I can't stand him, he's ruined my whole night", "Lou: I said sorry")
+    assert social.meant("Dave get him out of here, I mean it", "Tess", cross) == "hostile" and social.meant("Dave get him out of here", "Tess", chat("Lou: hiya")) == ""
+    assert social.meant("Dave shut up", "Sam", chat("Sam: hahaha brilliant")) == ""
+
+
+def test_he_does_not_join_in_when_it_is_real():
+    history = chat("Gaz: whatever", "Sam: Gaz I'm actually sick of you, don't ever talk to me again")
+    mood = social.read("Dave tell him he's worthless", "Sam", history)
+    assert mood.name == "hostile" and "Gaz" in mood.note and "Don't join in" in mood.note and not mood.to and not mood.joking
+    assert social.read("Dave you're a pathetic excuse for a bot, nobody wants you here", "Lou").name == "hostile"
+
+
+# ---------------------------------------------------------------- it went over his head
+def test_he_can_admit_he_missed_the_joke():
+    history = chat("Tess: Dave I've decided to become a professional duck", "Dave: Right, you'll want to look at the training for that.")
+    for text in ("it was a joke Dave", "whoosh", "I was being sarcastic you muppet", "I'm joking", "right over your head that one"):
+        mood = social.read(text, "Tess", history)
+        assert mood.name == "missed it" and "professional duck" in mood.note, text
+    assert (social.read("whoosh", "Tess", []) or social.Mood("", "")).name != "missed it"      # nothing of his to have missed
+
+
+def test_he_can_admit_it_was_not_one():
+    history = chat("Lou: Dave I've fallen out with my best mate", "Dave: What did you do, eat his last Rolo?")
+    for text in ("I'm not joking Dave", "that's not funny", "I'm being serious"):
+        mood = social.read(text, "Lou", history)
+        assert not mood.joking and "best mate" in mood.note if mood.name == "meant it" else mood.name == "serious", text
+
+
+async def test_one_flat_joke_does_not_turn_him_off_for_good(home):  # noqa: F811
+    home.nas.replies = [gemma("You could've paid for it. Oh wait."), gemma("Sorry, that was a cheap shot. It'll settle by Saturday.")]
+    await home.tell("Lewis", "Dave I hate my new haircut")
+    message = await home.tell("Lewis", "that's not funny, I've got a wedding saturday")
+    assert "cheap shot" in message.replies[0] and home.bot.people.manners(LEWIS).banter               # real: that one remark used to switch his jokes off until he was told otherwise
+
+
+# ---------------------------------------------------------------- questions he used to ignore
+@pytest.mark.parametrize("text", ["Dave is it rude to leave a party without saying bye", "Dave is that a new hat", "Dave was it you", "fuck off Dave you daft sod", "Dave is there any milk?"])
+def test_a_question_that_starts_with_his_name(text):
+    assert social.called_by_name(text, NAMES)
+
+
+@pytest.mark.parametrize("text", ["Dave is great", "Dave was right", "Dave had a laugh about it", "Dave said no", "captain is a big job"])
+def test_a_remark_about_him_is_still_not_for_him(text):
+    assert not social.called_by_name(text, NAMES)
+
+
+async def test_remember_that_weekend_is_a_question(home):  # noqa: F811
+    home.nas.replies = [gemma("Not a clue, mate. Remind me.")]
+    message = await home.tell("Lewis", "Dave remember that weekend in Whitby?")
+    assert message.replies == ["Not a clue, mate. Remind me."] and home.bot.people.count(LEWIS) == 0 and "You don't remember anything about this" in home.nas.chats[-1]["messages"][-1]["content"]
+
+
+def test_a_hello_makes_nobody_the_subject():
+    found = whom("Gaz: I've eaten the last samosa", "Lou: evening all", "Tess: Dave tell him off")
+    assert found.people == ("Gaz",) and found.sure
+    assert whom("Lou: evening all", "Tess: Dave tell him off").people == ("Lou",)           # unless there's nobody else it could be
+
+
+def test_asked_to_come_up_with_something():
+    for text in ("Dave rate my dinner. it's crisps in a sandwich", "Dave team name, go", "right Dave, give us a name for the boat", "we need a name for the quiz team"):
+        assert social.read(text, "Tess").name == "wants something", text
+    for text in ("I'm off for a walk", "Dave my car won't go today", "pickles are great"):
+        assert (social.read(text, "Tess") or social.Mood("", "")).name != "wants something", text

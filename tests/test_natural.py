@@ -152,3 +152,31 @@ async def test_a_bad_day_gets_no_jokes_and_no_memories(home):  # noqa: F811
     message = await home.tell("Lewis", "Dave, my dog died this morning, he crashed out by the fire and that was it")
     assert message.replies[0].startswith("I'm so sorry") and "cow" not in left_the_server(home) + str(home.nas.chats)
     assert home.bot.people._one("SELECT count(*) FROM events")[0] == 1                             # and it isn't stored either
+
+
+# ---------------------------------------------------------------- no made-up memories
+KNOWN = "Kit: my hydraulic pump keeps failing Leo: I've had pizza three nights running"
+MADE_UP = ("At least we had a roof over our heads.", "Still got that dodgy radiator in there though.", "Just remember what we said before.", "I saw the receipts.", "Just remember what we learned last time.",                       # these five are real
+           "You used to be fun.", "Remember that night in Benidorm?", "I'll never forget you in that hat.", "We nearly got chucked out of that hotel.", "You promised me a pint.", "After what you did to the last one, no chance.",
+           "I've seen your search history.", "Like last time then.", "Back in the day we did it properly.", "I still remember you crying over a flat tyre.")
+FAIR = ("I've never forgotten a checklist in my life.", "We had pizza too, so join the club.", "You had pizza three nights running, that's a lifestyle.", "I had to land one with no hydraulics in the sim.", "Last time I let Harry near the oven we had to move out.",
+        "We were all young once.", "You did well there.", "If we had a pound for every excuse, we'd be rich.", "Still, you got it down in one piece.", "I remember my first solo, sweaty hands and all.", "We went from bad to worse, didn't we.",
+        "Remember to check the breaker.", "You said your pump keeps failing, so start there.", "I'd have thought you had better taste.", "Don't forget your keys.")
+
+
+def test_made_up_memories_are_caught_and_honest_lines_are_not():
+    from captain.recall import invented
+    assert [t for t in MADE_UP if not invented(t, KNOWN)] == [] and [t for t in FAIR if invented(t, KNOWN)] == []
+
+
+async def test_a_reply_that_is_nothing_but_a_made_up_memory_goes_back(home):  # noqa: F811
+    home.nas.replies = [gemma("At least we had a roof over our heads."), gemma("Bloody hell, that's grim. Is it still leaking?")]
+    message = await home.tell("Lewis", "Dave my kitchen's flooded")
+    assert message.replies == ["Bloody hell, that's grim. Is it still leaking?"] and len(home.nas.chats) == 2 and "hadn't" in home.nas.chats[1]["messages"][-1]["content"]
+
+
+async def test_two_made_up_memories_in_a_row_and_he_says_neither(home):  # noqa: F811
+    from captain import quality
+    home.nas.replies = [gemma("At least we had a roof over our heads."), gemma("You promised me a pint.")]
+    message = await home.tell("Lewis", "Dave my kitchen's flooded")
+    assert message.replies[0] in quality.LOST and len(home.nas.chats) == 2                                        # never more than one extra go

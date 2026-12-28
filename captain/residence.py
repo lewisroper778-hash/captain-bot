@@ -25,7 +25,7 @@ class Residence:
         self.wanted = list(every.values())
         self.state = "starting" if self.wanted else ""
         self.others: list[str] = []
-        self.moved_out = False
+        self.moved_out, self.size = False, 0.0         # how much of the server his model takes up, as Ollama tells it
 
     async def run(self) -> None:
         while self.wanted:
@@ -84,7 +84,10 @@ class Residence:
             if response.status != 200:
                 raise LookupError(f"error {response.status}")
             data = await response.json(content_type=None)
-        return [str(m.get("name") or m.get("model")) for m in (data.get("models") or []) if isinstance(m, dict)]
+        models = [m for m in (data.get("models") or []) if isinstance(m, dict)]
+        if what == "ps":
+            self.size = next((float(m.get("size") or 0) for m in models if same(str(m.get("name") or m.get("model")), self.wanted[0].name)), 0.0)
+        return [str(m.get("name") or m.get("model")) for m in models]
 
     async def _post(self, what: str, payload: dict, seconds: float) -> None:
         async with self.session.post(f"{self.base}/api/{what}", json={**payload, "stream": False},

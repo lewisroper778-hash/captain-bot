@@ -35,7 +35,7 @@ def _either(names) -> str:
 def called_by_name(text: str, names: set[str]) -> bool:
     """'Captain, why...', 'hey cap ...', '..., captain?' or 'right, night Dave', but not 'the captain said'."""
     text, either = QUOTE.sub("", text).strip(), _either(names)
-    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|(?:was|is|had)(?!\s+(?:it|that|this|there|he|she|they|i|you|your|my|the|a|an|any(?:one|body)|every(?:one|body))\b[^.!]*\?*\s*$)|said|on)\b)"
+    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|(?:was|is|had)(?!\s+(?:it|that|this|there|he|she|they|i|you|your|my|any(?:one|body)|every(?:one|body))\b|[^.!]*\?\s*$)|said|on)\b)"
     if re.match(start, text, re.I) or re.match(rf"{EXCLAIMS},?\s+(?:{either})\s*(?:[,.!?]|$|you\b)", text, re.I):
         return True
     if re.search(rf"(?:,\s*|(?<!the )\b{_PARTING}\s+)(?:{either})\s*[?!.\s]*$", text, re.I):
@@ -175,8 +175,7 @@ def about_whom(text: str, speaker: str, history) -> Who:
     score: dict[str, float] = dict.fromkeys(here, 0.0)
     for age, line in enumerate(reversed(lines)):
         if line.speaker in score:
-            said_something = len(words(line.text)) > 1           # "evening all" makes nobody the subject
-            score[line.speaker] += (1.0 * (age == 0) + 0.5 * (age == 1)) * said_something + 1.0 * bool(about & words(line.text)) + 2.0 * (line.to == speaker)
+            score[line.speaker] += 1.0 * (age == 0) + 0.5 * (age == 1) + 1.0 * bool(about & words(line.text)) + 2.0 * (line.to == speaker)
         else:                                               # who the speaker has been talking to, or about
             for name in here:
                 score[name] += 2.0 * bool(line.to == name or re.search(rf"\b{re.escape(name.split(' ')[0])}\b", line.text, re.I))
@@ -187,7 +186,8 @@ def about_whom(text: str, speaker: str, history) -> Who:
                 away = other
                 score["\0"] = 3.0 - 0.4 * age + 1.0 * (line.speaker == speaker)
                 break
-    ranked = sorted(score.items(), key=lambda item: -item[1])
+    said_something = {line.speaker for line in lines if len(words(line.text)) > 1}
+    ranked = sorted(((name, value) for name, value in score.items() if name == "\0" or name in said_something or value >= 2 or not said_something & set(here)), key=lambda item: -item[1])      # "evening all" makes nobody the subject
     if not ranked:
         return Who()
     likely = [name for name, value in ranked if ranked[0][1] - value < 1.0]
@@ -214,7 +214,7 @@ def meant(text: str, speaker: str, history=()) -> str:
     if not score > 0:
         return ""
     score += 0.5 * bool(re.search(r"\b(?:actually|genuinely|seriously|i mean it|for once|every (?:single )?time)\b", text, re.I)) + 0.5 * bool(re.search(r"\b[A-Z]{3,}\b(?:\W+\b[A-Z]{2,}\b)+", text))
-    score += 0.5 * sum(map(cross, lately)) - 0.5 * any(_PLAYFUL.search(t) or joking(t) for t in lately)
+    score += 0.5 * sum(map(cross, lately)) - 1.0 * any(_PLAYFUL.search(t) or joking(t) for t in lately)
     return "hostile" if score >= 1.5 else "unsure" if score > 0 else ""
 
 
@@ -223,6 +223,7 @@ _MISSED = re.compile(r"\b(?:(?:it|that|this) (?:was|is) (?:a |just a |clearly a 
 _MEANT_IT = re.compile(r"\b(?:i(?:'?m| was)(?:n'?t| not) (?:joking|kidding|messing|being funny)|(?:it|that) (?:wasn'?t|isn'?t|was not) (?:a joke|funny)|(?:it|that)'?s not (?:a joke|funny)|i (?:actually |do )?mean(?:t)? it|i was being serious|i'?m being serious)\b", re.I)
 
 
+_WANTS = re.compile(r"^\W*(?:(?:right|ok|so|go on|dave|captain|skipper)\W+)*(?:rate|rank|name (?:me|us|a|an|my|our|your|this|three|five)|pick|choose|suggest|guess|describe|sum up|give (?:me|us) (?:a|an|some|your)|think of|come up with)\b|\b(?:go|your go|what have you got|any ideas)\W*$|\bneed (?:a|some) (?:name|ideas?|title|excuse)s?\b", re.I)
 _OLD_TIMES = re.compile(r"\b(?:we(?:'?ve| have) been through|(?:like|good) old times|old(?:est)? (?:mates?|friends?|pals?)|(?:known|knew) (?:you|me|each other) (?:for )?(?:years|ages|forever|since)|back in the day|all these years|last time|(?:after )?all we'?ve)\b", re.I)
 
 
@@ -250,7 +251,7 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         quote = f' "{earlier}"' if earlier else " that"
         if _MEANT_IT.search(text):
             return Mood("meant it", f"{who} meant it when {who} said{quote}, and you made a joke of it. Say sorry in a few words, then answer it properly", joking=False)
-        return Mood("missed it", f"{who} was joking when {who} said{quote}, and it went over your head. Admit it, laugh at yourself, and don't explain the joke", brief=True)
+        return Mood("missed it", f"{who} was joking when {who} said{quote}, and it went right over your head. Own up to that in a few words and laugh at yourself for it. Don't explain the joke", brief=True)
     if temper := meant(text, who, history):
         if temper == "unsure":
             return Mood("unsure", f"You can't tell whether {who} means that. Keep it light, and don't bite back hard", gentle=True, brief=True)
@@ -310,6 +311,8 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         return Mood("joking", f"{pointing}{who} is having a laugh, so play along with it")
     if _BOAST.search(text):
         return Mood("boasting", f"{who} is showing off, so bring them down a peg")
+    if _WANTS.search(text):
+        return Mood("wants something", f"{who} wants you to come up with something, so give an actual answer, straight off, and make it a daft one")
     if _OLD_TIMES.search(text):
         return Mood("old times", f"{who} is on about old times. You've got no memory of any, so play along without saying anything that happened")
     if pointing:

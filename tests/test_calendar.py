@@ -148,5 +148,5 @@ async def test_he_does_not_go_on_about_it(home, monkeypatch):  # noqa: F811
     assert (await home.tell("Lewis", "not sure yet")).replies == ["Fair enough."] and (await home.tell("Lewis", "the 8th was good")).replies == ["Alright."]
     assert home.bot.people._one("SELECT count(*) FROM plans")[0] == 0                                  # asked once, and left there
     home.nas.replies = [gemma("I'm so sorry.")]
-    sad = await home.tell("Lewis", "Dave, my nan died and I'm off to the funeral next friday")
+    sad = await home.tell("Lewis", "Dave, my nan died last night. I'm off to Leeds next friday")
     assert sad.replies == ["I'm so sorry."]                                                            # not the time
