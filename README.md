@@ -115,6 +115,8 @@ If both use the same OpenRouter key they share its 50 requests a day, and neithe
 
 ### Going back to an older version
 
+**From 2.2.0 to 2.1.0:** stop his app, change the image from `:latest` to `:2.1.0`, and start it. His memories stay as they are, with nothing to copy. 2.1.0 doesn't know about plans, so it won't mention them, and they're still there if you come back.
+
 **From 2.1.0 to 2.0.0:** stop his app, change the image from `:latest` to `:2.0.0`, and start it. His memories stay as they are, with nothing to copy.
 
 **To 1.4.0:**

@@ -1,10 +1,10 @@
 # Changelog
 
-## 2.2.0 (in development, not live)
+## 2.2.0 (28 December 2026)
 
 ### Second development version (2.2.0.dev2)
 
-After Harry's independent review of dev1. Every fault marked **live** is in 2.1.0 too.
+After Harry's independent review of dev1. Every fault marked **live** was in 2.1.0 too.
 
 #### Privacy
 - Something said in a private channel can only change what he knows in that channel. In the open he carries on as if it hadn't been said.

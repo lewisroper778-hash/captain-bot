@@ -1,6 +1,6 @@
 # Where Dave stands against the roadmap
 
-Checked against the code at 2.1.0, then updated for 2.2.0.dev2, after Harry's review of dev1. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
+Checked against the code at 2.1.0, then updated for 2.2.0. The results below are from 2.2.0.dev2, which is the same code. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
 
 "Tested on the real model" means the public copy of the same Gemma file, with invented people. It isn't the live server.
 
