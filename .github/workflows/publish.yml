@@ -43,5 +43,13 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          load: true
+          tags: tryout
+      # The finished image has to start, read a screenshot and open a memory file, within the memory it gets on the TrueNAS, or it isn't published.
+      - run: |
+          docker run --rm --memory 512m -v "$PWD/.github/tryout.py:/app/tryout.py:ro" tryout python tryout.py
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
           push: true
           tags: ${{ steps.version.outputs.tags }}

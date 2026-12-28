@@ -1,6 +1,8 @@
 # Changelog
 
-## 2.0.0 (in development, not live)
+## 2.0.0 (28 December 2026)
+
+Not yet tried when it was released: the new parts on Nemotron, and speed on the TrueNAS itself.
 
 ### Second development version (2.0.0.dev2)
 
@@ -80,7 +82,7 @@ Quality, privacy and reliability only. No new features apart from the answer che
 - The benchmark checks that a joke was understood, not that it was funny.
 - Private GitHub repositories can't be read.
 
-## 1.5.0 (in development, never released on its own)
+## 1.5.0 (never released on its own)
 
 ### Second development version (1.5.0.dev2)
 
