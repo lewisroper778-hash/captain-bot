@@ -19,6 +19,7 @@ from .captain import Captain, Line, Reply, Request
 from .config import Settings
 from .library import SUFFIXES, Library
 from .providers import Brain, BrainUnavailable
+from .residence import Residence
 from .tools import Sources, Toolbox
 
 log = logging.getLogger(__name__)
@@ -97,6 +98,7 @@ class CaptainBot(discord.Client):
         self.brain: Brain
         self.toolbox: Toolbox
         self.captain: Captain
+        self.residence: Residence
         self.http_session: aiohttp.ClientSession | None = None
         self.started = time.time()
         self.locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
@@ -109,10 +111,12 @@ class CaptainBot(discord.Client):
 
     async def setup_hook(self) -> None:
         self.http_session = aiohttp.ClientSession()
-        self.brain = Brain(self.http_session)
+        self.brain = Brain(self.http_session, local_context=self.settings.local_context, local_threads=self.settings.local_threads)
+        self.residence = Residence(self.http_session, self.settings, self.brain)
         self.toolbox = Toolbox(self.http_session, self.settings, self.library, self.brain)
         self.captain = Captain(self.settings, self.brain, self.toolbox, self.library)
         self._start(self._watch_manuals())
+        self._start(self.residence.run())
 
     def _start(self, work) -> None:
         task = asyncio.create_task(work)
@@ -355,7 +359,11 @@ def add_commands(bot: CaptainBot) -> None:
         for model in bot.settings.models:
             rest = bot.brain.rest_left(model)
             state = f"back <t:{int(time.time() + rest)}:R>" if rest else "ready"
+            if model.local:
+                state = "on the TrueNAS, " + bot.residence.state
             lines.append(f"`{model.name}`: {state}, {bot.brain.used[model.label]} requests today")
+        if bot.residence.others:
+            lines.append(f"Also in Ollama's memory: {', '.join(bot.residence.others)}. Is the original Dave still running?")
         lines.append("Web search: " + ("Tavily" if bot.settings.tavily_key else "Groq browser" if bot.settings.groq_key else "off"))
         lines.append("Pictures: " + ("on" if bot.settings.vision_models and bot.settings.max_images else "off"))
         books = bot.library.manuals()

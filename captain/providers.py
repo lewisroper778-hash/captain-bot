@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import json
 import logging
 import re
 import time
@@ -65,13 +66,26 @@ def _retry_after(headers, body: str) -> float:
     return 60.0
 
 
+def _object(arguments: Any) -> dict:
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except ValueError:
+            return {}
+    return arguments if isinstance(arguments, dict) else {}
+
+
 class Brain:
     def __init__(self, session: aiohttp.ClientSession, clock: Callable[[], float] = time.monotonic,
-                 timeout: float = 75, short_wait: float = 20):
+                 timeout: float = 75, short_wait: float = 20, local_context: int = 6144, local_threads: int = 4):
         self.session = session
         self.clock = clock
         self.timeout = aiohttp.ClientTimeout(total=timeout)
         self.short_wait = short_wait
+        # Ollama reloads a model whenever these change, so every request must send the same ones.
+        self.local_load = {"num_ctx": local_context, "num_thread": local_threads}
+        self.local_lock = asyncio.Lock()        # one answer at a time on a home processor
+        self.local_timeout = aiohttp.ClientTimeout(total=420)
         self.resting: dict[str, float] = {}
         self.used: Counter[str] = Counter()
         self.used_day = self._today()
@@ -117,7 +131,55 @@ class Brain:
             raise BrainUnavailable("Every model is busy, out of quota or offline.", wait)
         raise BrainUnavailable("Every model is busy, out of quota or offline.")
 
+    async def _local(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int) -> dict:
+        """The same conversation in Ollama's own format, which is the only way to keep a model loaded for good."""
+        converted = []
+        for message in messages:
+            item: dict[str, Any] = {"role": message["role"], "content": message.get("content") or ""}
+            if isinstance(item["content"], list):
+                parts, item["content"] = item["content"], ""
+                for part in parts:
+                    if part.get("type") == "text":
+                        item["content"] += part["text"]
+                    elif part.get("type") == "image_url":
+                        item.setdefault("images", []).append(part["image_url"]["url"].split(",", 1)[-1])
+            if message.get("tool_calls"):
+                item["tool_calls"] = [{"function": {"name": c["function"].get("name"), "arguments": _object(c["function"].get("arguments"))}}
+                                      for c in message["tool_calls"]]
+            if message["role"] == "tool":
+                item["tool_name"] = message.get("name")
+            converted.append(item)
+        payload: dict[str, Any] = {
+            "model": model.name, "messages": converted, "stream": False, "think": False, "keep_alive": -1,
+            "options": {**self.local_load, "num_predict": min(max_tokens, 700), "temperature": 0.3}}
+        if tools:
+            payload["tools"] = tools
+        async with self.local_lock:
+            self._count(model)
+            try:
+                async with self.session.post(f"{model.url}/api/chat", json=payload, timeout=self.local_timeout) as response:
+                    if response.status != 200:
+                        self.resting[model.label] = self.clock() + 15
+                        raise BrainUnavailable("the model isn't downloaded yet" if response.status == 404
+                                               else f"Ollama error {response.status}")
+                    body = await response.json(content_type=None)
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+                self.resting[model.label] = self.clock() + 15
+                raise BrainUnavailable(f"Ollama couldn't be reached ({type(error).__name__})") from None
+        message = body.get("message") if isinstance(body, dict) else None
+        if not isinstance(message, dict):
+            raise BrainUnavailable("sent an answer I couldn't read")
+        content = THINK.sub("", message.get("content") or "").strip()
+        calls = [{"id": f"local_{i}", "type": "function", "function": {
+                    "name": c["function"].get("name"), "arguments": json.dumps(_object(c["function"].get("arguments")))}}
+                 for i, c in enumerate(message.get("tool_calls") or []) if isinstance(c, dict) and isinstance(c.get("function"), dict)]
+        if not content and not calls:
+            raise BrainUnavailable("sent an empty answer")
+        return {"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})}
+
     async def _one(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int) -> dict:
+        if model.local:
+            return await self._local(model, messages, tools, max_tokens)
         payload: dict[str, Any] = {
             "model": model.name,
             "messages": [{k: m[k] for k in MESSAGE_FIELDS if k in m} for m in messages],

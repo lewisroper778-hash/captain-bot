@@ -13,8 +13,9 @@ PROVIDERS = {
     "openai": ("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY"),
 }
 
-DEFAULT_MODELS = "groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b"
-DEFAULT_VISION_MODELS = "groq:qwen/qwen3.8-27b"
+LOCAL_MODEL = "gemma4:e2b-it-qat"      # 4.3 GB, chat, tools and pictures in one
+DEFAULT_MODELS = f"groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,ollama:{LOCAL_MODEL}"
+DEFAULT_VISION_MODELS = f"groq:qwen/qwen3.8-27b,ollama:{LOCAL_MODEL}"
 
 
 class ConfigError(RuntimeError):
@@ -27,6 +28,10 @@ class Model:
     name: str
     url: str
     key: str = field(repr=False, default="")
+
+    @property
+    def local(self) -> bool:
+        return self.provider == "ollama"
 
     @property
     def label(self) -> str:
@@ -65,6 +70,15 @@ def _ids(name: str) -> frozenset[int]:
     return frozenset(found)
 
 
+def ollama_url() -> str:
+    url = _secret("OLLAMA_URL").rstrip("/")
+    if url and "://" not in url:
+        url = "http://" + url
+    if url and not re.fullmatch(r"https?://[^\s/]+(?:/[^\s]*)?", url):
+        raise ConfigError("OLLAMA_URL must look like http://192.168.1.10:11434. Copy it from the original Dave's settings.")
+    return url
+
+
 def parse_models(text: str) -> tuple[Model, ...]:
     """'groq:openai/gpt-oss-120b, openrouter:x/y' -> models whose key is set, in order."""
     models = []
@@ -74,10 +88,14 @@ def parse_models(text: str) -> tuple[Model, ...]:
             continue
         provider, _, name = entry.partition(":")
         provider = provider.strip().lower()
+        if provider == "ollama" and name.strip():
+            if ollama_url():
+                models.append(Model(provider, name.strip(), ollama_url()))
+            continue
         if provider not in PROVIDERS or not name.strip():
             raise ConfigError(
                 f"AI model {entry!r} isn't written correctly. Use provider:model, where the provider is one of "
-                + ", ".join(PROVIDERS) + ".")
+                + ", ".join([*PROVIDERS, "ollama"]) + ".")
         url, key_name = PROVIDERS[provider]
         key = _secret(key_name)
         if key:
@@ -100,6 +118,9 @@ class Settings:
     per_user_per_minute: int = 5
     max_images: int = 2
     history_messages: int = 14
+    unload_others: bool = True
+    local_context: int = 6144
+    local_threads: int = 4
     log_level: str = "INFO"
 
     @property
@@ -117,7 +138,7 @@ def load() -> Settings:
         raise ConfigError("DISCORD_TOKEN is missing. Paste the bot token from the Discord Developer Portal.")
     models = parse_models(os.getenv("AI_MODELS", "").strip() or DEFAULT_MODELS)
     if not models:
-        raise ConfigError("No AI key is set. Add GROQ_API_KEY (from console.groq.com).")
+        raise ConfigError("He has no brain yet. Add OLLAMA_URL (from the original Dave's settings), GROQ_API_KEY (from console.groq.com), or both.")
     return Settings(
         discord_token=token,
         models=models,
@@ -132,5 +153,8 @@ def load() -> Settings:
         per_user_per_minute=_number("MESSAGES_PER_USER_PER_MINUTE", 5, 1, 60),
         max_images=_number("MAX_IMAGES", 2, 0, 3),
         history_messages=_number("HISTORY_MESSAGES", 14, 2, 40),
+        unload_others=_flag("OLLAMA_UNLOAD_OTHERS", True),
+        local_context=_number("OLLAMA_NUM_CTX", 6144, 4096, 32768),
+        local_threads=_number("OLLAMA_NUM_THREADS", 4, 1, 64),
         log_level=os.getenv("LOG_LEVEL", "INFO").strip().upper() or "INFO",
     )

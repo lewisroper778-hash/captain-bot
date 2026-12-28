@@ -34,8 +34,8 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 ## Setup
 
-1. **Token.** Copy `DISCORD_TOKEN` from the original Dave's app settings in TrueNAS.
-2. **Groq key.** Create one at https://console.groq.com/keys.
+1. **Token and address.** Copy `DISCORD_TOKEN` and `OLLAMA_URL` from the original Dave's app settings in TrueNAS.
+2. **Groq key** (recommended). Create one at https://console.groq.com/keys.
 3. **Tavily key** (recommended, for web lookups). Create one at https://app.tavily.com.
 4. **Storage.** Make a dataset called `captain-bot`. Don't use the original Dave's.
 5. **Stop** the original Dave's app. Don't delete it.
@@ -44,10 +44,19 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 When he first starts he replaces the original Dave's slash commands with his own. The original puts his back when he is started again.
 
+## His models
+
+- **Groq** answers first, because its larger models are better at aircraft problems.
+- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and takes over when Groq is out of allowance or offline. It also reads pictures. It is slower and gets more wrong.
+
+When he starts he unloads whatever else is in Ollama's memory, downloads Gemma if it is missing, loads it and keeps it loaded. He checks every five minutes and loads it again if Ollama has restarted. Unloading doesn't delete anything: the original Dave's models stay installed. `/status` shows how it is going.
+
+To run only on the TrueNAS, leave `GROQ_API_KEY` empty. To put Gemma first, set `AI_MODELS`. To leave other models in memory alone, set `OLLAMA_UNLOAD_OTHERS=false`.
+
 ## Limits and privacy
 
-- Groq's free plan allows about 100 requests a day for each model, shared by everything on the same Groq account. He uses two models and most answers take one or two requests. When both run out he says when he'll be back.
-- The recent messages in a conversation he answers, and any picture in it, are sent to Groq. Web searches go to Tavily. Let your friends know.
+- Groq's free plan allows about 100 requests a day for each model, shared by everything on the same Groq account. He uses two models and most answers take one or two requests. When both run out Gemma takes over.
+- The recent messages in a conversation he answers, and any picture in it, are sent to Groq, unless Gemma is answering. Web searches go to Tavily. Let your friends know.
 - To use a stronger paid model, set `AI_MODELS` (see `.env.example`).
 
 ## Changing him

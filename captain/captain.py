@@ -6,6 +6,7 @@ import datetime as dt
 import logging
 import re
 from dataclasses import dataclass, field
+from itertools import groupby
 
 from .config import Settings
 from .library import Library
@@ -55,14 +56,21 @@ class Captain:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
         models = self.settings.vision_models if request.images else self.settings.models
-        for size in range(4):
-            messages = self._messages(name, request, reference, size)
-            try:
-                text = await self._converse(models, messages, sources, size)
-                return self._finish(name, text, sources)
-            except TooLarge:
-                log.info("Request too large, trimming (step %s)", size + 1)
-        raise BrainUnavailable("That was too long for the AI service. Try a shorter question.")
+        problem = BrainUnavailable("That was too long for the AI service. Try a shorter question.")
+        # Neighbouring online models share one attempt. A home processor gets its own, shorter one.
+        for local, group in groupby(models, key=lambda model: model.local):
+            chosen = tuple(group)
+            for size in range(1 if local else 0, 4):
+                messages = self._messages(name, request, reference, size)
+                try:
+                    return self._finish(name, await self._converse(chosen, messages, sources, size), sources)
+                except TooLarge:
+                    log.info("Request too large, trimming (step %s)", size + 1)
+                except BrainUnavailable as error:
+                    # Tell people about the wait for the online models, not a hiccup on the local one.
+                    problem = problem if local and problem.retry_after else error
+                    break
+        raise problem
 
     async def _look_ahead(self, request: Request, sources: Sources) -> str:
         """Fetch the obvious things first. It saves a round trip, and free AI allowances are small."""

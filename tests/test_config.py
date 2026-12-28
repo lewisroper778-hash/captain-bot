@@ -5,7 +5,7 @@ from captain import config
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
-    for name in ("DISCORD_TOKEN", "GROQ_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "TAVILY_API_KEY", "AI_MODELS", "CAPTAIN_CHANNEL_IDS"):
+    for name in ("DISCORD_TOKEN", "OLLAMA_URL", "GROQ_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY", "TAVILY_API_KEY", "AI_MODELS", "CAPTAIN_CHANNEL_IDS"):
         monkeypatch.delenv(name, raising=False)
     return monkeypatch
 

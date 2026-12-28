@@ -9,6 +9,7 @@ services:
     mem_limit: 512m
     environment:
       DISCORD_TOKEN: "PASTE_DAVES_DISCORD_TOKEN_HERE"
+      OLLAMA_URL: "PASTE_DAVES_OLLAMA_URL_HERE"
       GROQ_API_KEY: "PASTE_GROQ_KEY_HERE"
       TAVILY_API_KEY: ""
       CAPTAIN_CHANNEL_IDS: ""
