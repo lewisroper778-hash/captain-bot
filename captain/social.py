@@ -251,7 +251,7 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         quote = f' "{earlier}"' if earlier else " that"
         if _MEANT_IT.search(text):
             return Mood("meant it", f"{who} meant it when {who} said{quote}, and you made a joke of it. Say sorry in a few words, then answer it properly", joking=False)
-        return Mood("missed it", f"{who} was joking when {who} said{quote}, and it went right over your head. Own up to that in a few words and laugh at yourself for it. Don't explain the joke", brief=True)
+        return Mood("missed it", f"{who} didn't mean it when {who} said{quote}. It was a joke, and you took it seriously. Start by admitting it went over your head, then laugh at yourself for it", brief=True)
     if temper := meant(text, who, history):
         if temper == "unsure":
             return Mood("unsure", f"You can't tell whether {who} means that. Keep it light, and don't bite back hard", gentle=True, brief=True)
@@ -285,7 +285,7 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
     if known and _TELL.search(text):
         message = re.search(rf"\b{re.escape(him.word)}\s+(?:to|that|he'?s|she'?s|they'?re)\b.{{2,80}}", text, re.I)
         message = re.sub(r"[?!.\s]+$", "", re.sub(rf"^{re.escape(him.word)}\s+", "", message[0], flags=re.I)) if message else ""
-        return Mood("telling", pointing + (f"Turn to {known[0]} and tell {known[0]} {message}, in your own words" if message else f"Turn to {known[0]} and take {who}'s side") + f'. Start with "{known[0]},"', to=known[0], brief=True)
+        return Mood("telling", pointing + (f"Turn to {known[0]} and tell {known[0]} {message}, in your own words" if message else f"{_quoted(history, [who])} Turn to {known[0]} and take {who}'s side".strip()) + f'. Start with "{known[0]},"', to=known[0], brief=True)
     if _ROAST.search(text):
         return Mood("roast", f"{who} has asked for it, so take the mick out of {who}, about something in the chat or in these brackets. If there's nothing, go for the sort of person who asks a pilot to insult them. Don't make up anything {who} did or owns")
     if _FUNNY.search(text):

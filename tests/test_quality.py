@@ -288,3 +288,9 @@ async def test_people_using_most_of_it_stops_the_benchmark(home):  # noqa: F811
 
 
 _all = exam.paper()
+
+
+def test_a_stage_direction_on_the_end_is_dropped():
+    from captain.quality import tidy_end
+    assert tidy_end("We've had our share.\n\n(I'm heading to the shed to see if I can find my old flight manual.)") == "We've had our share."                    # real
+    assert tidy_end("The second one.\n(the red one, not the blue one)") == "The second one.\n(the red one, not the blue one)"

@@ -407,3 +407,9 @@ def test_asked_to_come_up_with_something():
         assert social.read(text, "Tess").name == "wants something", text
     for text in ("I'm off for a walk", "Dave my car won't go today", "pickles are great"):
         assert (social.read(text, "Tess") or social.Mood("", "")).name != "wants something", text
+
+
+def test_him_is_whoever_they_were_arguing_with():
+    assert whom("Gaz: Sam you drive like my nan", "Sam: at least I passed first time", "Lou: anyone seen my charger lead", "Sam: Dave tell him to pack it in").people == ("Gaz",)
+    mood = social.read("Dave tell her", "Gaz", chat("Tess: pineapple goes on pizza", "Gaz: Tess that's a crime"))
+    assert mood.to == "Tess" and 'Gaz said "Tess that\'s a crime"' in mood.note and 'Start with "Tess,"' in mood.note            # real: told only what Tess thought, he argued Tess's side
