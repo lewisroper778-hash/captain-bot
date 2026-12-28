@@ -49,8 +49,8 @@ He needs the Attach Files permission in Discord to send photos.
 ## His models
 
 - **Nemotron 3.5 Super VL** on OpenRouter answers real questions and reads pictures. The free allowance is 50 requests a day.
-- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and handles plain chatter, so that it doesn't use up the online allowance. It takes over completely when OpenRouter is out of allowance or offline.
-- **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK. It also reads pictures. It is slower and gets more wrong.
+- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and handles plain chatter, so that it doesn't use up the online allowance. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is slower and gets more wrong.
+- **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK.
 
 When he starts he unloads whatever else is in Ollama's memory, downloads Gemma if it is missing, loads it and keeps it loaded. He checks every five minutes and loads it again if Ollama has restarted. Unloading doesn't delete anything: the original Dave's models stay installed. `/status` shows how it is going.
 
