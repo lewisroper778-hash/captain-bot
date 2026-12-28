@@ -13,11 +13,11 @@ from captain.keeper import Keeper
 from captain.people import People
 from captain.privacy import MARK, copied, marked, only_said, private, unmark
 from captain.providers import BrainUnavailable
-from captain.recall import Meaning
+from captain.meaning import Meaning
 from captain.tools import LOCAL_TOOLS, TOOLS, Sources
 from tests.conftest import say
 from tests.test_discord import room  # noqa: F401
-from tests.test_local import GEMMA, MEANING, nas  # noqa: F401
+from tests.test_local import GEMMA, about, nas  # noqa: F401
 
 LEWIS, TOM, ADAM = 10, 11, 12
 
@@ -30,9 +30,9 @@ def gemma(text="", calls=None):
 def home(room, nas, monkeypatch):  # noqa: F811
     """The whole of Dave: Discord, the online model, and a home model that's loaded and ready."""
     bot = room.bot
-    nas.installed += [GEMMA, MEANING]
+    nas.installed += [GEMMA]
     bot.captain = Captain(nas.settings, room.world.brain, room.world.toolbox, room.world.library)
-    bot.meaning = Meaning(room.world.session, nas.model.url)
+    bot.meaning = Meaning(about)
     bot.keeper = Keeper(bot.people, bot.brain, bot.meaning, nas.model, bot._conversation, lambda text: False)
     room.nas = nas
     object.__setattr__(room.world.toolbox.settings, "tavily_key", "tvly")

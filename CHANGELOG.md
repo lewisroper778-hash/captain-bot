@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed: Gemma could be unloaded and loaded again on every message. Version 2.0.0 added a second, tiny model in Ollama for finding memories by meaning. Where Ollama had room for only one model at a time, the two kept pushing each other out. The tiny one now runs inside Dave, with the same results, so Gemma is the only model he uses in Ollama.
+- `/status` says if Ollama ever has to load Gemma again, how often and when, and whether memories are being found by meaning or only by matching words.
+- The image is about 200 MB bigger, and Dave himself uses about 180 MB more memory. Ollama uses less.
+
 ## 2.0.0 (28 December 2026)
 
 Not yet tried when it was released: the new parts on Nemotron, and speed on the TrueNAS itself.

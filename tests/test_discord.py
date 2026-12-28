@@ -11,7 +11,7 @@ from PIL import Image
 from captain.captain import UPSET
 from captain.discord_bot import CaptainBot, called_by_name, shrink_image, split_message
 from captain.keeper import Keeper
-from captain.recall import Meaning
+from captain.meaning import Meaning
 from tests.conftest import say
 
 ids = itertools.count(1000)
@@ -54,7 +54,7 @@ async def room(world, monkeypatch):
     me = NS(id=1, bot=True, display_name="Dodgy Dave")
     monkeypatch.setattr(CaptainBot, "user", property(lambda self: me))
     bot.brain, bot.toolbox, bot.captain, bot.library, bot.people = world.brain, world.toolbox, world.captain, world.library, world.people
-    bot.meaning = Meaning(world.session, "")
+    bot.meaning = Meaning(None)
     bot.keeper = Keeper(bot.people, bot.brain, bot.meaning, None, bot._conversation, lambda text: bool(UPSET.search(text)))
     for person in (10, 11, 12):                 # they've all been told that he remembers things, unless a test says otherwise
         bot.people.set_manners(person, told=True)

@@ -24,11 +24,12 @@ from .exam import QUIET, SIZES, Exam
 from .index import EPISODE, EVENT, FACT, words
 from .keeper import AT_ONCE, Keeper, Said
 from .library import SUFFIXES, Library
+from .meaning import Meaning
 from .people import SENSITIVE, Memory, NotSaved, People
 from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
 from .privacy import MARK, private
 from .providers import Brain, BrainUnavailable, TooLarge
-from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, Meaning, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, retell, spot, temporary)
+from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, retell, spot, temporary)
 from .residence import Residence
 from .tools import Sources, Toolbox
 
@@ -175,7 +176,7 @@ class CaptainBot(discord.Client):
         self._start(self._watch_manuals())
         self._start(self.residence.run())
         home = next((m for m in (*self.settings.models, *self.settings.vision_models) if m.local), None)
-        self.meaning = self.captain.meaning = Meaning(self.http_session, home.url if home else "")
+        self.meaning = self.captain.meaning = Meaning.inside()
         self.keeper = Keeper(self.people, self.brain, self.meaning, home, self._conversation, lambda text: bool(UPSET.search(text)),
                              character=CHAT_PROMPT.format(name=self.settings.name, now="", swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="").rstrip())
         self.keeper.knowledge = self.toolbox.knowledge
@@ -759,6 +760,7 @@ def memory_report(bot: CaptainBot) -> list[str]:
              f"Storage: {size_of(have['used'])} used, {size_of(have['backups'])} of backups, {size_of(have['free'])} free. No limit set."]
     if have["free"] < 5e9:
         lines.append("The disk is getting full, so free some space soon.")
+    lines.append("Finds memories by " + ("meaning" if bot.meaning.works else "matching words only"))
     pages, due = bot.toolbox.knowledge.count()
     lines.append(f"Public pages kept: {pages:,}" + (f", {due:,} due to be read again when next needed" if due else ""))
     if bot.keeper.trouble:
@@ -798,6 +800,8 @@ def add_commands(bot: CaptainBot) -> None:
             state = f"back <t:{int(time.time() + rest)}:R>" if rest else "ready"
             if model.local:
                 state = "on the TrueNAS, " + bot.residence.state
+                if bot.brain.loads:
+                    state += f" (Ollama has had to load it again {bot.brain.loads} time{'s' if bot.brain.loads > 1 else ''}, last <t:{int(bot.brain.last_load)}:R>)"
             lines.append(f"`{model.name}`: {state}, {bot.brain.used[model.label]} requests"
                          + (f" and {bot.brain.tokens[model.label]:,} tokens" if bot.brain.tokens[model.label] else "") + " today")
         if bot.residence.others:

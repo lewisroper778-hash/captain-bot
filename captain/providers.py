@@ -51,6 +51,9 @@ def _without_secrets(message: dict) -> dict:
     return message
 
 
+SLOW_LOAD = 2_000_000_000                # nanoseconds. Less than this is only Ollama checking that it's there
+
+
 class Interrupted(BrainUnavailable):
     """Background work gave way to a person."""
 
@@ -117,6 +120,7 @@ class Brain:
         self.used_day = self._today()
         self.keep: Callable[[str], None] | None = None
         self.last_error = ""
+        self.loads, self.last_load = 0, 0.0     # times Ollama had let go of the home model
         self.pace: dict[str, float] = {}        # how fast the home model reads and writes, measured from its own replies
 
     @staticmethod
@@ -148,8 +152,11 @@ class Brain:
         return int(min(2400, max(500, self.pace["read"] * 8 * 4))) if self.pace.get("read") else 1400
 
     def _timed(self, body) -> None:
-        """Ollama says how long each part took."""
+        """Ollama says how long each part took, and whether it had to load the model first, which should never happen once he's settled in."""
         try:
+            if body.get("load_duration", 0) > SLOW_LOAD:
+                self.loads, self.last_load = self.loads + 1, time.time()
+                log.warning("Ollama had to load the home model again, which took %.0f seconds", body["load_duration"] / 1e9)
             for name, count, spent in (("read", "prompt_eval_count", "prompt_eval_duration"), ("write", "eval_count", "eval_duration")):
                 if body.get(count, 0) >= 20 and body.get(spent, 0) > 0:
                     speed = body[count] / (body[spent] / 1e9)

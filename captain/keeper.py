@@ -19,7 +19,8 @@ from .database import nightly
 from .index import words
 from .people import SECRET, SENSITIVE, NotSaved, People
 from .providers import Brain, BrainUnavailable, Interrupted
-from .recall import Meaning, grounded, joking
+from .meaning import Meaning
+from .recall import grounded, joking
 
 log = logging.getLogger(__name__)
 QUIET = 300                 # seconds without a message before a conversation counts as finished

@@ -1,50 +1,14 @@
 """Finding memories by what they mean, and noticing things worth remembering. All of it runs on the home server."""
 from __future__ import annotations
 
-import asyncio
 import logging
-import math
 import re
 import time
-
-import aiohttp
 
 from .index import EPISODE, EVENT, FACT, JOKE, OLD, words
 from .people import Memory
 
 log = logging.getLogger(__name__)
-MODEL = "all-minilm:22m"            # 46 MB. Turns a sentence into numbers that are close together when the meanings are
-
-
-class Meaning:
-    """Works out what a sentence means. If Ollama can't, recall falls back to matching words."""
-
-    def __init__(self, session: aiohttp.ClientSession, url: str):
-        self.session, self.url = session, url
-        self.rest_until = 0.0
-        self.recent: dict[str, tuple[float, ...]] = {}
-
-    async def of(self, texts: list[str]) -> list[tuple[float, ...] | None]:
-        texts = [re.sub(r"\s+", " ", t)[:900] for t in texts]
-        new = [t for t in dict.fromkeys(texts) if t not in self.recent]
-        if new and self.url and time.monotonic() >= self.rest_until:
-            try:
-                async with self.session.post(f"{self.url}/api/embed", json={"model": MODEL, "input": new, "keep_alive": -1, "truncate": True},
-                                             timeout=aiohttp.ClientTimeout(total=8)) as response:
-                    if response.status != 200:
-                        raise ValueError(f"error {response.status}")
-                    vectors = (await response.json(content_type=None))["embeddings"]
-                if len(vectors) != len(new):
-                    raise ValueError("wrong number of answers")
-                if len(self.recent) > 400:
-                    self.recent.clear()
-                for text, vector in zip(new, vectors):
-                    size = math.sqrt(sum(v * v for v in vector)) or 1.0
-                    self.recent[text] = tuple(v / size for v in vector)
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError) as error:
-                self.rest_until = time.monotonic() + 60
-                log.info("Remembering by words for now, not meaning (%s)", error or type(error).__name__)
-        return [self.recent.get(t) for t in texts]
 
 
 def ago(when: float, now: float | None = None) -> str:

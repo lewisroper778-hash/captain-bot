@@ -12,10 +12,11 @@ from captain.discord_bot import HINT, NOTICE
 from captain.keeper import Keeper, Said
 from captain.index import EPISODE, EVENT, OLD
 from captain.people import NotSaved, People
-from captain.recall import ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, REMEMBER, Meaning, describe, grounded, happened, spot
+from captain.recall import ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, REMEMBER, describe, grounded, happened, spot
 from tests.conftest import say
 from tests.test_discord import room  # noqa: F401
-from tests.test_local import GEMMA, MEANING, nas  # noqa: F401
+from captain.meaning import Meaning
+from tests.test_local import GEMMA, about, nas  # noqa: F401
 
 LEWIS, TOM, ADAM = 10, 11, 12
 
@@ -272,15 +273,16 @@ def test_jokes_questions_and_the_past_are_not_facts():
 
 
 async def test_recall_by_meaning_with_words_as_the_backup(nas):  # noqa: F811
-    nas.installed.append(MEANING)
-    meaning = Meaning(nas.world.session, nas.model.url)
+    meaning = Meaning(about)
     people = nas.world.people
     for text in ("loves a curry", "motor would not turn over on stand 12", "flies the A320"):
         people.remember(LEWIS, text, vector=(await meaning.of([text]))[0])
     ask = "why won't the engine start"
     assert people.recall(LEWIS, 9, 1, ask, (await meaning.of([ask]))[0], limit=1)[0].text == "motor would not turn over on stand 12"      # no words in common at all
-    off = Meaning(nas.world.session, "http://127.0.0.1:9")
-    assert (await off.of(["x"])) == [None]
+    def broken(texts):
+        raise OSError("no such file")
+    off = Meaning(broken)
+    assert (await off.of(["x"])) == [None] and not off.works and (await Meaning(None).of(["x"])) == [None]
     assert people.recall(LEWIS, 9, 1, "what about that curry", None, limit=1)[0].text == "loves a curry"
 
 
@@ -420,7 +422,7 @@ def diary(nas, said, **form):  # noqa: F811
     people = nas.world.people
     for person in (LEWIS, TOM, ADAM):
         people.set_manners(person, told=True)
-    return Keeper(people, nas.world.brain, Meaning(nas.world.session, nas.model.url), nas.model, fetch, lambda t: bool(UPSET.search(t)))
+    return Keeper(people, nas.world.brain, Meaning(about), nas.model, fetch, lambda t: bool(UPSET.search(t)))
 
 
 CHAT = [Said(1, LEWIS, "Lewis", "Been building a home cockpit, got the Fenix A320 throttle quadrant to fit this weekend"), Said(2, 0, "Dave", "Harry says that's what you said about the shed."),

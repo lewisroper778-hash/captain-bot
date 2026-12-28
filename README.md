@@ -130,7 +130,7 @@ He needs the Attach Files permission in Discord to send photos.
 - **Nemotron 3.5 Super VL** on OpenRouter answers real questions and reads pictures. The free allowance is 50 requests a day.
 - **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS. It handles ordinary chat, everything to do with memory, and Dave's diary. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is a small model: good company, but slower and more often wrong on technical questions, which is why those go to Nemotron.
 - **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK.
-- **all-minilm** (46 MB) also runs in Ollama. It lets him find memories by meaning, not just by the same words. Without it he matches words.
+- **all-MiniLM** is a tiny model that runs inside Dave, not in Ollama, so that it never pushes Gemma out of memory. It lets him find memories by meaning, not just by the same words.
 
 Answering people always comes first. If somebody speaks while Gemma is writing the diary, the diary is dropped and done later. `/status` shows how fast it reads and writes on your server.
 

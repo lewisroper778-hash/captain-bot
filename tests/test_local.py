@@ -11,12 +11,17 @@ from captain.captain import Captain, Request
 from captain.config import Model
 from captain.discord_bot import CaptainBot
 from captain.providers import BrainUnavailable
-from captain.recall import MODEL as MEANING
 from captain.residence import Residence
 from tests.conftest import say
 
 GEMMA = "gemma4:e2b-it-qat"
 OLD = ["nemotron-3.5-bolt:e2b", "qwen3.5:2b"]
+
+
+def about(texts):
+    """Stands in for meaning: each topic word is a direction, so sentences about the same thing point the same way."""
+    topics = [("plane", "aircraft", "fly", "flies", "a320", "737", "jet"), ("engine", "motor", "apu", "start"), ("food", "curry", "eat", "chips", "hungry"), ("crash", "stutter", "freez", "broke"), ("weather", "wind", "storm")]
+    return [tuple([0.05] + [float(sum(w in t.lower() for w in topic)) for topic in topics]) for t in texts]
 
 
 class Ollama:
@@ -54,18 +59,6 @@ class Ollama:
         lines = [{"status": "pulling manifest"}, {"total": 4_300_000_000, "completed": 2_150_000_000}, {"status": "success"}]
         return web.Response(body="".join(json.dumps(x) + "\n" for x in lines).encode())
 
-    async def embed(self, request):
-        """Stands in for meaning: each topic word is a direction, so sentences about the same thing point the same way."""
-        body = await request.json()
-        if body["model"] not in self.installed:
-            return web.json_response({"error": "not found"}, status=404)
-        if body["model"] not in self.loaded:
-            self.log.append(f"load {body['model']}")
-            self.loaded.append(body["model"])
-        given = body["input"] if isinstance(body["input"], list) else [body["input"]]
-        topics = [("plane", "aircraft", "fly", "flies", "a320", "737", "jet"), ("engine", "motor", "apu", "start"), ("food", "curry", "eat", "chips", "hungry"), ("crash", "stutter", "freez", "broke"), ("weather", "wind", "storm")]
-        return web.json_response({"embeddings": [[0.05] + [float(sum(w in t.lower() for w in topic)) for topic in topics] for t in given]})
-
     async def chat(self, request):
         body = await request.json()
         self.chats.append(body)
@@ -85,7 +78,6 @@ async def nas(world):
     app.router.add_post("/api/generate", ollama.generate)
     app.router.add_post("/api/pull", ollama.pull)
     app.router.add_post("/api/chat", ollama.chat)
-    app.router.add_post("/api/embed", ollama.embed)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", 0).start()
@@ -100,14 +92,28 @@ async def nas(world):
 
 async def test_old_models_out_new_model_in_and_staying(nas):
     await nas.home.settle()
-    assert nas.log == [f"unload {OLD[0]}", f"unload {OLD[1]}", f"pull {GEMMA}", f"load {GEMMA}", f"pull {MEANING}", f"load {MEANING}"]
-    assert nas.loaded == [GEMMA, MEANING] and nas.home.state == "in memory for good"
+    assert nas.log == [f"unload {OLD[0]}", f"unload {OLD[1]}", f"pull {GEMMA}", f"load {GEMMA}"]
+    assert nas.loaded == [GEMMA] and nas.home.state == "in memory for good"
     assert OLD[0] in nas.installed                          # unloaded, never deleted
     await nas.home.settle()
-    assert len(nas.log) == 6                                # nothing to do the second time
+    assert len(nas.log) == 4                                # nothing to do the second time
     nas.loaded.clear()                                      # Ollama restarted
     await nas.home.settle()
-    assert nas.log[6:] == [f"load {GEMMA}", f"load {MEANING}"]
+    assert nas.log[4:] == [f"load {GEMMA}"]
+
+
+async def test_gemma_is_the_only_model_he_asks_ollama_for(nas):
+    """Two models in turn meant that, with room for one, every message pushed Gemma out and loaded it again."""
+    nas.loaded.append("all-minilm:22m")                     # left there by version 2.0.0
+    await nas.home.settle()
+    assert nas.loaded == [GEMMA] and [m.name for m in nas.home.wanted] == [GEMMA]
+
+
+async def test_reloads_are_counted(nas):
+    nas.world.brain._timed({"load_duration": 90_000_000})
+    assert nas.world.brain.loads == 0
+    nas.world.brain._timed({"load_duration": 14_000_000_000})
+    assert nas.world.brain.loads == 1 and nas.world.brain.last_load > 0
 
 
 async def test_he_never_fights_the_old_dave(nas):
