@@ -1,11 +1,12 @@
 """Finding memories by what they mean, and noticing things worth remembering. All of it runs on the home server."""
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import re
 import time
 
-from .index import EPISODE, EVENT, FACT, JOKE, OLD, words
+from .index import EPISODE, EVENT, FACT, JOKE, OLD, PLAN, words
 from .people import Memory
 
 log = logging.getLogger(__name__)
@@ -29,8 +30,10 @@ def loosely(when: float, now: float | None = None) -> str:
     return f"about {days / 365.25:.0f} years ago"
 
 
-def retell(memory: Memory, name: str) -> str:
+def retell(memory: Memory, name: str, exact: bool = False) -> str:
     """One memory as something Dave was there for, with the name in it, because a small model loses track of who "they" is."""
+    if memory.kind == PLAN:
+        return coming(memory, name, exact)
     text, when = re.sub(r"\btheir\b", f"{name}'s", memory.text) if memory.kind not in (EPISODE, JOKE) else memory.text, loosely(memory.when)
     if text.startswith(name) or memory.kind in (EPISODE, JOKE) or RELATED.match(memory.text):
         whose = text
@@ -39,10 +42,19 @@ def retell(memory: Memory, name: str) -> str:
     if memory.kind == EVENT:
         return f"{when} {whose}" + (f", because {memory.because}" if memory.because else "")
     if memory.kind == EPISODE:
-        return f"{when}, {text}" + (f" (still to do: {memory.unfinished})" if memory.unfinished else "")
+        return f"{when}, {text}" + (f" (still to do: {memory.unfinished})" if memory.unfinished else f" (that's since been sorted: {memory.outcome})" if memory.outcome else "")
     if memory.kind == OLD:
         return f"{whose}, but that changed {when}"
     return f"the running joke here is {text}" if memory.kind == JOKE else whose if memory.sure >= 0.65 else f"{whose} (you think, but you're not certain)"
+
+
+def coming(memory: Memory, name: str, exact: bool = False) -> str:
+    """'Sam is off to Tenerife on Friday' before it, and 'Sam was off to Tenerife last week' after."""
+    from . import plans                                     # it uses this module too
+    first, last = (dt.datetime.fromtimestamp(t, plans.UK).date() for t in (memory.when, memory.ends or memory.when))
+    text = plans.past(memory.text) if (memory.ends or memory.when) < time.time() else memory.text
+    whose = text if text.startswith("their ") else f"{name} {text}"
+    return re.sub(r"\btheir\b", f"{name}'s" if whose is text else "their", whose, count=1) + " " + (plans.exactly if exact else plans.near)(first, last)
 
 
 def best_first(memories: list[Memory]) -> list[Memory]:
@@ -63,7 +75,9 @@ def describe(memory: Memory) -> str:
     if memory.kind == EVENT:
         return f"{ago(memory.when)}: {memory.text}" + (f" (at least {memory.times} times before now, so it's a habit)" if memory.times > 2 else " (twice before now)" if memory.times > 1 else "")
     if memory.kind == EPISODE:
-        return f"{ago(memory.when)} you all talked: {memory.text}" + (f". Left to do: {memory.unfinished}" if memory.unfinished else "")
+        return f"{ago(memory.when)} you all talked: {memory.text}" + (f". Left to do: {memory.unfinished}" if memory.unfinished else f". Since sorted: {memory.outcome}" if memory.outcome else "")
+    if memory.kind == PLAN:
+        return ("coming up: " if (memory.ends or memory.when) > time.time() else "") + f"{memory.text} ({dt.datetime.fromtimestamp(memory.when).strftime('%d %B %Y').lstrip('0')})"
     return f"the group's running joke: {memory.text}" if memory.kind == JOKE else memory.text
 
 
@@ -148,6 +162,35 @@ def happened(text: str) -> list[str]:
                 rest = ("to " if verb == "went" and match["verb"].lower() == "been to" else "on " if match["verb"].lower() == "been on" else "") + rest
                 found.append(in_third_person(f"{verb} {rest}"))
     return found[:2]
+
+
+# Moaning about the same thing again. Kept like anything else that happens, so that the fourth time counts as the fourth time.
+_GRIPE = (re.compile(r"\b(?:sick (?:and tired )?of|fed up (?:of|with)|had (?:it|enough) (?:of|with)|can'?t stand|bloody hate|fucking hate|really hate) (?P<x>[^.!?,;\n]{2,40})", re.I),
+          re.compile(r"(?P<x>[^.!?,;\n]{2,40}?)(?: is| are|'s|'re) (?:still |just |actually |really |now )*(?:doing my (?:head|nut) in|driving me (?:mad|mental|nuts|insane|up the wall|round the bend)|pissing me off|winding me up|"
+                     r"(?:(?:an? |so |such |absolute(?:ly)? |utter(?:ly)? |complete(?:ly)? |total(?:ly)? |fucking |bloody )*(?:joke|nightmare|pain in the arse|piece of shit|shambles|shit|shite|rubbish|crap|wank|useless|garbage|broken again|down again|playing up)))\b", re.I),
+          re.compile(r"(?P<x>[^.!?,;\n]{2,40}?)(?: has|'s| have)? (?:just )?(?:crashed|frozen|froze|died|failed|broken|broke|stuttered|disconnected) (?:on me )?again\b", re.I))
+_NOT_A_THING = re.compile(r"^(?:it|this|that|they|he|she|you|i|we|him|her|them|these|those|dave|harry|which|what|who|there|here)(?:'\w+)?\W*$|^(?:life|every\w+|people|one|thing|stuff|game|lot|idiot|man|woman|lad|guy|bloke)s?\W*$|"
+                          r"^(?:(?:my|the|our|this|that|his|her) )?(?:\w+ )?(?:mum|dad|nan|gran|grandad|wife|husband|girlfriend|boyfriend|partner|brother|sister|son|daughter|kid|boss|manager|mate|friend|ex|neighbour|teacher|colleague)s?\b", re.I)
+
+
+def moaning_about(text: str, people=()) -> str:
+    """'this bloody printer is doing my head in' -> 'was moaning about the printer'. Never about a person: that's not his to keep, let alone repeat."""
+    if joking(text) or "?" in text or len(text) > 400:
+        return ""
+    for pattern in _GRIPE:
+        if match := pattern.search(text):
+            what = re.sub(r"^\W*(?:(?:dave|mate|honestly|seriously|ugh+|and|but|so|god|ffs|for fuck'?s sake|i swear|right|the|this|that|my|these|those|bloody|fucking|stupid|poxy|sodding|flipping|goddamn|absolute(?:ly)?|whole|entire)\b[\s,]*)+", "", match["x"], flags=re.I)
+            what = re.split(r"\b(?:because|cos|when|and|that|which|while|always|keeps?)\b", what, maxsplit=1, flags=re.I)[0].strip(" ,.!'")
+            if not 1 <= len(what.split()) <= 4 or _NOT_A_THING.match(match["x"].strip()) or _NOT_A_THING.match(what) or any(re.search(rf"\b{re.escape(name.split(' ')[0])}\b", what, re.I) for name in people if name):
+                continue
+            whose = re.search(r"\b(the|this|that|my|these|those)\b(?!.*\b(?:the|this|that|my|these|those)\b)", match["x"][:len(match["x"]) - len(what)], re.I)
+            return f"was moaning about {'their ' if whose and whose[1].lower() == 'my' else 'the ' if whose and what[:1].islower() else ''}{what}"
+    return ""
+
+
+WHEN_IS = re.compile(r"\b(?:when(?:'?s| is| are|'?re| am| do| does)|what (?:day|date)(?:'?s| is)?|how (?:long|many days) (?:till|until|to|before))\b", re.I)
+ENOUGH = re.compile(r"\b(?:change the record|give (?:it|that) a rest|(?:heard|had) (?:that|it) (?:one |joke )?(?:already|before|a (?:hundred|thousand|million) times)|(?:you(?:'ve)?|you have) (?:already )?(?:said|told us|told me|used|done) (?:that|it)(?: one| joke)?(?: already| before| yesterday)?\W*$|"
+                    r"(?:that|the) joke'?s? (?:is |getting |got )*(?:old|dead|tired|worn out|done)|(?:that|this|it)(?:'s| is) getting old|old joke\W*$|not (?:this|that) (?:one |joke |story )?again|stop (?:going on|banging on|harping on) about|let it go|(?:stop|quit) (?:bringing (?:that|it) up|mentioning (?:that|it)))\b", re.I)
 
 
 MOODS = tuple((re.compile(pattern, re.I), note) for pattern, note in (
@@ -244,7 +287,7 @@ ASKS_MEMORY = re.compile(
     r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
     r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"
-    r"\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)
+    r"\bwhen(?:'?s| is) (?:my|our)\b|\bwhen (?:am|are) (?:i|we)\b|\bwhat(?:'ve| have) (?:i|we) got (?:on|coming up|planned)\b|\bwhat am i (?:doing|up to) (?:on|this|next|tomorrow|at)\b|\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)
 ALL_ABOUT_ME = re.compile(r"\W*(?:so )?(?:who am i|(?:(?:tell me )?what (?:do|can) you (?:know|remember)|what have you (?:got|remembered|saved)|what'?s in your memory|tell me (?:everything|what) you(?: know|'ve got| have)|what have you (?:stored|written down|noted)|what info(?:rmation)? (?:do you have|have you got)|(?:list|show|read out|give me|tell me) (?:me )?(?:everything|all|what) (?:that )?you(?:'ve| have)? (?:know|remember|got|have|saved|stored)|do you (?:know|remember) (?:anything|much|everything)|(?:list|show|read out|give me) (?:me )?(?:everything|all) you know) (?:saved |stored )?(?:about|on) me|(?:list|show|read out|tell|give)(?: me)? (?:all )?my (?:saved |stored )?(?:memories|facts|profile|memory|data|info(?:rmation)?)|what(?:'s| is) (?:in )?my (?:profile|memory|memories|file)(?: say)?)\W*(?:then|mate)?\W*", re.I)
 STOP_BANTER = re.compile(r"\b(?:stop (?:joking|taking the (?:piss|mick)|with the (?:jokes|banter)|being (?:funny|a dick)|swearing at me|the (?:jokes|banter))|(?:that|this|it)(?:'s| is|s)? (?:not|isn'?t) funny|not in the mood|"
                          r"(?:be|get) serious|(?:no|enough) (?:more )?(?:jokes|banter)|that (?:was|went) too far|leave it out,? (?:dave|mate)|don'?t (?:joke|take the (?:piss|mick)))\b", re.I)

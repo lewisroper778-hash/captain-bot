@@ -30,6 +30,10 @@ THEM = r"(?:is|was|has|does|needs|wants|thinks|means|reckons|said|says|sounds|ke
 SCRIPT = re.compile(r"[\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 
+_STATE = r"(?P<{}>drunk|pissed(?! off)|hung ?over|half[- ](?:cut|drunk|asleep)|wasted|stoned|off (?:my|his) (?:face|head)|after (?:a few|six|ten) pints)"
+UNFIT = re.compile(rf"\b(?:fl(?:y|ew|own|ying)|hand-fl\w+|land(?:ed|ing)?|take-?off|cockpit|flight deck|at the controls)\b[^.!?]{{0,40}}\b{_STATE.format('state')}\b", re.I)
+
+
 def _loops(text: str) -> bool:
     """Stuck in a groove: the same few words over and over."""
     said = re.findall(r"[\w']+", FENCE.sub(" ", text).lower())
@@ -73,6 +77,8 @@ def look(answer: str, *, said: str, speaker: str = "", others: Iterable[str] = (
         found.append(Problem("nonsense", "it switched to another language"))
     if (leak := BRIEF.search(text)) and leak[0].lower() not in said.lower():
         found.append(Problem("talked about his instructions", "it talked about the directions in the brackets when nobody can see them"))
+    if chat and (drunk := UNFIT.search(text)) and not UNFIT.search(said):
+        found.append(Problem("out of character", f'you\'re a captain, so you\'d never joke about flying "{drunk["state"]}"'))
     if examples:
         borrowed = (words(examples) - words(f"{said} {known} {house}") - {w[:6] for w in EVERYDAY}) & words(text)
         if len(borrowed) >= 3:
@@ -110,8 +116,9 @@ _MATE = re.compile(r",? (?:mate|innit)(?=[,.!?])")
 
 def fewer_tics(text: str, before: Iterable[str]) -> str:
     """The home model says "proper" in nearly every line, whatever it's told. He gets it once, and not again for a few messages. The same goes for "mate" twice in one breath."""
-    before = " ".join(before).lower()
-    allowed = 0 if re.search(r"\bproper\b", before) else 1
+    lines = [line.lower() for line in before]
+    allowed = 0 if any(re.search(r"\bproper\b", line) for line in lines) else 1
+    matey = sum(bool(re.search(r"\b(?:mate|innit)\b", line)) for line in lines[-3:])
 
     def trim(found: re.Match) -> str:
         nonlocal allowed
@@ -123,9 +130,22 @@ def fewer_tics(text: str, before: Iterable[str]) -> str:
         return article
     text = _PROPER.sub(trim, text)
     said = list(_MATE.finditer(text))
-    for extra in reversed(said[1:]):
+    for extra in reversed(said if matey >= 2 else said[1:]):                  # a friend doesn't say it three times running
         text = text[:extra.start()] + text[extra.end():]
     return re.sub(r"(^|[.!?] )([a-z])", lambda m: m[1] + m[2].upper(), text)
+
+
+def same_old(text: str, before: Iterable[str], said: str = "") -> str:
+    """A turn of phrase he has already used at least twice lately, or ''. Everybody has favourites, but the third "check the runway for spuds" isn't funny."""
+    def runs(line: str) -> set[str]:
+        found = re.findall(r"[a-z']+", line.lower().replace("’", "'"))
+        return {" ".join(found[i:i + 3]) for i in range(len(found) - 2) if len(words(" ".join(found[i:i + 3])) - _PLAIN) >= 2}
+    seen = Counter(run for line in before for run in runs(line))
+    theirs = runs(said)
+    return next((run for run in sorted(runs(text)) if seen[run] >= 2 and run not in theirs), "")
+
+
+_PLAIN = frozenset(w[:6] for w in "good morning night evening mate thing things time look take need make sound sounds right better come back long first last".split())
 
 
 # Said when both goes were no good. Better a plain line than nonsense.

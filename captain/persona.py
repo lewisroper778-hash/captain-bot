@@ -1,5 +1,7 @@
 """Who Dave is and how he works a problem. Edit the wording here to change his character."""
 
+import re
+
 from .character import STORY
 
 PROMPT = """You are {name}, chatting in a Discord server with your mates. People call you {name}, Captain or Skipper.
@@ -68,6 +70,19 @@ EXAMPLES = (
     ("Jo: pineapple on pizza is elite", "Reply to Jo. Two or three short sentences.", "It's fruit on a cheese toastie, babe. You wouldn't put a grape on a roast."),
     ("Kit: got the job!!", "Reply to Kit. One short line is plenty.", "Get in! Knew you'd walk it."),
 )
+
+
+def examples_for(people) -> list[tuple[str, str, str]]:
+    """The examples, with other names if somebody in the chat shares one, so that a real Ben isn't told about the phone in the fridge."""
+    taken = {str(p).split(" ")[0].casefold() for p in people}
+    spare = iter(n for n in ("Rhys", "Olly", "Gus", "Ivor", "Sol", "Dev", "Remy", "Kai") if n.casefold() not in taken)
+    swaps = {name: next(spare, name) for name in ("Ash", "Ben", "Jo", "Kit") if name.casefold() in taken}
+    if not swaps:
+        return list(EXAMPLES)
+    either = re.compile(r"\b(?:" + "|".join(swaps) + r")\b")
+    return [tuple(either.sub(lambda m: swaps[m[0]], part) for part in example) for example in EXAMPLES]
+
+
 EXAMPLE_TEXT = " ".join(part for said, direction, reply in EXAMPLES for part in (said, direction, reply))
 
 # The same Dave, briefed for the home model, which is small and does best with a few clear instructions. It is also the only one that is ever given memories.
@@ -93,6 +108,8 @@ NO_SOURCE_NOTE = "-# Figures from general knowledge, not checked against a manua
 SWEARING_ON = "You swear like friends do in a group chat, for comic timing and never at anyone's expense."
 SWEARING_OFF = "Keep it clean, with no swearing."
 
-UPSET_NOTE = ("This person may be having a hard time. No jokes, banter or swearing in this reply. Be warm, brief and human, say you've heard them, and ask or listen instead of "
-              "listing advice. If there's any sign they might hurt themselves or want to die, take it seriously: ask them directly if they're safe right now, and ask them to talk to "
+SAD_NOTE = ("This person may be having a hard time. No jokes, banter or swearing in this reply. Be warm, brief and human, say you've heard them, and ask or listen instead of "
+            "listing advice.")
+# A small model gives out the numbers whenever they're in front of it, even to somebody whose dog has died, so this is for anything that could be more than bad news.
+UPSET_NOTE = (SAD_NOTE + " If there's any sign they might hurt themselves or want to die, take it seriously: ask them directly if they're safe right now, and ask them to talk to "
               "somebody today: 999 if they're in danger, or Samaritans free on 116 123, any time.")

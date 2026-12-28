@@ -99,23 +99,26 @@ def fresh_start(lines: list[str]) -> str:
 def shape(text: str, recent: list[str]) -> str:
     """How long a reply this wants."""
     if len(text.split()) <= 4 and "?" not in text:
-        return "One short line is plenty."
+        return "One or two short sentences." if re.search(r"\b(?:i|i'?ve|i'?m|we|we'?ve|my|our)\b", text, re.I) else "One short line is plenty."       # "I've bought a parrot" is news
     if recent and all(len(r.split()) > 25 for r in recent[-2:]):
         return "Keep this one shorter than your last couple."
     return "Two or three short sentences."
 
 
-FRUSTRATED = re.compile(r"\b(?:for (?:fuck|god|christ)'?s? ?sake|ffs|still (?:not|doesn'?t|won'?t|isn'?t)|again and again|tried everything|nothing works|(?:i )?give up|giving up|waste of time|this is (?:shit|bollocks|ridiculous))\b|\b(?:ugh|argh+)\b|[A-Z]{4,}(?: [A-Z]{2,}){2,}|\?!|!{2,}", re.I)
+FRUSTRATED = re.compile(r"\b(?:for (?:fuck|god|christ)'?s? ?sake|ffs|still (?:not|doesn'?t|won'?t|isn'?t|can'?t)|again and again|tried everything|nothing works|(?:i )?give up|giving up|what a waste of time|this is (?:shit|bollocks|ridiculous)|why won'?t (?:this|it))\b|\b(?:ugh+|argh+)\b|\?!", re.I)
 _SHOUT = re.compile(r"\b[A-Z]{3,}\b(?:\W+\b[A-Z]{2,}\b){2,}")
+_HAPPY = re.compile(r"\b(?:yes+|get in|woo+|omg|love|amazing|brilliant|won|passed|finally|best|happy|come on|go on|haha+|lol)\b|[\U0001f600-\U0001f60d\U0001f389\U0001f973\u2764]", re.I)
+
+
+def frustrated(text: str) -> str:
+    """Two exclamation marks used to count, which made passing a driving test sound like a bad day. Capitals only count when nothing in them is cheerful."""
+    if FRUSTRATED.search(text) or _SHOUT.search(text) and len(text) < 200 and not _HAPPY.search(text):
+        return "They sound frustrated. Skip the wind-up, be on their side, and be useful"
+    return ""
 
 
 def unlike_them(texts: list[str], usual_words: float) -> str:
     """`texts` is what they've said lately. Only a gentle nudge, because a guess about somebody's mood is only a guess."""
-    if not texts:
-        return ""
-    last = texts[-1]
-    if _SHOUT.search(last) and len(last) < 200 or re.search(FRUSTRATED.pattern.replace(r"|[A-Z]{4,}(?: [A-Z]{2,}){2,}", ""), last, re.I):
-        return "They sound frustrated. Skip the wind-up, be on their side, and be useful."
     short = [t for t in texts[-4:] if len(t.split()) <= 2]
     if usual_words >= 8 and len(texts) >= 4 and len(short) == 4:
         return "They're saying a lot less than usual. It may be nothing, so don't assume: go easy, and at most ask once, lightly, if they're alright."

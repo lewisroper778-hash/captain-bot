@@ -12,7 +12,10 @@ import sqlite3
 from array import array
 from dataclasses import dataclass
 
+import numpy as np
+
 FACT, EPISODE, JOKE, EVENT, OLD = range(5)          # OLD is a fact that has stopped being true
+VIEW, PLAN = 5, 6                                   # kept in tables of their own, and never filed here, so that an older version isn't confused by them
 SHORTLIST = 240                                     # how many fingerprint matches get compared exactly
 COMMON = 4000                                       # a word in more memories than this says nothing about which one is meant
 DULL = frozenset(
@@ -41,6 +44,18 @@ def cosine(a, b) -> float:
         return 0.0
     top = sum(x * y for x, y in zip(a, b))
     return top / (math.sqrt(sum(x * x for x in a) * sum(y * y for y in b)) or 1.0)
+
+
+def likeness(vector, blobs) -> list[float]:
+    """How close each of these packed meanings is to `vector`. For tables small enough to compare in full, which at a few microseconds each is anything under a hundred thousand."""
+    out = [0.0] * len(blobs)
+    known = [i for i, blob in enumerate(blobs) if vector and blob and len(blob) == len(vector)]
+    if known:
+        table = np.frombuffer(b"".join(blobs[i] for i in known), dtype=np.int8).reshape(len(known), len(vector)).astype(np.float32)
+        asked = np.asarray(vector, dtype=np.float32)
+        for i, score in zip(known, table @ asked / (np.linalg.norm(table, axis=1) * np.linalg.norm(asked) + 1e-9)):
+            out[i] = max(0.0, float(score))
+    return out
 
 
 def fingerprint(vector) -> bytes:

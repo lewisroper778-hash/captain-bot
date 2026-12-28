@@ -54,7 +54,7 @@ async def room(world, monkeypatch):
     me = NS(id=1, bot=True, display_name="Dodgy Dave")
     monkeypatch.setattr(CaptainBot, "user", property(lambda self: me))
     bot.brain, bot.toolbox, bot.captain, bot.library, bot.people = world.brain, world.toolbox, world.captain, world.library, world.people
-    bot.meaning = Meaning(None)
+    bot.meaning, bot.patience = Meaning(None), 0
     bot.keeper = Keeper(bot.people, bot.brain, bot.meaning, None, bot._conversation, lambda text: bool(UPSET.search(text)))
     for person in (10, 11, 12):                 # they've all been told that he remembers things, unless a test says otherwise
         bot.people.set_manners(person, told=True)

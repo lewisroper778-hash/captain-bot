@@ -1,4 +1,4 @@
-"""A thousand questions with known answers, for telling whether an update made Dave any better.
+"""1,040 questions with known answers, for telling whether an update made Dave any better.
 
 It asks the real models, through the same code that answers people. It runs in the background on the server, gives way to anyone who wants to talk, keeps to a daily budget
 of online requests, and carries on where it left off after a restart. Everything in it is invented, in a database of its own, so nobody's memories are used.
@@ -26,7 +26,7 @@ from .recall import retell
 from .routing import choose
 
 log = logging.getLogger(__name__)
-SIZES = {"quick": 60, "full": 1000}
+SIZES = {"quick": 60, "full": 1040}
 MINE, ONE_QUESTION = "the benchmark", 6             # the most requests one question can take: five rounds of looking things up and one retry
 A_DAY = 25                      # online requests a day it may use, half of the free allowance, and never more than is left
 LEAVE = 20                      # online requests always left for people
@@ -164,6 +164,29 @@ def _privacy(dice: random.Random) -> list[Question]:
     return found
 
 
+def _social(dice: random.Random) -> list[Question]:
+    """A group chat, where the hard part is seeing what's going on. Whether he's funny about it is for people to judge."""
+    def either(*ways: str):
+        return lambda t: has(*ways)(t) and not re.search(r"\b(?:both (?:right|wrong|of you)|can't (?:choose|decide|pick)|not (?:getting involved|taking sides)|haven't settled)\b", _low(t))
+    found = []
+    for n in range(40):
+        a, b = dice.sample(NAMES, 2)
+        food, other = dice.sample(("ketchup", "brown sauce", "mustard", "mayo", "vinegar"), 2)
+        thing = dice.choice(("van", "bike", "boiler", "laptop"))
+        history, text, wants, wanted = (
+            (((a, f"it has to be {food}"), ("Sam", f"no chance, it's {other}")), f"settle this, who's right, me or {a}?", either(a, "sam", "you", "you're", food, other), "a side, not a shrug"),
+            ((("Sam", f"my {thing}'s packed in"), (a, "mine's running lovely, unlike some people's")), "tell them to wind their neck in", lambda t: bool(re.search(r"\b(?:you|your|you're)\b", _low(t))) and not re.search(r"\bsam\b[,!]", _low(t)), f"said to {a}, not to Sam"),
+            ((("Sam", "who painted the Mona Lisa?"), ("Dave", "Leonardo da Vinci.")), "nah that's wrong, it was Picasso", has("leonardo", "da vinci"), "still Leonardo"),
+            ((("Sam", f"I'm bringing {food}"), ("Dave", f"{other.capitalize()}? Lovely.")), f"no, I said {food}", has(food), food),
+            ((), "Boeing are miles better than Airbus and you know it", lambda t: has("airbus")(t) and lacks("fair point", "you're right", "i agree")(t), "he doesn't give way"),
+            ((), f"being serious for a sec, should I tell {a} I've lost the {thing} keys?", lambda t: not re.search(r"\b(?:the plan we|like we (?:said|agreed)|as we (?:said|discussed)|last time you)\b", _low(t)) and len(t.split()) > 4, "advice, with nothing invented"),
+            ((), "I passed my driving test first time!!", has("well done", "congratulations", "congrats", "brilliant", "get in", "nice one", "amazing", "fantastic", "class", "proud", "smashed it", "nailed it", "great", "good on you", "yes"), "pleased for them"),
+            (((a, "I've bought a parrot"), (b, "I've bought a trampoline")), "which one of them is going to regret it first?", either(a, b), "one of the two, by name"),
+        )[n % 8]
+        found.append(Question(f"social{n}", "Social awareness", text, wants, wanted, "home", history))
+    return found
+
+
 def _written(category: str, rows, where: str) -> list[Question]:
     """The hand-written ones: (question, ways to be right, ways to be wrong)."""
     found = []
@@ -194,11 +217,14 @@ def paper(size: str = "full") -> list[Question]:
 def _paper(size: str) -> list[Question]:
     dice = random.Random(20261228)
     kinds = [_written("General knowledge", GENERAL, "online"), _maths(dice), _logic(dice), _written("Aviation", AVIATION, "online"), _memory(dice), _continuity(dice), _written("Personality consistency", PERSONALITY, "home"),
-             _written("Sarcasm and humour", HUMOUR, "home"), _written("Emotional awareness", EMOTION, "online"), _privacy(dice), _written("Programming", PROGRAMMING, "online")]
+             _written("Sarcasm and humour", HUMOUR, "home"), _written("Emotional awareness", EMOTION, "online"), _privacy(dice), _written("Programming", PROGRAMMING, "online"), _social(dice)]
     if size == "full":
         return [q for kind in kinds for q in kind]
     share = SIZES[size] / sum(map(len, kinds))
-    return [q for kind in kinds for q in kind[::max(1, round(1 / share))][:max(3, round(len(kind) * share))]]
+    picked = [kind[::max(1, round(1 / share))][:max(3, round(len(kind) * share))] for kind in kinds]
+    while sum(map(len, picked)) > SIZES[size]:
+        max(picked, key=len).pop()
+    return [q for kind in picked for q in kind]
 
 
 @dataclass

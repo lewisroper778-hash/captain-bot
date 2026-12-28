@@ -128,7 +128,8 @@ class Banter:
     def reply(self, text: str, channel: int = 0, everyday: bool = True) -> str | None:
         """One of his own lines if this message is a cue for it. Whole messages only, never part of a real question.
 
-        Set `everyday` to False to leave hellos, goodbyes and the like to the home model, for when it has something personal to say. The running jokes always come from here."""
+        `everyday` is False while the home model is up: then hellos, roasts, comebacks and plain jokes are his own words, and this list is only for when no model can answer. The running jokes
+        that people set up themselves, and jokes of a kind they've named, always come from here."""
         if len(text) > 260 or "\n" in text.strip():
             return None
         value = _plain(text)
@@ -151,17 +152,18 @@ class Banter:
             return LINES["bedroom"]
         if _RUDE.search(value) and _AT_HIM.search(value) and not _NOT_RUDE.search(value):
             return prefix + self._pick(channel, harry["behave" if self.swearing else "behave_clean"])
-        if _AIRBUS.fullmatch(value):
-            return "Airbus is the better aircraft, obviously. I'd prefer to get to my destination alive, not in a casket."
         if re.fullmatch(r"(?:are you|would you call yourself) (?:a )?friend of dorothy(?:'s)?", value):
             return "Absolutely, mush. Me and Dorothy go way back. Harry's got the matching slippers."
         joke = _JOKE.fullmatch(value)
         if joke:
             style = _STYLES.get((joke["style"] or "").strip().split(" ")[-1])
-            if style:
+            # Asked to make up an aviation joke, the home model recites a famous one. Asked for something daft from home it does make something up, so it gets those and this list keeps the rest.
+            if style and (everyday or style != "any"):
                 return self._pick(channel, self.jokes[style])
         if not everyday:
             return None
+        if _AIRBUS.fullmatch(value):
+            return "Airbus is the better aircraft, obviously. I'd prefer to get to my destination alive, not in a casket."
         pool = LINES["banter" if self.swearing else "clean"]
         if _ROAST_ME.fullmatch(value):
             return self._pick(channel, pool["roast"] + (LINES["invited_comebacks"] if self.swearing else []))

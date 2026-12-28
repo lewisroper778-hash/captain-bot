@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import datetime as dt
 import io
 import logging
 import random
@@ -15,13 +16,13 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import routing, VERSION, album, codes, files, human, thinking
+from . import VERSION, album, codes, files, human, plans, quality, routing, thinking
 from .banter import LINES, Banter
 from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, route_of, small_talk, thread, upset
 from .config import Settings
 from .database import upgrade
 from .exam import QUIET, SIZES, Exam
-from .index import EPISODE, EVENT, FACT, words
+from .index import EPISODE, EVENT, FACT, PLAN, words
 from .keeper import AT_ONCE, Keeper, Said
 from .library import SUFFIXES, Library
 from .meaning import Meaning
@@ -29,8 +30,9 @@ from .people import SENSITIVE, Memory, NotSaved, People
 from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
 from .privacy import MARK, private
 from .providers import TALLY, HomeAsleep, Tally, Brain, BrainUnavailable, TooLarge
-from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, retell, spot, temporary)
+from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, ENOUGH, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, WHEN_IS, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, moaning_about, retell, spot, temporary)
 from .residence import Residence
+from .social import GREETING, NODS, QUOTE, THANKS, asked_about, called_by_name, meant_for
 from .tools import Sources, Toolbox
 
 log = logging.getLogger(__name__)
@@ -47,6 +49,13 @@ HINT = "-# My online brain answers questions like this one, and it isn't allowed
 ASK_FIRST = 10                  # forgetting more than this needs an "I'm sure"
 PAGE = 20                       # facts on a page of /memory show
 SPONTANEOUS = 0.3               # how often a quiet hello gets something from the past
+AWAY = 12                       # days without a word before he says he's noticed
+PATIENCE = 2.5                  # seconds to wait after a bare "Dave" for the rest of it, and up to four times that while they're still typing
+OPENING = re.compile(r"(?:mate|listen|question|quick (?:one|question)|help|guess what|right|so|oi|you there|got a (?:sec|minute|question)|need (?:some |a bit of )?help|can (?:i|you)|\W)*\W*", re.I)
+LAUGHS = re.compile(r"\W*(?:lo+l+|lma?f?a+o+|rofl|ha(?:ha)+h?|he(?:he)+|pmsl|that(?:'?s| is) (?:funny|brilliant|gold|class)|brilliant|dead|crying|i'?m (?:dead|crying|dying))\b|^[\s\U0001f602\U0001f923\U0001f480\U0001f62d\U0001f639]+$", re.I)
+LAUGHING = {"😂", "🤣", "💀", "😹", "😆"}
+HIS_VIEW = re.compile(r"\b(?:what do you (?:think|reckon|make) (?:of|about|to)|(?:do|don'?t) you (?:like|rate|prefer|hate|love|reckon)|(?:what'?s|who'?s|which is|what is) (?:your fav\w*|the best|the worst|better)|are .{2,40} any good|(?:over|under)rated)\b|\bor\b[^?]{2,25}\?\s*$", re.I)
+DONE = re.compile(r"\b(?:finally|just|all|now)?\s*(?:fixed|sorted|finished|done|fitted|found|passed|booked|built|installed|completed|replaced|ordered|sent|handed in|put (?:up|in|together))\b", re.I)
 SWEARS = re.compile(r"\b(?:\w*fuck\w*|shit\w*|bollocks|bastard\w*|wank\w*|cunt\w*|twat\w*|arse\w*|piss\w*|bloody|bellend\w*|dick\w*)\b", re.I)
 QUEUE = 4
 CHATTER = re.compile(r"(?:lo+l+|lmf?ao+|ha(?:ha)+|ok(?:ay)?|k|yes|yeah|yep|no|nope|nah|nice|cool|brb|gg|same|true|wow|omg|\W+)[\s!.]*", re.I)
@@ -82,11 +91,6 @@ def split_message(text: str, limit: int = LIMIT) -> list[str]:
     return parts
 
 
-QUOTE = re.compile(r"^(?:\s*>[^\n]*\n)+(?=\s*\S)")         # lines quoted at the top of a message, before what somebody actually says
-GREETING = (r"(?:(?:hey|hi|hiya|hello|oi|ok|okay|yo|so|right|al{1,2}right|all\s+right|alrite|now\s+then|ey\s+up|wotcha|sup|how\s+do"
-            r"|(?:good\s+)?(?:morning|afternoon|evening|night)|evenin|mornin|cheers|ta|thanks|thank\s+you|nice\s+one|welcome\s+back)[\s,]+)?")
-
-
 def without_name(text: str, names: set[str]) -> str:
     """'Dave, decode this' -> 'decode this'"""
     either = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
@@ -100,20 +104,6 @@ def as_dave(text: str, names: set[str]) -> str:
     either = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
     text = re.sub(rf"@?\b(?:{either})\b", "dave", text, flags=re.I).strip()
     return re.sub(r"^dave\b[\s,:!.]*(?=\w)", "", text, count=1, flags=re.I)
-
-
-EXCLAIMS = r"(?:oh\s+\w+|well\s+done|brilliant|lovely|great|superb|perfect|no|nope|yes|yeah|yep|nah|come\s+on|good\s+(?:job|one|lad)|bloody\s+hell|fuck(?:ing)?\s+(?:hell|off|sake)|piss\s+off|give\s+over|behave|sorry|please|listen|honestly)"
-
-
-def called_by_name(text: str, names: set[str]) -> bool:
-    """'Captain, why...', 'hey cap ...' or '..., captain?', but not 'the captain said'."""
-    text = QUOTE.sub("", text).strip()
-    longest = sorted(map(re.escape, names), key=len, reverse=True)
-    either = "|".join(longest)
-    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|was|is|had|said|on)\b)"
-    if re.match(start, text, re.I) or re.match(rf"{EXCLAIMS},?\s+(?:{either})\s*(?:[,.!?]|$)", text, re.I):
-        return True
-    return bool(re.search(rf",\s*(?:{either})\s*[?!.\s]*$", text, re.I))
 
 
 def shrink_image(data: bytes) -> str:
@@ -162,6 +152,13 @@ class CaptainBot(discord.Client):
         self.waiting: dict[int, int] = defaultdict(int)
         self.recent: dict[int, deque[float]] = defaultdict(deque)
         self.talking_to: dict[int, tuple[int, float]] = {}
+        self.around: dict[int, dict[str, int]] = defaultdict(dict)      # who has been talking in each channel, by name. Only in memory, so gone when he restarts
+        self.half_said: dict[tuple[int, int], list[discord.Message]] = {}                  # "Dave", waiting for the rest
+        self.opened_with: dict[int, list[discord.Message]] = {}
+        self.typing_at: dict[tuple[int, int], float] = {}
+        self.patience = PATIENCE
+        self.gentle: dict[int, float] = {}                              # channels where somebody has just been having a hard time, and since when
+        self.jokes_told: dict[int, tuple[int, str, float, set[int], list[tuple[int, int]]]] = {}       # per channel: who his last line was for, what sort it was, when, its messages, and the memories in it
         self.jobs: set[asyncio.Task] = set()
         self.synced = False
         add_commands(self)
@@ -259,6 +256,8 @@ class CaptainBot(discord.Client):
             return self.settings.allow_dms
         if self.user in message.mentions:
             return True
+        if (message.channel.id, message.author.id) in self.half_said:
+            return True                                                     # the rest of what they were saying to him
         original = message.reference.resolved if message.reference else None
         if isinstance(original, discord.Message):
             # A reply to someone else is their conversation, unless it names the captain.
@@ -267,8 +266,10 @@ class CaptainBot(discord.Client):
             return called_by_name(message.content, self._names(message.guild))
         if message.mentions or message.role_mentions or message.mention_everyone:
             return called_by_name(message.content, self._names(message.guild))
-        if called_by_name(message.content, self._names(message.guild)) or re.match(r"(?:hey\s+)?cap[\s,!?]", message.content + " ", re.I):
+        if called_by_name(message.content, self._names(message.guild)) or re.match(r"(?:hey\s+)?cap[\s,!?]", message.content + " ", re.I) or asked_about(message.content, self._names(message.guild)):
             return True
+        if meant_for(message.content, [name for name, person in self.around[message.channel.id].items() if person != message.author.id]):
+            return False                                                    # "Ben, you on tonight?" is for Ben, even straight after Dave has spoken
         if not message.attachments and CHATTER.fullmatch(CUSTOM_EMOJI.sub("", message.content).strip() or "."):
             return False
         channel = message.channel
@@ -280,6 +281,7 @@ class CaptainBot(discord.Client):
     async def on_message(self, message: discord.Message) -> None:
         if message.author.id == self.user.id:
             return
+        self._notice(message)
         if not self.is_for_me(message):
             # Someone else has spoken, so an unaddressed follow-up is no longer clearly for the captain.
             self.talking_to.pop(message.channel.id, None)
@@ -292,6 +294,8 @@ class CaptainBot(discord.Client):
             await self._react(message, "⏳")
             return
         times.append(now)
+        if not await self._let_them_finish(message) or await self._nod(message):
+            return
         self.waiting[message.channel.id] += 1
         try:
             async with self.locks[message.channel.id]:
@@ -300,11 +304,71 @@ class CaptainBot(discord.Client):
             self.waiting[message.channel.id] -= 1
 
     @staticmethod
-    async def _react(message: discord.Message, emoji: str) -> None:
+    async def _react(message: discord.Message, emoji: str) -> bool:
         try:
             await message.add_reaction(emoji)
+            return True
         except discord.HTTPException:
-            pass
+            return False
+
+    # Company --------------------------------------------------------------------
+    def _notice(self, message: discord.Message) -> None:
+        """Who's about, and whether they laughed at what he just said. Nothing they say is kept here."""
+        if message.author.bot:
+            return
+        here = self.around[message.channel.id]
+        here[self._called(message.author)] = message.author.id
+        if len(here) > 60:
+            here.pop(next(iter(here)))
+        person, kind, at, _, _ = self.jokes_told.get(message.channel.id, (0, "", 0.0, set(), []))
+        original = message.reference.resolved if message.reference else None
+        his = isinstance(original, discord.Message) and original.author.id == self.user.id
+        if kind and time.monotonic() - at < FOLLOW_UP_SECONDS and (person == message.author.id or his) and LAUGHS.match(message.content.strip()):
+            self._laughed(message.author.id, kind, message.channel.id)
+
+    def _laughed(self, person: int, kind: str, place: int) -> None:
+        if self.people.is_on(person):
+            self.people.laughed(person, kind)
+        told = self.jokes_told.get(place)
+        if told:
+            self.jokes_told[place] = (told[0], "", *told[2:])               # once for each joke, however many people laugh
+
+    async def on_raw_reaction_add(self, payload: discord.RawReactionActionEvent) -> None:
+        told = self.jokes_told.get(payload.channel_id)
+        if told and told[1] and payload.message_id in told[3] and payload.user_id == told[0] and payload.emoji.name in LAUGHING:
+            self._laughed(payload.user_id, told[1], payload.channel_id)
+
+    async def on_raw_typing(self, payload: discord.RawTypingEvent) -> None:
+        if (payload.channel_id, payload.user_id) in self.half_said:
+            self.typing_at[payload.channel_id, payload.user_id] = time.monotonic()
+
+    async def _let_them_finish(self, message: discord.Message) -> bool:
+        """People say "Dave" and then type the question. Waits a moment for it, and answers the two together. False if the rest came, because that message will answer both."""
+        who = (message.channel.id, message.author.id)
+        if who in self.half_said:
+            self.opened_with[message.id] = self.half_said.pop(who)
+            return True
+        said = without_name(message.content, self._names(message.guild))
+        said = re.sub(r"^\W*(?:dave|captain|skipper|cap)\W*$", "", said, flags=re.I)
+        if message.attachments or message.reference or not self.patience or not OPENING.fullmatch(said):
+            return True
+        self.half_said[who] = [message]
+        began = time.monotonic()
+        while who in self.half_said and self.half_said[who][0] is message:
+            waited, typing = time.monotonic() - began, time.monotonic() - self.typing_at.get(who, -99.0)
+            if waited >= 4 * self.patience or waited >= self.patience and typing > 9:
+                self.half_said.pop(who, None)
+                self.typing_at.pop(who, None)
+                return True
+            await asyncio.sleep(min(0.1, self.patience / 5))
+        return False
+
+    async def _nod(self, message: discord.Message) -> bool:
+        """Thanked for something he's just said, he gives a thumbs up, as anybody would, and doesn't make a conversation of it."""
+        person, when = self.talking_to.get(message.channel.id, (0, 0.0))
+        if time.monotonic() - self.gentle.get(message.channel.id, -HISTORY_SECONDS) < HISTORY_SECONDS:
+            return False                                                    # somebody who has had bad news gets words, not a thumb
+        return person == message.author.id and time.monotonic() - when < FOLLOW_UP_SECONDS and not message.attachments and bool(THANKS.fullmatch(message.content.strip())) and await self._react(message, random.choice(NODS))
 
     async def _reply_to(self, message: discord.Message) -> None:
         began, tally, meta = time.monotonic(), Tally(), False
@@ -317,7 +381,7 @@ class CaptainBot(discord.Client):
                 reply = reply or await self._about_memory(message, request)
                 if not reply:
                     await self._recollect(message, request)
-                    reply = request.told or await self._live_weather(message) or self._without_ai(message, request, everyday=not ((request.memories or request.loose_end or human.is_hello(request.text) and human.clock(request.text)) and self.home_ready))
+                    reply = request.told or await self._live_weather(message) or self._without_ai(message, request, everyday=not self.home_up)
                     try:
                         if not reply:
                             reply = await self.captain.answer(self.settings.name, request)
@@ -371,6 +435,20 @@ class CaptainBot(discord.Client):
                  f". Not as planned: {trace.fallback}" if trace.fallback else "", f". Second go: {trace.retried}" if trace.retried else "")
         self.people.timed({"home": "at home", "online": "online"}.get(trace.went, "no AI"), total * 1000)
         self.talking_to[message.channel.id] = (message.author.id, time.monotonic())
+        if upset(request):
+            self.gentle[message.channel.id] = time.monotonic()
+        elif trace.went == "home":
+            self._told_joke(message, request, reply, set(numbers))
+
+    def _told_joke(self, message: discord.Message, request: Request, reply: Reply, numbers: set[int]) -> None:
+        """Notes what sort of thing he just said, to learn which sorts go down well with whom. Counts only."""
+        used = [m for m in request.recalled if (words(m.text) - words(request.text)) & words(reply.text)] if reply.private else []
+        mood = request.mood.name if request.mood else ""
+        serious = request.mood and not request.mood.joking or request.route and request.route.answer or request.memory_question
+        kind = "" if serious else "callback" if used else "comeback" if mood in ("teasing", "boasting") else "story" if re.search(r"\b(?:harry|chardonnay|mcnugget|barry)\b", reply.text, re.I) else "quip"
+        if kind and self.people.is_on(message.author.id):
+            self.people.tried_joke(message.author.id, kind)
+        self.jokes_told[message.channel.id] = (message.author.id, kind, time.monotonic(), numbers, [(m.kind, m.id) for m in used])
 
     def _about_routing(self, message: discord.Message) -> Reply | None:
         """"What model answered that?", from the record. No model is ever asked, because it would only guess."""
@@ -504,6 +582,10 @@ class CaptainBot(discord.Client):
             except NotSaved as why:
                 return Reply(f"I've not saved that: {why}.", private=True)
             return Reply("Noted, mate." if any(saved) else "Already had that one.", "-# Remembered: " + "; ".join(s for s in saved if s) if any(saved) else "", private=True)
+        told = self.jokes_told.get(message.channel.id)
+        if ENOUGH.search(said) and told and time.monotonic() - told[2] < FOLLOW_UP_SECONDS * 2:
+            self.people.rest(told[4])
+            request.note = f"{request.speaker} has heard that joke enough. Say fair enough in a few words and leave it there. Don't defend it."
         changed = manners_in(said)
         if changed:
             self.people.set_manners(person, **changed[0])
@@ -550,12 +632,21 @@ class CaptainBot(discord.Client):
                 found = [m for m in found if m.score >= 0.55 or (m.kind, m.id) in fresh]
         if asked and not found:
             found = [Memory(EPISODE, e.id, e.summary, e.when, 0.2, unfinished=e.unfinished) for e in self.people.episodes(person, guild, place, 2)]
+        if not asked:
+            found = self.people.not_resting(found)
         lately = any(line.speaker == request.speaker and not line.mine for line in request.history)
+        away = await asyncio.to_thread(self.people.seen, person, guild)
         if chat and not lately and len(said.split()) <= 7 and (human.is_hello(said) or len(words(said)) <= 1) and not human.probably_sarcastic(said):
             left = self.people.loose_end(person, guild, place, request.speaker)
+            plan = None if left else self.people.worth_asking(person, guild, place)
+            if away >= AWAY:
+                request.absent = private(f"You haven't heard from {request.speaker} for {'about a fortnight' if away < 18 else f'about {away / 7:.0f} weeks' if away < 60 else 'months'}, so say it's good to see them.")
             if left:
-                request.loose_end = private(left.unfinished)
+                request.loose_end = private(f"{left.unfinished.rstrip('.')}. Say hello and ask how it went.")
                 self.people.asked_about(left.id)
+            elif plan:
+                request.loose_end = private(f"{retell(plan[0], request.speaker)}. " + ("That's been and gone, so say hello and ask how it went." if plan[1] else "Say hello and mention it in a few words."))
+                self.people.told_plan(plan[0].id, plan[1])
             elif not found and request.manners.banter and random.random() < SPONTANEOUS:
                 idea = self.people.out_of_the_blue(person, guild, place)
                 found = [idea] if idea else []
@@ -569,14 +660,39 @@ class CaptainBot(discord.Client):
         found = best_first(found) if chat and not asked else found
         if request.timeline:
             found = sorted(found, key=lambda m: m.when)
+        coming = next((m for m in found if m.kind == PLAN), None)
+        if asked and coming and WHEN_IS.search(said) and not (message.guild is not None and SENSITIVE.search(coming.text)):
+            # Shown "Thursday 7 January", Gemma said "Thursday" three times out of three. A date has to be right, so the program says it.
+            first, last = (dt.datetime.fromtimestamp(t, plans.UK).date() for t in (coming.when, coming.ends or coming.when))
+            request.told = Reply(f"{plans.exactly(first, last)[:1].upper()}{plans.exactly(first, last)[1:]}.", private=True, trace=Trace("program", "a date from their own plans, which has to be right"))
+            return
         if not chat and not asked and TROUBLE.search(said):
             request.tried = [m.text for m in found if m.kind == EVENT and TRIED.match(m.text) and (m.meaning >= 0.35 or {w for w in words(TRIED.sub("", m.text)) if len(w) > 3} & set(words(said)))][:3]
+        if chat and not asked:
+            request.company = await self._company(message, request, said, found)
+            if message.guild is not None and HIS_VIEW.search(said):
+                held = self.people.view_on(guild, place, said, (await self.meaning.of([said]))[0])
+                request.view = private(f'You\'ve said what you think of this before: "{held}" Stick to that unless they\'ve given you a good reason not to, and put it in new words.') if held else ""
         if chat:
             theirs = [line.text for line in request.history if line.speaker == request.speaker and not line.mine][-4:] + [said]
             request.unlike = private(human.unlike_them(theirs, self.people.usual_words(person)))
         request.recalled = found
-        request.memories = [private(retell(memory, request.speaker)) for memory in found]
-        request.style = private(self.people.style(person)) if chat else ""
+        request.memories = [private(retell(memory, request.speaker, exact=asked)) for memory in found]
+        request.style = private(", ".join(w for w in (self.people.style(person), self.people.humour(person)) if w)) if chat else ""
+
+    async def _company(self, message: discord.Message, request: Request, said: str, found: list[Memory]) -> str:
+        """If they've mentioned one of the group, the last thing those two were both there for. Only conversations that person was in and could have read, and only while their memory is on."""
+        if message.guild is None:
+            return ""
+        for name, other in self.around[message.channel.id].items():
+            if other in (message.author.id, self.user.id) or not re.search(rf"\b{re.escape(name.split(' ')[0])}\b", said, re.I) or not self.people.is_on(other):
+                continue
+            count, last = await asyncio.to_thread(self.people.together, message.guild.id, message.channel.id, message.author.id, other)
+            chat = Memory(EPISODE, last.id, last.summary, last.when, 0) if last and count >= 2 and not SENSITIVE.search(last.summary) else None
+            if chat and not any(m.kind == EPISODE and m.id == chat.id for m in found) and self.people.not_resting(self.people.lately([chat])):
+                self.people.bring_up([chat])
+                return private(f"{request.speaker} and {name} are often on together. Last time: {retell(chat, request.speaker)}. Only use it if it fits.")
+        return ""
 
     async def _take_in(self, message: discord.Message, request: Request, reply: Reply) -> None:
         """After answering: say that he remembers things, pick up anything clear, and look back at the chat later."""
@@ -596,6 +712,7 @@ class CaptainBot(discord.Client):
         used = [m for m in request.recalled if (words(m.text) - words(request.text)) & words(reply.text)]
         if reply.private and used:
             self.people.bring_up(used)
+        guild, place, open = message.guild.id if message.guild else 0, message.channel.id, self.is_open(message.channel)
         if not upset(request):
             said = without_name(message.content, self._names(message.guild))
             self.people.heard_talking(person, len(said.split()), bool(SWEARS.search(said)), bool(joking(said)))
@@ -605,14 +722,42 @@ class CaptainBot(discord.Client):
                     await self._save(message, fact, asked=False, weight=weight, until=time.time() + lasts * 86400 if lasts else None)
                 except NotSaved:
                     pass
-            for event in happened(said):
+            events = happened(said)
+            if moan := moaning_about(said, self.around[place]):
+                events.append(moan)
+            for event in events:
                 try:
                     vector = (await self.meaning.of([event]))[0]
-                    await asyncio.to_thread(lambda e=event, v=vector: self.people.add_event(
-                        person, message.guild.id if message.guild else 0, message.channel.id, self.is_open(message.channel), e, vector=v, because=because(said)))
+                    await asyncio.to_thread(lambda e=event, v=vector: self.people.add_event(person, guild, place, open, e, vector=v, because=because(said)))
                 except NotSaved:
                     pass
+            await self._ahead(said, person, guild, place, open, request.speaker)
+            await self._keep_view(said, request, reply, guild, place, open)
         self.keeper.heard(message.channel.id, message.guild.id if message.guild else 0, self.is_open(message.channel), message.id)
+
+    async def _ahead(self, said: str, person: int, guild: int, place: int, open: bool, name: str) -> None:
+        """What they have coming up, what's been called off, and what they've got done."""
+        for what, first, last in plans.coming_up(said):
+            starts, ends = (dt.datetime.combine(day, moment, plans.UK).timestamp() for day, moment in ((first, dt.time(0, 0)), (last, dt.time(23, 0))))
+            try:
+                vector = (await self.meaning.of([what]))[0]
+                await asyncio.to_thread(self.people.add_plan, person, guild, place, open, what, starts, ends, vector)
+            except NotSaved:
+                pass
+        if plans.called_off(said):
+            await asyncio.to_thread(self.people.plan_off, person, guild, place, said, (await self.meaning.of([said]))[0])
+        elif DONE.search(said) and "?" not in said and not joking(said) and not re.search(r"\b(?:not|never|nearly|almost|haven't|hasn't|still|need|got to|have to|going to|gonna|if|when)\b|n't\b", said, re.I):
+            await asyncio.to_thread(self.people.finished, person, guild, place, said, name)
+
+    async def _keep_view(self, said: str, request: Request, reply: Reply, guild: int, place: int, open: bool) -> None:
+        """His own opinions, so that he doesn't love something on Monday and hate it on Tuesday. Never one that was written with anybody's memories in front of him, or that's about somebody."""
+        if not guild or request.memories or request.loose_end or request.company or not HIS_VIEW.search(said) or not (reply.trace and reply.trace.went == "home") or request.mood and request.mood.name in ("sides", "serious", "telling") or not words(said) or quality.unsure(reply.text):
+            return
+        if SENSITIVE.search(f"{said} {reply.text}") or re.search(r"\b(?:my|our|me|i|i'?m)\b", said, re.I) or any(re.search(rf"\b{re.escape(name.split(' ')[0])}\b", f"{said} {reply.text}", re.I) for name in self.around[place]):
+            return
+        view = re.sub(r"\s+", " ", reply.text).strip()
+        view = view if len(view) <= 200 else view[:200].rsplit(". ", 1)[0]
+        await asyncio.to_thread(self.people.add_view, guild, place, open, said, view, (await self.meaning.of([said]))[0])
 
     def _public(self, sent) -> None:
         """Note that this message of his was written without any memories, so it may be part of what the online model sees."""
@@ -621,10 +766,10 @@ class CaptainBot(discord.Client):
             self.people.mark_public(ident)
 
     @property
-    def home_ready(self) -> bool:
-        """Whether the home model is loaded and has nothing else on, so a hello doesn't have to wait."""
+    def home_up(self) -> bool:
+        """Whether the home model can answer. While it can, even a hello is his own words and not one off a list."""
         home = self.keeper.model
-        return bool(home and not self.brain.rest_left(home) and not (self.brain.local_lock.locked() and not self.brain.diary))
+        return bool(home and not self.brain.rest_left(home))
 
     async def _conversation(self, place: int, after: int) -> list[Said] | None:
         """A finished conversation, for the diary. Only people who have been told that he remembers things."""
@@ -682,8 +827,12 @@ class CaptainBot(discord.Client):
                 text = (text + f" [posted a file: {files.scrub(attachment.filename)[:60]}]").strip()
         return text
 
+    @staticmethod
+    def _called(person) -> str:
+        return re.sub(r"[\r\n:\[\]]+", " ", person.display_name).strip()[:32] or "Someone"
+
     def _line(self, message: discord.Message) -> Line:
-        speaker = re.sub(r"[\r\n:\[\]]+", " ", message.author.display_name).strip()[:32] or "Someone"
+        speaker = self._called(message.author)
         mine = message.author.id == self.user.id
         text = self._clean(message)
         went = (self.people.route(message.id) or ("",))[0] if mine else ""
@@ -699,6 +848,8 @@ class CaptainBot(discord.Client):
         history, quoted, picture_from = [], None, message
         owners: dict[str, int] = {}
         original = message.reference.resolved if message.reference else None
+        opening = self.opened_with.pop(message.id, [])
+        said_by, replying = {}, []
         async for old in message.channel.history(limit=LONGEST_HISTORY + 6, before=message):
             if (message.created_at - old.created_at).total_seconds() > HISTORY_SECONDS:
                 break
@@ -707,19 +858,32 @@ class CaptainBot(discord.Client):
             line = self._line(old)
             if not line.mine and owners.setdefault(line.speaker, old.author.id) != old.author.id:
                 line.speaker += f" ({old.author.name})"             # two people using the same display name
+            said_by[old.id] = line.speaker
+            if any(old.id == part.id for part in opening):
+                continue
             if line.text:
                 history.append(line)
+                if not line.mine and old.reference:
+                    replying.append((line, getattr(old.reference, "message_id", None) or getattr(old.reference.resolved, "id", 0)))
             # "What's this?" straight after posting a screenshot
             if (picture_from is message and not self._has_picture(message) and old.author.id == message.author.id
                     and self._has_picture(old) and (message.created_at - old.created_at).total_seconds() < 180):
                 picture_from = old
         history.reverse()
+        about = {line.speaker for line in history if not line.mine} | {self._called(message.author)}
+        for line, target in replying:
+            line.to = said_by.get(target, "")
+        for line in history:
+            if not line.mine:
+                line.to = line.to or meant_for(line.text, about - {line.speaker})
+                line.to = "" if line.to in (self._called(self.user), line.speaker) else line.to
         if isinstance(original, discord.Message):
             quoted = self._line(original)
             if self._has_picture(original) and not self._has_picture(message):
                 picture_from = original
         current = self._line(message)
         text = re.sub(r"\s*\[(?:picture attached|posted a file: [^\]]*)\]", "", current.text).strip()
+        text = " ".join([*(self._clean(part) for part in opening), text]).strip() if opening else text
         if owners.get(current.speaker, message.author.id) != message.author.id:
             current.speaker += f" ({message.author.name})"
         images, mine = await self._pictures(picture_from)
@@ -1003,8 +1167,10 @@ def add_commands(bot: CaptainBot) -> None:
                 lines += [f"**{i}** Someone else told me: {t}" for i, _, t in bot.people.said_about(person)]
                 chats = bot.people.episodes(person, guild, place, 4)
                 lines += ["", "Lately:"] + [f"- {ago(e.when)}: {e.summary}" for e in chats] if chats else []
+            if page == 1 and (ahead := bot.people.plans(person, guild, place)):
+                lines += ["", "Coming up:"] + [f"- {describe(p).removeprefix('coming up: ')}" for p in ahead[:8]]
         state = "on" if bot.people.is_on(person) else "OFF, so nothing is used or saved"
-        lines += ["", f"In all: {totals['facts']:,} facts, {totals['archived']:,} old ones that have changed, {totals['conversations']:,} chats and {totals['events']:,} things you've done. "
+        lines += ["", f"In all: {totals['facts']:,} facts, {totals['archived']:,} old ones that have changed, {totals['conversations']:,} chats, {totals['plans']:,} plans and {totals['events']:,} things you've done. "
                   f"Memory is {state}. It never leaves our own server."]
         for part in split_message("\n".join(lines))[:4]:
             await interaction.followup.send(part, **quiet)
@@ -1105,7 +1271,7 @@ def add_commands(bot: CaptainBot) -> None:
     benchmark = app_commands.Group(name="benchmark", description="Test how good Dave is, with questions that have known answers", guild_only=True, default_permissions=discord.Permissions(manage_guild=True))
 
     @benchmark.command(name="start", description="Start a test. It runs quietly and gives way to people")
-    @app_commands.choices(size=[app_commands.Choice(name="Quick: 60 questions, a day or two", value="quick"), app_commands.Choice(name="Full: 1,000 questions, two to three weeks on the free allowance", value="full")])
+    @app_commands.choices(size=[app_commands.Choice(name="Quick: 60 questions, a day or two", value="quick"), app_commands.Choice(name="Full: 1,040 questions, two to three weeks on the free allowance", value="full")])
     async def benchmark_start(interaction: discord.Interaction, size: app_commands.Choice[str]):
         if not interaction.permissions.manage_guild:
             await interaction.response.send_message("Only people who manage the server can do that.", **quiet)

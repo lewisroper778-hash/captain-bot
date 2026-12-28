@@ -92,6 +92,23 @@ STEPS: tuple[tuple[str, str], ...] = (
         CREATE INDEX routes_place ON routes(place, message);
         CREATE INDEX routes_created ON routes(created);
     """),
+    # Nothing here changes a table that 2.1.0 writes to without naming its columns, so going back to it needs no restore.
+    ("2.2.0", """
+        CREATE TABLE plans(id INTEGER PRIMARY KEY AUTOINCREMENT, person INTEGER, guild INTEGER, place INTEGER, open INTEGER, created REAL, text TEXT, key TEXT, starts REAL, ends REAL,
+                           told INTEGER NOT NULL DEFAULT 0, vec BLOB);     -- what somebody has coming up. told: 1 mentioned before it, 2 asked how it went, 4 called off
+        CREATE INDEX plans_person ON plans(person, ends);
+        CREATE TABLE views(id INTEGER PRIMARY KEY AUTOINCREMENT, guild INTEGER, place INTEGER, open INTEGER, created REAL, topic TEXT, key TEXT, text TEXT, vec BLOB);     -- what Dave has said he thinks of something, so that he sticks to it
+        CREATE INDEX views_guild ON views(guild, key);
+        CREATE TABLE rested(kind INTEGER, ident INTEGER, times INTEGER NOT NULL DEFAULT 0, until REAL NOT NULL DEFAULT 0, PRIMARY KEY(kind, ident)) WITHOUT ROWID;    -- how often he has used a memory, and how long to leave it alone
+        CREATE TABLE landed(person INTEGER, kind TEXT, tried INTEGER NOT NULL DEFAULT 0, hit INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(person, kind)) WITHOUT ROWID;    -- which sort of joke makes somebody laugh, as counts only
+        CREATE TABLE last_seen(person INTEGER, guild INTEGER, at REAL, PRIMARY KEY(person, guild)) WITHOUT ROWID;
+        ALTER TABLE episodes ADD COLUMN outcome TEXT NOT NULL DEFAULT '';  -- how something left unfinished turned out
+        CREATE TRIGGER forget_the_rest AFTER DELETE ON style BEGIN         -- "forget everything" clears `style`, in every version, so it clears these too even if an older one is running
+            DELETE FROM plans WHERE person=OLD.person;
+            DELETE FROM landed WHERE person=OLD.person;
+            DELETE FROM last_seen WHERE person=OLD.person;
+        END;
+    """),
 )
 
 

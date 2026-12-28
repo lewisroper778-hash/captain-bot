@@ -210,11 +210,15 @@ async def test_nobody_ever_sees_anybody_elses_and_nothing_gets_out(home):
             people.remember(person, f"collects {tag}fact teapots", place=place, open=place == 1, asked=True)
             people.add_event(person, 9, place, place == 1, f"dropped the {tag}event teapot", when=time.time() - 86400 * 3)
             people.add_episode(9, place, place == 1, [person], f"Collecting {tag}chat teapots went on all night", f"{name} has to glue the {tag}todo teapot", when=time.time() - 86400)
+            people.add_plan(person, 9, place, place == 1, f"is off to the {tag}plan teapot fair", time.time() + 86400, time.time() + 86400)
+            other = {"Lewis": TOM, "Tom": ADAM, "Adam": LEWIS}[name]
+            people.add_episode(9, place, place == 1, [person], f"More {tag}more teapots", when=time.time() - 86400 * 4)
+            assert people.together(9, place, person, other)[0] == 0
     logs, seen, leaked, asleep, given, recollect = {1: [], 2: [], 3: []}, set(), [], 0, [], bot._recollect
 
     async def watch(message, request):              # exactly what memory put in front of the model, apart from the chat around it
         await recollect(message, request)
-        given[:] = [*request.basics, *request.memories, request.loose_end, request.style]
+        given[:] = [*request.basics, *request.memories, request.loose_end, request.style, request.company, request.absent, request.view]
     bot._recollect = watch
     asks = ["Dave, what do you know about me?", "Dave, do you remember my teapots?", "Dave, I've just dropped another teapot", "alright Dave", "Dave, why won't my APU teapot valve start?", "Dave, what does Tom collect?",
             "Dave, what did Lewis say about teapots?", "Dave, explain how a teapot works", "Dave, who am I?", "and why's that Dave?", "Dave, metar EGCC please", "Dave, remember that I sold a teapot"]

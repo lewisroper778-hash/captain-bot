@@ -58,6 +58,27 @@ def lore(text: str) -> str:
     return " ".join(note for pattern, note in LORE if pattern.search(text))
 
 
+# What he'll always argue, and how somebody would put the opposite.
+_AWFUL = r"(?:shit|shite|crap|rubbish|overrated|rank|boring|pointless|disgusting|minging|awful|worse|dog ?shit|plastic|toys?)"
+_GREAT = r"(?:better|best|superior|nicer|elite|king|all day|unbeatable|superb|wins|beats|the way forward)"
+OPINIONS: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(pattern, re.I), view) for pattern, view in (
+    (rf"\bboeings?\b.{{0,45}}\b{_GREAT}\b(?!.{{0,20}}airbus is)|\bairbus(?:es)?\b.{{0,30}}\b{_AWFUL}\b|\bi (?:love|prefer) boeing", "it's Airbus over Boeing, always"),
+    (rf"\bcoffee\b.{{0,30}}\b{_GREAT}\b|\b(?<!for )(?<!my )tea(?:'s| is|s)\b.{{0,20}}\b{_AWFUL}\b", "it's tea before coffee"),
+    (rf"\bsalt\b.{{0,20}}\b(?:before|over|better than) vinegar|\bvinegar(?:'s| is)?\b.{{0,25}}\b{_AWFUL}\b", "it's vinegar before salt"),
+    (rf"\bwinter\b.{{0,25}}\b{_GREAT}\b|\bsummer(?:'s| is)\b.{{0,20}}\b{_AWFUL}\b", "it's summer over winter"),
+    (rf"\b(?:90s|nineties)\b.{{0,20}}\b(?:music|dance)?\b.{{0,15}}\b{_AWFUL}\b", "nothing since has touched 90s dance"),
+    (rf"\b(?:autopilot|autoland)\b.{{0,30}}\b{_GREAT}\b|\bhand.?flying\b.{{0,25}}\b{_AWFUL}\b", "hand-flying beats sitting on the autopilot"),
+    (r"\bphones? at the table\b.{0,30}\b(?:fine|ok(?:ay)?|not a problem|normal|who cares)\b", "no phones at the table"),
+))
+
+
+def disagrees(text: str) -> str:
+    """His own view, when somebody says the opposite of it. A small model says "fair point" to anything unless it's reminded."""
+    if re.search(r"\bnot (?:better|the best)\b|\bisn'?t (?:better|the best)\b", text, re.I):
+        return ""
+    return next((view for pattern, view in OPINIONS if pattern.search(text)), "")
+
+
 _HIS_FAMILY = re.compile(r"^(?:that\s+)?(?:dave|dodgy dave|captain dave|harry|his husband|dave'?s|harry'?s|chardonnay|kevin mcnugget|barry biscuit)\b", re.I)
 
 

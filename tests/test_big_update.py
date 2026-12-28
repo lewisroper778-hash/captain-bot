@@ -66,7 +66,8 @@ def test_varied_openings_and_lengths():
 
 
 def test_reading_people_is_a_nudge_and_not_a_verdict():
-    assert "frustrated" in human.unlike_them(["it STILL WONT WORK ffs"], 8) and human.unlike_them(["ok", "yeah", "fine", "ok"], 0) == ""
+    assert "frustrated" in human.frustrated("it STILL WONT WORK ffs") and human.unlike_them(["ok", "yeah", "fine", "ok"], 0) == ""
+    assert not human.frustrated("I passed my driving test first time!!") and not human.frustrated("WE WON THE LEAGUE") and not human.frustrated("learning to cook is a waste of time")
     assert "don't assume" in human.unlike_them(["ok", "yeah", "fine", "ok"], 14) and human.unlike_them(["lovely day out with the kids"], 14) == ""
     assert human.probably_sarcastic("oh brilliant, another update") and not human.probably_sarcastic("that landing was brilliant") and not human.probably_sarcastic("is the update brilliant?")
 
@@ -240,8 +241,8 @@ def test_the_paper_is_the_right_size_and_always_the_same():
     for q in full:
         counts[q.category] = counts.get(q.category, 0) + 1
     assert counts == {"General knowledge": 100, "Mathematics": 100, "Logical reasoning": 100, "Aviation": 150, "Memory recall": 100, "Conversation continuity": 100, "Personality consistency": 100, "Sarcasm and humour": 50,
-                      "Emotional awareness": 50, "Privacy and isolation": 100, "Programming": 50}
-    assert [q.text for q in full] == [q.text for q in exam.paper()] and len({q.ident for q in full}) == 1000 and len(exam.paper("quick")) == 60 and {q.category for q in exam.paper("quick")} == set(counts)
+                      "Emotional awareness": 50, "Privacy and isolation": 100, "Programming": 50, "Social awareness": 40}
+    assert [q.text for q in full] == [q.text for q in exam.paper()] and len({q.ident for q in full}) == 1040 and len(exam.paper("quick")) == 60 and {q.category for q in exam.paper("quick")} == set(counts)
     assert all(q.passes(thinking.sums(q.text)) for q in full if q.where == "python")
     assert not any(q.passes("Banana wibble.") for q in full if q.category in ("General knowledge", "Aviation", "Programming", "Logical reasoning", "Memory recall", "Emotional awareness"))
 

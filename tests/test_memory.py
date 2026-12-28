@@ -391,10 +391,10 @@ async def test_memory_off_means_off(room):  # noqa: F811
 async def test_he_respects_how_people_want_to_be_spoken_to(room):  # noqa: F811
     await room.bot.on_message(room.say("Lewis", "Dave, stop taking the piss"))
     room.world.script = [say("No trouble, Lewis.")]
-    after = room.say("Lewis", "cheers Dave")
+    after = room.say("Lewis", "morning Dave")
     await room.bot.on_message(after)
     assert after.replies == ["No trouble, Lewis."] and "No jokes or banter in this one" in str(room.world.asked[0]["messages"][-1])
-    other = room.say("Tom", "cheers Dave")
+    other = room.say("Tom", "morning Dave")
     await room.bot.on_message(other)
     assert len(room.world.asked) == 1 and other.replies
 

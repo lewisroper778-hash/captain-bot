@@ -76,7 +76,7 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 ## Testing him
 
-`/benchmark start` asks him questions with known answers, when nobody needs him. **Quick** is 60 questions, about 15 of them online, and takes a day or two. **Full** is 1,000, about 220 of them online, and takes two to three weeks, because it uses at most 25 of the 50 free online requests a day. `/benchmark results` shows his score by subject beside the last version's. Run a quick one after every update, and a full one before a big release.
+`/benchmark start` asks him questions with known answers, when nobody needs him. **Quick** is 60 questions, about 15 of them online, and takes a day or two. **Full** is 1,040, about 220 of them online, and takes two to three weeks, because it uses at most 25 of the 50 free online requests a day. `/benchmark results` shows his score by subject beside the last version's. Run a quick one after every update, and a full one before a big release.
 
 It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replies so that you can judge.
 
@@ -92,7 +92,7 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | `/note pending`, `approve`, `reject` | Corrections people have suggested |
 | `/memory show`, `correct`, `forget`, `off`, `on` | What he remembers about you. Only you see it |
 | `/signoff set`, `stop`, `allow` | Personal sign-offs |
-| `/benchmark start`, `results`, `stop`, `jokes` | Test how good he is, with 60 or 1,000 questions |
+| `/benchmark start`, `results`, `stop`, `jokes` | Test how good he is, with 60 or 1,040 questions |
 | `/translate` | Translate something |
 | `/decode`, `/encode` | Codes and ciphers |
 
@@ -134,6 +134,14 @@ He needs the Attach Files permission in Discord to send photos.
 - **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS. It handles ordinary chat, everything to do with memory, and Dave's diary. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is a small model: good company, but slower and more often wrong on technical questions, which is why those go to Nemotron.
 - **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK.
 - **all-MiniLM** is a tiny model that runs inside Dave, not in Ollama, so that it never pushes Gemma out of memory. It lets him find memories by meaning, not just by the same words.
+
+### In a group chat
+
+He answers when he's spoken to: by name, with or without a comma, by a reply, or in the next few minutes if you're still talking to him. If you turn to somebody else by name, he keeps out of it. He never starts a conversation.
+
+If you only type "Dave", he waits a moment for the rest. Say "change the record" and he'll drop a joke for six months.
+
+Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll ask how it went the next time you talk. `/memory show` has everything he's kept, and `/memory off` stops it.
 
 ### Who answers what
 

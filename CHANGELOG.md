@@ -1,5 +1,48 @@
 # Changelog
 
+## 2.2.0 (in development, not live)
+
+### First development version (2.2.0.dev1)
+
+The first part of the long-term roadmap: social intelligence, shared experiences and humour. `docs/ASSESSMENT.md` says what was there already and what's still missing, and `docs/DECISIONS.md` says why it's built this way.
+
+#### Reading the room
+- Works out what each message means before Gemma sees it: teasing, serious, being put right, asked to take a side, pleased, low, moaning, off to bed. Before, he often missed it.
+- Knows who "him", "them" and "this lad" are, and says things to the right person when asked to tell them something.
+- Sees who was talking to whom.
+- Argues when somebody says the opposite of what he believes, and owns up when he's wrong. The calendar settles arguments about dates.
+- Hears his name without a comma. "Not a great day today Dave" used to be ignored.
+- Stays out of it when somebody turns to another person by name. He used to answer that if he'd just been talking to them.
+- Answers "ask Dave, he'll know".
+- Waits for the rest when somebody only types "Dave", then answers both messages together.
+- Gives a thumbs up to "cheers" instead of making a conversation of it, except when somebody has had bad news.
+
+#### Shared experiences
+- Remembers what people say they have coming up, with the date. Mentions it once before, and asks how it went once after. Plans can move or be called off.
+- Answers "when's my driving test?" from the date itself, with no AI.
+- Something left unfinished is closed when they say it's done, so he doesn't ask about it again.
+- Counts how many times somebody has moaned about the same thing. Never about a person.
+- Knows the last thing two people did together, and notices when somebody has been away for 12 days or more.
+- `/memory show` lists what's coming up, and forgetting covers all of it.
+
+#### Humour
+- Hellos, goodbyes, comebacks, roasts and plain jokes are his own words now. The written lines are for when no model can answer, for jokes of a named kind, and for the running jokes the group set up.
+- Learns which sort of joke makes each person laugh, from laughs and laughing reactions. Counts only.
+- The more he uses a story, the longer he leaves it: 2 days, then 4, 8, 16 and up to 45. "Change the record" rests it for six months.
+- A phrase he has already used twice lately is written again, and "mate" is dropped after two in a row.
+- What he says he thinks of something is kept, so that he doesn't change his mind the next day.
+- Never jokes about drinking and flying.
+
+#### Fixed
+- "I passed my driving test first time!!" counted as frustration.
+- "We had to put the dog down this morning" wasn't recognised as bad news, and "my GPU died" was.
+- Somebody whose dog had died was pointed to the Samaritans. The numbers are now for anything that suggests a person is at risk, and any doubt counts as risk.
+- A friend who shares a name with somebody in his examples could have been told about things that happened in them.
+
+#### Under the bonnet
+- Five small tables and a trigger. Going back to 2.1.0 needs no restore, and was tested both ways.
+- 40 group-chat questions in the benchmark, which now has 1,040.
+
 ## 2.1.0 (28 December 2026)
 
 ### Second development version (2.1.0.dev2)

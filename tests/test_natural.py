@@ -66,17 +66,26 @@ async def test_he_does_not_harp_on(home):  # noqa: F811
     assert people.lately([memory]) == [] and people.lately([memory], days=0) == [memory]
 
 
-async def test_hello_gets_his_own_line_unless_there_is_something_to_ask(home):  # noqa: F811
+async def test_hello_is_his_own_words_and_he_asks_when_there_is_something_to_ask(home):  # noqa: F811
+    home.nas.replies = [gemma("Alright, trouble.")]
     message = await home.tell("Lewis", "alright Dave")
-    assert message.replies and not home.nas.chats and not home.world.asked                      # instant, no model needed
+    assert message.replies == ["Alright, trouble."] and not home.world.asked                     # written for him then, not picked off a list
+    home.nas.chats.clear()
+    home.channel.log.clear()
+    home.nas.replies = []
+    message = await home.tell("Lewis", "alright Dave")
+    assert message.replies and "AI service" not in message.replies[0]                             # the list is still there for when no model can answer
+    home.nas.chats.clear()
+    home.world.brain.resting.clear()
     home.channel.log.clear()
     home.bot.people.add_episode(9, 1, True, [LEWIS], "Lewis was rebuilding his flight deck", "Lewis still has to fit the throttle quadrant", when=time.time() - DAY)
     home.nas.replies = [gemma("Alright! Did you get that throttle in?")]
     message = await home.tell("Lewis", "alright Dave")
     assert message.replies == ["Alright! Did you get that throttle in?"] and "fit the throttle quadrant" in str(home.nas.chats[0]) and "ask how it went" in str(home.nas.chats[0])
     home.channel.log.clear()
+    home.nas.replies = [gemma("Alright again.")]
     await home.tell("Lewis", "alright Dave")
-    assert len(home.nas.chats) == 1 and "throttle" not in left_the_server(home)                 # only the once
+    assert len(home.nas.chats) == 2 and "You both know about this" not in str(home.nas.chats[1]) and "throttle" not in left_the_server(home)                 # only the once
 
 
 async def test_his_own_lines_step_in_when_no_model_can_answer(home):  # noqa: F811

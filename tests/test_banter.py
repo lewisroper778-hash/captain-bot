@@ -52,11 +52,14 @@ def test_real_questions_never_get_a_joke(text):
 
 
 async def test_banter_costs_nothing_and_real_questions_still_go_through(room):  # noqa: F811
-    for text in ("Dave, how are you?", "good morning captain", "cheers Dave", "Captain, tell us an aviation joke"):
+    for text in ("Dave, how are you?", "good morning captain", "Captain, tell us an aviation joke"):
         message = room.say("Lewis", text)
         room.bot.recent.clear()
         await room.bot.on_message(message)
         assert message.replies, text
+    thanks = room.say("Lewis", "cheers Dave")
+    await room.bot.on_message(thanks)
+    assert thanks.reactions and not thanks.replies                    # a nod, not another line
     assert not room.world.asked
 
 
@@ -83,7 +86,7 @@ async def test_jokes_stop_when_someone_is_upset(room):  # noqa: F811
     room.world.script = [say("I'm sorry, mate. What was she like?"), say("Take your time.")]
     await room.bot.on_message(room.say("Tom", "Dave, my nan passed away this morning"))
     sent = room.world.asked[0]
-    assert "may be having a hard time" in sent["messages"][-1]["content"] and "116 123" in sent["messages"][-1]["content"] and "tools" not in sent
+    assert "may be having a hard time" in sent["messages"][-1]["content"] and "No jokes" in sent["messages"][-1]["content"] and "tools" not in sent
     thanks = room.say("Tom", "thanks Dave")
     await room.bot.on_message(thanks)                          # would normally get a sweary one-liner
     assert thanks.replies == ["Take your time."]
