@@ -139,9 +139,12 @@ class CaptainBot(discord.Client):
     async def on_ready(self) -> None:
         log.info("Signed in as %s in %s server(s). Models: %s", self.user, len(self.guilds),
                  ", ".join(m.label for m in self.settings.models))
-        for guild in () if self.synced else self.guilds:
-            await self._sync(guild)
+        if self.synced:
+            return
         self.synced = True
+        for guild in self.guilds:
+            await self._sync(guild)
+        await self._clear_old_commands()
 
     async def on_guild_join(self, guild: discord.Guild) -> None:
         await self._sync(guild)
@@ -154,12 +157,24 @@ class CaptainBot(discord.Client):
         except discord.HTTPException as error:
             log.warning("Couldn't register slash commands in %s: %s", guild.id, error)
 
+    async def _clear_old_commands(self) -> None:
+        """This Discord account belonged to the old Dave. His account-wide commands would show up but never answer.
+
+        The old Dave registers them again by himself if he is ever started again.
+        """
+        try:
+            old = await self.http.get_global_commands(self.application_id)
+            if old:
+                await self.http.bulk_upsert_global_commands(self.application_id, [])
+                log.info("Tidied away %s commands from the previous bot", len(old))
+        except discord.HTTPException as error:
+            log.warning("Couldn't tidy the previous bot's commands: %s", error)
+
     # Deciding whether to speak ---------------------------------------------
     def _names(self, guild: discord.Guild | None) -> set[str]:
         me = guild.me.display_name if guild and guild.me else self.user.display_name
-        names = {"captain", "skipper", me, *self.settings.extra_names}
-        words = [w for w in re.findall(r"[^\W\d_]{3,}", me) if w.lower() not in {"the", "bot", "captain"}]
-        names.update(words[:1])                 # "Captain Mack" also answers to "Mack"
+        # Called Dave whatever his Discord name is dressed up as ("Dodgy Dave", "Captain Dave").
+        names = {"captain", "skipper", self.settings.name, me, *self.settings.extra_names}
         return {n for n in names if n}
 
     def is_for_me(self, message: discord.Message) -> bool:
@@ -220,8 +235,7 @@ class CaptainBot(discord.Client):
         try:
             async with message.channel.typing():
                 request = await self._gather(message)
-                name = message.guild.me.display_name if message.guild else self.user.display_name
-                reply = await self.captain.answer(name, request)
+                reply = await self.captain.answer(self.settings.name, request)
         except BrainUnavailable as error:
             log.warning("No answer: %s", error)
             reply = Reply(self._apology(error))
@@ -334,9 +348,9 @@ def add_commands(bot: CaptainBot) -> None:
         for part in split_message(text):
             await interaction.followup.send(part)
 
-    @tree.command(name="status", description="How the captain is doing: AI allowance, manuals and version")
+    @tree.command(name="status", description="How Dave is doing: AI allowance, manuals and version")
     async def status(interaction: discord.Interaction):
-        lines = [f"**{interaction.guild.me.display_name if interaction.guild else bot.user.display_name}** v{VERSION}, "
+        lines = [f"**{bot.settings.name}** v{VERSION}, "
                  f"on duty since <t:{int(bot.started)}:R>"]
         for model in bot.settings.models:
             rest = bot.brain.rest_left(model)
@@ -348,10 +362,10 @@ def add_commands(bot: CaptainBot) -> None:
         lines.append(f"Manuals: {sum(not p for *_, p in books)} · Notes: {len(bot.library.notes())}")
         await interaction.response.send_message("\n".join(lines), **quiet)
 
-    manual = app_commands.Group(name="manual", description="The captain's aircraft manuals", guild_only=True,
+    manual = app_commands.Group(name="manual", description="Dave's aircraft manuals", guild_only=True,
                                 default_permissions=discord.Permissions(manage_guild=True))
 
-    @manual.command(name="add", description="Give the captain a manual to read (PDF or text file)")
+    @manual.command(name="add", description="Give Dave a manual to read (PDF or text file)")
     async def manual_add(interaction: discord.Interaction, file: discord.Attachment):
         name = re.sub(r"[^\w .()+-]", "_", file.filename).strip(". ")[:120]
         if "." not in name or "." + name.rsplit(".", 1)[-1].lower() not in SUFFIXES:
@@ -370,7 +384,7 @@ def add_commands(bot: CaptainBot) -> None:
         mine = [r for r in report if name in r]
         await interaction.followup.send(mine[0] + "." if mine else f"I already have {name}.", **quiet)
 
-    @manual.command(name="list", description="Which manuals the captain has")
+    @manual.command(name="list", description="Which manuals Dave has")
     async def manual_list(interaction: discord.Interaction):
         books = bot.library.manuals()
         text = "\n".join(f"- {n} " + (f"(can't use it: {p})" if p else f"({c} page{'s' if c != 1 else ''})") for n, c, p in books)
@@ -387,22 +401,22 @@ def add_commands(bot: CaptainBot) -> None:
         return [app_commands.Choice(name=n[:100], value=n) for n, *_ in bot.library.manuals()
                 if typed.lower() in n.lower() and len(n) <= 100][:25]
 
-    note = app_commands.Group(name="note", description="Facts and corrections the captain should remember", guild_only=True,
+    note = app_commands.Group(name="note", description="Facts and corrections Dave should remember", guild_only=True,
                               default_permissions=discord.Permissions(manage_guild=True))
 
-    @note.command(name="add", description="Teach the captain something, or correct him")
+    @note.command(name="add", description="Teach Dave something, or correct him")
     @app_commands.describe(text="For example: Our Fenix A320 needs the EFB ground power on before the APU will start.")
     async def note_add(interaction: discord.Interaction, text: app_commands.Range[str, 5, 1000]):
         ident = await asyncio.to_thread(bot.library.add_note, text, interaction.user.display_name)
         await interaction.response.send_message(f"Noted ({ident}): {text}")
 
-    @note.command(name="list", description="What the captain has been taught")
+    @note.command(name="list", description="What Dave has been taught")
     async def note_list(interaction: discord.Interaction):
         rows = [f"**{i}** {t[:180]} ({a})" for i, a, t in bot.library.notes()]
         parts = split_message("\n".join(rows)) or ["No notes yet. Add one with `/note add`."]
         await interaction.response.send_message(parts[0], **quiet)
 
-    @note.command(name="remove", description="Make the captain forget a note")
+    @note.command(name="remove", description="Make Dave forget a note")
     async def note_remove(interaction: discord.Interaction, number: int):
         done = await asyncio.to_thread(bot.library.remove_note, number)
         await interaction.response.send_message(f"Forgotten note {number}." if done else "There's no note with that number.", **quiet)

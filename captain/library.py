@@ -19,7 +19,7 @@ STOP = set("""a about after all also am an and any are as at be because been bef
 for from get gets getting give go goes going got had has have he hello help her hey hi him his how i if im in into is isnt it its just
 know let like me mean my need no not of off ok on one or our out please pls same she should show so some tell than thanks that the their them
 then there they this to too up us use want was we were what whats when where which who why will with wont would yes you your
-captain cap skipper mate""".split())
+captain cap skipper mate dave""".split())
 
 
 @dataclass(frozen=True)

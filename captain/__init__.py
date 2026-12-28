@@ -1,2 +1,2 @@
-"""Captain: an aviation expert who lives in your Discord server."""
-VERSION = "1.0.0"
+"""Dave, reborn as an airline captain who lives in your Discord server."""
+VERSION = "1.1.0"

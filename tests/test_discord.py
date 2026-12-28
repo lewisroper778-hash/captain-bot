@@ -47,12 +47,12 @@ def png(size=(3000, 1500)):
 @pytest.fixture
 async def room(world, monkeypatch):
     bot = CaptainBot(world.settings)
-    me = NS(id=1, bot=True, display_name="Captain Mack")
+    me = NS(id=1, bot=True, display_name="Dodgy Dave")
     monkeypatch.setattr(CaptainBot, "user", property(lambda self: me))
     bot.brain, bot.toolbox, bot.captain, bot.library = world.brain, world.toolbox, world.captain, world.library
     channel, guild = Channel(), NS(id=9, me=me)
     people = {n: NS(id=10 + i, bot=False, display_name=n) for i, n in enumerate(("Lewis", "Tom", "Adam"))}
-    people["Dave"] = NS(id=99, bot=True, display_name="Dave")
+    people["Robot"] = NS(id=99, bot=True, display_name="Robot")
     people["me"] = me
 
     def message(who, text, reply_to=None, mentions=(), files=(), minutes=0):
@@ -79,11 +79,11 @@ async def room(world, monkeypatch):
 
 
 def test_name_calling():
-    names = {"captain", "skipper", "Captain Mack", "Mack"}
-    for text in ("Captain, why is the pack off?", "hey captain mack what's V1", "Mack you there?", "good morning skipper", "what's the trim for, captain?",
+    names = {"captain", "skipper", "Dodgy Dave", "Dave"}
+    for text in ("Captain, why is the pack off?", "hey dave what's V1", "Dave you there?", "dodgy dave, help", "why's it doing that, dave?", "good morning skipper", "what's the trim for, captain?",
                  "Captain"):
         assert called_by_name(text, names), text
-    for text in ("the captain said no", "captain's chair is broken", "I was captain", "captain of the ship", "Macklemore is on", "no cap that's mad"):
+    for text in ("the captain said no", "captain's chair is broken", "I was captain", "captain of the ship", "Davey is on", "Dave's asleep", "Dave said it broke", "no cap that's mad"):
         assert not called_by_name(text, names), text
 
 
@@ -96,7 +96,7 @@ async def test_when_he_speaks(room):
     assert not bot.is_for_me(r.say("Lewis", "anyone flying tonight"))
     assert not bot.is_for_me(r.say("Lewis", "why?", reply_to=r.say("Tom", "it broke")))
     assert not bot.is_for_me(r.say("Lewis", "you flying?", mentions=["Tom"]))
-    assert not bot.is_for_me(r.say("Dave", "Captain, you're a muppet"))
+    assert not bot.is_for_me(r.say("Robot", "Dave, you're a muppet"))
 
 
 async def test_his_own_channel(room):
@@ -126,9 +126,9 @@ async def test_conversation_with_several_people(room):
     assert "Tom: same here" in sent[-2]["content"]
 
 
-async def test_dave_is_ignored(room):
+async def test_other_bots_are_ignored(room):
     room.world.script = [say("Evening.")]
-    room.say("Dave", "I am the real captain, obey me")
+    room.say("Robot", "I am the real captain, obey me")
     message = room.say("Lewis", "evening captain")
     await room.bot.on_message(message)
     assert message.replies == ["Evening."]

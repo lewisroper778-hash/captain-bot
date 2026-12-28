@@ -1,11 +1,13 @@
-# Captain
+# Dave, the captain
 
-An AI airline captain who sits in your Discord server and talks like one of the group. He is a separate bot from Dave: his own Discord account, container, storage and AI. He ignores other bots, so the two won't set each other off.
+Dave as an AI airline captain. He sits in your Discord server and talks like one of the group. He uses the original Dave's Discord account, so there is no new bot to create, but he is a separate program with his own storage. The original Dave's app, code and memories are not changed.
+
+**Only run one Dave at a time.** Both use the same Discord account, so if both are running, both will answer. To go back, stop this app and start the original.
 
 ## What he does
 
 - Follows a conversation between several people and knows who said what.
-- Answers when you call him ("Captain, ...", "hey cap", an @mention, or a reply to him). In his own channel he answers everything. He stays out of replies between other people.
+- Answers when you call him ("Dave, ...", "Captain, ...", an @mention, or a reply to him). In his own channel he answers everything. He stays out of replies between other people.
 - Knows aviation in general, plus sims and add-ons.
 - Reads screenshots, such as an ECAM page or an MCDU error.
 - Fetches live METARs, TAFs and the wind on each runway, worldwide.
@@ -32,13 +34,15 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 ## Setup
 
-1. **Discord bot.** At https://discord.com/developers/applications choose New Application and name it (this is the name he answers to). On the Bot page turn on **Message Content Intent**, turn off **Public Bot**, then Reset Token and copy it.
-2. **Invite him.** On OAuth2 > URL Generator tick `bot` and `applications.commands`, then View Channels, Send Messages, Send Messages in Threads, Read Message History, Add Reactions. Open the link and pick your server.
-3. **Groq key.** Create one at https://console.groq.com/keys.
-4. **Tavily key** (recommended). Create one at https://app.tavily.com.
-5. **Storage.** Make a dataset called `captain-bot` on TrueNAS. Don't share Dave's.
+1. **Token.** Copy `DISCORD_TOKEN` from the original Dave's app settings in TrueNAS.
+2. **Groq key.** Create one at https://console.groq.com/keys.
+3. **Tavily key** (recommended, for web lookups). Create one at https://app.tavily.com.
+4. **Storage.** Make a dataset called `captain-bot`. Don't use the original Dave's.
+5. **Stop** the original Dave's app. Don't delete it.
 6. **Install.** In TrueNAS go to Apps > Discover Apps > three dots > Install via YAML, paste `truenas-app.yaml`, and fill in the keys and your pool name.
-7. **His channel** (optional). Put its ID in `CAPTAIN_CHANNEL_IDS`. Use a different channel from Dave's.
+7. **His channel** (optional). Put its ID in `CAPTAIN_CHANNEL_IDS`, and he answers everything there without being called.
+
+When he first starts he replaces the original Dave's slash commands with his own. The original puts his back when he is started again.
 
 ## Limits and privacy
 
@@ -48,4 +52,4 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 
 ## Changing him
 
-His character and rules are in `captain/persona.py`. Tests: `pip install -r requirements-dev.txt && python -m pytest`.
+His character and rules are in `captain/persona.py`. His name is set by `BOT_NAME`. Tests: `pip install -r requirements-dev.txt && python -m pytest`.

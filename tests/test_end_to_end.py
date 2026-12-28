@@ -28,7 +28,7 @@ def message(ident, author, content):
 GUILD = {"id": "200", "name": "Flyers", "owner_id": "20", "roles": [
     {"id": "200", "name": "@everyone", "permissions": str(discord.Permissions.all().value), "position": 0, "color": 0, "hoist": False,
      "managed": False, "mentionable": False, "flags": 0}],
-    "emojis": [], "stickers": [], "features": [], "members": [{"user": ME, "nick": "Captain Mack", **MEMBER}], "member_count": 2,
+    "emojis": [], "stickers": [], "features": [], "members": [{"user": ME, "nick": "Dodgy Dave", **MEMBER}], "member_count": 2,
     "channels": [{"id": "300", "type": 0, "name": "flight-deck", "position": 0, "permission_overwrites": []}], "threads": [], "presences": [],
     "voice_states": [], "stage_instances": [], "guild_scheduled_events": [], "soundboard_sounds": [], "verification_level": 0,
     "default_message_notifications": 0, "explicit_content_filter": 0, "mfa_level": 0, "premium_tier": 0, "nsfw_level": 0,
@@ -36,7 +36,7 @@ GUILD = {"id": "200", "name": "Flyers", "owner_id": "20", "roles": [
 
 
 async def test_from_sign_in_to_reply(world, monkeypatch):
-    posted, commands, identified = asyncio.Queue(), asyncio.Queue(), asyncio.Queue()
+    posted, commands, identified, cleared = asyncio.Queue(), asyncio.Queue(), asyncio.Queue(), asyncio.Queue()
 
     async def gateway(request):
         ws = web.WebSocketResponse()
@@ -58,7 +58,7 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
                                       "resume_gateway_url": str(request.url), "application": {"id": "1", "flags": 0}})
                 await event("GUILD_CREATE", GUILD)
                 await commands.get()
-                await event("MESSAGE_CREATE", message(501, LEWIS, "Captain, what's the wind doing at EGCC?"))
+                await event("MESSAGE_CREATE", message(501, LEWIS, "Dave, what's the wind doing at EGCC?"))
         return ws
 
     async def rest(request):
@@ -68,6 +68,11 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
         if path == "oauth2/applications/@me":
             return as_json({"id": "1", "name": "Captain", "description": "", "icon": None, "bot_public": False,
                                       "bot_require_code_grant": False, "verify_key": "", "flags": 0, "owner": LEWIS, "team": None, "summary": ""})
+        if path == "applications/1/commands" and method == "GET":
+            return as_json([{"id": "77", "application_id": "1", "version": "1", "name": "episode", "description": "old", "type": 1}])
+        if path == "applications/1/commands" and method == "PUT":
+            await cleared.put(await request.json())
+            return as_json([])
         if path.endswith("/commands") and method == "PUT":
             body = await request.json()
             await commands.put(body)
@@ -98,6 +103,7 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
     try:
         reply = await asyncio.wait_for(posted.get(), 15)
         intents = (await identified.get())["intents"]
+        assert await asyncio.wait_for(cleared.get(), 5) == []              # the old Dave's leftovers
     finally:
         await bot.close()
         running.cancel()
@@ -109,5 +115,5 @@ async def test_from_sign_in_to_reply(world, monkeypatch):
     assert reply["message_reference"]["message_id"] == "501" or str(reply["message_reference"]["message_id"]) == "501"
     assert reply["allowed_mentions"]["parse"] == [] and not reply["allowed_mentions"].get("replied_user")
     asked = world.asked[0]["messages"]
-    assert "Captain Mack" in asked[0]["content"] and asked[1]["content"] == "Tom: windy up here"
+    assert asked[0]["content"].startswith("You are Dave, a veteran airline captain") and asked[1]["content"] == "Tom: windy up here"
     assert "RWY 23R: headwind" in asked[-1]["content"]
