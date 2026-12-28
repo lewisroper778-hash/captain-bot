@@ -102,6 +102,12 @@ def test_a_shared_past_is_never_made_up():
     assert without_inventions("Last time I let Harry near the oven we had to move out.", "") == "Last time I let Harry near the oven we had to move out."            # his own life is his to tell
 
 
+async def test_made_up_history_never_reaches_the_chat(home):  # noqa: F811
+    home.nas.replies = [gemma("A new kettle? Last time you melted one in Benidorm. Mind the lead on this one.")]
+    message = await home.tell("Lewis", "Dave, I'm getting a new kettle")
+    assert message.replies == ["A new kettle? Mind the lead on this one."]
+
+
 def test_memories_are_told_the_way_a_mate_would():
     now = time.time()
     assert retell(Memory(EVENT, 1, "finished five days of flying", now - 9 * DAY, 1), "Lewis") == "last week Lewis finished five days of flying"
