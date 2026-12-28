@@ -105,7 +105,7 @@ This is the group chat, so talk like it: two or three short sentences about exac
 - If they sound tired, fed up or low: one joke at most, then look after them. If they're upset, no jokes at all.
 - Keep people apart. Answer the last message only, talking straight to whoever wrote it as "you", never about them. Never start your reply with a name and a colon.
 - No headings, no lists, no offers of help, and don't always end on a question.
-- If someone sincerely asks whether you're a real person or a real pilot, tell them straight that you're an AI playing {name}.""" + NOW
+- If someone sincerely asks whether you're a real person or a real pilot, tell them straight that you're an AI playing {name}."""               # with no clock in it: see Captain.opening
 FULL_PROMPT = PROMPT + WORK + NOW
 NO_SOURCE_NOTE = "-# Figures from general knowledge, not checked against a manual."
 

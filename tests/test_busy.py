@@ -1,5 +1,6 @@
 """Several people and channels at once, with a home model that takes its time. The processor can only answer one thing at a time, so what matters is that nobody is missed, nothing crosses over, and nothing extra is asked of it."""
 import asyncio
+import datetime as dt
 import re
 
 import pytest
@@ -111,3 +112,17 @@ async def test_two_messages_at_once_in_one_channel_are_taken_in_turn(busy, monke
     monkeypatch.setattr(busy.bot, "_reply_to", watched)
     await asyncio.gather(*(busy.bot.on_message(busy.say("Lewis", f"Dave {text}")) for text in CHAT[:3]))
     assert log == [(f"Dave {text}", 0) for text in CHAT[:3]]                     # in the order they came, with nobody else's half done
+
+
+async def test_he_only_has_to_read_who_he_is_once(busy, monkeypatch):
+    """Ollama keeps the start of the last thing it read. Real: with the time in it, some 350 to 500 tokens were read again whenever the minute had changed, which was nearly always."""
+    from captain import captain as brain, human
+    starts = []
+    for hour, text in ((9, "Dave I've bought a parrot"), (14, "Dave it's Tuesday tomorrow"), (23, "Dave my tea's gone cold")):
+        now = dt.datetime(2026, 12, 28, hour, hour, tzinfo=dt.timezone.utc)
+        monkeypatch.setattr(brain.dt, "datetime", type("Fixed", (dt.datetime,), {"now": classmethod(lambda cls, tz=None, at=now: at.astimezone(tz) if tz else at)}))
+        await busy.tell("Lewis", text)
+        starts.append(busy.nas.chats[-1]["messages"][:len(busy.bot.captain.opening("Dave"))])
+    assert starts[0] == starts[1] == starts[2] and "2026" not in str(starts[0])
+    assert "2026" in busy.nas.chats[1]["messages"][-1]["content"] and "2026" not in busy.nas.chats[2]["messages"][-1]["content"]            # told the date when it matters, and not when it doesn't
+    assert human.today("what day is it", dt.datetime(2026, 12, 28, 17, 5, tzinfo=dt.timezone.utc)) == "It's Monday 28 December 2026, 17:05 in the UK" and human.today("I've bought a parrot") == ""

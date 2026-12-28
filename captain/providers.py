@@ -301,10 +301,10 @@ class Brain:
                 self.diary.cancel()
                 self.diary = None
 
-    async def warm(self, model: Model, system: str) -> None:
-        """Have the home model read his character again after other work, so that the next person doesn't wait while it does."""
+    async def warm(self, model: Model, opening: list[dict]) -> None:
+        """Have the home model read who he is again after other work, so that the next person doesn't wait while it does."""
         await self._in_the_background(model, {
-            "model": model.name, "messages": [{"role": "system", "content": system}, {"role": "user", "content": "."}], "stream": False, "think": False, "keep_alive": -1,
+            "model": model.name, "messages": [*opening, {"role": "user", "content": "."}], "stream": False, "think": False, "keep_alive": -1,
             "options": {**self.local_load, "num_predict": 1, "temperature": 0}})
 
     async def form(self, model: Model, text: str, shape: dict) -> dict:

@@ -29,7 +29,6 @@ from .keeper import AT_ONCE, Keeper, Said
 from .library import SUFFIXES, Library
 from .meaning import Meaning
 from .people import SENSITIVE, Memory, NotSaved, People
-from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
 from .privacy import MARK, private
 from .providers import TALLY, HomeAsleep, Tally, Brain, BrainUnavailable, TooLarge
 from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, ENOUGH, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, WHEN_IS, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, moaning_about, retell, spot, temporary)
@@ -178,7 +177,7 @@ class CaptainBot(discord.Client):
         home = next((m for m in (*self.settings.models, *self.settings.vision_models) if m.local), None)
         self.meaning = self.captain.meaning = Meaning.inside()
         self.keeper = Keeper(self.people, self.brain, self.meaning, home, self._conversation, lambda text: bool(UPSET.search(text)),
-                             character=CHAT_PROMPT.format(name=self.settings.name, now="", swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="").rstrip())
+                             character=self.captain.opening(self.settings.name))
         self.keeper.knowledge = self.toolbox.knowledge
         self._start(self.keeper.run())
         self.exam = Exam(self.people, self.captain, self.meaning, self._busy)

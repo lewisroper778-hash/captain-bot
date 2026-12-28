@@ -256,8 +256,8 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         if temper == "unsure":
             return Mood("unsure", f"You can't tell whether {who} means that. Keep it light, and don't bite back hard", gentle=True, brief=True)
         at = next((n for n in dict.fromkeys(line.speaker for line in history[-8:] if not line.mine and line.speaker != who) if re.search(rf"\b{re.escape(n.split(' ')[0])}\b", text, re.I)), known[0] if known else "")
-        return Mood("hostile", f"{who} sounds really angry with {at}, and not in a jokey way. Don't join in, don't pass it on, don't take sides and don't joke about it. Calm things down in a line" if at
-                    else f"{who} sounds really angry, and not in a jokey way. Don't insult {who} back and don't make a joke of it. Say something short and calm, and ask what's up", joking=False, brief=True)
+        return Mood("hostile", f"{who} is really angry with {at}, and it isn't banter. Don't join in, pass it on, take sides or joke about it. Say you can see {who} has had enough, and ask what happened" if at
+                    else f"{who} is really angry with you, and it isn't banter. Don't insult {who} back or make a joke of it. Say something short and calm, and ask what's up", joking=False, brief=True)
     if _SERIOUS.search(text):
         return Mood("serious", f"{pointing}{who} means this seriously, so no jokes and no wind-ups. Say what you honestly think {who} should do and why, like a good friend would. Don't bring up any plans or talks from before, or make out you know more about it than {who} has said", joking=False)
     if before and _WRONG.search(text) and not joking(text):
@@ -285,7 +285,7 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
     if known and _TELL.search(text):
         message = re.search(rf"\b{re.escape(him.word)}\s+(?:to|that|he'?s|she'?s|they'?re)\b.{{2,80}}", text, re.I)
         message = re.sub(r"[?!.\s]+$", "", re.sub(rf"^{re.escape(him.word)}\s+", "", message[0], flags=re.I)) if message else ""
-        return Mood("telling", pointing + (f"{who} wants you to tell {known[0]} {message}, so do it in your own words, talking straight to {known[0]}" if message else f"Take {who}'s side and say it straight to {known[0]}"), to=known[0], brief=True)
+        return Mood("telling", pointing + (f"Turn to {known[0]} and tell {known[0]} {message}, in your own words" if message else f"Turn to {known[0]} and take {who}'s side") + f'. Start with "{known[0]},"', to=known[0], brief=True)
     if _ROAST.search(text):
         return Mood("roast", f"{who} has asked for it, so take the mick out of {who}, about something in the chat or in these brackets. If there's nothing, go for the sort of person who asks a pilot to insult them. Don't make up anything {who} did or owns")
     if _FUNNY.search(text):

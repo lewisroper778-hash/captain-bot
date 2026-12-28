@@ -262,7 +262,7 @@ class Captain:
             notes.append(human.plainly(request.text))
             notes.append(human.steady(CALLED.sub("", request.text)))
         if chatter and not hard:
-            notes.append(plans.calendar(request.text))
+            notes.append(plans.calendar(request.text) or human.today(CALLED.sub("", request.text)))
         if chatter and not hard and "?" in request.text and request.history and not request.memory_question and not mood:
             notes.append("If the answer is in the chat above, give it first")
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
@@ -552,15 +552,20 @@ class Captain:
             shown.append(line)
         return shown
 
+    def opening(self, name: str, swears: bool = True, people=()) -> list[dict]:
+        """Who he is and how he talks, which starts every chat. Word for word the same each time, because Ollama only has to read the part that's new. The time used to be in here, so once a minute it all had to be read again."""
+        swears = swears and self.settings.swearing
+        messages = [{"role": "system", "content": CHAT_PROMPT.format(name=name, swearing=SWEARING_ON if swears else SWEARING_OFF, fucking="")}]
+        for said, direction, reply in examples_for(people):
+            messages += [{"role": "user", "content": f"{said}\n({direction})"}, {"role": "assistant", "content": reply if swears else reply.replace("the piss", "the mick")}]
+        return messages
+
     def _messages(self, name: str, request: Request, reference: str, size: int, chatter: bool = False, home: bool = False) -> list[dict]:
         """`size` -1 is everything, and 4 is plain chat. Each step up in between leaves more out, for services with small limits. Memories are only put in for `home`."""
-        now = dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M")
-        swears = self.settings.swearing and not (request.manners.clean and chatter)
-        messages: list[dict] = [{"role": "system", "content": (CHAT_PROMPT if chatter else FULL_PROMPT).format(
-            name=name, now=now, swearing=SWEARING_ON if swears else SWEARING_OFF, fucking="")}]
         if chatter:
-            for said, direction, reply in examples_for([request.speaker, *(line.speaker for line in request.history)]):
-                messages += [{"role": "user", "content": f"{said}\n({direction})"}, {"role": "assistant", "content": reply if swears else reply.replace("the piss", "the mick")}]
+            messages = self.opening(name, not request.manners.clean, [request.speaker, *(line.speaker for line in request.history)])
+        else:
+            messages = [{"role": "system", "content": FULL_PROMPT.format(name=name, now=dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M"), swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="")}]
         keep = (self.settings.history_messages, 6, 2, 0, 8, 40)[size]        # the last entry is for size -1
         budget = (5000, 2500, 800, 0, self.brain.chat_room(), 14000)[size]
         chosen: list[Line] = []

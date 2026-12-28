@@ -64,7 +64,7 @@ class Said:
 
 class Keeper:
     def __init__(self, people: People, brain: Brain, meaning: Meaning, model: Model | None,
-                 fetch: Callable[[int, int], Awaitable[list[Said] | None]], hard: Callable[[str], bool], clock: Callable[[], float] = time.time, character: str = ""):
+                 fetch: Callable[[int, int], Awaitable[list[Said] | None]], hard: Callable[[str], bool], clock: Callable[[], float] = time.time, character: list[dict] | None = None):
         self.people, self.brain, self.meaning, self.model, self.character = people, brain, meaning, model, character
         self.fetch, self.hard, self.clock = fetch, hard, clock
         self.backed_up = ""

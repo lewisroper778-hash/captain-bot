@@ -28,6 +28,15 @@ def clock(text: str, now: dt.datetime | None = None) -> str:
     return ""
 
 
+_TIMELY = re.compile(r"\b(?:the time|what time|date|day|today|tonight|tomorrow|yesterday|morning|afternoon|evening|night|week|weekend|month|year|late|early|still (?:up|awake)|bed|christmas|new year|easter|halloween|birthday|how long|until|till|o'?clock|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
+
+
+def today(text: str, now: dt.datetime | None = None) -> str:
+    """The date and time, for a message that has something to do with either."""
+    now = (now or dt.datetime.now(UK)).astimezone(UK)
+    return f"It's {now:%A} {now.day} {now:%B %Y}, {now:%H:%M} in the UK" if _TIMELY.search(text) else ""
+
+
 def is_hello(text: str) -> bool:
     return bool(_GREETS.search(text)) and len(text.split()) <= 6
 

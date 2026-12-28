@@ -223,7 +223,8 @@ CLAIMS = re.compile(r"\b(?:(?:what|like|as) we(?:'ve)? (?:said|agreed|discussed|
                     r"(?<!if )(?<!wish )(?:we|you and me|me and you|(?:the )?two of us) (?:(?:both|all|once|nearly|almost|only|even|really|just) )*(?:used to|had|did|went|were|flew|spent|survived|tried|ended up|got (?:lost|stuck|chucked|thrown|stranded|drunk|kicked)|met|shared|landed|crashed)\b(?!n'?t| (?:a|the) (?:chance|choice|deal)\b| (?:all|from|both) )|"
                     r"you used to|back (?:then|in the day),? (?:when )?(?:we|you)|those days (?:when )?(?:we|you)|that night (?:we|you|in|at)|i (?:still |can still |do |distinctly )?remember (?:you|your|that|when|us|the)|(?:i'll|i will|i'?ve|i have|never|don'?t think i'?ve) (?:never |not )?(?:forget|forgotten|forgot) (?:you|your|that|the (?:day|night|time|look)|when|us)\b|"
                     r"i(?:'ve| have)? (?:still )?(?:saw|seen|got) (?:the|your) (?:receipts?|photos?|pictures?|evidence|video|footage|messages?|search history)|i(?:'ve seen| saw) you\b|(?:you'?ve |you |you'?re )?still (?:got|have|using|wearing|driving) that|you (?:promised|owe me|still owe)|after what (?:you did|happened)|like (?:you did )?last time|"
-                    r"we (?:said|agreed|talked|discussed|spoke))\b", re.I)
+                    r"you told (?:harry|me|us|him|her|them)|we (?:said|agreed|talked|discussed|spoke))\b", re.I)
+_HEARD = re.compile(r"\b(?:i|we)(?:'d| had)? (?:already )?heard about (?:your|you)\b", re.I)            # they've only just said it
 
 
 _HOME = re.compile(r"\b(?:harry|chardonnay|kevin|mcnugget|barry|biscuit|the kids|my husband|at home)\b", re.I)
@@ -235,7 +236,7 @@ def invented(sentence: str, known: str) -> bool:
     claim = CLAIMS.search(sentence)
     if claim and _HOME.search(sentence) and not re.search(r"\byou(?:'ve|'re)?\b", sentence, re.I):
         return False
-    return bool(claim) and not words(CLAIMS.sub(" ", sentence)) & words(known)
+    return bool(_HEARD.search(sentence)) or bool(claim) and not words(CLAIMS.sub(" ", sentence)) & words(known)
 
 
 def without_inventions(reply: str, known: str) -> str:
