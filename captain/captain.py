@@ -113,7 +113,7 @@ class Captain:
         async def books() -> str:
             query = request.text + (" " + request.quoted.text if request.quoted else "")
             found = await asyncio.to_thread(self.library.search, query, 3, True)
-            return self.toolbox.show_passages(found, sources) if found else ""
+            return self.toolbox.show_passages(found, sources, wanted=False) if found else ""
 
         parts = await asyncio.gather(weather(), books(), return_exceptions=True)
         return "\n\n".join(p for p in parts if isinstance(p, str) and p)
@@ -200,10 +200,14 @@ class Captain:
         text = re.sub(rf"^\s*(?:\*\*)?{re.escape(name)}(?:\*\*)?:\s*", "", text)
         text = TAG.sub(renumber, text).strip()
         # Built here from what was actually fetched, so a made-up source can't appear.
+        def show(source: str) -> str:
+            return f"<{source}>" if source.startswith("http") else source
+
         if order:
-            footer = "-# Sources: " + " · ".join(
-                f"[{i}] " + (f"<{sources.names[n]}>" if sources.names[n].startswith("http") else sources.names[n])
-                for i, n in enumerate(order, 1))
+            footer = "-# Sources: " + " · ".join(f"[{i}] {show(sources.names[n])}" for i, n in enumerate(order, 1))
+        elif sources.wanted and FIGURE.search(text):
+            # He used what was looked up but forgot to mark where, so say what was looked up.
+            footer = "-# Looked up: " + " · ".join(map(show, sources.wanted[:4]))
         elif FIGURE.search(text) and not sources.calculated:
             footer = NO_SOURCE_NOTE
         else:

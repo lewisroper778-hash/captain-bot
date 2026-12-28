@@ -53,6 +53,9 @@ def _extras(model: Model, max_tokens: int) -> dict[str, Any]:
 
 
 def _retry_after(headers, body: str) -> float:
+    if "per-day" in body:                       # OpenRouter's free allowance, which starts again at midnight UTC
+        now = dt.datetime.now(dt.timezone.utc)
+        return 86400 - (now.hour * 3600 + now.minute * 60 + now.second)
     raw = headers.get("retry-after", "")
     try:
         return max(1.0, float(raw))

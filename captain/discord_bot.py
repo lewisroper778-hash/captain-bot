@@ -280,7 +280,7 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Figures).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         elif message.guild and message.guild.me:
             text = re.sub(rf"^@{re.escape(message.guild.me.display_name)}\s*", "", text)

@@ -39,10 +39,13 @@ class Sources:
     names: list[str] = field(default_factory=list)
     calculated: bool = False
     web_failed: bool = False
+    wanted: list[str] = field(default_factory=list)     # looked up for this question, not just offered in case
 
-    def add(self, name: str) -> str:
+    def add(self, name: str, wanted: bool = True) -> str:
         if name not in self.names:
             self.names.append(name)
+        if wanted and name not in self.wanted:
+            self.wanted.append(name)
         return f"S{self.names.index(name) + 1}"
 
 
@@ -106,6 +109,7 @@ def runway_winds(metar: dict, airport: dict) -> list[str]:
         for name, heading in ((ends[0], alignment), (ends[1], (alignment + 180) % 360)):
             text = aero.wind(direction, speed, heading, gust)
             text = text.split(": ", 1)[1].split(" (METAR", 1)[0]
+            text = re.sub(r"\d+\.\d", lambda m: str(round(float(m[0]))), text)      # whole knots, rounded here and not by the model
             lines.append((("TAILWIND" in text.split(".")[0]), f"RWY {name}: {text}"))
     return [line for _, line in sorted(lines, key=lambda item: item[0])]
 
@@ -215,8 +219,8 @@ class Toolbox:
         return self.show_passages(found, sources)
 
     @staticmethod
-    def show_passages(found, sources: Sources) -> str:
-        return "\n\n".join(f"[{sources.add(p.source)}] {p.source}\n{p.text}" for p in found)
+    def show_passages(found, sources: Sources, wanted: bool = True) -> str:
+        return "\n\n".join(f"[{sources.add(p.source, wanted)}] {p.source}\n{p.text}" for p in found)
 
     async def web_search(self, sources: Sources, query=None) -> str:
         query = re.sub(r"\s+", " ", str(query or "")).strip()[:300]

@@ -15,10 +15,18 @@ async def test_weather_is_fetched_first_with_runway_winds(world):
     prompt = world.asked[0]["messages"][-1]["content"]
     assert "27019G30KT" in prompt and "RWY 23R: headwind" in prompt and "RWY 05L: TAILWIND" in prompt
     # 270 true against 232 true: 19 kt gives 15.0 along and 11.7 across from the right.
-    assert "RWY 23R: headwind 15.0 kt, crosswind 11.7 kt from the right" in prompt
+    assert "RWY 23R: headwind 15 kt, crosswind 12 kt from the right" in prompt
     assert reply.text.endswith("from the west [1].")
     assert reply.footer == "-# Sources: [1] EGCC weather 01:00Z (aviationweather.gov)"
     assert len(world.asked) == 1
+
+
+async def test_forgotten_tags_still_show_what_was_looked_up(world):
+    # Seen on the real server: right figures from the live report, but no tag.
+    world.library.add_note("The crosswind limit on our A320 is 38 kt", "Lewis")
+    world.script = [say("Wind at EGCC's 270 at 19 knots, 23R's your best bet with an 12 knot crosswind.")]
+    reply = await world.captain.answer("Dave", ask("what's the crosswind at EGCC on our A320?"))
+    assert reply.footer == "-# Looked up: EGCC weather 01:00Z (aviationweather.gov)"      # not the note, which was only offered
 
 
 async def test_other_weather_address_is_used_when_one_dies(world):
@@ -124,3 +132,12 @@ def test_finding_airports_in_chat():
     assert airports_mentioned("what is the wind like with ECAM faults") == []
     assert airports_mentioned("EGLL is my favourite") == []
     assert airports_mentioned("metar lemg") == ["LEMG"]
+
+
+async def test_openrouter_daily_limit_rests_until_midnight(world):
+    world.script = [(429, {"error": {"message": "Rate limit exceeded: free-models-per-day"}}, {}), say("Fine.")]
+    await world.captain.answer("Dave", ask("why is VNAV off"))
+    import datetime as dt
+    now = dt.datetime.now(dt.timezone.utc)
+    left = 86400 - (now.hour * 3600 + now.minute * 60 + now.second)
+    assert abs(world.brain.rest_left(world.settings.models[0]) - left) < 5
