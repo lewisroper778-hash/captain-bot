@@ -2,7 +2,7 @@
 
     python evaluation/train_router.py --meaning /opt/meaning
 
-Uses the examples in who_answers.py and tests/everyday.py, and the first three unseen sets, which had already done their job. Later ones are never used."""
+Uses the examples in who_answers.py and tests/everyday.py, and the first two unseen sets, which had already done their job. The later ones are never used."""
 import argparse
 import json
 import pathlib
@@ -24,7 +24,7 @@ args.add_argument("--meaning", default="/opt/meaning")
 args = args.parse_args()
 
 online, home = [*who_answers.ONLINE, *everyday.HARD], [*who_answers.HOME, *everyday.EVERYDAY]
-for name in ("unseen_1", "unseen_2", "unseen_3"):
+for name in ("unseen_1", "unseen_2"):
     for scene in json.load(open(here / f"{name}.json"))["scenes"]:
         if where := scene.get("auto", {}).get("route"):
             (online if where == "online" else home).append(scene["chat"][-1][1])

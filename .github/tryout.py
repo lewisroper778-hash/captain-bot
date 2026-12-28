@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import captain
 import captain.discord_bot  # noqa: F401  everything Dave needs is installed
-from captain import screenshots
+from captain import routing, screenshots
 from captain.meaning import Meaning
 from captain.people import People
 
@@ -21,6 +21,11 @@ meaning = Meaning.inside()
 ask, same, other = asyncio.run(meaning.of(["why won't my engine start", "the motor would not turn over", "loves a curry on a Friday"]))
 alike = lambda a, b: sum(x * y for x, y in zip(a, b))
 assert meaning.works and alike(ask, same) > 0.35 and alike(ask, other) < 0.2, "finding memories by meaning doesn't work in this image"
+
+# Who answers goes by meaning too, so the numbers for it have to fit the model that's really in here.
+problem, natter = "my toe brakes only work on one side", "we're getting a puppy"
+heard = asyncio.run(meaning.of([routing.plainer(problem), routing.plainer(natter)]))
+assert routing.leaning(problem, heard[0]) > routing.LEAN and routing.leaning(natter, heard[1]) < 0.3, "telling a technical problem from a natter doesn't work in this image"
 
 picture = Image.new("RGB", (1200, 300), "white")
 ImageDraw.Draw(picture).text((40, 40), "Signed in as: someone@example.com", font=ImageFont.load_default(30), fill="black")

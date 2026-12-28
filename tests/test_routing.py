@@ -269,3 +269,36 @@ def test_the_words_to_translate_are_picked_out():
         assert f'"{words}"' in note and language in note, (text, note)
     for text in ("how do you say that in french", "what is it in spanish", "is Spanish hard to learn?", "what's the best beach in Spain", "how do you say Worcester"):
         assert not human.translation(text), text
+
+
+# ---------------------------------------------------------------- going by meaning as well as words
+def test_a_problem_is_a_problem_without_a_question_mark():
+    """Real: 2.1.0 sent 1 of 25 technical problems to the online model when nobody asked a question. The word lists can't know every wording, so the meaning counts too."""
+    said = "my toe brakes only work on one side"
+    assert routing.choose(said).where == "home" and routing.choose(said, lean=0.9).where == "online" and routing.choose(said, lean=0.75).why == "it reads like a technical problem"
+    assert routing.choose(said, lean=0.5).where == "home"
+
+
+def test_what_always_stays_home_whatever_it_reads_like():
+    for more in ({"memory": True}, {"about_memory": True}, {"personal_picture": True}, {"upset": True}):
+        assert routing.choose("my server's crashed and I can't cope", lean=0.99, **more).where == "home"
+    assert routing.choose("do you reckon the A320's any good", lean=0.75).where == "home" and routing.choose("Boeing is rubbish", lean=0.95).where == "home"          # his opinion, and theirs
+
+
+def test_without_the_little_model_the_word_lists_carry_on():
+    weights, _ = routing._learned()
+    assert len(weights) == 389 and routing.leaning("my toe brakes only work on one side", None) == 0 and routing.leaning("hello", (0.1, 0.2)) == 0
+    assert 0 < routing.leaning("hello", (0.0,) * 384) < 1
+
+
+async def test_the_message_is_weighed_once_and_before_anybody_answers(home, monkeypatch):  # noqa: F811
+    seen = []
+    monkeypatch.setattr(routing, "leaning", lambda text, vector: seen.append(text) or (0.9 if "toe brakes" in text else 0.1))
+    home.world.script = [say("Check the pedal axis.")]
+    home.nas.replies = [gemma("Lovely.")]
+    assert "Check the pedal axis." in (await home.tell("Lewis", "Dave my toe brakes only work on one side")).replies[0]
+    assert (await home.tell("Lewis", "Dave I've bought a parrot")).replies == ["Lovely."] and len(home.world.asked) == 1 and len(seen) == 2
+
+
+def test_a_part_number_is_not_an_error_message():
+    assert routing.choose("my graphics card is a RTX 4070").where == "home" and routing.choose("I love my PMDG 737").where == "home"         # real: both used an online request
