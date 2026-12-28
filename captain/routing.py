@@ -7,14 +7,11 @@ What earns it was decided by trying the real gemma4:e2b-it-qat. It got about 25 
 """
 from __future__ import annotations
 
-import json
-import math
 import re
 from dataclasses import dataclass
-from functools import lru_cache
-from pathlib import Path
 
-from . import human, thinking
+from . import human, learned, thinking
+from .learned import plainer
 from .tools import LINK, airports_mentioned
 
 HOME, ONLINE = "home", "online"
@@ -96,22 +93,9 @@ def about_flying(text: str) -> bool:
 
 
 # Word lists only catch the wordings somebody thought of. On 20 technical problems told as statements, the rules below sent 6 to the online model, and on 20 more they sent 2.
-# So the meaning of the message is weighed up as well, with a few hundred numbers learned from written examples: see evaluation/train_router.py. It uses the little model that finds memories,
+# So the meaning of the message is weighed up as well, with a few hundred numbers learned from written examples: see evaluation/train.py. It uses the little model that finds memories,
 # which takes about a hundredth of a second and no request to anybody.
 LEAN, STRONG_LEAN = 0.7, 0.85               # the second is enough on its own. The first gives way to anything that sounds like a question for a mate
-
-
-@lru_cache(maxsize=1)
-def _learned() -> tuple[list[float], float]:
-    try:
-        found = json.loads((Path(__file__).parent / "leaning.json").read_text())
-        return found["weights"], found["start"]
-    except (OSError, ValueError, KeyError):
-        return [], 0.0
-
-
-def plainer(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"^\W*(?:(?:hey|hi|oi|right|so|ok|mate)\W+)?(?:dave|captain|skipper)\b\W*", "", text, flags=re.I)).strip()[:400].lower()
 
 
 def signs(text: str) -> list[float]:
@@ -121,10 +105,7 @@ def signs(text: str) -> list[float]:
 
 def leaning(text: str, vector) -> float:
     """How much this reads like something technical, from 0 to 1. `vector` is what `plainer(text)` means, or None if that couldn't be worked out."""
-    text, (weights, start) = plainer(text), _learned()
-    if not vector or len(weights) != len(vector) + 5:
-        return 0.0
-    return 1 / (1 + math.exp(-start - sum(w * v for w, v in zip(weights, [*vector, *signs(text)]))))
+    return learned.score("leaning", vector, signs(plainer(text)))
 
 
 def is_question(text: str) -> bool:

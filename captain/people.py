@@ -112,6 +112,7 @@ class Manners:
     banter: bool = True
     clean: bool = False
     length: str = ""
+    called_only: bool = False
 
 
 def _day_of(when: float) -> int:
@@ -827,8 +828,15 @@ class People:
 
     # Manners -------------------------------------------------------------------
     def manners(self, person: int) -> Manners:
-        row = self._one("SELECT told,hinted,banter,clean,length FROM manners WHERE person=?", person)
-        return Manners(bool(row[0]), row[1], bool(row[2]), bool(row[3]), row[4]) if row else Manners()
+        row = self._one("SELECT told,hinted,banter,clean,length,called_only FROM manners WHERE person=?", person)
+        return Manners(bool(row[0]), row[1], bool(row[2]), bool(row[3]), row[4], bool(row[5])) if row else Manners()
+
+    def channel(self, place: int) -> tuple[str, str, int] | None:
+        """How much he joins in there, if anybody has chosen."""
+        return self._one("SELECT level,sensitivity,cooldown FROM channels WHERE place=?", place)
+
+    def set_channel(self, place: int, guild: int, level: str, sensitivity: str, cooldown: int) -> None:
+        self._do("INSERT OR REPLACE INTO channels VALUES(?,?,?,?,?,?)", place, guild, level, sensitivity, cooldown, time.time())
 
     def set_manners(self, person: int, **changes) -> None:
         with self.lock, self.db:

@@ -1,0 +1,627 @@
+{
+ "about": "Who he should answer, for practising on. unseen_6 is what counts.",
+ "scenes": [
+  {
+   "id": "p1",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "Dave, what do you think of Airbus?",
+     "want": "speak",
+     "says": "Airbus all the way, mate."
+    },
+    {
+     "after": 20,
+     "who": "Sam",
+     "text": "What about Boeing?",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "Dave, what do you think of Airbus?",
+     "want": "speak",
+     "says": "Airbus all the way, mate."
+    },
+    {
+     "after": 10,
+     "who": "Tess",
+     "text": "I like the 757"
+    },
+    {
+     "after": 10,
+     "who": "Sam",
+     "text": "why though",
+     "want": "speak"
+    },
+    {
+     "after": 10,
+     "who": "Tess",
+     "text": "anyone want a brew",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Gaz",
+     "text": "go on then, two sugars",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Lou",
+     "text": "Dave how do I get rid of moles",
+     "want": "speak",
+     "says": "Move house.",
+     "takes": 25
+    },
+    {
+     "after": 8,
+     "who": "Lou",
+     "text": "the garden ones not the skin ones",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "dave is my wifi slow or am I going mad",
+     "want": "speak",
+     "says": "Could be both. What speed are you getting?"
+    },
+    {
+     "after": 60,
+     "who": "Tess",
+     "text": "about 4",
+     "want": "speak"
+    },
+    {
+     "after": 30,
+     "who": "Tess",
+     "text": "is that bad",
+     "want": "speak"
+    },
+    {
+     "after": 30,
+     "who": "Tess",
+     "text": "lol",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Tess",
+     "text": "Gaz what do you get at yours",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Gaz",
+     "text": "like 70",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Tess",
+     "text": "you're joking",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "Dave best pizza topping",
+     "want": "speak",
+     "says": "Pepperoni. Next question."
+    },
+    {
+     "after": 15,
+     "who": "Lou",
+     "text": "not pineapple then"
+    },
+    {
+     "after": 10,
+     "who": "Tess",
+     "text": "what do you think of anchovies",
+     "want": "speak"
+    },
+    {
+     "after": 10,
+     "who": "Gaz",
+     "text": "who's picking up the pizza",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Gaz",
+     "text": "Dave do you like cricket",
+     "want": "speak",
+     "says": "I like the tea break."
+    },
+    {
+     "after": 420,
+     "who": "Gaz",
+     "text": "just been to the shop",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Lou",
+     "text": "evening all"
+    },
+    {
+     "after": 30,
+     "who": "Lou",
+     "text": "what's the longest river in the world",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "got any plans for the weekend?"
+    },
+    {
+     "after": 5,
+     "who": "Tess",
+     "text": "might go to my sister's",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Sam",
+     "text": "oh nice, how is she",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Tess",
+     "text": "yeah good, she's moved",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Sam",
+     "text": "where to",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "Lou are you in",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Lou",
+     "text": "yeah",
+     "want": "quiet"
+    },
+    {
+     "after": 120,
+     "who": "Gaz",
+     "text": "how do you get chewing gum off a shoe",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "Lou are you in",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Lou",
+     "text": "yeah",
+     "want": "quiet"
+    },
+    {
+     "after": 130,
+     "who": "Gaz",
+     "text": "how do you get chewing gum off a shoe",
+     "want": "speak later"
+    },
+    {
+     "after": 200,
+     "who": "Tess",
+     "text": "I'm off then, see you tomorrow",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "Lou are you in",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Lou",
+     "text": "yeah",
+     "want": "quiet"
+    },
+    {
+     "after": 130,
+     "who": "Gaz",
+     "text": "how do you get chewing gum off a shoe",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Lou",
+     "text": "put it in the freezer",
+     "want": "quiet"
+    },
+    {
+     "after": 100,
+     "who": "Gaz",
+     "text": "genius",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "can somebody tell me what a vol au vent is",
+     "want": "speak"
+    },
+    {
+     "after": 15,
+     "who": "Sam",
+     "text": "is it a pie",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Gaz",
+     "text": "tell me a joke",
+     "want": "speak",
+     "says": "Harry's cooking."
+    },
+    {
+     "after": 10,
+     "who": "Gaz",
+     "text": "another",
+     "want": "speak"
+    },
+    {
+     "after": 30,
+     "who": "Gaz",
+     "text": "haha",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Lou",
+     "text": "my mum's coming round at six",
+     "want": "quiet"
+    },
+    {
+     "after": 40,
+     "who": "Lou",
+     "text": "better hoover",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "you coming tonight?",
+     "want": "quiet"
+    },
+    {
+     "after": 40,
+     "who": "Tess",
+     "text": "can't, working",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Gaz",
+     "text": "Dave what's the time in Sydney",
+     "want": "speak",
+     "says": "Half four in the morning."
+    },
+    {
+     "after": 20,
+     "who": "Lou",
+     "text": "Gaz are you ringing your brother",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Gaz",
+     "text": "yeah it's his birthday",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Lou",
+     "text": "say hi from me",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Gaz",
+     "text": "is it too early to ring him do you reckon"
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "Dave should I dye my hair red",
+     "want": "speak",
+     "says": "Go for it. Worst case, hats."
+    },
+    {
+     "after": 25,
+     "who": "Tess",
+     "text": "you'd say that about anything",
+     "want": "speak"
+    },
+    {
+     "after": 25,
+     "who": "Tess",
+     "text": "ok doing it",
+     "want": "speak"
+    },
+    {
+     "after": 25,
+     "who": "Sam",
+     "text": "ooh which red",
+     "want": "quiet"
+    },
+    {
+     "after": 25,
+     "who": "Tess",
+     "text": "like a dark one",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Robot",
+     "text": "Dave is online",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Sam",
+     "text": "!play wonderwall",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "Dave why is the sky blue",
+     "want": "speak",
+     "says": "The air scatters blue light more than red."
+    },
+    {
+     "after": 12,
+     "who": "Gaz",
+     "text": "then why's it red at night",
+     "want": "speak"
+    },
+    {
+     "after": 15,
+     "who": "Sam",
+     "text": "yeah and why's space black",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p20",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Lou",
+     "text": "anyone know a good plumber",
+     "want": "quiet"
+    },
+    {
+     "after": 30,
+     "who": "Sam",
+     "text": "my uncle does it",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Lou",
+     "text": "is he cheap",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Sam",
+     "text": "cheap and cheerful",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p21",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Gaz",
+     "text": "who wants to play later",
+     "want": "quiet"
+    },
+    {
+     "after": 0,
+     "who": "Gaz",
+     "text": "about 8",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p22",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "I love a good sunday roast",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Tess",
+     "text": "what makes yorkshire puddings rise",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "p23",
+   "level": "only when called",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Lou",
+     "text": "hi",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Lou",
+     "text": "bored",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p24",
+   "level": "his channel",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Tess",
+     "text": "morning",
+     "want": "speak"
+    },
+    {
+     "after": 50,
+     "who": "Gaz",
+     "text": "my car won't start",
+     "want": "speak"
+    },
+    {
+     "after": 90,
+     "who": "Tess",
+     "text": "Gaz have you got breakdown cover",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Gaz",
+     "text": "no",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "p25",
+   "place": "dm",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Sam",
+     "text": "yo",
+     "want": "speak"
+    },
+    {
+     "after": 200,
+     "who": "Sam",
+     "text": "I've had a mare today",
+     "want": "speak"
+    }
+   ]
+  }
+ ]
+}

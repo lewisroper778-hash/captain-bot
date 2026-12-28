@@ -79,6 +79,13 @@ def ollama_url() -> str:
     return url
 
 
+def _choice(name: str, default: str, choices: tuple[str, ...]) -> str:
+    value = os.getenv(name, "").strip().lower() or default
+    if value not in choices:
+        raise ConfigError(f"{name} can be {', '.join(choices)}, and not {value!r}.")
+    return value
+
+
 def parse_models(text: str) -> tuple[Model, ...]:
     """'groq:openai/gpt-oss-120b, openrouter:x/y' -> models whose key is set, in order."""
     models = []
@@ -115,7 +122,10 @@ class Settings:
     name: str = "Dave"
     swearing: bool = True
     data_dir: Path = Path("/data")
-    allow_dms: bool = False
+    allow_dms: bool = True
+    level: str = "normal"
+    sensitivity: str = "normal"
+    cooldown: int = 5
     per_user_per_minute: int = 5
     max_images: int = 2
     history_messages: int = 14
@@ -151,7 +161,10 @@ def load() -> Settings:
         name=re.sub(r"[^\w .'-]", "", os.getenv("BOT_NAME", "")).strip()[:32] or "Dave",
         swearing=_flag("DAVE_SWEARING", True),
         data_dir=Path(os.getenv("DATA_DIR", "").strip() or "/data"),
-        allow_dms=_flag("ALLOW_DMS", False),
+        allow_dms=_flag("ALLOW_DMS", True),
+        level=_choice("DAVE_LEVEL", "normal", ("called", "normal", "join", "home")),
+        sensitivity=_choice("DAVE_SENSITIVITY", "normal", ("low", "normal", "high")),
+        cooldown=_number("DAVE_COOLDOWN_MINUTES", 5, 0, 240),
         per_user_per_minute=_number("MESSAGES_PER_USER_PER_MINUTE", 5, 1, 60),
         max_images=_number("MAX_IMAGES", 2, 0, 3),
         history_messages=_number("HISTORY_MESSAGES", 14, 2, 40),

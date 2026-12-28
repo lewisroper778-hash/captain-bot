@@ -104,10 +104,10 @@ async def test_he_says_what_he_costs(busy, tmp_path):
 async def test_two_messages_at_once_in_one_channel_are_taken_in_turn(busy, monkeypatch):
     here, log, real = set(), [], busy.bot._reply_to
 
-    async def watched(message):
+    async def watched(message, **how):
         log.append((message.content, len(here)))
         here.add(message.id)
-        await real(message)
+        await real(message, **how)
         here.discard(message.id)
     monkeypatch.setattr(busy.bot, "_reply_to", watched)
     await asyncio.gather(*(busy.bot.on_message(busy.say("Lewis", f"Dave {text}")) for text in CHAT[:3]))

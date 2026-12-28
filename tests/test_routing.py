@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from captain import human, quality, routing, thinking
+from captain import human, learned, quality, routing, thinking
 from captain.captain import Line, Request, parts_of, route_of
 from captain.discord_bot import routing_report, routing_share
 from captain.providers import TALLY, Tally
@@ -286,8 +286,7 @@ def test_what_always_stays_home_whatever_it_reads_like():
 
 
 def test_without_the_little_model_the_word_lists_carry_on():
-    weights, _ = routing._learned()
-    assert len(weights) == 389 and routing.leaning("my toe brakes only work on one side", None) == 0 and routing.leaning("hello", (0.1, 0.2)) == 0
+    assert len(learned._numbers("leaning")[""][0]) == 389 and routing.leaning("my toe brakes only work on one side", None) == 0 and routing.leaning("hello", (0.1, 0.2)) == 0
     assert 0 < routing.leaning("hello", (0.0,) * 384) < 1
 
 

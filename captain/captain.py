@@ -173,6 +173,7 @@ class Request:
     mood: social.Mood | None = None                      # what they mean by it
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
+    uninvited: bool = False                              # nobody asked him, he's joining in
     lean: float = 0.0                                    # how technical it reads, from 0 to 1
     retried: str = ""                                    # why he had to have another go
     told: "Reply | None" = None                          # already answered in a direct message

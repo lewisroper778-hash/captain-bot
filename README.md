@@ -149,7 +149,7 @@ Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll a
 
 Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
 
-You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing them, run `python evaluation/train_router.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
+You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing them, run `python evaluation/train.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
 
 Say "look it up" to send the last question online. Ask "what model answered that?" to find out who did, from the record. `/routing` shows the totals, the reasons and what each answer cost.
 

@@ -77,7 +77,7 @@ def test_a_moan_dressed_up_as_praise_stays_at_home():
     assert small_talk(Request([], "Lewis", "Oh brilliant Dave, another Windows update")) and not small_talk(Request([], "Lewis", "Windows update error on my server")) and not small_talk(Request([], "Lewis", "Oh brilliant, another update failed. How do I fix it?"))
     assert small_talk(Request([Line("Dave", "Alright?", True)], "Lewis", "Oh brilliant Dave, another Windows update"))
     assert small_talk(Request([], "Lewis", "Dave, Boeing is better than Airbus")) and not small_talk(Request([], "Lewis", "which is better, Boeing or Airbus")) and not small_talk(Request([], "Lewis", "Is the A350 better than the 787?"))
-    from captain.discord_bot import called_by_name
+    from captain.social import called_by_name
     names = {"dave", "captain"}
     assert all(called_by_name(t, names) for t in ("Oh brilliant Dave, another update", "nah Dave", "Well done Dave!", "fuck off dave")) and not any(called_by_name(t, names) for t in ("I told Dave, he laughed", "Oh no Dave broke it", "brilliant captain that was", "yeah Dave said so"))
     assert human.openers(["391.", "Right then mate"]) == ["Right then"]

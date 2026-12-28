@@ -120,6 +120,10 @@ STEPS: tuple[tuple[str, str], ...] = (
         CREATE TRIGGER episodes_asides AFTER DELETE ON episodes BEGIN DELETE FROM asides WHERE kind=1 AND ident=OLD.id; END;
         CREATE TRIGGER plans_asides AFTER DELETE ON plans BEGIN DELETE FROM asides WHERE kind=6 AND ident=OLD.id; END;
     """),
+    ("2.2.1", """
+        CREATE TABLE channels(place INTEGER PRIMARY KEY, guild INTEGER NOT NULL DEFAULT 0, level TEXT NOT NULL, sensitivity TEXT NOT NULL, cooldown INTEGER NOT NULL, changed REAL);       -- how much he joins in, where somebody has chosen
+        ALTER TABLE manners ADD COLUMN called_only INTEGER NOT NULL DEFAULT 0;     -- they'd rather he waited to be called
+    """),
 )
 
 

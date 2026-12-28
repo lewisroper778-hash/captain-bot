@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 
 from . import human, plans
+from .names import read as read_name
 from .character import disagrees
 from .index import words
 from .recall import MOODS, joking
@@ -23,29 +24,14 @@ QUOTE = re.compile(r"^(?:\s*>[^\n]*\n)+(?=\s*\S)")         # lines quoted at the
 _PARTING = r"(?:cheers|thanks|thank you|ta|good ?night|night(?: night)?|morning|afternoon|evening|hi|hiya|hello|hey|alright|sorry|welcome back|nice one|well done|good luck|happy birthday|see (?:you|ya)(?: later| tomorrow)?|bye|love (?:you|ya)|miss(?:ed)? (?:you|ya))"
 
 
-_ABOUT_HIM = frozenset("about with to and for like love loves hate hates is was called named my mate friend the by from of than or at vs versus against tell told ask asked poor old big little uncle our a an another see saw met not as blame blames "
-                       "know knows get got let make made if when that's he's it's thank said says say think thinks reckon hear heard meet watch even only just dear hi-viz".split())
-
-
 # Who is it for? --------------------------------------------------------------------------------------------------
 def _either(names) -> str:
     return "|".join(sorted(map(re.escape, names), key=len, reverse=True)) or r"(?!)"
 
 
-def called_by_name(text: str, names: set[str]) -> bool:
-    """'Captain, why...', 'hey cap ...', '..., captain?' or 'right, night Dave', but not 'the captain said'."""
-    text, either = QUOTE.sub("", text).strip(), _either(names)
-    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|(?:was|is|had)(?!\s+(?:it|that|this|there|he|she|they|i|you|your|my|any(?:one|body)|every(?:one|body))\b|[^.!]*\?\s*$)|said|on)\b)"
-    if re.match(start, text, re.I) or re.match(rf"{EXCLAIMS},?\s+(?:{either})\s*(?:[,.!?]|$|you\b)", text, re.I):
-        return True
-    if re.search(rf"(?:,\s*|(?<!the )\b{_PARTING}\s+)(?:{either})\s*[?!.\s]*$", text, re.I):
-        return True
-    if re.match(rf"\W*(?:(?:are )?(?:you|u|ya) |anyone seen )?(?:about|around|there|awake|up),?\s+(?:{either})\s*(?:[,.!?]|$)", text, re.I):         # "you about Dave? having a bit of a wobble"
-        return True
-    # Nobody types the comma in "not a great day today Dave". His own name on the end counts, unless the word before it makes him the subject: "me and Dave", "I blame Dave".
-    his = _either({n for n in names if n.casefold() not in ("captain", "skipper")})
-    ending = re.search(rf"(?:(?P<before>[\w'’]+)\s+)(?:{his})(?:\s*[?!.\s]*$|\s*[.!?…]+\s+\w|,\s+\w|\s+(?:get in|come on|look at (?:this|that)|help)\b)", text, re.I)
-    return bool(ending) and ending["before"].casefold().replace("’", "'") not in _ABOUT_HIM
+def called_by_name(text: str, names: set[str], others=()) -> bool:
+    """Whether they're talking to him, however they've spelled his name. "The captain said" isn't."""
+    return read_name(QUOTE.sub("", text).strip(), names, others).how == "to"
 
 
 def asked_about(text: str, names: set[str]) -> bool:
@@ -71,6 +57,19 @@ def meant_for(text: str, people) -> str:
             if re.match(rf"{GREETING}(?:{EXCLAIMS},?\s+)?@?{either}{r'\s*[,:!]' if common else _ASKED}", text, re.I) or re.search(rf"(?:,\s*{'' if common else rf'|\b{_PARTING}\s+'}){either}\W*$", text, re.I):
                 return shown
     return ""
+
+
+# "Gaz what do you get at yours?", when nobody called Gaz has said anything yet. A capital letter at the front, and then something you'd only say to a person.
+_STARTERS = frozenset("what when where why who whose how which is are am was were do does did can could would will should shall have has had if so right ok okay yeah yes no nah nope oh ah aw hey hi hello hiya yo oi morning evening afternoon mate lads lad guys everyone everybody anyone anybody someone somebody "
+                      "boys girls folks people chat honestly seriously sorry please thanks cheers also and but or then well wow god jesus christ bloody fuck shit tell give show help happy good maybe actually anyway apparently basically hopefully airbus boeing question quick today tonight tomorrow yesterday "
+                      "monday tuesday wednesday thursday friday saturday sunday discord google windows pilots captain just really because since while after before once until although though great brilliant lovely nice perfect cool awesome".split())
+_TO_A_PERSON = re.compile(r"^\W*(?:(?:hey|hi|oi|yo|ok|so|right|and|thanks|cheers|morning|sorry)\s+)?(?P<name>[A-Z][a-z]{2,14})(?:,?\s+(?:you|u|ya|(?:are|can|could|do|did|have|will|would|were) (?:you|u|ya|we)|(?:what|when|where|why|how|who)(?:'?s|'?re)? (?:do |did |are |is |time |was |were )?(?:you|u|ya|your|the|time)|did (?:you|it)|shall we|fancy|come on|get)\b|,\s[^.!\n]*\b(?:you|u|ya|your|ur)\b)")
+
+
+def for_somebody(text: str) -> str:
+    """The name of somebody this is said to, whoever they are, or ''."""
+    found = _TO_A_PERSON.match(QUOTE.sub("", text).strip())
+    return found["name"] if found and found["name"].casefold() not in _STARTERS else ""
 
 
 # "Cheers" from somebody who has just had an answer is the end of it. A nod will do.
