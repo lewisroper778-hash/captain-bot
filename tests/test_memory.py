@@ -186,6 +186,8 @@ def test_version_1_4_databases_are_upgraded_with_nothing_lost(tmp_path):
     people = People(path)
     assert texts(people.facts(1, place=99)) == ["flies the Fenix A320"] and not people.is_on(2)
     assert people.db.execute("SELECT text FROM notes").fetchone()[0] == "Packs off"
+    people.remember(1, "now flies the A350")
+    assert texts(people.facts(1)) == ["now flies the A350"]                               # an old memory can still be brought up to date
     saved = list((tmp_path / "backups").glob("captain-before-1.5.0-*.db"))
     assert len(saved) == 1 and sqlite3.connect(saved[0]).execute("SELECT text FROM facts").fetchone()[0] == "flies the Fenix A320"
     People(path)
@@ -297,6 +299,17 @@ async def test_memories_never_go_online_without_permission(room):  # noqa: F811
     assert "flies the Fenix A320" in str(room.world.asked[1]["messages"][-1]) and "had trouble with his APU" in str(room.world.asked[1]["messages"][-1])
 
 
+async def test_a_shared_conversation_needs_everybodys_permission(room):  # noqa: F811
+    room.bot.people.set_manners(LEWIS, cloud=True)
+    room.bot.people.add_episode(9, 1, True, [LEWIS, TOM], "Tom told Lewis his APU start kept failing")
+    room.world.script = [say("Try it."), say("Try it.")]
+    await room.bot.on_message(room.say("Lewis", "Dave, why won't my APU start?"))
+    assert "kept failing" not in online(room)
+    room.bot.people.set_manners(TOM, cloud=True)
+    await room.bot.on_message(room.say("Lewis", "Dave, why won't my APU start?"))
+    assert "kept failing" in online(room)
+
+
 async def test_questions_about_the_past_are_answered_at_home(room, nas):  # noqa: F811
     room.bot.captain = Captain(nas.settings, room.world.brain, room.world.toolbox, room.world.library)
     room.bot.people.remember(LEWIS, "flies the Fenix A320")
@@ -366,6 +379,12 @@ async def test_he_asks_how_it_went(room):  # noqa: F811
     again = room.say("Lewis", "alright Dave")
     await room.bot.on_message(again)
     assert len(room.world.asked) == 1              # only the once
+
+
+def test_he_asks_the_person_whose_job_it_was(people):
+    people.add_episode(9, 1, True, [LEWIS, TOM], "Lewis and Tom talked about cockpits", "Lewis still has to fit the throttle")
+    people.db.execute("UPDATE episodes SET created=?", (time.time() - 86400,))
+    assert people.loose_end(TOM, 9, 1, "Tom") is None and people.loose_end(LEWIS, 9, 1, "Lewis")
 
 
 async def test_corrections_for_everyone_need_someone_in_charge(room):  # noqa: F811

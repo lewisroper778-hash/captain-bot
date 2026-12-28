@@ -118,6 +118,7 @@ class Request:
     in_jokes: list[str] = field(default_factory=list)
     loose_end: str = ""                                  # something they left unfinished
     cloud_ok: bool = False                               # this person has let the online model see their memories
+    home_only: set[str] = field(default_factory=set)     # shared ones, where somebody else in them hasn't
     memory_question: bool = False                        # they're asking about something from before
     manners: Manners = field(default_factory=Manners)
     trusted: bool = False                                # they run the server, so their corrections count for everyone
@@ -176,7 +177,7 @@ class Captain:
             # Online services that count requests, not words, may as well hear the whole conversation.
             roomy = not chatter and all(model.provider in ("openrouter", "openai") for model in chosen)
             for size in range(2 if chatter else 1 if local else -1 if roomy else 0, 4):
-                messages = self._messages(name, request, reference, size, chatter, private=local or request.cloud_ok)
+                messages = self._messages(name, request, reference, size, chatter, private=local or request.cloud_ok, home=local)
                 try:
                     text = await self._converse(chosen, messages, sources, size, tools=not chatter and not hard)
                     doubts: list[Doubt] = []
@@ -278,7 +279,7 @@ class Captain:
         return "\n\n".join(p for p in parts if isinstance(p, str) and p)
 
     def _messages(self, name: str, request: Request, reference: str, size: int, chatter: bool = False,
-                  private: bool = False) -> list[dict]:
+                  private: bool = False, home: bool = False) -> list[dict]:
         """`size` -1 is everything. Each step up leaves more out, for services with small limits."""
         now = dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M")
         messages: list[dict] = [{"role": "system", "content": (CHAT_PROMPT if chatter else FULL_PROMPT).format(
@@ -311,7 +312,7 @@ class Captain:
         if request.quoted:
             who = "you" if request.quoted.mine else request.quoted.speaker
             text = f'(replying to {who}, who said: "{request.quoted.text[:(1500, 1000, 600, 300, 4000)[size]]}")\n{text}'
-        text = f"[You are answering {request.speaker}.{self._known(request) if private else ''}]\n{text}"
+        text = f"[You are answering {request.speaker}.{self._known(request, home) if private else ''}]\n{text}"
         if request.note:
             text += f"\n[{request.note}]"
         room = (5000, 4500, 1500, 800, 24000)[size] // max(1, len(request.files))
@@ -328,16 +329,17 @@ class Captain:
         return messages
 
     @staticmethod
-    def _known(request: Request) -> str:
+    def _known(request: Request, home: bool) -> str:
         """His memories, for the home model, or for the online one if this person has said that's fine."""
         parts = []
+        past, jokes, left = ([t for t in texts if home or t not in request.home_only] for texts in (request.past, request.in_jokes, [request.loose_end]))
         if request.about:
             parts.append(f"{request.speaker}: " + "; ".join(request.about))
-        if request.past:
-            parts.append("Earlier chats: " + " ".join(request.past))
-        if request.in_jokes:
-            parts.append("The group's in-jokes: " + "; ".join(request.in_jokes))
-        if request.loose_end:
+        if past:
+            parts.append("Earlier chats: " + " ".join(past))
+        if jokes:
+            parts.append("The group's in-jokes: " + "; ".join(jokes))
+        if any(left):
             parts.append(f"Left unfinished: {request.loose_end} Ask how that went, in one line")
         if not parts:
             return " You have nothing in your memory about this, so say so rather than guess." if request.memory_question else ""

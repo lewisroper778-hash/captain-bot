@@ -128,6 +128,9 @@ class People:
         self.path = database
         self.lock = threading.RLock()
         self.db = sqlite3.connect(database, check_same_thread=False)
+        with self.db:                       # facts from before 1.5.0 don't say what they're about yet, so nothing could replace them
+            older = [(slot_of(text), ident) for ident, text in self.db.execute("SELECT id,text FROM facts WHERE slot=''")]
+            self.db.executemany("UPDATE facts SET slot=? WHERE id=?", [row for row in older if row[0]])
 
     def _one(self, sql: str, *values):
         with self.lock:
@@ -263,10 +266,16 @@ class People:
                          "WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) ORDER BY e.id DESC LIMIT ?", person, guild, place, limit)
         return [Episode(i, c, s, u, unpack(v)) for i, c, s, u, v in rows]
 
-    def loose_end(self, person: int, guild: int, place: int) -> Episode | None:
-        """Something this person left unfinished in the last week that Dave hasn't asked about yet."""
+    def cleared(self, kind: str, ident: int) -> bool:
+        """Whether every single person in a shared memory has let the online model see theirs."""
+        link, key = {"episode": ("episode_people", "episode"), "joke": ("joke_people", "joke")}[kind]
+        return not self._one(f"SELECT 1 FROM {link} p LEFT JOIN manners m ON m.person=p.person WHERE p.{key}=? AND COALESCE(m.cloud,0)=0", ident)
+
+    def loose_end(self, person: int, guild: int, place: int, name: str = "") -> Episode | None:
+        """Something this person, and not somebody else in the chat, left unfinished in the last week that Dave hasn't asked about yet."""
         row = self._one("SELECT e.id,e.created,e.summary,e.unfinished FROM episodes e JOIN episode_people p ON p.episode=e.id WHERE p.person=? AND e.guild=? AND (e.place=? OR e.open=1) "
-                        "AND e.unfinished<>'' AND e.asked=0 AND e.created BETWEEN ? AND ? ORDER BY e.id DESC LIMIT 1", person, guild, place, time.time() - 7 * 86400, time.time() - 6 * 3600)
+                        "AND e.unfinished<>'' AND e.asked=0 AND e.created BETWEEN ? AND ? AND (instr(lower(e.unfinished),lower(?)) OR (SELECT count(*) FROM episode_people x WHERE x.episode=e.id)=1) ORDER BY e.id DESC LIMIT 1",
+                        person, guild, place, time.time() - 7 * 86400, time.time() - 6 * 3600, name or "\0")
         return Episode(*row) if row else None
 
     def asked_about(self, episode: int) -> None:

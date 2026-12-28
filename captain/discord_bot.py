@@ -428,11 +428,19 @@ class CaptainBot(discord.Client):
         near = closest(topic, meaning, episodes, lambda e: f"{e.summary} {e.unfinished}", 4 if request.memory_question else 2, 0.25 if request.memory_question else 0.42)
         if request.memory_question and not near:
             near = episodes[:2]
-        request.past = [f"{ago(e.when)}: {e.summary}" + (f" Still to do: {e.unfinished}" if e.unfinished else "") for e in near]
-        request.in_jokes = [j.text for j in closest(topic, meaning, jokes, lambda j: j.text, 2, 0.42)]
+        for e in near:
+            request.past.append(f"{ago(e.when)}: {e.summary}" + (f" Still to do: {e.unfinished}" if e.unfinished else ""))
+            if not self.people.cleared("episode", e.id):
+                request.home_only.add(request.past[-1])
+        for joke in closest(topic, meaning, jokes, lambda j: j.text, 2, 0.42):
+            request.in_jokes.append(joke.text)
+            if not self.people.cleared("joke", joke.id):
+                request.home_only.add(joke.text)
         lately = any(line.speaker == request.speaker and not line.mine for line in request.history)
-        if not lately and not request.images and not request.files and len(said.split()) <= 7 and small_talk(request, "") and (left := self.people.loose_end(person, guild, place)):
+        if not lately and not request.images and not request.files and len(said.split()) <= 7 and small_talk(request, "") and (left := self.people.loose_end(person, guild, place, request.speaker)):
             request.loose_end = left.unfinished
+            if not self.people.cleared("episode", left.id):
+                request.home_only.add(left.unfinished)
             self.people.asked_about(left.id)
 
     async def _take_in(self, message: discord.Message, request: Request, reply: Reply) -> None:

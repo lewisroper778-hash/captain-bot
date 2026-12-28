@@ -89,7 +89,7 @@ STATEMENTS: tuple[tuple[re.Pattern[str], str, int], ...] = tuple((re.compile(pat
     (rf"\b(?:i(?:'ve| have) (?:just )?(?:got|bought|installed|upgraded to)|my (?:gpu|cpu|graphics card|processor|pc|rig|card) (?:is|has|runs)|i(?:'m| am) (?:running|using)) (?:an? |the )?(?:new )?(?P<x>{KIT})", "computer has {x}", 4),
     (r"\bmy (?:gpu|graphics card) is (?:an? |the )?(?P<x>\d{4}(?:\s?(?:ti|super|xtx|xt))*)\b", "graphics card is a {x}", 4),
     (r"\bmy name(?:'s| is) (?P<x>(?-i:[A-Z])[\w'-]{1,20})\b(?!\s+[a-z])", "goes by {x}", 5),
-    (r"\b(?P<n>(?-i:[A-Z])[\w-]{2,20})(?:'s| is) my (?P<x>(?:little |big |older |younger |twin |best |ex-?)?(?:brother|sister|husband|wife|boyfriend|girlfriend|partner|fianc[eé]e?|cousin|mate|friend|flatmate|"
+    (r"\b(?P<n>(?-i:[A-Z])[\w-]{2,20})(?:'s| is) my (?P<x>(?:little |big |older |younger |twin |best )?(?:brother|sister|cousin|mate|friend|flatmate|"
      r"housemate|boss|son|daughter|dad|mum|father|mother|uncle|aunt|nephew|niece|grandad|nan))\b", "{n} is their {x}", 4),
     (r"\b(?:just )?call me (?P<x>(?-i:[A-Z])[\w'-]{1,20})\b(?! (?:when|if|later|back|crazy|old|stupid|an?))", "likes to be called {x}", 5),
     (r"\bmy favou?rite (?P<k>aircraft|plane|airline|airport|game|food|drink|band|music|colou?r|film|football team|team) is (?P<x>(?!not\b)[\w' &-]{2,40})", "favourite {k} is {x}", 3),
