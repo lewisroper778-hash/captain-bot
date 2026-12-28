@@ -15,7 +15,7 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, human, plans, quality, routing, screenshots, social, thinking
+from . import diagnose, human, learned, names, plans, quality, reading, routing, screenshots, social, thinking
 from .library import Library
 from .index import EPISODE, FACT, words
 from .people import Manners, Memory
@@ -31,7 +31,7 @@ log = logging.getLogger(__name__)
 
 MAX_ROUNDS = 5
 CLOSE, STRONG = 0.3, 0.45           # how close something that happened, or a plain fact, has to be before he's told to bring it up
-JUDGING = frozenset(("sides", "agree?", "disagrees", "serious", "telling", "corrected", "teasing", "low", "leaving", "roast", "funny", "laughing at", "mood", "glad", "moaning"))      # wants his view or his manners, not a fact
+JUDGING = frozenset(("sides", "agree?", "disagrees", "serious", "telling", "corrected", "teasing", "low", "leaving", "roast", "funny", "laughing at", "mood", "glad", "moaning", "harry", "getting at"))      # wants his view or his manners, not a fact
 FOR_REAL_WORK = 20                  # requests that an everyday question can't have, even when the home model is down
 SHORT_TRANSLATION = 40              # words
 ORDINAL = ("", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "umpteenth")
@@ -115,15 +115,17 @@ def route_of(request: Request) -> Route:
         shown = before if before and not before.private else None
         request.route = routing.choose(
             text, files=bool(request.files), picture=bool(request.images) and not request.personal, personal_picture=request.personal, memory=stays_home(request), loose_end=bool(request.loose_end),
-            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine), lean=request.lean)
+            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine), lean=request.lean, joke=request.getting_at.about_him)
     return request.route
 
 
 async def weigh(request: Request, meaning) -> None:
     """How technical it reads, for the router. Has to be done before anything asks who should answer."""
     if request.route is None and not request.lean and meaning and request.text:
-        text = CALLED.sub("", request.text)
-        request.lean = routing.leaning(text, (await meaning.of([routing.plainer(text)]))[0])
+        text, said = CALLED.sub("", request.text), learned.plainer(names.read(request.text, ("Dave", "Captain")).rest or request.text)
+        technical, other = await meaning.of([routing.plainer(text), said])
+        request.lean = routing.leaning(text, technical)
+        request.getting_at = reading.of(said, other)
 
 
 def small_talk(request: Request) -> bool:
@@ -174,6 +176,7 @@ class Request:
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
     uninvited: bool = False                              # nobody asked him, he's joining in
+    getting_at: reading.Reading = field(default_factory=reading.Reading)          # what they seem to be getting at
     lean: float = 0.0                                    # how technical it reads, from 0 to 1
     retried: str = ""                                    # why he had to have another go
     told: "Reply | None" = None                          # already answered in a direct message
@@ -253,7 +256,7 @@ class Captain:
         chatter = route.where == HOME and bool(local or not route.answer)      # briefed for a chat, which is all a small model can take in quickly
         answering = chatter and route.answer and not request.memory_question
         # What they mean by it, which decides how it's answered. Somebody asking for his opinion wants one, not a lecture.
-        mood = request.mood = social.read(request.text, request.speaker, [*request.history, *([request.quoted] if request.quoted else [])]) if chatter and not hard and not request.memory_question else None
+        mood = request.mood = social.read(request.text, request.speaker, [*request.history, *([request.quoted] if request.quoted else [])], request.getting_at if not answering or request.getting_at.joke else reading.Reading()) if chatter and not hard and not request.memory_question else None
         factual = answering and not (mood and mood.name in JUDGING)
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact else ""
@@ -261,7 +264,9 @@ class Captain:
         if not chatter:
             notes += [thinking.plan(effort), self._diagnosis(request), human.steady(request.text)]
         if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
-            notes.append(("From your own life: " + story + " Make up what's going on there today.") if chatter else "Your story, for reference: " + story)
+            notes.append(("From your own life: " if chatter else "Your story, for reference: ") + story)
+        if chatter and not hard and reading.asks_after_home(request.text) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
+            notes.append("What's going on at home is yours to make up, so say one daft thing that's happening there")
         if human.about_his_mind(request.text):
             notes.append(self._about_himself())
         if factual:
@@ -270,7 +275,7 @@ class Captain:
             notes.append(human.plainly(request.text))
         elif chatter and not hard:
             mine = [line.text for line in request.history if line.mine and not line.private]
-            notes += [mood.note if mood else "", human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
+            notes += [mood.note if mood else "", reading.sayings(request.text), human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
             notes.append(human.plainly(request.text))
             notes.append(human.steady(CALLED.sub("", request.text)))
         if chatter and not hard:

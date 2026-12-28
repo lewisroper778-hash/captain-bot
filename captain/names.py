@@ -101,6 +101,10 @@ def _role(before: str, after: str, title: bool, tagged: bool, whole: str) -> str
     a, a2 = ((w or "").lower().replace("’", "'") for w in following.groups()) if following else ("", "")
     opens = not clause or all(w in _FILLER for w in re.findall(r"[\w']+", clause.lower().replace("’", "'")))
     asks_him = a in _TURNS_ROUND and bool(re.fullmatch(_WHO, a2)) and not (a in ("did", "has", "had", "was", "is") and a2 in ("it", "that", "this") and "?" not in after and not re.match(r"\W*\w+\W+\w+\W+\w+(?:ed|ing|en)?\b", after)) or a in _TURNS_ROUND and whole.rstrip().endswith("?") and opens
+    turned = re.match(r"\s*(\w+)\s+[A-Z][a-z]+\s+([\w']+)", after)                 # "Dave does Harry like football", which isn't about Dave doing something to Harry
+    if turned and (a in ("can", "could", "will", "would", "should") or a in ("does", "did", "do") and turned[2] not in ("a", "an", "the", "his", "her", "proud", "justice", "some", "and", "better", "best", "well", "badly", "for", "in", "over", "with", "on")
+                   or a == "is" and (re.search(r"(?:ing|ed)$|^(?:on|still|a|the|about|around|coming|better|worse|ok|alright|any)$", turned[2]) or whole.rstrip().endswith("?"))):
+        asks_him = True
     if title and (a in _OTHER_CAPTAINS or b in ("brilliant", "great", "good", "nice", "new", "terrible", "bad") and not comma and not ends or not comma and (b in _A_TITLE or re.search(r"\b(?:a|an|the|my|our|your|his|her) (?:\w+ )?(?:good|great|new|best|worst|real|proper|bad|terrible|decent|brilliant|young|retired|female|training|airline|team|whole)$", clause, re.I))):
         return ""
     if _SOMEBODY.search(clause):

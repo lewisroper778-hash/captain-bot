@@ -88,16 +88,15 @@ def invites():
     learn("inviting", attention.signs, {"": [1] * len(yes) + [0] * len(no)}, [learned.plainer(t) for t in yes + no])
 
 
-def fit_kinds(X, Y, pull=0.0004, rounds=3000, rate=2.0):
+def fit_kinds(X, Y, pull=0.0003, rounds=500, rate=1.0):
     """The same, for telling one of several things from the rest."""
-    W, b = np.zeros((X.shape[1], Y.shape[1])), np.zeros(Y.shape[1])
-    share = (Y / np.sqrt(Y.sum(0))).sum(1, keepdims=True)                       # so that the kinds with few examples aren't drowned out
-    share /= share.mean()
+    W, b, push = np.zeros((X.shape[1], Y.shape[1])), np.zeros(Y.shape[1]), 0
     for _ in range(rounds):
         Z = X @ W + b
         P = np.exp(Z - Z.max(1, keepdims=True))
-        gap = share * (P / P.sum(1, keepdims=True) - Y)
-        W -= rate * (X.T @ gap / len(Y) + pull * W)
+        gap = P / P.sum(1, keepdims=True) - Y
+        push = 0.9 * push + X.T @ gap / len(Y) + pull * W
+        W -= rate * push
         b -= rate * gap.mean(0)
     return W, b
 
@@ -117,7 +116,7 @@ def meanings():
         Q = np.exp(X[out] @ W + b)
         P[out] = Q / Q.sum(1, keepdims=True)
     best, plain = P.argmax(1), names.index("plain")
-    for line in (0.35, 0.4, 0.5, 0.6):
+    for line in (0.35, 0.42, 0.5, 0.65):
         told = (P.max(1) >= line) & (best != plain)
         meant = Y[:, plain] == 0
         print(f"reading at {line}: of {int(meant.sum())} that mean something else, told {int((told & meant).sum())} and right about {int((told & meant & (best == Y.argmax(1))).sum())}; of {int((~meant).sum())} plain ones, wrongly told {int((told & ~meant).sum())}")

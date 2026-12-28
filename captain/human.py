@@ -42,7 +42,7 @@ def is_hello(text: str) -> bool:
 
 
 _HIS_MIND = re.compile(r"\bwho (?:made|built|created|programmed|coded|trained|designed|invented|runs|owns) (?:you|dave|u)\b|\b(?:how|what|which|whose) (?:\w+ )?(?:intelligent|smart|clever|stupid|thick|dumb|brainy|big|advanced|good|model|ai|brain|robot|iq)\b.{0,15}\b(?:are|r|do|is|have) (?:you|u|dave|your)\b|\b(?:how|why|are|what|who|can|do|does|is|which|when|where)\b.{0,40}\b(?:you|your|u|ur|dave)\b.{0,40}\b(?:intelligen\w*|smart\w*|clever\w*|iq|brains?|brainy|stupid|thick|dumb|models?|ai|a\.i|robot|bot|program\w*|cod(?:e|ed|ing)|made (?:of|by|from|out)|built|created|trained|work(?:s|ed)?\b(?! (?:today|tomorrow|tonight|for|at|out|in|with|on|as|the|a|this|that|it|together)\b)|"
-                       r"run(?:ning)? on|think(?:ing)?\b(?! (?:of|about|i|that|he|she))|learn(?:s|ing|ed)?\b(?! (?:to|how|about|the|a)\b)|conscious|sentient|feelings?|(?:actually |really )?alive|gemma|nemotron|chat\s?gpt|claude|human|real)\b(?! madrid)", re.I)
+                       r"run(?:ning)? on|(?<!\bi )think(?:ing)?\b(?! (?:of|about|i|that|he|she))|learn(?:s|ing|ed)?\b(?! (?:to|how|about|the|a)\b)|conscious|sentient|feelings?|(?:actually |really )?alive|gemma|nemotron|chat\s?gpt|claude|human|real)\b(?! madrid)", re.I)
 # "How do you say that in Spanish?" means anybody, not him.
 _HOW_TO = re.compile(r"\bhow (?:do|would|can|could|should) (?:you|u) (?:\w+ly )?(?:say|spell|pronounce|write|use|make|get|cook|build|create|train|teach|code|program|fix|clean|tie|play|turn|set|stop|start|find|tell|know if)\b", re.I)
 

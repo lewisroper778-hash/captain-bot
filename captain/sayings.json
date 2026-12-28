@@ -1,0 +1,632 @@
+[
+[
+"off (?:my|his|her|your|their) (?:trolley|face|head|tits|rocker)",
+"off your trolley",
+"very drunk, or mad"
+],
+[
+"(?:steaming|hammered|bladdered|legless|sloshed|plastered|wankered|trolleyed|paralytic|leathered|smashed last night|three sheets to the wind)",
+"hammered",
+"very drunk"
+],
+[
+"hair of the dog",
+"hair of the dog",
+"another drink to cure a hangover"
+],
+[
+"hanging (?:out of|today|this morning)",
+"hanging",
+"badly hung over"
+],
+[
+"(?:rollicking|bollocking|earful|ear ?bashing|dressing down|a right roasting)",
+"a rollicking",
+"a telling off"
+],
+[
+"(?:the )?gaffer",
+"the gaffer",
+"the boss"
+],
+[
+"face like (?:a )?(?:slapped arse|thunder|a wet weekend|a smacked bum)",
+"a face like a slapped arse",
+"looking really cross or miserable"
+],
+[
+"gone (?:pete tong|tits up|pear[- ]shaped|to pot|south|to the dogs)",
+"gone pear-shaped",
+"it has all gone wrong"
+],
+[
+"could murder (?:a|an|some)",
+"could murder a",
+"really wanting to eat or drink one"
+],
+[
+"curtains? (?:haven'?t stopped |keep |are |were )?twitch\\w*",
+"twitching curtains",
+"nosy neighbours watching"
+],
+[
+"got (?:a|the) (?:right )?(?:cob|hump|strop) on",
+"got a cob on",
+"in a bad mood"
+],
+[
+"(?:got|has|had|have|having) the (?:right )?hump",
+"got the hump",
+"sulking, in a bad mood"
+],
+[
+"(?:throwing|threw|having|had|in) a (?:right |proper |massive |total )?(?:wobbly|paddy|strop|hissy fit|mardy)",
+"throwing a wobbly",
+"losing your temper"
+],
+[
+"mardy",
+"mardy",
+"sulky and moody"
+],
+[
+"gone off on one",
+"gone off on one",
+"lost their temper and had a rant"
+],
+[
+"do(?:es|ing)? my (?:nut|head) in",
+"does my nut in",
+"it's really annoying"
+],
+[
+"(?:a )?(?:right |proper )?barney",
+"a barney",
+"a loud argument"
+],
+[
+"spitting feathers",
+"spitting feathers",
+"furious, or very thirsty"
+],
+[
+"(?:taking|take|takes|took|having|have) the (?:piss|mick|mickey|biscuit)",
+"taking the mick",
+"making fun of somebody, or being cheeky about what they expect"
+],
+[
+"(?:taking|takes|took|take) the biscuit",
+"takes the biscuit",
+"the most annoying thing yet"
+],
+[
+"pulling my leg",
+"pulling my leg",
+"joking with me"
+],
+[
+"wind(?:ing)? (?:me|him|her|them|us) up",
+"winding somebody up",
+"teasing somebody to get a reaction"
+],
+[
+"skint",
+"skint",
+"has no money"
+],
+[
+"(?:on|down to) my uppers",
+"on my uppers",
+"has no money"
+],
+[
+"brassic",
+"brassic",
+"has no money"
+],
+[
+"cost(?:s|ing)? (?:me )?(?:a bomb|an arm and a leg)",
+"cost a bomb",
+"very expensive"
+],
+[
+"made of money",
+"made of money",
+"rich. \"Do I look like I'm made of money?\" means no, it costs too much"
+],
+[
+"(?:short arms(?: and|,)? (?:deep|long) pockets|tight as a (?:duck'?s|gnat'?s) \\w+|tight ?arse)",
+"short arms and deep pockets",
+"too mean to pay"
+],
+[
+"money for old rope",
+"money for old rope",
+"paid for doing hardly anything"
+],
+[
+"fell off the back of a lorry",
+"fell off the back of a lorry",
+"probably stolen"
+],
+[
+"bob'?s your uncle",
+"Bob's your uncle",
+"and there it is, easy"
+],
+[
+"(?:easy|piece of|a doddle|a piece of) (?:peasy|piss|cake)",
+"a piece of cake",
+"really easy"
+],
+[
+"dog'?s (?:dinner|breakfast)",
+"a dog's dinner",
+"a complete mess"
+],
+[
+"(?:the )?(?:dog'?s bollocks|bee'?s knees|mutt'?s nuts|cat'?s pyjamas)",
+"the bee's knees",
+"the very best"
+],
+[
+"(?:not my|isn'?t my) cup of tea",
+"not my cup of tea",
+"not something I like"
+],
+[
+"(?:as much use as|about as useful as) a \\w+ (?:teapot|fireguard|ashtray|kettle)",
+"as much use as a chocolate teapot",
+"no use at all"
+],
+[
+"one sandwich short of a picnic",
+"one sandwich short of a picnic",
+"not very bright"
+],
+[
+"(?:not the sharpest tool|the lights are on(?:,)?(?: but| and)? nobody'?s home|thick as (?:mince|two short planks))",
+"not the sharpest tool in the box",
+"not very bright"
+],
+[
+"lost the plot",
+"lost the plot",
+"gone mad, or got completely confused"
+],
+[
+"(?:lost|losing) (?:my|his|her|your|their) (?:rag|bottle)",
+"lost his rag",
+"lost his temper. Losing your bottle is losing your nerve"
+],
+[
+"bottled it",
+"bottled it",
+"lost their nerve and didn't do it"
+],
+[
+"bricking it",
+"bricking it",
+"really scared"
+],
+[
+"(?:throw(?:n|ing)?|chuck(?:ed|ing)?) a sickie",
+"throwing a sickie",
+"pretending to be ill to get off work"
+],
+[
+"(?:got|get|give(?:n)?|gave)(?: \\w+)? the (?:sack|boot|push|elbow|heave[- ]ho)",
+"got the boot",
+"sacked, or dumped"
+],
+[
+"(?:been |got |getting )?binned(?: off)?",
+"binned off",
+"dumped, or given up on"
+],
+[
+"(?:she|he)'?s punching",
+"punching",
+"going out with somebody better looking than them"
+],
+[
+"batting above (?:my|his|her|your) average",
+"batting above his average",
+"going out with somebody better looking than him"
+],
+[
+"(?:on|out on) the pull",
+"on the pull",
+"out looking for somebody to kiss or more"
+],
+[
+"copp(?:ed|ing) off",
+"copped off",
+"kissed somebody, or more"
+],
+[
+"how'?s your father",
+"how's your father",
+"a jokey word for sex"
+],
+[
+"(?:a bit of )?slap and tickle",
+"slap and tickle",
+"a jokey phrase for kissing and more"
+],
+[
+"rumpy[- ]pumpy",
+"rumpy-pumpy",
+"a jokey word for sex"
+],
+[
+"knocked up",
+"knocked up",
+"pregnant, or woken by knocking, or made in a hurry"
+],
+[
+"up the duff",
+"up the duff",
+"pregnant"
+],
+[
+"(?:a )?bun in the oven",
+"a bun in the oven",
+"pregnant"
+],
+[
+"bats for the other (?:side|team)",
+"bats for the other side",
+"is gay"
+],
+[
+"swings both ways",
+"swings both ways",
+"likes men and women"
+],
+[
+"(?:for|on|donkey'?s) (?:donkey'?s years|donkeys|yonks)",
+"donkey's years",
+"a very long time"
+],
+[
+"once in a blue moon",
+"once in a blue moon",
+"hardly ever"
+],
+[
+"at (?:sparrow'?s fart|silly o'?clock|stupid o'?clock)",
+"silly o'clock",
+"far too early in the morning"
+],
+[
+"cream crackered",
+"cream crackered",
+"exhausted"
+],
+[
+"(?:dead|out) on (?:my|his|her) feet",
+"dead on my feet",
+"exhausted"
+],
+[
+"under the weather",
+"under the weather",
+"a bit ill"
+],
+[
+"(?:popped|pop|popping) (?:his|her|their|your) clogs",
+"popped his clogs",
+"died"
+],
+[
+"kick(?:ed)? the bucket",
+"kicked the bucket",
+"died"
+],
+[
+"brown bread",
+"brown bread",
+"dead"
+],
+[
+"(?:spend(?:ing)?|spent) a penny",
+"spend a penny",
+"go for a wee"
+],
+[
+"see(?:ing)? a man about a (?:dog|horse)",
+"see a man about a dog",
+"go to the toilet, or go off without saying why"
+],
+[
+"(?:drain(?:ing)?|point(?:ing)?) (?:the lizard|percy at the porcelain)",
+"pointing Percy at the porcelain",
+"having a wee"
+],
+[
+"turtle'?s head",
+"the turtle's head",
+"desperate for the toilet"
+],
+[
+"drop the kids off at the pool",
+"drop the kids off at the pool",
+"go to the toilet for a poo"
+],
+[
+"chocka(?:block)?",
+"chocka",
+"completely full"
+],
+[
+"gagging for",
+"gagging for",
+"desperate for"
+],
+[
+"chuffed to bits",
+"chuffed to bits",
+"really pleased"
+],
+[
+"(?:over the moon|like a dog with two tails|cloud nine)",
+"over the moon",
+"really pleased"
+],
+[
+"gutted",
+"gutted",
+"really disappointed"
+],
+[
+"sick as a parrot",
+"sick as a parrot",
+"really disappointed"
+],
+[
+"(?:it'?s |bit )?black over (?:bill'?s mother'?s|our bill'?s|the back of)",
+"black over Bill's mother's",
+"dark clouds, so rain is coming"
+],
+[
+"(?:chucking|bucketing|tipping|hammering|pissing|lashing|siling) (?:it )?down",
+"chucking it down",
+"raining hard"
+],
+[
+"brass monkeys",
+"brass monkeys",
+"freezing cold"
+],
+[
+"parky",
+"parky",
+"chilly"
+],
+[
+"(?:it'?s )?taters",
+"taters",
+"cold"
+],
+[
+"(?:full of beans)",
+"full of beans",
+"lively"
+],
+[
+"have(?:n'?t)? (?:got )?a scooby",
+"haven't got a scooby",
+"haven't got a clue"
+],
+[
+"up the (?:creek|swanny)(?: without a paddle)?",
+"up the creek",
+"in serious trouble"
+],
+[
+"in the doghouse",
+"in the doghouse",
+"in trouble with your other half"
+],
+[
+"(?:for|in for) the high jump",
+"for the high jump",
+"about to be in big trouble"
+],
+[
+"(?:have|had|having) (?:a )?words with",
+"have words with",
+"tell somebody off"
+],
+[
+"sling (?:your|his|her) hook",
+"sling your hook",
+"go away"
+],
+[
+"do one(?=\\W*$)",
+"do one",
+"go away"
+],
+[
+"on (?:your|yer) bike",
+"on your bike",
+"go away"
+],
+[
+"(?:give|giving|gave) (?:it )?(?:some )?welly",
+"give it some welly",
+"put more effort or power in"
+],
+[
+"pull (?:your|his|her) finger out",
+"pull your finger out",
+"get on with it"
+],
+[
+"faffing(?: about| around)?",
+"faffing about",
+"wasting time fiddling with things"
+],
+[
+"(?:bodge(?:d)?|botch) job",
+"a bodge job",
+"a rough, clumsy repair"
+],
+[
+"jammy (?:sod|git|dodger|so and so|bugger|bastard)",
+"jammy",
+"very lucky"
+],
+[
+"(?:got|have|has) (?:the )?gift of the gab",
+"the gift of the gab",
+"good at talking people round"
+],
+[
+"(?:all )?mouth and (?:no )?trousers",
+"all mouth and no trousers",
+"talks big and does nothing"
+],
+[
+"(?:all )?fur coat and no knickers",
+"all fur coat and no knickers",
+"looks posh and isn't"
+],
+[
+"(?:thinks|think) (?:he|she|you)(?:'?s|'?re) (?:it|god'?s gift)",
+"thinks he's God's gift",
+"very full of himself"
+],
+[
+"(?:he|she) could talk the hind legs off a donkey",
+"could talk the hind legs off a donkey",
+"never stops talking"
+],
+[
+"(?:earwigging|earwig)",
+"earwigging",
+"listening in on somebody else's talk"
+],
+[
+"(?:bigging|big) (?:it|himself|herself|yourself) up",
+"bigging it up",
+"making it sound better than it is"
+],
+[
+"porky pies?",
+"porky pies",
+"lies"
+],
+[
+"(?:telling|tell) porkies",
+"telling porkies",
+"telling lies"
+],
+[
+"(?:apples and pears)",
+"apples and pears",
+"stairs"
+],
+[
+"(?:have|having|had) a butcher'?s",
+"have a butcher's",
+"have a look"
+],
+[
+"dog and bone",
+"dog and bone",
+"phone"
+],
+[
+"trouble and strife",
+"trouble and strife",
+"wife"
+],
+[
+"(?:on )?(?:my|your|his|her) tod",
+"on my tod",
+"on my own"
+],
+[
+"(?:playing|being a|like a|the) gooseberry",
+"a gooseberry",
+"the spare person on somebody else's date"
+],
+[
+"(?:being a|like a|the) third wheel",
+"a third wheel",
+"the spare person on somebody else's date"
+],
+[
+"friend[- ]?zoned",
+"friend-zoned",
+"told you're only a friend by somebody you fancy"
+],
+[
+"ghost(?:ed|ing)",
+"ghosted",
+"somebody stopped replying without saying why"
+],
+[
+"left (?:me|him|her) on read",
+"left me on read",
+"saw the message and didn't answer"
+],
+[
+"netflix and chill",
+"Netflix and chill",
+"come round for more than a film"
+],
+[
+"send(?:ing)? nudes",
+"send nudes",
+"asking for naked photos. Laugh it off"
+],
+[
+"(?:is|was|it'?s|that'?s) (?:pants|naff|minging|manky|grotty)",
+"pants",
+"rubbish, or disgusting"
+],
+[
+"minted",
+"minted",
+"rich"
+],
+[
+"(?:(?:proper|well|dead|absolutely|was|is|that's|it's) )(?:lush|mint|belting|cracking)(?=\\W*$)",
+"lush",
+"really good"
+],
+[
+"swings and roundabouts",
+"swings and roundabouts",
+"you win some and you lose some"
+],
+[
+"teach(?:ing)? (?:your|my) (?:grandmother|granny|nan) to suck eggs",
+"teaching your grandmother to suck eggs",
+"telling an expert what they already know"
+],
+[
+"(?:word|gullible)(?: is|'?s)? (?:written )?on the ceiling",
+"gullible is written on the ceiling",
+"a trick to make somebody look up. Don't fall for it"
+],
+[
+"left[- ]handed (?:screwdriver|spanner)",
+"a left-handed screwdriver",
+"a trick to send somebody for something that doesn't exist"
+],
+[
+"(?:tartan|striped|stripy) paint",
+"tartan paint",
+"a trick to send somebody for something that doesn't exist"
+],
+[
+"(?:a )?long (?:weight|stand)(?=\\W*(?:$|from|at))",
+"a long weight",
+"a trick: it means a long wait"
+]
+]

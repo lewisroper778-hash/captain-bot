@@ -133,8 +133,9 @@ def _hard(text: str, effort: thinking.Effort, parts: int, technical: bool) -> tu
 
 
 def choose(text: str, *, files: bool = False, picture: bool = False, personal_picture: bool = False, memory: bool = False, loose_end: bool = False, upset: bool = False, about_memory: bool = False,
-           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False, lean: float = 0.0) -> Route:
-    """`before` is the last thing Dave said, if this could be a reply to it. `before_online` is whether that came from the online model, from the record and not a guess."""
+           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False, lean: float = 0.0, joke: bool = False) -> Route:
+    """`before` is the last thing Dave said, if this could be a reply to it. `before_online` is whether that came from the online model, from the record and not a guess.
+    `joke` is whether it reads like a wind-up or a double meaning at his expense, whatever words are in it."""
     if memory or about_memory:
         return Route(HOME, "about their memories, which never leave the server", strict=True)
     if personal_picture:
@@ -160,6 +161,8 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
         return Route(ONLINE, "a page or project to read", answer=True)
     if moaning:
         return Route(HOME, "having a moan")
+    if joke and lean < STRONG_LEAN and not (FAULT.search(text) or SYSTEM.search(text) or MESSAGE.search(text) or HARM.search(text)):
+        return Route(HOME, "a joke at his expense")
     if before_online and before and not (CLOSING.match(text) and not FAULT.search(text) and not asks) and not matey and (
             quoted or before.rstrip().endswith("?") and len(text.split()) <= 25 or FAULT.search(text) or technical or asks and pointing or re.match(r"\W*(?:and|but|so|or|what about|how about|same|also|what if|which one|is that|does that|why|really|ok so)\b", text, re.I) and len(text.split()) <= 14):
         return Route(ONLINE, "carrying on with a hard one", answer=True)

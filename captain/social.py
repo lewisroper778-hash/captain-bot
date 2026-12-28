@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from . import human, plans
 from .names import read as read_name
+from .reading import GENTLE, Reading, about_harry
 from .character import disagrees
 from .index import words
 from .recall import MOODS, joking
@@ -251,8 +252,8 @@ def _said_before(history, who: str) -> str:
     return ""
 
 
-def read(text: str, speaker: str, history=()) -> Mood | None:
-    """The one thing about this message that most changes how a friend would answer it. `history` is the chat before it, oldest first."""
+def read(text: str, speaker: str, history=(), meant_by: Reading = Reading()) -> Mood | None:
+    """The one thing about this message that most changes how a friend would answer it. `history` is the chat before it, oldest first, and `meant_by` is what it seems to be getting at."""
     history, who = list(history), speaker
     before = next((line for line in reversed(history[-4:]) if line.mine), None)
     him = about_whom(text, who, history)
@@ -311,10 +312,16 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         return Mood("low", f"{who} sounds a bit low. Be kind. You don't know anything about it, so don't guess: ask {who} one thing about it", joking=False, brief=True)
     if _BYE.search(text) and len(text.split()) <= 14 and "?" not in text:
         return Mood("leaving", f"{who} is off now, so say bye in a few words and don't ask anything", brief=True)
+    if (harry := about_harry(text, meant_by)) and not human.about_his_mind(text):
+        return Mood("harry", harry.format(who=who), brief=True)
+    if meant_by.kind in ("innuendo", "flirting") and not human.about_his_mind(text):       # "you can land on my runway any time" has the look of a wind-up
+        return Mood("getting at", meant_by.note(who), brief=True)
     if _TEASE.search(text) and not human.about_his_mind(text):
         return Mood("teasing", f"That's a friendly wind-up, and it's about you. Give it back: one quick comeback about {who}, picking up on the words {who} just used. Don't agree with it, explain it or be nice about it", brief=True)
     if view := disagrees(text):
         return Mood("disagrees", f"You don't agree: {view}. Tell {who} so, with one reason, and don't give way")
+    if meant_by.kind and not human.about_his_mind(text):
+        return Mood("getting at", pointing + meant_by.note(who), joking=meant_by.kind not in GENTLE, gentle=meant_by.kind in GENTLE, brief=True)
     if human.probably_sarcastic(text):
         return Mood("moaning", f"{who} is moaning about that, so moan along about that exact thing")
     if _AGREE.search(text):
