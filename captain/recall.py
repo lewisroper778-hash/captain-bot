@@ -53,7 +53,7 @@ def retell(memory: Memory, name: str, exact: bool = False) -> str:
     if memory.kind == EPISODE:
         return f"{when}, {text}" + (f" (still to do: {memory.unfinished})" if memory.unfinished else f" (that's since been sorted: {memory.outcome})" if memory.outcome else "")
     if memory.kind == OLD:
-        return f"{whose}, but that changed {when}"
+        return f"{whose}: that's how it was before, and it changed {when}"
     return f"the running joke here is {text}" if memory.kind == JOKE else whose if memory.sure >= 0.65 else f"{whose} (you think, but you're not certain)"
 
 
@@ -216,7 +216,7 @@ def mood(text: str) -> str:
 
 
 # Claims to share a past with somebody. Fine when it's in his memory or the chat, and made up otherwise.
-CLAIMS = re.compile(r"\b(?:(?:what|like|as) we(?:'ve)? (?:said|agreed|discussed|talked about|always say|learn(?:ed|t)|did|tried)|we\b.{0,25} (?:last|that) time|the plan we (?:made|had|agreed)|(?:we|you and me)(?:'ve| have)? (?:talked|spoken|chatted) about (?:this|it)|(?:stick|go) (?:with|to) (?:our|the) plan|last time (?:you|we|u)|remember (?:when|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
+CLAIMS = re.compile(r"\b(?:(?:what|like|as) we(?:'ve)? (?:said|agreed|discussed|talked about|always say|learn(?:ed|t)|did|tried)|we\b.{0,25} (?:last|that) time|the plan we (?:made|had|agreed)|(?:we|you and me)(?:'ve| have)? (?:talked|spoken|chatted) about (?:this|it)|(?:stick|go) (?:with|to) (?:our|the) plan|last time (?:you|we|u)|remember (?:when|how|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
                     r"(?:like|just like|since) (?:when|that time) (?:you|we)|the other (?:day|week|night),? (?:you|we)|(?:you|we)(?:'ve| have)? (?:did|said|had|got|were|flew|crashed|lost) .{0,40}\b(?:last (?:week|month|year|time|night)|the other (?:day|week|night))|"
                     r"you always (?:say|do|tell)|third time (?:this|you)|as you always|"
                     # Things the home model has really come out with, to people it had never spoken to.
@@ -306,7 +306,10 @@ def grounded(fact: str, said: str) -> bool:
 TIMELINE = re.compile(r"\b(?:timeline|in order|from the (?:start|beginning)|history of (?:my|our)|how (?:did|has|have) (?:my|our) .{2,40}\b(?:go|gone|going|come along|coming along)|what (?:happened|have i done) (?:with|to|on) (?:my|our|the))\b", re.I)
 SURE = re.compile(r"\b(?:i'?m sure|i mean it|definitely|yes really|do it)\b", re.I)
 PAST = re.compile(r"\b(?:used to|before|back (?:in|when)|years? ago|old|previous|originally|last year|first)\b", re.I)
-ASKS_MEMORY = re.compile(
+_MINE = (r"\b(?:what|which) (?:[\w-]+ ){0,2}(?:do|did|have) i (?:\w+ )?(?:fly|use|like|hate|love|prefer|drive|play|support|collect|own|got)\b(?! (?:if|when|to|for|with|in case|on (?:approach|final|the)|at)\b)|\bwhere (?:did|do) i (?:say|work|live)\b|\bwhat am i (?:scared|afraid|frightened|allergic|learning|into)\b|"
+         r"\bwho(?:'?s| is) my\b|\bwhat(?:'?s| is| are) (?:my|our) [\w' -]{2,30}?(?: called| names?)\b|")
+ASKS_MINE = re.compile(r"\bwhat(?:'?s| is) my (?!problem|point|excuse|chance|best|next|move|options?)[\w-]+(?: \w+)?\W*$", re.I)          # unless it's technical, like "what's my ILS frequency"
+ASKS_MEMORY = re.compile(_MINE +
     r"\bdo you (?:still )?remember\b|^\W*remember\b[^?]*\?\W*$|\bwhat happened (?:last time|before)\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
     r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"

@@ -31,7 +31,7 @@ from .meaning import Meaning
 from .people import SENSITIVE, Memory, NotSaved, People
 from .privacy import MARK, private
 from .providers import TALLY, HomeAsleep, Tally, Brain, BrainUnavailable, TooLarge
-from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, ENOUGH, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, WHEN_IS, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, moaning_about, retell, spot, temporary)
+from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, ASKS_MINE, ENOUGH, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, TIMELINE, TRIED, WHEN_IS, ago, because, best_first, describe, happened, in_third_person, joking, manners_in, moaning_about, retell, spot, temporary)
 from .residence import Residence
 from .social import GREETING, NODS, QUOTE, THANKS, asked_about, called_by_name, meant_for
 from .tools import Sources, Toolbox
@@ -616,12 +616,12 @@ class CaptainBot(discord.Client):
         """What this message brings to mind. Everything put on the request here is marked, so it can only go to the home model."""
         person, place, guild = message.author.id, message.channel.id, message.guild.id if message.guild else 0
         request.manners = self.people.manners(person)
-        await weigh(request, self.meaning)
-        if not self.people.is_on(person):
-            return
         said = without_name(message.content, self._names(message.guild))
         request.timeline = bool(TIMELINE.search(said))
-        asked = request.memory_question = bool(ASKS_MEMORY.search(said)) or request.timeline
+        asked = request.memory_question = bool(ASKS_MEMORY.search(said)) or bool(ASKS_MINE.search(said)) and not TECH.search(said) or request.timeline
+        await weigh(request, self.meaning)
+        if not self.people.is_on(person):                           # he still has to know that it's a memory question, or he makes the answer up
+            return
         chat = small_talk(request)
         basics = await asyncio.to_thread(self.people.essentials, person, place, guild)
         # In a natter only the name matters. Told what somebody flies every time, he'd never stop going on about it.

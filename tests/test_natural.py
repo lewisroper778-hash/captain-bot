@@ -180,3 +180,30 @@ async def test_two_made_up_memories_in_a_row_and_he_says_neither(home):  # noqa:
     home.nas.replies = [gemma("At least we had a roof over our heads."), gemma("You promised me a pint.")]
     message = await home.tell("Lewis", "Dave my kitchen's flooded")
     assert message.replies[0] in quality.LOST and len(home.nas.chats) == 2                                        # never more than one extra go
+
+
+# ---------------------------------------------------------------- what he remembers has to come out right
+async def test_a_name_nobody_has_mentioned_goes_back(home):  # noqa: F811
+    home.bot.people.remember(LEWIS, "has two sisters", guild=9, place=1, open=True)
+    home.nas.replies = [gemma("They're called Sarah and Emily, yeah."), gemma("Two of them, but you've never told me their names.")]
+    message = await home.tell("Lewis", "Dave what are my sisters called")                                           # real: he made two names up
+    assert message.replies == ["Two of them, but you've never told me their names."] and "never mentioned Emily" in home.nas.chats[1]["messages"][-1]["content"]
+
+
+async def test_he_does_not_say_he_forgot_when_it_is_in_front_of_him(home):  # noqa: F811
+    home.bot.people.remember(LEWIS, "flies the PMDG 737", guild=9, place=1, open=True)
+    home.nas.replies = [gemma("Can't recall the exact models, mate."), gemma("Something with wings.")]
+    message = await home.tell("Lewis", "Dave what do I fly these days")                                              # real, on both versions
+    assert message.replies[0] == "What I've got is that Lewis flies the PMDG 737." and len(home.nas.chats) == 2      # the program says it, so it's right
+
+
+async def test_with_nothing_to_go_on_he_says_so(home):  # noqa: F811
+    from captain import quality
+    home.nas.replies = [gemma("It's called Captain, yeah."), gemma("Polly, I think.")]
+    message = await home.tell("Lewis", "Dave what's my parrot called")
+    assert message.replies[0] in quality.NEVER_SAID
+    home.bot.people.remember(LEWIS, "has a parrot called Keith", guild=9, place=1, open=True)
+    home.bot.people.switch(LEWIS, False)
+    home.nas.replies = [gemma("You've never told me, mate.")]
+    message = await home.tell("Lewis", "Dave what's my parrot called")
+    assert message.replies == ["You've never told me, mate."] and "Keith" not in str(home.nas.chats[-1]) and "never told you" in home.nas.chats[-1]["messages"][-1]["content"]

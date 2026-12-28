@@ -151,6 +151,7 @@ _PLAIN = frozenset(w[:6] for w in "good morning night evening mate thing things 
 # Said when both goes were no good. Better a plain line than nonsense.
 LOST = ("My brain's just stalled on that one. Say it again?", "Nope, lost my thread completely there. Run that by me again?", "I had a line for that and it's fallen apart on me. Try me again.",
         "That came out as absolute gibberish in my head, so I've binned it. Go again?")
+NEVER_SAID = ("You've never told me that, so I'm not going to make one up.", "That's a new one on me. You've not said.", "You've kept that one quiet. Not a clue, and I'm not guessing.")
 HELPLINE = "If you're not safe right now, please ring 999. Samaritans are there any time, free, on 116 123."
 OFFER = '-# Not sure of that one. Say "look it up" and I\'ll ask the online brain.'
 UNCHECKED = '-# From memory, so not checked. Say "look it up" and I\'ll ask the online brain.'

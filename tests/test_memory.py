@@ -536,3 +536,16 @@ async def test_people_who_were_never_told_are_not_remembered(room, monkeypatch):
     monkeypatch.setattr(room.channel, "history", history)
     monkeypatch.setattr(room.bot, "get_channel", lambda _: room.channel)
     assert [s.text for s in await room.bot._conversation(1, 0)] == ["I fly the Fenix A320"]
+
+
+# ---------------------------------------------------------------- answers about somebody's own life, which the home model gets wrong
+@pytest.mark.parametrize("text", ["what's my dog called", "what do I fly these days", "who's my boss", "what car have I got", "what am I scared of", "what are my sisters called", "what sim do I use now"])
+def test_questions_about_their_own_life(text):
+    from captain.recall import ASKS_MEMORY
+    assert ASKS_MEMORY.search(text), text
+
+
+@pytest.mark.parametrize("text", ["what's my problem", "what do I use for a crosswind landing", "what's my crosswind limit", "what do I have to do on final", "who's the boss", "what's my best bet"])
+def test_questions_that_are_not(text):
+    from captain.recall import ASKS_MEMORY
+    assert not ASKS_MEMORY.search(text), text

@@ -17,7 +17,7 @@ from .config import Settings
 from .files import Posted, present
 from . import diagnose, human, plans, quality, routing, screenshots, social, thinking
 from .library import Library
-from .index import FACT, words
+from .index import EPISODE, FACT, words
 from .people import Manners, Memory
 from .persona import CHAT_PROMPT, EXAMPLE_TEXT, FULL_PROMPT, NO_SOURCE_NOTE, SWEARING_OFF, SWEARING_ON, SAD_NOTE, UPSET_NOTE, examples_for
 from .privacy import copied, marked, unmark
@@ -51,12 +51,14 @@ LOOK_UP = re.compile(r"\b(?:qnh|metars?|tafs?|weather|crosswind|checklist|proced
 _KIT = (r"(?:\w+ )?(?:pc|computer|laptop|gpu|cpu|psu|ssd|graphics card|card|motherboard|monitor|screen|phone|car|van|bike|battery|engines?|apu|sim|game|xbox|ps\d|playstation|console|controller|joystick|yoke|throttle|mouse|keyboard|headset|router|wi-?fi|"
         r"internet|server|nas|drive|disk|boiler|kettle|toaster|oven|washing machine|fridge|telly|tv|printer|plant|phone battery|save|account|character|app|bot|website)\b")
 UPSET = re.compile(
-    r"\b(?:kill myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t (?:cope|go on|do this any ?more)|"
+    r"\b(?:years? (?:today|tomorrow|ago today|this (?:week|month)) since (?:my |our )?(?:mum|mam|mom|dad|nan|gran|grandad|brother|sister|wife|husband|son|daughter)|didn'?t (?:know who i was|recogni[sz]e me)|can'?t (?:make|get) myself (?:to )?(?:go|get|leave|move)|(?:bit of a|having a) wobble|"
+    r"kill myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t (?:cope|go on|do this any ?more)|"
     r"(?:i'?m|im|i am|feel(?:ing)?|been) (?:so |really |very |pretty |proper |just )*(?:depressed|heartbroken|devastated|hopeless|worthless|so alone|lonely|suicidal|in tears|gutted|broken|scared|terrified)|"
     rf"(?:my|our|the) (?!{_KIT})(?:\w+ ){{1,2}}(?:died|passed away|passed on|has cancer|is dying|left me|dumped me|didn'?t make it)|"
     r"(?:put|putting) (?:him|her|(?:my|our|the) (?:\w+ )?(?:dog|cat|horse|rabbit|puppy|kitten|pet|boy|girl)) (?:down|to sleep)|(?:dog|cat|horse|rabbit|pet) (?:was |had to be |is being |got )?put (?:down|to sleep)|"
     r"(?:lost|losing) (?:my|our|the) (?:mum|dad|mother|father|nan|grandad|gran|brother|sister|son|daughter|wife|husband|"
     r"partner|dog|cat|job|friend|mate|baby)|funeral|got (?:sacked|made redundant)|panic attack|crying|(?:been |was |just )?diagnosed with|(?:'s|is|are|been|i'?m) in (?:hospital|intensive care)|miscarr\w*|terminally ill|(?:he|she|they)(?:'?s| has|'?ve| have)? (?:left me|dumped me)|(?:we|me and \w+)(?:'?ve| have)? (?:split up|broken up|broke up))\b", re.I)
+NEVER_TOLD = re.compile(r"\b(?:never|not|n't)\b.{0,25}\b(?:told|tell|said|say|mention(?:ed)?|know|remember|recall|clue|sure|idea)\b|\bno (?:idea|clue)\b|\b(?:dunno|remind me|beats me|news to me|haven't (?:a|the) (?:clue|foggiest))\b", re.I)
 IN_DANGER = re.compile(r"\b(?:kill(?:ing)? myself|end it all|suicid\w*|self[- ]harm\w*|hurt(?:ing)? myself|want to die|don'?t want to (?:be here|live|wake up)|can'?t go on)\b", re.I)
 FOLLOW_UP = re.compile(r"\W*(?:and|but|so|or|what about|how about|same|also|what if|which one|is that|does that|why|really|are you sure|you sure|ok|right)\b", re.I)
 
@@ -406,6 +408,8 @@ class Captain:
             text, wrong = better, still
         if any(p.bad and p.kind != "contradicted himself" for p in wrong):
             self.caught["held back"] += 1
+            if request.memory_question and not hard:                # he can't get it out right, so the program says it
+                return next((p.why.replace("you do know this:", "What I've got is that").removesuffix(" Say it") for p in wrong if p.kind == "forgot what he knows"), "") or random.choice(quality.NEVER_SAID)
             return quality.LISTENING if hard else random.choice(quality.LOST) if chatter else quality.LOST_ANSWER
         return text
 
@@ -417,6 +421,8 @@ class Captain:
         speaker = "" if mood and mood.name == "sides" else mood.to if mood and mood.to else request.speaker       # "Kit wins this one" is fine when Kit asked who wins
         found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if chatter else "", house=STORY, chat=chatter,
                              earlier=[line.text for line in lines if line.mine][-3:], translating=bool(re.search(r"translat|\bin \w+(?:ese|ish|ian|ch|an)\b", request.text, re.I)))
+        if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
+            found.append(slip)
         if chatter and not without_inventions(text, self._known(request, home)):
             found.append(quality.Problem("made up a memory", f"you made out that something had happened with {request.speaker} before, and it hadn't"))
         if not found and chatter and not request.memory_question and (again := quality.same_old(text, self.lines[request.place], request.text)):
@@ -433,6 +439,23 @@ class Captain:
         """The home model is the only one that ever sees memories, so without it he says so and doesn't ask anyone else."""
         return Reply("That's one for my memory, and the bit of me that looks after it isn't answering at the minute. Nothing's lost, and I'm not asking the internet about you. "
                      "Give me a few minutes, or `/memory show` has it all written down.", private=True)
+
+    def _misremembered(self, text: str, request: Request) -> quality.Problem | None:
+        """An answer about somebody's own life has to come from what they've said. These are the three ways the home model gets it wrong."""
+        who, known = request.speaker, self._known(request, True) + " " + STORY
+        admits, remembered = bool(NEVER_TOLD.search(text.replace("’", "'"))), [unmark(m) for m in (*request.memories, *request.basics)]
+        names = {n for n in re.findall(r"(?<=[a-z,] )[A-Z][a-z]{2,}|(?<=^)[A-Z][a-z]{2,}(?=,? (?:is|was)\b)", text)} - {who}
+        if made_up := next((n for n in sorted(names) if not re.search(rf"\b{n}\b", known, re.I)), ""):
+            return quality.Problem("made up a memory", f"{who} has never mentioned {made_up}")
+        if not remembered:
+            return None if admits else quality.Problem("made up a memory", f"{who} has never told you that, so all you can do is say so")
+        plain = lambda t: {re.sub(r"ies$", "y", w).rstrip("s") for w in words(t)} - words(who)
+        best = request.recalled[0] if request.recalled else None
+        fact = remembered[0] if best and best.kind != EPISODE and best.meaning >= STRONG else next((m for m in remembered if plain(m) & plain(request.text)), "") if not best or best.kind != EPISODE else ""
+        need = plain(fact) - plain(request.text)
+        if not need or need & plain(text) or admits and re.search(r"\b(?:called|names?|who)\b", request.text, re.I) and not re.search(r"\b(?:called|named)\b", fact):
+            return None
+        return quality.Problem("forgot what he knows", f"you do know this: {fact}. Say it")
 
     @staticmethod
     def _known(request: Request, home: bool) -> str:
@@ -635,8 +658,10 @@ class Captain:
         if home and request.loose_end:
             parts.append(f"You both know about this: {request.loose_end}")
         elif home and request.memory_question:
-            parts.append("This is all you remember about it:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else "") + f"\nAnswer {who} from that. If it doesn't cover it, say you can't remember."
-                         if request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess.")
+            # Told it could say that it can't remember, Gemma said so with the answer in front of it. So the answer comes first, and what to do without one comes last.
+            parts.append("What you remember:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else f"\nThat's true, so tell {who} the part that answers the question, straight off.")
+                         + f" Only if it isn't there, say {who} has never told you. Don't guess."
+                         if request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess.")
         elif home and request.memories:
             lead, best = request.memories[0], request.recalled[0] if request.recalled else None
             sure = bool(best and best.meaning >= (STRONG if best.kind == FACT else CLOSE))

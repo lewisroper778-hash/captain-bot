@@ -40,9 +40,11 @@ def called_by_name(text: str, names: set[str]) -> bool:
         return True
     if re.search(rf"(?:,\s*|(?<!the )\b{_PARTING}\s+)(?:{either})\s*[?!.\s]*$", text, re.I):
         return True
+    if re.match(rf"\W*(?:(?:are )?(?:you|u|ya) |anyone seen )?(?:about|around|there|awake|up),?\s+(?:{either})\s*(?:[,.!?]|$)", text, re.I):         # "you about Dave? having a bit of a wobble"
+        return True
     # Nobody types the comma in "not a great day today Dave". His own name on the end counts, unless the word before it makes him the subject: "me and Dave", "I blame Dave".
     his = _either({n for n in names if n.casefold() not in ("captain", "skipper")})
-    ending = re.search(rf"(?:(?P<before>[\w'’]+)\s+)(?:{his})(?:\s*[?!.\s]*$|,\s+\w|\s+(?:get in|come on|look at (?:this|that)|help)\b)", text, re.I)
+    ending = re.search(rf"(?:(?P<before>[\w'’]+)\s+)(?:{his})(?:\s*[?!.\s]*$|\s*[.!?…]+\s+\w|,\s+\w|\s+(?:get in|come on|look at (?:this|that)|help)\b)", text, re.I)
     return bool(ending) and ending["before"].casefold().replace("’", "'") not in _ABOUT_HIM
 
 
@@ -101,7 +103,7 @@ _AGREE = re.compile(r"\b(?:agree(?:d)?|don'?t you (?:think|agree|reckon)|right|i
 _TELL = re.compile(r"(?<!\bi )(?<!\bwe )(?<!\byou )(?<!\bto )(?<!n't )(?<!\bhe )(?<!\bshe )(?<!'ll )(?<!\bthey )(?<!gonna )\b(?:tell|remind|warn|ask|slap|sort) (?P<who>him|her|them|(?:this|that) (?:lad|one|guy|girl|idiot|clown|fella|bloke|muppet|man|woman))\b", re.I)
 _THIRD = re.compile(r"\b(?P<who>him|her|he|she|(?:this|that) (?:lad|guy|girl|idiot|clown|fella|bloke|muppet|man|woman))\b(?:'s)?", re.I)
 _THEM = re.compile(r"\b(?:which|who|either|neither|both|one) (?:one )?of (?P<who>them|these two|the two|this lot)\b", re.I)
-_LOW = re.compile(r"\b(?:(?:bad|rough|shit|shite|crap|awful|horrible|long old|rubbish) (?:day|week|night|time|one)(?! of (?:them|my|your|the))|not (?:(?:been )?a (?:great|good) (?:day|week|night|one)|great|good|too good|feeling (?:great|it))(?! (?:at|for|enough|with)\b)|been better|feeling (?:down|low|rough|shit|crap|sorry for myself)|miss (?:him|her|them|home|my \w+)|gutted|feel(?:ing)? (?:like )?(?:shit|crap)|can'?t be bothered with (?:anything|life|people))\b", re.I)
+_LOW = re.compile(r"\b(?:(?:bad|rough|shit|shite|crap|awful|horrible|long old|rubbish) (?:day|week|night|time|one)(?! of (?:them|my|your|the))|not (?:(?:been )?a (?:great|good) (?:day|week|night|one)|great|good|too good|feeling (?:great|it))(?! (?:at|for|enough|with)\b)|been better|feeling (?:down|low|rough|shit|crap|sorry for myself)|miss (?:him|her|them|home|my \w+)|gutted|feel(?:ing)? (?:like )?(?:shit|crap)|can'?t be bothered with (?:anything|life|people)|nobody (?:thought|asked|invited|cares|remembered|turned up|came)\b|(?:been |feel(?:ing)? )?left out|(?:on my own|by myself) (?:again|tonight)|didn'?t get (?:the job|it|in|picked)|turned (?:me )?down again|let (?:him|her|them|everyone|everybody) down)\b", re.I)
 _GLAD = re.compile(r"\b(?:yess+|get in|woo+(?:hoo)?|omg|oh my god|can'?t wait|buzzing|so (?:excited|happy|chuffed)|guess what|finally|we won|i won|i passed|got (?:the|my) \w+(?!.*\b(?:on|next|at|this|tomorrow|tonight|in|out|off|for)\b)|it (?:worked|works)|best (?:day|night|week) ever)\b", re.I)
 _ROAST = re.compile(r"\b(?:roast|insult|slag (?:me |us )?off|take the (?:piss|mick) (?:out of|with)|mock|do your worst (?:on|to|with)) ?(?:me|us|my \w+)?\b(?=\W*$|.{0,20}\b(?:me|please|then|go on)\b)", re.I)
 _FUNNY = re.compile(r"\b(?:tell|give|say) (?:me|us) (?:something|summat) (?:funny|daft|stupid|silly|good)\b|\b(?:make|cheer) (?:me|us) (?:laugh|smile|up)\b|\b(?:tell|give|got) (?:(?:me|us) )?(?:a|any|some|another|your best|one more) (?:\w+ )?(?:story|stories|jokes?)\b|\bentertain (?:me|us)\b", re.I)
@@ -223,6 +225,18 @@ _MISSED = re.compile(r"\b(?:(?:it|that|this) (?:was|is) (?:a |just a |clearly a 
 _MEANT_IT = re.compile(r"\b(?:i(?:'?m| was)(?:n'?t| not) (?:joking|kidding|messing|being funny)|(?:it|that) (?:wasn'?t|isn'?t|was not) (?:a joke|funny)|(?:it|that)'?s not (?:a joke|funny)|i (?:actually |do )?mean(?:t)? it|i was being serious|i'?m being serious)\b", re.I)
 
 
+# Words that say nothing by themselves. "Sort that out" needs something to be sorted.
+_VAGUE = frozenset(w for v in ("sort fix do done doing finish change move check try look send start stop go first next last better best worse worst right wrong enough thing things stuff one ones usual normal same remind time set off ready yet good bad okay much many long which way idea "
+                               "whos whats wheres hows will would could should shall can please need want get got make mate dave going happen happened know think reckon say said tell help".split()) for w in words(v) | {v})
+
+
+def nothing_in_it(text: str) -> bool:
+    """A question or an order that could be about anything."""
+    said = re.sub(r"\bdave\b", " ", text, flags=re.I)
+    asks = "?" in said or re.match(r"\W*(?:(?:so|and|but|right|ok|hey|oi|mate|can you|could you|will you|please)\W+)*(?:who|what|which|when|where|why|how|is|are|do|did|have|should|sort|fix|do|finish|change|move|check|try|send|start|stop|remind)\b", said, re.I)
+    return bool(asks) and len(said.split()) <= 10 and not words(said) - _VAGUE and bool(re.search(r"\b(?:it|that|this|them|those|one|thing|usual|better|best|first|enough|should i)\b", said, re.I)) and not human.is_hello(said) and not re.search(r"\byou\b.{0,8}(?:ok|okay|good|doing|been|think|know)|\bhow(?:'?s| is) (?:it|things)|what'?s (?:up|wrong|that)|what (?:time|day|date|year) is it", said, re.I)
+
+
 _WANTS = re.compile(r"^\W*(?:(?:right|ok|so|go on|dave|captain|skipper)\W+)*(?:rate|rank|name (?:me|us|a|an|my|our|your|this|three|five)|pick|choose|suggest|guess|describe|sum up|give (?:me|us) (?:a|an|some|your)|think of|come up with)\b|\b(?:go|your go|what have you got|any ideas)\W*$|\bneed (?:a|some) (?:name|ideas?|title|excuse)s?\b", re.I)
 _OLD_TIMES = re.compile(r"\b(?:we(?:'?ve| have) been through|(?:like|good) old times|old(?:est)? (?:mates?|friends?|pals?)|(?:known|knew) (?:you|me|each other) (?:for )?(?:years|ages|forever|since)|back in the day|all these years|last time|(?:after )?all we'?ve)\b", re.I)
 
@@ -293,7 +307,8 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         return Mood("funny", f"Tell {who} something daft that has just happened at home with {random.choice(_AT_HOME)} and {random.choice(_INVOLVING)}: what happened, then the funny bit last")
     if _HOW_ON_EARTH.search(text) and (others := [n for n in dict.fromkeys(line.speaker for line in reversed(history[-6:]) if not line.mine and line.speaker != who)]):
         return Mood("laughing at", f"Take the mick out of {others[0]}, who has managed to {_HOW_ON_EARTH.search(text)['did'].strip(' ?!.')}. Say it to both of them")
-    if _LOW.search(text):
+    just_now = " ".join(line.text for line in history[-3:] if line.speaker == who and not line.mine) if len(text.split()) <= 4 and not (history and history[-1].mine) else ""        # "nobody asked me out", then "anyway. alright Dave"
+    if _LOW.search(text) or _LOW.search(just_now):
         return Mood("low", f"{who} sounds a bit low. Be kind. You don't know anything about it, so don't guess: ask {who} one thing about it", joking=False, brief=True)
     if _BYE.search(text) and len(text.split()) <= 14 and "?" not in text:
         return Mood("leaving", f"{who} is off now, so say bye in a few words and don't ask anything", brief=True)
@@ -311,6 +326,8 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         return Mood("joking", f"{pointing}{who} is having a laugh, so play along with it")
     if _BOAST.search(text):
         return Mood("boasting", f"{who} is showing off, so bring them down a peg")
+    if not any(len(words(line.text) - _VAGUE) for line in history[-6:]) and nothing_in_it(text):
+        return Mood("what", f"You don't know what {who} means, because nobody has said. Ask {who} what, in a few words, and be cheeky about it. Don't pretend to know", brief=True)
     if _WANTS.search(text):
         return Mood("wants something", f"{who} wants you to come up with something, so give an actual answer, straight off, and make it a daft one")
     if _OLD_TIMES.search(text):

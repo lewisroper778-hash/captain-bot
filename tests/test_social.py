@@ -413,3 +413,26 @@ def test_him_is_whoever_they_were_arguing_with():
     assert whom("Gaz: Sam you drive like my nan", "Sam: at least I passed first time", "Lou: anyone seen my charger lead", "Sam: Dave tell him to pack it in").people == ("Gaz",)
     mood = social.read("Dave tell her", "Gaz", chat("Tess: pineapple goes on pizza", "Gaz: Tess that's a crime"))
     assert mood.to == "Tess" and 'Gaz said "Tess that\'s a crime"' in mood.note and 'Start with "Tess,"' in mood.note            # real: told only what Tess thought, he argued Tess's side
+
+
+@pytest.mark.parametrize("text", ["went to see dad today Dave. he didn't know who I was", "didn't get the job Dave. third one this month", "you about Dave? having a bit of a wobble", "gobsmacked Dave. she only went and won it"])
+def test_his_name_in_the_middle(text):
+    assert social.called_by_name(text, NAMES)                                       # real: he said nothing, and three of the four are somebody having a hard time
+
+
+@pytest.mark.parametrize("text", ["I went to the pub with Dave. he was late", "I blame Dave. always have", "it was Dave! he did it", "we saw Dave. nice lad"])
+def test_somebody_called_dave_in_the_middle(text):
+    assert not social.called_by_name(text, NAMES)
+
+
+def test_nothing_to_go_on_so_he_asks():
+    for text in ("Dave sort that out will you", "Dave who's better", "do the usual Dave", "can you remind me about the thing Dave"):
+        assert social.read(text, "Sam").name == "what", text
+        assert (social.read(text, "Sam", chat("Sam: the shed roof's leaking", "Tess: use a tarpaulin")) or social.Mood("", "")).name != "what", text      # it's in the chat
+    for text in ("how's it going", "you alright?", "what's up", "what time is it", "what day is it Dave", "is it raining", "Dave tell me a joke", "good one that", "do you like cheese"):
+        assert (social.read(text, "Sam") or social.Mood("", "")).name != "what", text
+
+
+def test_he_notices_what_they_said_just_before():
+    mood = social.read("anyway. alright Dave", "Priya", chat("Priya: everyone's out tonight and nobody thought to ask me"))
+    assert mood.name == "low" and not mood.joking
