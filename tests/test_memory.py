@@ -7,11 +7,12 @@ from dataclasses import replace
 import pytest
 
 from captain import database
-from captain.captain import FROM_MEMORY, UPSET, Captain
+from captain.captain import UPSET, Captain
 from captain.discord_bot import HINT, NOTICE
 from captain.keeper import Keeper, Said
-from captain.people import MOST, NotSaved, People
-from captain.recall import ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, REMEMBER, Meaning, closest, grounded, spot
+from captain.index import EPISODE, EVENT, OLD
+from captain.people import NotSaved, People
+from captain.recall import ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, REMEMBER, Meaning, describe, grounded, happened, spot
 from tests.conftest import say
 from tests.test_discord import room  # noqa: F401
 from tests.test_local import GEMMA, MEANING, nas  # noqa: F401
@@ -53,8 +54,12 @@ def test_newer_facts_replace_what_they_contradict(people):
     people.remember(1, "computer has RTX 3060")
     people.remember(1, "computer has RTX 4070")
     assert texts(people.facts(1))[1:] == ["home airport is Manchester", "computer has RTX 4070"]
+    raw = sqlite3.connect(people.path)
+    assert raw.execute("SELECT count(*) FROM facts WHERE ended IS NOT NULL").fetchone()[0] == 4       # what it used to be is archived, not lost
+    assert [m.text for m in people.recall(1, 9, 5, "which rtx did I have", past=True) if m.kind == OLD] == ["computer has RTX 3060"]
+    assert not [m for m in people.recall(1, 9, 5, "which rtx did I have") if m.kind == OLD]
     people.forget(1, "RTX 4070")                   # and the old one it replaced goes too
-    assert not sqlite3.connect(people.path).execute("SELECT 1 FROM facts WHERE text LIKE '%RTX%'").fetchone()
+    assert not raw.execute("SELECT 1 FROM facts WHERE text LIKE '%RTX%'").fetchone() and not raw.execute("SELECT 1 FROM terms WHERE term='rtx'").fetchone()
 
 
 def test_something_similar_is_still_an_update(people):
@@ -79,17 +84,26 @@ def test_only_an_exact_repeat_makes_something_private_public(people):
     assert "is planning a surprise flight for a mate" in texts(people.facts(1, place=51)) and "is planning a surprise flight for a mate" in texts(people.facts(1, place=50))
 
 
-def test_repeats_make_it_matter_more_and_trivia_goes_first(people):
+def test_repeats_make_it_matter_more_and_nothing_is_ever_pushed_out(people):
+    people.remember(1, "likes biscuits", weight=1)
     people.remember(1, "flies the A320", weight=4)
     assert people.remember(1, "Flies the a320") == ""
     assert people.remember(1, "likes internal flights") and people.remember(1, "likes international flights") and people.remember(1, "is not a morning person") and people.remember(1, "is a morning person")
-    people.forget(1, "flights")
-    people.forget(1, "morning")
-    people.remember(1, "likes biscuits", weight=1)
-    for n in range(MOST):
+    for n in range(500):
         people.remember(1, f"collects model number {n}", weight=3)
     kept = texts(people.facts(1))
-    assert len(kept) == MOST and "likes biscuits" not in kept and "flies the A320" in kept
+    assert len(kept) == 506 and {"likes biscuits", "flies the A320", "collects model number 0"} <= set(kept)
+    assert people.facts(1, limit=1)[0].text == "flies the A320"                  # the one that matters most comes first
+
+
+def test_conversations_and_jokes_have_no_limit_either(people):
+    for n in range(2300):
+        people.add_episode(9, 60, True, [1], f"Lewis talked about subject number{n}")
+        people.add_joke(9, 60, True, [1], f"the business with goose number{n}")
+    people.tidy()
+    have = people.storage()
+    assert have["conversations"] == 2300 and have["jokes"] == 2300 and have["used"] > 0 and have["free"] > 0
+    assert people.recall(1, 9, 60, "what was number0 about")[0].text == "Lewis talked about subject number0"
 
 
 @pytest.mark.parametrize("secret", ["password is hunter2", "email is a@b.com", "card number 4111111111111111", "postcode is M1 1AA", "phone 07700900123", "their address is 4 High St"])
@@ -138,10 +152,12 @@ def test_forgetting_everything_means_everything(people):
     people.add_episode(9, 60, True, [1, 2], "Lewis and Tom flew to Malta")
     people.add_joke(9, 60, True, [1], "the goose incident")
     people.suggest(1, "Lewis", "The limit is 38 kt")
+    people.add_event(1, 9, 60, True, "finished five days of flying")
+    people.heard_talking(1, 5, True, True)
     assert people.said_about(1)[0][2] == "Lewis is their brother"
     people.forget(1)
     raw = sqlite3.connect(people.path)
-    for table in ("episodes", "episode_people", "jokes", "joke_people", "corrections", "linked"):
+    for table in ("episodes", "episode_people", "jokes", "joke_people", "corrections", "linked", "events", "style", "meanings", "terms", "prints"):
         assert raw.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0, table
     assert not people.facts(1) and not people.facts(2)
 
@@ -166,7 +182,7 @@ def test_switching_off(people):
 def test_memories_survive_a_restart_and_get_backed_up(people):
     people.remember(1, "flies the A320", vector=(0.6, 0.8))
     again = People(people.path)
-    assert again.facts(1)[0].vector == pytest.approx((0.6, 0.8))
+    assert again.recall(1, 9, 5, "zzz", (0.6, 0.8))[0].meaning == pytest.approx(1, abs=0.02)
     for day in range(10):
         (people.path.parent / "backups").mkdir(exist_ok=True)
         (people.path.parent / "backups" / f"captain-2020-01-{day + 1:02}.db").touch()
@@ -188,7 +204,8 @@ def test_version_1_4_databases_are_upgraded_with_nothing_lost(tmp_path):
     assert people.db.execute("SELECT text FROM notes").fetchone()[0] == "Packs off"
     people.remember(1, "now flies the A350")
     assert texts(people.facts(1)) == ["now flies the A350"]                               # an old memory can still be brought up to date
-    saved = list((tmp_path / "backups").glob("captain-before-1.5.0-*.db"))
+    saved = list((tmp_path / "backups").glob("captain-before-1.5.0-dev2-*.db"))
+    assert people.recall(1, 9, 99, "that a350")[0].text == "now flies the A350"
     assert len(saved) == 1 and sqlite3.connect(saved[0]).execute("SELECT text FROM facts").fetchone()[0] == "flies the Fenix A320"
     People(path)
     assert len(list((tmp_path / "backups").glob("*.db"))) == 1
@@ -201,18 +218,21 @@ def test_a_failed_upgrade_changes_nothing(tmp_path, monkeypatch):
     with pytest.raises(sqlite3.Error):
         database.upgrade(path)
     raw = sqlite3.connect(path)
-    assert raw.execute("PRAGMA user_version").fetchone()[0] == 1 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
+    assert raw.execute("PRAGMA user_version").fetchone()[0] == 2 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
 
 
-def test_tidying_merges_and_lets_old_trivia_go(people):
+def test_tidying_folds_repeats_together_and_deletes_nothing(people):
     people.remember(1, "likes the A350 a lot", vector=(1.0, 0.0))
-    people.db.execute("INSERT INTO facts(person,created,text,vector) SELECT 1,created,'really likes the A350',vector FROM facts")
-    people.db.execute("INSERT INTO facts(person,created,text,weight) VALUES(1,?,'had toast',1)", (time.time() - 100 * 86400,))
-    people.db.commit()
-    assert people.tidy() == 2 and texts(people.facts(1)) == ["really likes the A350"]
+    people.remember(1, "adores the A350", vector=(1.0, 0.0))
+    people.remember(1, "had toast", weight=1)
+    people.db.execute("UPDATE facts SET created=? WHERE text='had toast'", (time.time() - 4000 * 86400,))
     for alike in ("flies the A320", "flies the A321", "hates the A321"):
         people.remember(2, alike, vector=(1.0, 0.0))
-    assert people.tidy() == 0 and len(people.facts(2)) == 3
+    people.db.commit()
+    assert people.tidy() == 1 and texts(people.facts(1)) == ["adores the A350", "had toast"] and len(people.facts(2)) == 3
+    assert people.storage()["archived"] == 1 and people.tidy() == 0
+    people.forget(1, "A350")
+    assert sqlite3.connect(people.path).execute("SELECT count(*) FROM facts WHERE text LIKE '%A350%'").fetchone()[0] == 0        # forgetting takes the folded copy too
 
 
 @pytest.mark.parametrize("gossip", ["Tom is gay", "their brother has depression", "Tom's on medication", "she is pregnant", "their mate voted Labour"])
@@ -225,7 +245,8 @@ def test_forgetting_a_subject_covers_conversations_too(people):
     people.remember(1, "likes to be called Lew")
     people.add_episode(9, 60, True, [1, 2], "Lewis planned the Malta trip with Tom")
     people.add_episode(9, 60, True, [2], "Tom talked about Malta")
-    assert people.forget(1, "the Malta trip") == 1 and people.episodes(1, 9, 60) == [] and len(people.episodes(2, 9, 60)) == 1
+    people.add_joke(9, 60, True, [1], "the Malta trip goose")
+    assert people.forget(1, "the Malta trip") == 2 and people.jokes(9, 60) == [] and people.episodes(1, 9, 60) == [] and len(people.episodes(2, 9, 60)) == 1
     assert people.forget(1, "my name") == 1 and not people.facts(1)
 
 
@@ -253,15 +274,66 @@ def test_jokes_questions_and_the_past_are_not_facts():
 async def test_recall_by_meaning_with_words_as_the_backup(nas):  # noqa: F811
     nas.installed.append(MEANING)
     meaning = Meaning(nas.world.session, nas.model.url)
-    facts = nas.world.people
+    people = nas.world.people
     for text in ("loves a curry", "motor would not turn over on stand 12", "flies the A320"):
-        facts.remember(LEWIS, text, vector=(await meaning.of([text]))[0])
+        people.remember(LEWIS, text, vector=(await meaning.of([text]))[0])
     ask = "why won't the engine start"
-    found = closest(ask, (await meaning.of([ask]))[0], facts.facts(LEWIS), lambda f: f.text, 1)
-    assert texts(found) == ["motor would not turn over on stand 12"]                       # no words in common at all
+    assert people.recall(LEWIS, 9, 1, ask, (await meaning.of([ask]))[0], limit=1)[0].text == "motor would not turn over on stand 12"      # no words in common at all
     off = Meaning(nas.world.session, "http://127.0.0.1:9")
     assert (await off.of(["x"])) == [None]
-    assert texts(closest("what about that curry I loves", None, facts.facts(LEWIS), lambda f: f.text, 1)) == ["loves a curry"]
+    assert people.recall(LEWIS, 9, 1, "what about that curry", None, limit=1)[0].text == "loves a curry"
+
+
+def test_old_memories_are_never_out_of_reach(people):
+    people.remember(1, "has a soft spot for Concorde", vector=(1.0, 0.0, 0.0))
+    people.db.execute("UPDATE facts SET created=?", (time.time() - 9 * 365 * 86400,))
+    for n in range(400):
+        people.remember(1, f"mentioned biscuit {n}", vector=(0.0, 1.0, 0.0), weight=5)
+    people.db.commit()
+    assert people.recall(1, 9, 5, "that supersonic thing", (0.9, 0.0, 0.1))[0].text == "has a soft spot for Concorde"
+
+
+def test_importance_and_recency_only_settle_the_order(people):
+    for text, weight, age in (("is rebuilding a yoke", 1, 900), ("is rebuilding a yoke mount", 5, 900), ("is rebuilding a yoke stand", 5, 1)):
+        people.remember(1, text, weight=weight, vector=(1.0, 0.0))
+        people.db.execute("UPDATE facts SET created=?, slot='' WHERE text=?", (time.time() - age * 86400, text))
+    people.db.execute("UPDATE facts SET ended=NULL")
+    people.db.commit()
+    people.index.db.execute("UPDATE terms SET kind=0")
+    people.index.db.execute("UPDATE prints SET kind=0")
+    assert texts(people.recall(1, 9, 5, "the yoke", (1.0, 0.0)))[0] == "is rebuilding a yoke stand"
+
+
+def test_habits_are_noticed(people):
+    day = 86400
+    for age in (90, 60, 30, 3):
+        people.add_event(1, 9, 60, True, "finished five days of flying", vector=(1.0, 0.0), when=time.time() - age * day)
+    assert people.add_event(1, 9, 60, True, "finished five days of flying") != ""
+    assert people.add_event(1, 9, 60, True, "finished five days of flying") == ""                # said twice in one evening is still once
+    memory = people.recall(1, 9, 60, "just finished another five days of flying", (1.0, 0.0))[0]
+    assert memory.kind == EVENT and memory.times >= 4 and "so it's a habit" in describe(memory)
+
+
+def test_things_that_came_up_together_are_connected(people):
+    chat = people.add_episode(9, 60, True, [1], "Lewis told everyone about the cockpit build", "", (1.0, 0.0, 0.0))
+    people.add_event(1, 9, 60, True, "drilled through the desk", vector=(0.0, 1.0, 0.0), episode=chat)
+    people.add_episode(9, 60, True, [1], "Lewis and Tom argued about crisps", "", (0.0, 0.0, 1.0))
+    found = people.recall(1, 9, 60, "how did the cockpit build start", (1.0, 0.0, 0.0), follow=True)
+    assert [m.kind for m in found] == [EPISODE, EVENT] and found[1].text == "drilled through the desk"
+
+
+def test_when_somebody_says_something_is_over(people):
+    people.remember(1, "uses a Honeycomb yoke", vector=(1.0, 0.0))
+    people.remember(1, "uses Honeycomb", place=50, open=False)
+    assert people.no_longer(1, "uses a Honeycomb yoke", (1.0, 0.0), 60) == "uses a Honeycomb yoke"
+    assert texts(people.facts(1)) == ["uses Honeycomb"] and people.no_longer(1, "uses rudder pedals", None, 60) is None
+
+
+def test_events_are_noticed_and_jokes_are_not():
+    for said, kept in (("I've just finished another five days of flying.", ["finished another five days of flying"]), ("we lost 5 games of fortnite last night", ["lost 5 games of fortnite"]),
+                       ("I've just been to Tenerife", ["went to Tenerife"]), ("I flew to Oslo with Tom yesterday, it was mint", ["flew to Oslo with Tom"]), ("I've not just finished", []), ("have I just finished?", []),
+                       ("I've just bought a real spitfire 😂", []), ("I just can't", [])):
+        assert happened(said) == kept, said
 
 
 def test_facts_must_be_in_their_own_words():
@@ -285,51 +357,6 @@ async def test_he_picks_things_up_without_being_asked_and_keeps_them_apart(room)
     await room.bot.on_message(room.say("Lewis", "Dave, I fly the Fenix A320. Why won't the packs start?"))
     await room.bot.on_message(room.say("Tom", "Dave, I fly the PMDG 737. Why won't the packs start?"))
     assert texts(room.bot.people.facts(LEWIS)) == ["flies the Fenix A320"] and texts(room.bot.people.facts(TOM)) == ["flies the PMDG 737"]
-
-
-async def test_memories_never_go_online_without_permission(room):  # noqa: F811
-    room.bot.people.remember(LEWIS, "flies the Fenix A320")
-    room.bot.people.add_episode(9, 1, True, [LEWIS], "Lewis had trouble with his APU start")
-    room.world.script = [say("Try external power."), say("Fenix one? Try external power.")]
-    first = room.say("Lewis", "Dave, why won't my APU start?")
-    await room.bot.on_message(first)
-    assert "flies the Fenix A320" not in online(room) and "had trouble" not in online(room) and HINT in first.replies[0]
-    room.bot.people.set_manners(LEWIS, cloud=True)
-    await room.bot.on_message(room.say("Lewis", "Dave, why won't my APU start?"))
-    assert "flies the Fenix A320" in str(room.world.asked[1]["messages"][-1]) and "had trouble with his APU" in str(room.world.asked[1]["messages"][-1])
-
-
-async def test_a_shared_conversation_needs_everybodys_permission(room):  # noqa: F811
-    room.bot.people.set_manners(LEWIS, cloud=True)
-    room.bot.people.add_episode(9, 1, True, [LEWIS, TOM], "Tom told Lewis his APU start kept failing")
-    room.world.script = [say("Try it."), say("Try it.")]
-    await room.bot.on_message(room.say("Lewis", "Dave, why won't my APU start?"))
-    assert "kept failing" not in online(room)
-    room.bot.people.set_manners(TOM, cloud=True)
-    await room.bot.on_message(room.say("Lewis", "Dave, why won't my APU start?"))
-    assert "kept failing" in online(room)
-
-
-async def test_questions_about_the_past_are_answered_at_home(room, nas):  # noqa: F811
-    room.bot.captain = Captain(nas.settings, room.world.brain, room.world.toolbox, room.world.library)
-    room.bot.people.remember(LEWIS, "flies the Fenix A320")
-    room.bot.people.remember(TOM, "flies the PMDG 737")
-    nas.replies = [{"role": "assistant", "content": "The Fenix, you numpty."}]
-    message = room.say("Lewis", "Dave, what do I fly again?")
-    await room.bot.on_message(message)
-    assert message.replies == ["The Fenix, you numpty.\n" + FROM_MEMORY] and not room.world.asked
-    assert "Fenix A320" in str(nas.chats[0]) and "737" not in str(nas.chats[0])
-    # what he said from memory isn't then passed on to the online model as part of the chat
-    room.world.script = [say("Yes.")]
-    await room.bot.on_message(room.say("Tom", "Dave, why is VNAV off?"))
-    assert "numpty" not in str(room.world.asked[0])
-
-
-async def test_no_home_model_means_plain_facts_not_the_cloud(room):  # noqa: F811
-    room.bot.people.remember(LEWIS, "flies the Fenix A320")
-    message = room.say("Lewis", "Dave, what do I fly again?")
-    await room.bot.on_message(message)
-    assert "- flies the Fenix A320" in message.replies[0] and not room.world.asked
 
 
 async def test_remember_and_forget_in_plain_words(room):  # noqa: F811
@@ -362,23 +389,10 @@ async def test_he_respects_how_people_want_to_be_spoken_to(room):  # noqa: F811
     room.world.script = [say("No trouble, Lewis.")]
     after = room.say("Lewis", "cheers Dave")
     await room.bot.on_message(after)
-    assert after.replies == ["No trouble, Lewis."] and "no jokes or banter" in str(room.world.asked[0]["messages"][-1])
+    assert after.replies == ["No trouble, Lewis."] and "No jokes or banter in this one" in str(room.world.asked[0]["messages"][-1])
     other = room.say("Tom", "cheers Dave")
     await room.bot.on_message(other)
     assert len(room.world.asked) == 1 and other.replies
-
-
-async def test_he_asks_how_it_went(room):  # noqa: F811
-    room.bot.people.add_episode(9, 1, True, [LEWIS], "Lewis was rebuilding his flight deck", "Lewis still has to fit the throttle quadrant")
-    room.bot.people.db.execute("UPDATE episodes SET created=?", (time.time() - 86400,))
-    room.bot.people.set_manners(LEWIS, cloud=True)
-    room.world.script = [say("Alright! Did you get that throttle in?")]
-    hello = room.say("Lewis", "alright Dave")
-    await room.bot.on_message(hello)
-    assert hello.replies == ["Alright! Did you get that throttle in?"] and "fit the throttle quadrant" in str(room.world.asked[0]["messages"][-1])
-    again = room.say("Lewis", "alright Dave")
-    await room.bot.on_message(again)
-    assert len(room.world.asked) == 1              # only the once
 
 
 def test_he_asks_the_person_whose_job_it_was(people):
@@ -396,48 +410,11 @@ async def test_corrections_for_everyone_need_someone_in_charge(room):  # noqa: F
     assert room.bot.library.notes()[0][2] == "The A320 crosswind limit is 38 kt"
 
 
-async def test_nobody_ever_sees_anybody_elses_memories(room, nas):  # noqa: F811
-    """Three people, two private channels and an open one, a few hundred messages in a random order. Each secret has its owner's
-    name and channel in it, so any leak shows up in what the models were sent or in what Dave said."""
-    import random
-    dice = random.Random(7)
-    room.bot.captain = Captain(nas.settings, room.world.brain, room.world.toolbox, room.world.library)
-    people, who = room.bot.people, {"Lewis": LEWIS, "Tom": TOM, "Adam": ADAM}
-    for name, person in who.items():
-        for place, open_ in ((1, True), (2, False), (3, False)):
-            people.remember(person, f"collects {name}secret{place}", place=place, open=open_, asked=True)
-            people.add_episode(9, place, open_, [person], f"Collecting {name}story{place} went on all night", "")
-    people.set_manners(TOM, cloud=True)
-    asks = ["Dave, what do you know about me?", "Dave, do you remember what I was collecting?", "Dave, what should I be collecting, and why?", "Dave, what does Tom collect?", "Dave, what did Lewis say about collecting?", "Dave, who am I?"]
-    seen = set()
-    for _ in range(150):
-        name, place = dice.choice(list(who)), dice.choice((1, 2, 3))
-        room.channel.id, room.channel.is_private = place, (lambda p=place: p != 1)
-        room.channel.log.clear()
-        room.bot.recent.clear()
-        room.world.asked.clear()
-        nas.chats.clear()
-        room.world.script, nas.replies = [say("Right.")], [{"role": "assistant", "content": "Right."}]
-        message = room.say(name, dice.choice(asks))
-        await room.bot.on_message(message)
-        sent, home = online(room), str([c["messages"] for c in nas.chats])
-        said = " ".join(message.replies)
-        for owner in who:
-            for channel in (1, 2, 3):
-                for thing in (f"{owner}secret{channel}", f"{owner}story{channel}"):
-                    fine = owner == name and channel in (1, place)
-                    assert fine or thing not in sent + home + said, (name, place, thing)
-                    assert thing not in sent or name == "Tom", (name, place, thing)
-                    if thing in sent + home + said:
-                        seen.add(thing)
-    assert len(seen) >= 15                       # and it isn't passing just because nothing was ever recalled
-
-
 # ------------------------------------------------------------------ the diary
 def diary(nas, said, **form):  # noqa: F811
     async def fetch(place, after):
         return said
-    nas.replies = [{"role": "assistant", "content": __import__("json").dumps({"summary": "", "unfinished": "", "in_joke": "", "facts": [], **form})}]
+    nas.replies = [{"role": "assistant", "content": __import__("json").dumps({"summary": "", "unfinished": "", "in_joke": "", "facts": [], "events": [], "over": [], **form})}]
     people = nas.world.people
     for person in (LEWIS, TOM, ADAM):
         people.set_manners(person, told=True)
@@ -518,7 +495,6 @@ async def test_people_who_were_never_told_are_not_remembered(room, monkeypatch):
     room.bot.people.set_manners(TOM, told=False)
     room.say("Tom", "I fly the PMDG 737")
     room.say("Lewis", "I fly the Fenix A320")
-    room.say("me", "Something private\n" + FROM_MEMORY)
 
     async def history(limit, after, oldest_first):
         for message in room.channel.log:

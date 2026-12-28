@@ -8,6 +8,7 @@ import asyncio
 import datetime as dt
 import logging
 import re
+import sqlite3
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 from .config import Model
 from .database import nightly
+from .index import words
 from .people import SECRET, SENSITIVE, NotSaved, People
 from .providers import Brain, BrainUnavailable, Interrupted
 from .recall import Meaning, grounded, joking
@@ -25,23 +27,30 @@ AT_ONCE = 40                # messages read in one go
 LONGEST_WAIT = 3 * 3600     # when the home model is busy or still loading, how long to keep trying
 UK = ZoneInfo("Europe/London")
 
+_WHO = {"who": {"type": "string"}, "what": {"type": "string"}}
 SHAPE = {
-    "type": "object", "required": ["summary", "unfinished", "in_joke", "facts"],
+    "type": "object", "required": ["summary", "unfinished", "in_joke", "facts", "events", "over"],
     "properties": {
         "summary": {"type": "string"}, "unfinished": {"type": "string"}, "in_joke": {"type": "string"},
         "facts": {"type": "array", "maxItems": 6, "items": {
             "type": "object", "required": ["who", "fact", "importance", "serious"],
-            "properties": {"who": {"type": "string"}, "fact": {"type": "string"}, "importance": {"type": "integer"}, "serious": {"type": "boolean"}}}}}}
+            "properties": {"who": {"type": "string"}, "fact": {"type": "string"}, "importance": {"type": "integer"}, "serious": {"type": "boolean"}}}},
+        "events": {"type": "array", "maxItems": 5, "items": {"type": "object", "required": ["who", "what"], "properties": _WHO}},
+        "over": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["who", "what"], "properties": _WHO}}}}
 TASK = """You keep Dave's diary. Read this group chat and fill in the form.
-- summary: one or two plain sentences on what they talked about and how it ended, using people's names. Empty if it was only greetings or banter.
+- summary: one or two plain sentences on what they talked about, how it ended, and the funniest or most telling detail, using people's names. Empty if it was only greetings.
 - unfinished: something a person said they still have to do or fix, with their name. Empty if nothing.
 - in_joke: a joke this group would find funny again, in a few words. Empty if none.
-- facts: lasting things people said about THEMSELVES that a friend would remember: what they fly, their sim, their computer, projects, likes and dislikes. In the third person, like "flies the Fenix A320".
+- facts: lasting things people said about THEMSELVES that a friend would remember: what they fly, their sim, their computer, games, projects, who they play with, likes, dislikes and habits. In the third person, like "flies the Fenix A320".
   who: the exact name of the person who said it. importance: 1 trivial to 5 important. serious: false if they were joking or exaggerating.
-Leave out anything about health, money, relationships, religion, politics, where people live, or passwords. Never guess. Never write down what Dave said about himself.
+- events: things a person said they did, or that happened to them, in the past tense, like "finished five days of flying" or "came second in Fortnite with Leo".
+- over: things a person said are NOT true any more, like "uses X-Plane" when they said they've given it up.
+Only use what people said. What Dave said is there to make sense of it, and may be about older conversations, so never write it down as new.
+Leave out anything about health, money, relationships, religion, politics, where people live, or passwords. Never guess.
 
 The chat:
 """
+GONE = re.compile(r"\b(?:not?|never|don'?t|doesn'?t|isn'?t|stopped|quit|gave up|given up|packed in|sold|binned|got rid|no longer|any ?more|used to|instead|ditched|left|finished with|over it|swapped|switched)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -54,8 +63,8 @@ class Said:
 
 class Keeper:
     def __init__(self, people: People, brain: Brain, meaning: Meaning, model: Model | None,
-                 fetch: Callable[[int, int], Awaitable[list[Said] | None]], hard: Callable[[str], bool], clock: Callable[[], float] = time.time):
-        self.people, self.brain, self.meaning, self.model = people, brain, meaning, model
+                 fetch: Callable[[int, int], Awaitable[list[Said] | None]], hard: Callable[[str], bool], clock: Callable[[], float] = time.time, character: str = ""):
+        self.people, self.brain, self.meaning, self.model, self.character = people, brain, meaning, model, character
         self.fetch, self.hard, self.clock = fetch, hard, clock
         self.backed_up = ""
         self.waiting: dict[int, float] = {}
@@ -89,11 +98,14 @@ class Keeper:
                         self.people.mark(place, guild, open, said[-1].message, self.clock())
                 except Interrupted:
                     self.people.mark(place, guild, open, after, self.clock() + QUIET)       # from the same point, later
-        missing = self.people.without_meaning()
-        if missing:
-            for (table, ident, _), vector in zip(missing, await self.meaning.of([t for *_, t in missing])):
+        for _ in range(20):                                          # up to 640 a time, so a big old database is ready within minutes
+            missing = await asyncio.to_thread(self.people.without_meaning)
+            vectors = await self.meaning.of([t for *_, t in missing]) if missing else []
+            if not any(vectors):
+                break
+            for (kind, ident, _), vector in zip(missing, vectors):
                 if vector:
-                    self.people.set_meaning(table, ident, vector)
+                    await asyncio.to_thread(self.people.set_meaning, kind, ident, vector)
 
     async def remember(self, place: int, guild: int, open: bool, said: list[Said]) -> None:
         # Anyone with memory off is left out completely, and so is anyone who was having a hard time.
@@ -115,34 +127,65 @@ class Keeper:
             log.info("Couldn't look back at a conversation: %s", error)
             return
         everything = " ".join(s.text for s in theirs)
-        summary = self._clean(form.get("summary"), 320)
-        if summary and grounded_enough(summary, " ".join([everything, *(s.text for s in lines), *names])):
+        summary, episode = self._clean(form.get("summary"), 320), None
+        # Checked against what people said, not what Dave said, or he'd end up remembering his own memories.
+        if summary and grounded_enough(summary, " ".join([everything, "dave", *names])):
             unfinished = self._clean(form.get("unfinished"), 200)
-            vector = (await self.meaning.of([summary]))[0]
-            self.people.add_episode(guild, place, open, list(names.values()), summary, unfinished if grounded_enough(unfinished, everything + " " + " ".join(names)) else "", vector)
+            unfinished = unfinished if grounded_enough(unfinished, everything + " " + " ".join(names)) else ""
+            vector = (await self.meaning.of([f"{summary} {unfinished}".strip()]))[0]
+            episode = await asyncio.to_thread(lambda: self.people.add_episode(guild, place, open, list(names.values()), summary, unfinished, vector))
         joke = self._clean(form.get("in_joke"), 140)
         if joke and grounded_enough(joke, " ".join(s.text for s in lines) + " " + " ".join(names)):
             self.people.add_joke(guild, place, open, list(names.values()), joke, (await self.meaning.of([joke]))[0])
         for item in form.get("facts") or []:
-            await self._fact(item, names, theirs, place, open)
+            await self._fact(item, names, theirs, place, open, episode)
+        for item in form.get("events") or []:
+            await self._event(item, names, theirs, guild, place, open, episode)
+        for item in form.get("over") or []:
+            await self._over(item, names, theirs, place)
+        if self.character:
+            try:
+                await self.brain.warm(self.model, self.character)   # so the next hello doesn't wait while he reads who he is
+            except BrainUnavailable:
+                pass                                                # somebody's talking to him, which does the same job
 
-    async def _fact(self, item, names: dict[str, int], theirs: list[Said], place: int, open: bool) -> None:
+    async def _fact(self, item, names: dict[str, int], theirs: list[Said], place: int, open: bool, episode: int | None = None) -> None:
         if not isinstance(item, dict) or item.get("serious") is not True:
             return
         person = names.get(str(item.get("who") or "").strip())
-        fact = re.sub(r"^(?:he|she|they|\w+) (?=(?:flies|uses|likes|loves|hates|has|is|prefers|plays|works|wants)\b)", "", str(item.get("fact") or "").strip(), flags=re.I)
+        fact = bare(item.get("fact"), names)
         weight = item.get("importance") if isinstance(item.get("importance"), int) else 2
         if not person or weight < 2:
             return
         # Their own words only, and not the ones said as a joke. This is what stops one person's facts landing on another.
-        own = " ".join(s.text for s in theirs if s.person == person and not joking(s.text))
-        others = [n for n, p in names.items() if p != person and re.search(rf"\b{re.escape(n)}\b", fact, re.I)]
-        if others or not grounded(fact, own):
+        if not grounded(fact, own_words(person, theirs)):
             return
+        vector = (await self.meaning.of([fact]))[0]
         try:
-            self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=(await self.meaning.of([fact]))[0])
-        except NotSaved as why:
-            log.debug("Left something out: %s", why)
+            await asyncio.to_thread(lambda: self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=vector, episode=episode))
+        except NotSaved:
+            log.debug("Left something out")
+
+    async def _event(self, item, names: dict[str, int], theirs: list[Said], guild: int, place: int, open: bool, episode: int | None) -> None:
+        person = names.get(str(item.get("who") or "").strip()) if isinstance(item, dict) else None
+        event = bare(item.get("what"), names) if person else ""
+        if not person or len(event.split()) < 2 or not grounded(event, own_words(person, theirs)):
+            return
+        vector = (await self.meaning.of([event]))[0]
+        try:
+            await asyncio.to_thread(lambda: self.people.add_event(person, guild, place, open, event, vector=vector, episode=episode))
+        except NotSaved:
+            log.debug("Left something out")
+
+    async def _over(self, item, names: dict[str, int], theirs: list[Said], place: int) -> None:
+        """They said something has stopped being true. It's archived only if they really said so, about something he really has."""
+        person = names.get(str(item.get("who") or "").strip()) if isinstance(item, dict) else None
+        what = bare(item.get("what"), names) if person else ""
+        need = words(what)
+        said = [s.text for s in theirs if s.person == person and GONE.search(s.text) and not joking(s.text) and not s.text.rstrip().endswith("?")]
+        if need and any(len(need & words(text)) >= max(1, 0.5 * len(need)) for text in said):
+            vector = (await self.meaning.of([what]))[0]
+            await asyncio.to_thread(self.people.no_longer, person, what, vector, place)
 
     @staticmethod
     def _clean(text, longest: int) -> str:
@@ -157,9 +200,23 @@ class Keeper:
         if self.backed_up == today or now.hour != 4:
             return
         self.backed_up = today
-        await asyncio.to_thread(nightly, self.people.path)
+        try:
+            await asyncio.to_thread(nightly, self.people.path)
+        except (OSError, sqlite3.Error):
+            log.exception("Tonight's backup didn't work")
         gone = await asyncio.to_thread(self.people.tidy)
-        log.info("Memory backed up and tidied (%s old or repeated things removed)", gone)
+        log.info("Memory backed up and tidied (%s repeated facts folded together, nothing deleted)", gone)
+
+
+def bare(text, names) -> str:
+    """'Lewis flies the A320' -> 'flies the A320', since who it's about is kept separately."""
+    starts = "|".join(["he", "she", "they", *(re.escape(n) for n in names)])
+    return re.sub(rf"^(?:{starts})(?:'s)?\s+(?=[a-z])", "", re.sub(r"\s+", " ", str(text or "")).strip(" ."), flags=re.I)
+
+
+def own_words(person: int, theirs: list[Said]) -> str:
+    """What this person said and meant. Checking against it is what stops one person's life landing on another."""
+    return " ".join(s.text for s in theirs if s.person == person and not joking(s.text))
 
 
 def grounded_enough(text: str, said: str) -> bool:

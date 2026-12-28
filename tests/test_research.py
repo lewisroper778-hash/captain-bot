@@ -118,7 +118,7 @@ async def test_posted_files_reach_him_and_back_his_figures(world):
     world.script = [say("Total's 6,650 kg, with 5,200 kg of that fuel.")]
     reply = await world.captain.answer("Dave", Request([], "Lewis", "add this up", files=[log]))
     assert reply.footer == "" and len(world.asked) == 1 and "total 6650" in world.asked[0]["messages"][-1]["content"]
-    assert not small_talk(Request([], "Lewis", "nice", files=[log]), "")
+    assert not small_talk(Request([], "Lewis", "nice", files=[log]))
 
 
 async def test_wikipedia_answer_is_understood(online):

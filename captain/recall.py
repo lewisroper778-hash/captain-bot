@@ -9,11 +9,11 @@ import time
 
 import aiohttp
 
-from .people import cosine, words
+from .index import EPISODE, EVENT, JOKE, OLD, words
+from .people import Memory
 
 log = logging.getLogger(__name__)
 MODEL = "all-minilm:22m"            # 46 MB. Turns a sentence into numbers that are close together when the meanings are
-ENOUGH = 0.36                       # how alike two sentences must be to count as about the same thing
 
 
 class Meaning:
@@ -47,19 +47,24 @@ class Meaning:
         return [self.recent.get(t) for t in texts]
 
 
-def alike(query: str, meaning, text: str, vector) -> float:
-    """0 to 1. Meaning first, helped along by shared words, or shared words alone when there's no meaning to go on."""
-    asked, there = words(query), words(text)
-    shared = len(asked & there) / max(1, min(len(asked), len(there), 6))
-    if meaning and vector:
-        return min(1.0, cosine(meaning, vector) + 0.15 * shared)
-    return 0.8 * shared if len(asked & there) >= (1 if min(len(asked), len(there)) <= 2 else 2) else 0.0
+def ago(when: float, now: float | None = None) -> str:
+    days = ((now or time.time()) - when) / 86400
+    if days < 14:
+        return "earlier today" if days < 0.6 else "yesterday" if days < 1.6 else f"{days:.0f} days ago"
+    if days < 700:
+        return f"{days / 7:.0f} weeks ago" if days < 60 else f"{days / 30.4:.0f} months ago"
+    return f"about {days / 365.25:.0f} years ago"
 
 
-def closest(query: str, meaning, items: list, read, limit: int, enough: float = ENOUGH) -> list:
-    enough = enough if meaning else min(enough, 0.3)          # sharing words scores on its own, lower scale
-    scored = sorted(((alike(query, meaning, read(item), item.vector), n, item) for n, item in enumerate(items)), key=lambda s: (-s[0], s[1]))
-    return [item for score, _, item in scored[:limit] if score >= enough]
+def describe(memory: Memory) -> str:
+    """One memory in plain words, for the home model."""
+    if memory.kind == OLD:
+        return f"no longer true, it changed {ago(memory.when)}: {memory.text}"
+    if memory.kind == EVENT:
+        return f"{ago(memory.when)}: {memory.text}" + (f" (you know of {memory.times} times this has happened, so it's a habit)" if memory.times > 2 else " (not the first time)" if memory.times > 1 else "")
+    if memory.kind == EPISODE:
+        return f"{ago(memory.when)} you all talked: {memory.text}" + (f" Left to do: {memory.unfinished}" if memory.unfinished else "")
+    return f"the group's running joke: {memory.text}" if memory.kind == JOKE else memory.text
 
 
 # ---------------------------------------------------------------- jokes or the truth?
@@ -95,6 +100,63 @@ STATEMENTS: tuple[tuple[re.Pattern[str], str, int], ...] = tuple((re.compile(pat
     (r"\bmy favou?rite (?P<k>aircraft|plane|airline|airport|game|food|drink|band|music|colou?r|film|football team|team) is (?P<x>(?!not\b)[\w' &-]{2,40})", "favourite {k} is {x}", 3),
     (r"\bi(?:'m| am) (?:learning|training for|studying for|working on|building) (?P<x>(?:my |the |a |an )?[\w' -]{4,60})", "is working on {x}", 3),
 ))
+
+
+# Things that happened, kept with their date so that he can notice when they happen again.
+_DID = {"done": "did", "flown": "flew", "broken": "broke", "come": "came", "been": "went", "driven": "drove", "written": "wrote", "eaten": "ate", "gone": "went", "beaten": "beat"}
+_VERBS_PAST = (r"finished|completed|done|flown|flew|landed|diverted|bought|sold|ordered|passed|failed|crashed|broken|broke|built|fitted|installed|fixed|won|lost|beat|beaten|moved|started|driven|drove|"
+               r"cooked|burnt|smashed|greased|butchered|binned|upgraded|painted|written|wrote|eaten|ate|played|watched|finally got|been to|been on|gone to|had|got back from|come back from|worked")
+EVENTS = (re.compile(rf"\bi(?:'ve| have)? (?:just |finally |only just |literally |somehow |actually )+(?P<verb>{_VERBS_PAST}) (?P<rest>[^.!?,;\n]{{3,90}})", re.I),
+          re.compile(rf"\b(?:i|we) (?P<verb>{_VERBS_PAST}) (?P<rest>[^.!?,;\n]{{3,80}}?\b(?:today|yesterday|last night|tonight|this morning|this week|at the weekend|last week|earlier))\b", re.I))
+
+
+def happened(text: str) -> list[str]:
+    """'I've just finished another five days of flying' -> 'finished another five days of flying'."""
+    if joking(text) or len(text) > 600:
+        return []
+    found = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+|;|,? but ", text):
+        if UNSURE.search(sentence) or re.search(r"\bnot\b|n't\b", sentence, re.I):
+            continue
+        match = next((m for m in (pattern.search(sentence) for pattern in EVENTS) if m), None)
+        if match:
+            verb = match["verb"].lower().removeprefix("finally ")
+            rest = re.split(r"\s+(?:so|because|cos|which|and (?:i|now|it|the|my))\b", match["rest"], maxsplit=1, flags=re.I)[0]
+            rest = re.sub(r"\s*\b(?:today|yesterday|last night|tonight|this morning|this week|at the weekend|last week|earlier|mate|dave)\W*$", "", rest, flags=re.I)
+            verb = "went" if verb.startswith("been ") else _DID.get(verb, verb)
+            if len(rest) > 2:
+                rest = ("to " if verb == "went" and match["verb"].lower() == "been to" else "on " if match["verb"].lower() == "been on" else "") + rest
+                found.append(in_third_person(f"{verb} {rest}"))
+    return found[:2]
+
+
+MOODS = tuple((re.compile(pattern, re.I), note) for pattern, note in (
+    (r"\b(?:knackered|shattered|exhausted|so tired|bloody tired|wiped out|no sleep|(?:can'?t|couldn'?t) sleep|long (?:day|week|shift)|night shift|\w+ (?:days|nights|shifts) (?:of (?:work|flying|driving|shifts|it)|on the (?:trot|bounce)|in a row|straight))\b",
+     "They sound worn out. Take the mick gently if you like, then look after them in a few words."),
+    (r"\b(?:fed up|pissed off|fuming|raging|doing my head in|had enough|stressed|sick of|wound up)\b", "They're fed up. Take their side first, then a joke if it'll help."),
+    (r"\b(?:chuffed|buzzing|nailed it|smashed it|over the moon|made up|passed my|got the job|promoted|finally (?:did|got|won|finished|passed))\b", "They're pleased. Be properly pleased for them before any cheek."),
+    (r"\b(?:nervous|bricking it|worried|dreading|scared)\b", "They're nervous. Be reassuring, and keep any joke small."),
+    (r"\b(?:bored|nothing to do)\b", "They're bored, so give them something to bite on.")))
+
+
+def mood(text: str) -> str:
+    return next((note for pattern, note in MOODS if pattern.search(text)), "")
+
+
+# Claims to share a past with somebody. Fine when it's in his memory or the chat, and made up otherwise.
+CLAIMS = re.compile(r"\b(?:last time (?:you|we|u)|remember (?:when|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
+                    r"(?:like|just like|since) (?:when|that time) (?:you|we)|the other (?:day|week|night),? (?:you|we)|(?:you|we)(?:'ve| have)? (?:did|said|had|got|were|flew|crashed|lost) .{0,40}\b(?:last (?:week|month|year|time|night)|the other (?:day|week|night))|"
+                    r"you always (?:say|do|tell)|third time (?:this|you)|as you always)\b", re.I)
+
+
+def without_inventions(reply: str, known: str) -> str:
+    """The reply minus any sentence that claims a shared past he has no record of. `known` is what he had in front of him."""
+    real, kept = words(known), []
+    for sentence in re.split(r"(?<=[.!?])(\s+)", reply):
+        if CLAIMS.search(sentence) and not (words(CLAIMS.sub(" ", sentence)) & real):
+            continue
+        kept.append(sentence)
+    return re.sub(r"[ \t]{2,}", " ", "".join(kept)).strip()
 
 
 NOT_NAMES = {"this", "that", "he", "she", "it", "who", "what", "dave", "harry", "here", "there", "which", "flying", "aviation", "airbus", "boeing", "one", "today"}
@@ -155,6 +217,8 @@ def grounded(fact: str, said: str) -> bool:
 
 
 # ---------------------------------------------------------------- what people ask of him
+SURE = re.compile(r"\b(?:i'?m sure|i mean it|definitely|yes really|do it)\b", re.I)
+PAST = re.compile(r"\b(?:used to|before|back (?:in|when)|years? ago|old|previous|originally|last year|first)\b", re.I)
 ASKS_MEMORY = re.compile(
     r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"

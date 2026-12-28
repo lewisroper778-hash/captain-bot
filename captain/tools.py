@@ -16,7 +16,8 @@ import aiohttp
 from . import VERSION, aero, codes
 from .config import Settings
 from .library import Library
-from .people import NotSaved, People
+from .people import SENSITIVE, People
+from .privacy import marked, only_said
 from .providers import PROVIDER_GROQ_URL, Brain
 
 log = logging.getLogger(__name__)
@@ -51,6 +52,9 @@ class Sources:
     open: bool = False
     remembered: list[str] = field(default_factory=list)
     texts: dict[str, str] = field(default_factory=dict)      # tag -> what it said, for checking the answer against
+    home: bool = False                                  # the home model is asking
+    secrets: list[str] = field(default_factory=list)    # memories it has in front of it
+    said: str = ""                                      # what people typed here themselves
     links: set[str] = field(default_factory=set)             # pages he may open: ones people posted, or that a search found
 
     def keep(self, tag: str, text: str) -> None:
@@ -86,10 +90,7 @@ TOOLS = [
     _function("code", "Encode or decode text exactly: binary, hex, octal, Base32/58/64/85, Morse, NATO phonetic, URL, HTML, Unicode, ROT13, Caesar, "
               "Atbash, Vigenere, JWT. Never do these yourself.",
               {"action": {"type": "string", "enum": ["encode", "decode"]}, "kind": _TEXT, "text": _TEXT, "key": _TEXT}, ["action", "text"]),
-    _function("memory", "Remember or forget one lasting fact about the person you are answering, in the third person, "
-              "e.g. 'flies the Fenix A320 in MSFS'. Never passwords, addresses, health, money, or anything about someone else.",
-              {"action": {"type": "string", "enum": ["remember", "forget"]}, "fact": _TEXT}, ["action", "fact"]),
-    _function("correction", "Use when someone puts right a fact about aircraft, sims or the group that you got wrong. Write the correct fact in full.",
+    _function("correction", "Use when someone puts right a fact about aircraft, sims or how something works that you got wrong. Write the correct fact in full. Never anything about a person.",
               {"fact": _TEXT}, ["fact"]),
     _function("flight_math",
               "Exact calculations. Always use it for sums. Inputs by operation: "
@@ -103,7 +104,8 @@ TOOLS = [
 
 
 # On a home processor every extra word costs time, so the local model gets the essentials only.
-LOCAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"airport_weather", "search_manuals", "web_search", "flight_math", "route_distance", "memory", "correction"}]
+LOCAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"airport_weather", "search_manuals", "web_search", "flight_math", "route_distance", "correction"}]
+OUTWARD = {"airport_weather", "web_search", "read_page", "route_distance"}      # these ask somebody else's server
 
 OFFICIAL = re.compile(r"(?:^|\.)(?:gov|mil)(?:\.\w+)?$|(?:^|\.)(?:gov\.uk|caa\.co\.uk|faa\.gov|easa\.europa\.eu|icao\.int|eurocontrol\.int|nats\.aero|nats\.co\.uk|skybrary\.aero|aaib\.gov\.uk|"
                       r"ntsb\.gov|airbus\.com|boeing\.com|cfmaeroengines\.com|fenixsim\.com|pmdg\.com|flybywiresim\.com|inibuilds\.com|toliss\.com|x-plane\.com|"
@@ -434,24 +436,13 @@ class Toolbox:
             return codes.decode(chosen, str(text or ""), str(key or ""))
         return codes.answer("decode this: " + str(text or "")) or "That doesn't look like any code I know."
 
-    async def memory(self, sources: Sources, action=None, fact=None) -> str:
-        if not sources.speaker:
-            return "Error: memory isn't available here."
-        if action == "forget":
-            gone = await asyncio.to_thread(self.people.forget, sources.speaker, str(fact or ""))
-            return f"Forgot {gone} thing(s)." if gone else "Nothing saved matched that. They can see and clear everything with /memory."
-        try:
-            saved = await asyncio.to_thread(lambda: self.people.remember(sources.speaker, fact, asked=sources.asked, place=sources.place, open=sources.open))
-        except NotSaved as error:
-            return f"Not saved: {error}."
-        if saved:
-            sources.remembered.append(saved)
-        return "Saved." if saved else "Already known."
-
     async def correction(self, sources: Sources, fact=None) -> str:
         fact = re.sub(r"\s+", " ", str(fact or "")).strip()[:500]
         if len(fact) < 8:
             return "Error: write the correct fact in full."
+        name = re.escape(sources.speaker_name.split(" ")[0]) if sources.speaker_name else r"(?!)"
+        if SENSITIVE.search(fact) or marked(fact) or re.search(rf"\b(?:{name}|i|my|his|her|their|husband|wife|brother|sister|mum|dad|mate|friend|girlfriend|boyfriend)\b", fact, re.I):
+            return "Error: that's about a person, not about aircraft or how something works. It isn't shared with everyone. Just reply to them."
         if sources.trusted:
             await asyncio.to_thread(self.library.add_note, fact, sources.speaker_name or "a server manager")
             sources.remembered.append(fact + " (for everyone)")
@@ -480,6 +471,22 @@ class Toolbox:
         sources.keep("sums", result)
         return result
 
+    @staticmethod
+    def _keep_private(values: dict, sources: Sources) -> bool:
+        """Takes anything he only knows from memory out of a lookup. False if that leaves nothing to look up."""
+        if not sources.secrets and not marked(values):
+            return True
+        for key, value in values.items():
+            several = isinstance(value, list)
+            clean = [only_said(str(v), sources.secrets, sources.said) for v in (value if several else [value])] if not isinstance(value, bool) else None
+            if clean is None:
+                continue
+            clean = [v for v in clean if v and not marked(v)]
+            if not clean and value not in ("", None, []):
+                return False
+            values[key] = clean if several else (clean or [""])[0]
+        return True
+
     async def run(self, name: str, arguments: str, sources: Sources) -> str:
         tool = {f["function"]["name"]: getattr(self, f["function"]["name"]) for f in TOOLS}.get(name)
         if not tool:
@@ -490,6 +497,8 @@ class Toolbox:
                 raise ValueError
         except ValueError:
             return "Error: the inputs weren't valid JSON."
+        if name in OUTWARD and not self._keep_private(values, sources):
+            return "Error: you only know that from memory, and nothing from memory leaves the server. Ask them to say it, or answer without looking it up."
         try:
             return (await tool(sources, **values))[:7000]
         except TypeError:

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import logging
+import shutil
 import sqlite3
 import time
 from pathlib import Path
 
 log = logging.getLogger(__name__)
+SPARE = 500_000_000             # always left free on the disk
 
 # One entry per step, in order. Add to the end, and never change one that has been released.
 STEPS: tuple[tuple[str, str], ...] = (
@@ -32,6 +34,39 @@ STEPS: tuple[tuple[str, str], ...] = (
         CREATE TABLE due(place INTEGER PRIMARY KEY, guild INTEGER, open INTEGER, after INTEGER, at REAL);
         CREATE TABLE linked(fact INTEGER, person INTEGER, PRIMARY KEY(fact, person));      -- a fact that names somebody else, who may see and delete it
         CREATE TABLE corrections(id INTEGER PRIMARY KEY AUTOINCREMENT, person INTEGER, author TEXT, created REAL, text TEXT);
+    """),
+    ("1.5.0-dev2", """
+        ALTER TABLE facts ADD COLUMN key TEXT NOT NULL DEFAULT '';         -- the wording with capitals and punctuation taken out, to spot repeats
+        ALTER TABLE facts ADD COLUMN merged INTEGER;                       -- the newer fact that says the same thing
+        ALTER TABLE facts ADD COLUMN episode INTEGER;                      -- the conversation it came up in
+        ALTER TABLE facts ADD COLUMN filed INTEGER NOT NULL DEFAULT 0;     -- 0 can't be found yet, 1 by its words, 2 by its meaning too
+        ALTER TABLE episodes ADD COLUMN filed INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE jokes ADD COLUMN filed INTEGER NOT NULL DEFAULT 0;
+        CREATE TABLE events(id INTEGER PRIMARY KEY AUTOINCREMENT, person INTEGER, guild INTEGER, place INTEGER, open INTEGER, created REAL, text TEXT, key TEXT,
+                            weight INTEGER NOT NULL DEFAULT 2, episode INTEGER, filed INTEGER NOT NULL DEFAULT 0);      -- things people did, one row each time
+        CREATE INDEX events_person ON events(person, key);
+        CREATE INDEX facts_key ON facts(person, key);
+        CREATE INDEX facts_slot ON facts(person, slot) WHERE ended IS NULL;
+        CREATE INDEX facts_todo ON facts(id) WHERE filed<2;
+        CREATE INDEX episodes_todo ON episodes(id) WHERE filed<2;
+        CREATE INDEX jokes_todo ON jokes(id) WHERE filed<2;
+        CREATE INDEX events_todo ON events(id) WHERE filed<2;
+        CREATE INDEX facts_episode ON facts(episode) WHERE episode IS NOT NULL;
+        CREATE INDEX events_episode ON events(episode) WHERE episode IS NOT NULL;
+        CREATE INDEX episode_people_person ON episode_people(person, episode);
+        CREATE INDEX joke_people_person ON joke_people(person, joke);
+        CREATE TABLE terms(owner INTEGER, term TEXT, kind INTEGER, ident INTEGER, scope INTEGER, PRIMARY KEY(owner, term, kind, ident)) WITHOUT ROWID;
+        CREATE TABLE prints(owner INTEGER, kind INTEGER, ident INTEGER, scope INTEGER, bits BLOB, PRIMARY KEY(owner, kind, ident)) WITHOUT ROWID;
+        CREATE TABLE meanings(id INTEGER PRIMARY KEY, vec BLOB);
+        CREATE TABLE style(person INTEGER PRIMARY KEY, said INTEGER NOT NULL DEFAULT 0, words INTEGER NOT NULL DEFAULT 0, swore INTEGER NOT NULL DEFAULT 0,
+                           laughed INTEGER NOT NULL DEFAULT 0);             -- how somebody talks, as counts only
+        CREATE TABLE brought_up(kind INTEGER, ident INTEGER, at REAL, PRIMARY KEY(kind, ident)) WITHOUT ROWID;
+        CREATE TABLE public_replies(message INTEGER PRIMARY KEY);          -- Dave's own messages that were written with no memories in front of him
+        CREATE TABLE progress(name TEXT PRIMARY KEY, value INTEGER);
+        UPDATE manners SET cloud=0;                                        -- memories never go online now, whatever anyone chose before
+        UPDATE facts SET vector=NULL;                                      -- meanings are kept in a smaller form from here on
+        UPDATE episodes SET vector=NULL;
+        UPDATE jokes SET vector=NULL;
     """),
 )
 
@@ -71,9 +106,26 @@ def copy(db: sqlite3.Connection, target: Path) -> None:
     log.info("Database copied to %s", target.name)
 
 
-def nightly(database: Path, keep: int = 7) -> Path:
-    """Tonight's backup, keeping the last week of them. Copies made before an upgrade are never cleared out."""
+def room(database: Path) -> tuple[int, int]:
+    """(bytes used by the memory file, bytes free on that disk)."""
+    used = sum(f.stat().st_size for f in database.parent.glob(database.name + "*") if f.is_file())
+    return used, shutil.disk_usage(database.parent).free
+
+
+def nightly(database: Path, keep: int = 7) -> Path | None:
+    """Tonight's backup, keeping the last week of them. Copies made before an upgrade are never cleared out.
+
+    If the disk is nearly full it makes room by dropping its own oldest nightly copies, always leaving one, and never touches the memory itself."""
     target = database.parent / "backups" / f"captain-{time.strftime('%Y-%m-%d')}.db"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    kept = sorted(target.parent.glob("captain-20??-??-??.db"))
+    used, free = room(database)
+    while free < used + SPARE and len(kept) > 1:
+        kept.pop(0).unlink(missing_ok=True)
+        free = room(database)[1]
+    if free < used + SPARE:
+        log.warning("Not enough free space for tonight's backup (%.1f GB free)", free / 1e9)
+        return None
     db = sqlite3.connect(database)
     try:
         copy(db, target)

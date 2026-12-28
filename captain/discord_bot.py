@@ -5,6 +5,7 @@ import asyncio
 import base64
 import io
 import logging
+import random
 import re
 import time
 from collections import defaultdict, deque
@@ -16,14 +17,17 @@ from PIL import Image, ImageOps
 
 from . import VERSION, album, codes, files
 from .banter import LINES, Banter
-from .captain import FROM_MEMORY, UPSET, Captain, Line, Reply, Request, small_talk, thread, upset
+from .captain import UPSET, Captain, Line, Reply, Request, small_talk, thread, upset
 from .config import Settings
 from .database import upgrade
+from .index import EPISODE, FACT, words
 from .keeper import AT_ONCE, Keeper, Said
 from .library import SUFFIXES, Library
-from .people import NotSaved, People
+from .people import Memory, NotSaved, People
+from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
+from .privacy import MARK, private
 from .providers import Brain, BrainUnavailable, TooLarge
-from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, RELATED, REMEMBER, Meaning, closest, in_third_person, manners_in, spot)
+from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, Meaning, ago, describe, happened, in_third_person, joking, manners_in, spot)
 from .residence import Residence
 from .tools import Sources, Toolbox
 
@@ -37,7 +41,11 @@ LONGEST_HISTORY = 40
 HINT_DAYS = 21
 NOTICE = ("-# By the way, I remember things you tell me, so you don't have to repeat yourself. It stays on our own server. "
           "/memory shows it, fixes it or switches it off.")
-HINT = "-# I know a bit more about your setup, but I keep that at home. /memory cloud lets my cleverer brain use it."
+HINT = "-# My online brain answers questions like this one, and it isn't allowed to see what I know about you. Mention your aircraft or kit and I can be more exact."
+ASK_FIRST = 10                  # forgetting more than this needs an "I'm sure"
+PAGE = 20                       # facts on a page of /memory show
+SPONTANEOUS = 0.3               # how often a quiet hello gets something from the past
+SWEARS = re.compile(r"\b(?:\w*fuck\w*|shit\w*|bollocks|bastard\w*|wank\w*|cunt\w*|twat\w*|arse\w*|piss\w*|bloody|bellend\w*|dick\w*)\b", re.I)
 QUEUE = 4
 CHATTER = re.compile(r"(?:lo+l+|lmf?ao+|ha(?:ha)+|ok(?:ay)?|k|yes|yeah|yep|no|nope|nah|nice|cool|brb|gg|same|true|wow|omg|\W+)[\s!.]*", re.I)
 CANT_READ = "can't read: "
@@ -72,6 +80,7 @@ def split_message(text: str, limit: int = LIMIT) -> list[str]:
     return parts
 
 
+QUOTE = re.compile(r"^(?:\s*>[^\n]*\n)+(?=\s*\S)")         # lines quoted at the top of a message, before what somebody actually says
 GREETING = (r"(?:(?:hey|hi|hiya|hello|oi|ok|okay|yo|so|right|al{1,2}right|all\s+right|alrite|now\s+then|ey\s+up|wotcha|sup|how\s+do"
             r"|(?:good\s+)?(?:morning|afternoon|evening|night)|evenin|mornin|cheers|ta|thanks|thank\s+you|nice\s+one|welcome\s+back)[\s,]+)?")
 
@@ -79,6 +88,7 @@ GREETING = (r"(?:(?:hey|hi|hiya|hello|oi|ok|okay|yo|so|right|al{1,2}right|all\s+
 def without_name(text: str, names: set[str]) -> str:
     """'Dave, decode this' -> 'decode this'"""
     either = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    text = QUOTE.sub("", text)
     text = re.sub(rf"^\s*{GREETING}@?(?:{either})\b[\s,:!]*", "", text, count=1, flags=re.I)
     return re.sub(rf"\s*,\s*(?:{either})\s*([?!.]*)\s*$", r"\1", text, count=1, flags=re.I).strip()
 
@@ -92,18 +102,13 @@ def as_dave(text: str, names: set[str]) -> str:
 
 def called_by_name(text: str, names: set[str]) -> bool:
     """'Captain, why...', 'hey cap ...' or '..., captain?', but not 'the captain said'."""
-    text = text.strip()
+    text = QUOTE.sub("", text).strip()
     longest = sorted(map(re.escape, names), key=len, reverse=True)
     either = "|".join(longest)
     start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|was|is|had|said|on)\b)"
     if re.match(start, text, re.I):
         return True
     return bool(re.search(rf",\s*(?:{either})\s*[?!.\s]*$", text, re.I))
-
-
-def ago(when: float) -> str:
-    days = (time.time() - when) / 86400
-    return "Earlier today" if days < 0.6 else "Yesterday" if days < 1.6 else f"{days:.0f} days ago" if days < 14 else f"{days / 7:.0f} weeks ago" if days < 60 else f"{days / 30:.0f} months ago"
 
 
 def shrink_image(data: bytes) -> str:
@@ -164,7 +169,8 @@ class CaptainBot(discord.Client):
         self._start(self.residence.run())
         home = next((m for m in (*self.settings.models, *self.settings.vision_models) if m.local), None)
         self.meaning = Meaning(self.http_session, home.url if home else "")
-        self.keeper = Keeper(self.people, self.brain, self.meaning, home, self._conversation, lambda text: bool(UPSET.search(text)))
+        self.keeper = Keeper(self.people, self.brain, self.meaning, home, self._conversation, lambda text: bool(UPSET.search(text)),
+                             character=CHAT_PROMPT.format(name=self.settings.name, now="", swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF).rstrip())
         self._start(self.keeper.run())
 
     def _start(self, work) -> None:
@@ -291,7 +297,13 @@ class CaptainBot(discord.Client):
                 reply = await self._about_memory(message, request)
                 if not reply:
                     await self._recollect(message, request)
-                    reply = self._without_ai(message, request) or await self.captain.answer(self.settings.name, request)
+                    reply = self._without_ai(message, request, everyday=not ((request.memories or request.loose_end) and self.home_ready))
+                    try:
+                        reply = reply or await self.captain.answer(self.settings.name, request)
+                    except BrainUnavailable:
+                        reply = self._without_ai(message, request)         # one of his own lines beats an apology
+                        if not reply:
+                            raise
                     self._sign_off(message, request, reply)
                 await self._take_in(message, request, reply)
         except BrainUnavailable as error:
@@ -305,27 +317,30 @@ class CaptainBot(discord.Client):
             reply = Reply("Something's failed on my side there, not yours. Give it another go in a minute.")
         text = reply.text + (f"\n{reply.footer}" if reply.footer else "")
         for index, part in enumerate(split_message(text)):
+            sent = None
             try:
                 if index == 0 and reply.photo:
                     try:
-                        await message.reply(part, mention_author=False, file=discord.File(reply.photo.path))
+                        sent = await message.reply(part, mention_author=False, file=discord.File(reply.photo.path))
                     except discord.Forbidden:
-                        await message.reply("I'd show you, but I'm not allowed to attach files in this channel.", mention_author=False)
+                        sent = await message.reply("I'd show you, but I'm not allowed to attach files in this channel.", mention_author=False)
                 elif index == 0:
-                    await message.reply(part, mention_author=False, suppress_embeds=True)
+                    sent = await message.reply(part, mention_author=False, suppress_embeds=True)
                 else:
-                    await message.channel.send(part, suppress_embeds=True)
+                    sent = await message.channel.send(part, suppress_embeds=True)
             except discord.NotFound:
-                await message.channel.send(part, suppress_embeds=True)
+                sent = await message.channel.send(part, suppress_embeds=True)
             except discord.HTTPException as error:
                 if index == 0 and error.code == 50035:      # the question was deleted meanwhile
-                    await message.channel.send(part, suppress_embeds=True)
+                    sent = await message.channel.send(part, suppress_embeds=True)
                 else:
                     log.warning("Couldn't send a reply: %s", error)
                     return
+            if not reply.private:
+                self._public(sent)
         self.talking_to[message.channel.id] = (message.author.id, time.monotonic())
 
-    def _without_ai(self, message: discord.Message, request: Request) -> Reply | None:
+    def _without_ai(self, message: discord.Message, request: Request, everyday: bool = True) -> Reply | None:
         """Everything he can answer from code or his own lines: instant, free, and the same whichever model is running."""
         names = self._names(message.guild)
         said = without_name(message.content, names)
@@ -339,12 +354,12 @@ class CaptainBot(discord.Client):
         if request.images or request.files or upset(request):
             return None
         kind = album.wanted(said)
-        if request.loose_end or not request.manners.banter:
+        if not request.manners.banter:
             return None
         if kind and (photo := self.album.pick(kind)):
             text = album.LOOKS if re.search(r"look\s+like|describe", said, re.I) else photo.says
             return Reply(text, photo=photo)
-        line = (self.tame if request.manners.clean else self.banter).reply(as_dave(message.content, names), message.channel.id)
+        line = (self.tame if request.manners.clean else self.banter).reply(as_dave(message.content, names), message.channel.id, everyday)
         return Reply(line) if line else None
 
     # Memory ------------------------------------------------------------------
@@ -375,24 +390,36 @@ class CaptainBot(discord.Client):
         return saved
 
     async def _about_memory(self, message: discord.Message, request: Request) -> Reply | None:
-        """Remembering, forgetting and "what do you know about me", all done here so that none of it goes online."""
+        """Remembering, forgetting and "what do you know about me", all done here without any AI."""
         said = without_name(message.content, self._names(message.guild))
         person = message.author.id
         if ALL_ABOUT_ME.fullmatch(said):
-            facts = self.people.facts(person, message.channel.id)
-            hidden = len(self.people.facts(person)) - len(facts)
-            text = f"Right, {request.speaker}. Here's what's in my head:\n" + "\n".join(f"- {f.text}" for f in facts) if facts else "Not a lot yet, to be honest. Tell me what you fly."
-            if hidden:
+            if not self.people.is_on(person):
+                return Reply("Your memory's off, so I'm not keeping anything. `/memory on` changes that.", private=True)
+            facts = self.people.facts(person, message.channel.id, limit=12)
+            here, all_told = self.people.count(person, message.channel.id), self.people.totals(person)
+            if not all_told["facts"]:
+                return Reply("Not a lot yet, to be honest. Tell me what you fly.", private=True)
+            text = f"Right, {request.speaker}. Here's what's in my head:\n" + "\n".join(f"- {f.text}" for f in facts)
+            if here > len(facts):
+                text += f"\nAnd {here - len(facts):,} more like that. `/memory show` has the lot."
+            if all_told["facts"] > here:
                 text += "\nThere's a bit more from a private chat, which stays there. `/memory show` has the lot."
-            return Reply(text if self.people.is_on(person) else "Your memory's off, so I'm not keeping anything. `/memory on` changes that.", FROM_MEMORY)
+            if all_told["events"] + all_told["conversations"]:
+                text += f"\nPlus {all_told['conversations']:,} chats and {all_told['events']:,} things you've got up to."
+            return Reply(text, private=True)
         match = FORGET.fullmatch(said)
         if match:
-            if EVERYTHING.fullmatch(match["what"]):
-                gone = self.people.forget(person)
-                return Reply("Done. Clean slate. Who are you again?" if gone else "There was nothing in there anyway.")
-            if match["what"].strip(" .!").lower() not in ("it", "that", "this"):
-                gone = self.people.forget(person, match["what"])
-                return Reply("Gone. Never heard of it." if gone else "I haven't got anything saved about that. `/memory show` has the list.")
+            sure = bool(SURE.search(said))
+            about = None if EVERYTHING.fullmatch(match["what"]) or EVERYTHING.fullmatch(SURE.sub("", match["what"]).strip(" ,.!")) else SURE.sub("", match["what"]).strip(" ,.!")
+            if about is None or about.lower() not in ("it", "that", "this", ""):
+                count = await asyncio.to_thread(self.people.matching, person, about)
+                if count > ASK_FIRST and not sure:
+                    return Reply(f"That's {count:,} things, and there's no getting them back. If you mean it, say it again with \"I'm sure\" on the end.", private=True)
+                gone = await asyncio.to_thread(self.people.forget, person, about)
+                if about is None:
+                    return Reply("Done. Clean slate. Who are you again?" if gone else "There was nothing in there anyway.", private=True)
+                return Reply("Gone. Never heard of it." if gone else "I haven't got anything saved about that. `/memory show` has the list.", private=True)
         match = REMEMBER.fullmatch(said)
         if match and not upset(request):
             try:
@@ -400,8 +427,8 @@ class CaptainBot(discord.Client):
                 facts = [f for f, _ in clear] if len(clear) == 1 and len(match["what"].split()) < 9 else [in_third_person(match["what"])]
                 saved = [await self._save(message, fact, asked=True, weight=5) for fact in facts]
             except NotSaved as why:
-                return Reply(f"I've not saved that: {why}.")
-            return Reply("Noted, mate." if any(saved) else "Already had that one.", "-# Remembered: " + "; ".join(s for s in saved if s) if any(saved) else "")
+                return Reply(f"I've not saved that: {why}.", private=True)
+            return Reply("Noted, mate." if any(saved) else "Already had that one.", "-# Remembered: " + "; ".join(s for s in saved if s) if any(saved) else "", private=True)
         changed = manners_in(said)
         if changed:
             self.people.set_manners(person, **changed[0])
@@ -409,39 +436,43 @@ class CaptainBot(discord.Client):
         return None
 
     async def _recollect(self, message: discord.Message, request: Request) -> None:
-        """Bring back whatever he remembers that bears on this message."""
+        """What this message brings to mind. Everything put on the request here is marked, so it can only go to the home model."""
         person, place, guild = message.author.id, message.channel.id, message.guild.id if message.guild else 0
         request.manners = self.people.manners(person)
-        request.cloud_ok = request.manners.cloud
         if not self.people.is_on(person):
             return
         said = without_name(message.content, self._names(message.guild))
-        request.memory_question = bool(ASKS_MEMORY.search(said))
-        topic = thread(request)
-        facts, episodes = self.people.facts(person, place), self.people.episodes(person, guild, place)
-        jokes = self.people.jokes(guild, place) if request.manners.banter and small_talk(request, "") else []
-        meaning = (await self.meaning.of([topic]))[0] if episodes or jokes or len(facts) > 12 else None
-        if len(facts) > 12:
-            close = closest(topic, meaning, facts, lambda f: f.text, 8, 0.2)
-            facts = [f for f in facts if f in close or f.slot in ("name", "main aircraft", "aircraft", "sim")][:14]
-        request.about = [f.text for f in facts]
-        near = closest(topic, meaning, episodes, lambda e: f"{e.summary} {e.unfinished}", 4 if request.memory_question else 2, 0.25 if request.memory_question else 0.42)
-        if request.memory_question and not near:
-            near = episodes[:2]
-        for e in near:
-            request.past.append(f"{ago(e.when)}: {e.summary}" + (f" Still to do: {e.unfinished}" if e.unfinished else ""))
-            if not self.people.cleared("episode", e.id):
-                request.home_only.add(request.past[-1])
-        for joke in closest(topic, meaning, jokes, lambda j: j.text, 2, 0.42):
-            request.in_jokes.append(joke.text)
-            if not self.people.cleared("joke", joke.id):
-                request.home_only.add(joke.text)
+        asked = request.memory_question = bool(ASKS_MEMORY.search(said))
+        chat = small_talk(request)
+        basics = await asyncio.to_thread(self.people.essentials, person, place)
+        # In a natter only the name matters. Told what somebody flies every time, he'd never stop going on about it.
+        request.basics = [private(fact.text) for fact in basics if asked or not chat or fact.slot == "name"]
+        if upset(request) and not asked:
+            return
+        topic = thread(request, home=True)
+        found: list[Memory] = []
+        if asked or len(words(said)) >= 1:
+            meaning = (await self.meaning.of([topic]))[0]
+            found = await asyncio.to_thread(lambda: self.people.recall(
+                person, guild, place, topic, meaning, limit=10 if asked else 4, enough=0.2 if asked else 0.3, past=asked or bool(PAST.search(said)),
+                jokes=request.manners.banter and chat, follow=asked))
+            if chat and not asked:                                  # once is funny, every day isn't, unless it's just what they're on about
+                fresh = {(m.kind, m.id) for m in self.people.lately(found)}
+                found = [m for m in found if m.score >= 0.55 or (m.kind, m.id) in fresh]
+        if asked and not found:
+            found = [Memory(EPISODE, e.id, e.summary, e.when, 0.2, unfinished=e.unfinished) for e in self.people.episodes(person, guild, place, 2)]
         lately = any(line.speaker == request.speaker and not line.mine for line in request.history)
-        if not lately and not request.images and not request.files and len(said.split()) <= 7 and small_talk(request, "") and (left := self.people.loose_end(person, guild, place, request.speaker)):
-            request.loose_end = left.unfinished
-            if not self.people.cleared("episode", left.id):
-                request.home_only.add(left.unfinished)
-            self.people.asked_about(left.id)
+        if chat and not lately and len(said.split()) <= 7:
+            left = self.people.loose_end(person, guild, place, request.speaker)
+            if left:
+                request.loose_end = private(left.unfinished)
+                self.people.asked_about(left.id)
+            elif not found and request.manners.banter and random.random() < SPONTANEOUS:
+                idea = self.people.out_of_the_blue(person, guild, place)
+                found = [idea] if idea else []
+        request.recalled = found
+        request.memories = [private(describe(memory)) for memory in found]
+        request.style = private(self.people.style(person)) if chat else ""
 
     async def _take_in(self, message: discord.Message, request: Request, reply: Reply) -> None:
         """After answering: say that he remembers things, pick up anything clear, and look back at the chat later."""
@@ -458,13 +489,37 @@ class CaptainBot(discord.Client):
             self.people.set_manners(person, hinted=time.time())
         if extra and not upset(request):
             reply.footer = f"{reply.footer}\n{extra}" if reply.footer else extra
-        if not upset(request) and not request.asked:
-            for fact, weight in spot(without_name(message.content, self._names(message.guild))):
+        used = [m for m in request.recalled if (words(m.text) - words(request.text)) & words(reply.text)]
+        if reply.private and used:
+            self.people.bring_up(used)
+        if not upset(request):
+            said = without_name(message.content, self._names(message.guild))
+            self.people.heard_talking(person, len(said.split()), bool(SWEARS.search(said)), bool(joking(said)))
+            for fact, weight in [] if request.asked else spot(said):
                 try:
                     await self._save(message, fact, asked=False, weight=weight)
                 except NotSaved:
                     pass
+            for event in happened(said):
+                try:
+                    vector = (await self.meaning.of([event]))[0]
+                    await asyncio.to_thread(lambda e=event, v=vector: self.people.add_event(
+                        person, message.guild.id if message.guild else 0, message.channel.id, self.is_open(message.channel), e, vector=v))
+                except NotSaved:
+                    pass
         self.keeper.heard(message.channel.id, message.guild.id if message.guild else 0, self.is_open(message.channel), message.id)
+
+    def _public(self, sent) -> None:
+        """Note that this message of his was written without any memories, so it may be part of what the online model sees."""
+        ident = getattr(sent, "id", None) or getattr(sent, "message_id", None)
+        if isinstance(ident, int):
+            self.people.mark_public(ident)
+
+    @property
+    def home_ready(self) -> bool:
+        """Whether the home model is loaded and has nothing else on, so a hello doesn't have to wait."""
+        home = self.keeper.model
+        return bool(home and not self.brain.rest_left(home) and not (self.brain.local_lock.locked() and not self.brain.diary))
 
     async def _conversation(self, place: int, after: int) -> list[Said] | None:
         """A finished conversation, for the diary. Only people who have been told that he remembers things."""
@@ -478,7 +533,7 @@ class CaptainBot(discord.Client):
                 if old.author.bot and not mine or not mine and not self.people.manners(old.author.id).told:
                     continue
                 line = self._line(old)
-                if line.text and not line.from_memory:
+                if line.text:
                     said.append(Said(old.id, 0 if mine else old.author.id, line.speaker, line.text))
                 if len(said) == AT_ONCE:
                     break
@@ -507,9 +562,9 @@ class CaptainBot(discord.Client):
 
     # Reading the room --------------------------------------------------------
     def _clean(self, message: discord.Message) -> str:
-        text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).strip()
+        text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).replace(MARK, "").strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         elif message.guild and message.guild.me:
             text = re.sub(rf"^@{re.escape(message.guild.me.display_name)}\s*", "", text)
@@ -523,7 +578,10 @@ class CaptainBot(discord.Client):
     def _line(self, message: discord.Message) -> Line:
         speaker = re.sub(r"[\r\n:\[\]]+", " ", message.author.display_name).strip()[:32] or "Someone"
         mine = message.author.id == self.user.id
-        return Line(speaker, self._clean(message), mine, mine and FROM_MEMORY in message.content)
+        text = self._clean(message)
+        if mine and not self.people.is_public(message.id):
+            return Line(speaker, private(text), True, True)
+        return Line(speaker, text, mine)
 
     @staticmethod
     def _is_picture(attachment: discord.Attachment) -> bool:
@@ -627,6 +685,28 @@ class CaptainBot(discord.Client):
         return images, mine
 
 
+def size_of(count: float) -> str:
+    for unit in ("bytes", "KB", "MB", "GB"):
+        if count < 1000 or unit == "GB":
+            return f"{count:,.0f} {unit}" if unit in ("bytes", "KB") else f"{count:,.1f} {unit}"
+        count /= 1000
+    return ""
+
+
+def memory_report(bot: CaptainBot) -> list[str]:
+    """How much he remembers and how much room there is. Totals only, nothing about anyone."""
+    have = bot.people.storage()
+    lines = [f"Memory: {have['facts']:,} facts about {have['people']:,} people ({have['archived']:,} older versions archived), {have['conversations']:,} conversations, "
+             f"{have['events']:,} things that happened, {have['jokes']:,} in-jokes",
+             f"Storage: {size_of(have['used'])} used, {size_of(have['backups'])} of backups, {size_of(have['free'])} free. No limit set."]
+    if have["free"] < 5e9:
+        lines.append("The disk is getting full, so free some space soon.")
+    pace = bot.brain.pace
+    if pace.get("write"):
+        lines.append(f"Home model speed: reads {pace.get('read', 0):.0f} and writes {pace['write']:.0f} tokens a second")
+    return lines
+
+
 def add_commands(bot: CaptainBot) -> None:
     tree = bot.tree
     quiet = {"ephemeral": True}
@@ -639,10 +719,11 @@ def add_commands(bot: CaptainBot) -> None:
         text = re.sub(r"\[S\d+\] ", "", text).replace("Error: ", "")
         text = re.sub(r"Say live weather.*", "Try again shortly.", text)
         for part in split_message(text):
-            await interaction.followup.send(part)
+            bot._public(await interaction.followup.send(part, wait=True))
 
     @tree.command(name="status", description="How Dave is doing: AI allowance, manuals and version")
     async def status(interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
         lines = [f"**{bot.settings.name}** v{VERSION}, "
                  f"on duty since <t:{int(bot.started)}:R>"]
         for model in bot.settings.models:
@@ -654,12 +735,13 @@ def add_commands(bot: CaptainBot) -> None:
                          + (f" and {bot.brain.tokens[model.label]:,} tokens" if bot.brain.tokens[model.label] else "") + " today")
         if bot.residence.others:
             lines.append(f"Also in Ollama's memory: {', '.join(bot.residence.others)}. Is the original Dave still running?")
+        lines += await asyncio.to_thread(memory_report, bot)
         lines.append("Web search: " + ("Tavily" if bot.settings.tavily_key else "Groq browser" if bot.settings.groq_key else "off"))
         lines.append("Pictures: " + ("on" if bot.settings.vision_models and bot.settings.max_images else "off"))
         lines.append(f"Photos of himself: {len(bot.album.photos)}")
         books = bot.library.manuals()
         lines.append(f"Manuals: {sum(not p for *_, p in books)} · Notes: {len(bot.library.notes())}")
-        await interaction.response.send_message("\n".join(lines), **quiet)
+        await interaction.followup.send("\n".join(lines)[:LIMIT], **quiet)
 
     manual = app_commands.Group(name="manual", description="Dave's aircraft manuals", guild_only=True,
                                 default_permissions=discord.Permissions(manage_guild=True))
@@ -707,7 +789,7 @@ def add_commands(bot: CaptainBot) -> None:
     @app_commands.describe(text="For example: Our Fenix A320 needs the EFB ground power on before the APU will start.")
     async def note_add(interaction: discord.Interaction, text: app_commands.Range[str, 5, 1000]):
         ident = await asyncio.to_thread(bot.library.add_note, text, interaction.user.display_name)
-        await interaction.response.send_message(f"Noted ({ident}): {text}")
+        bot._public(await interaction.response.send_message(f"Noted ({ident}): {text}"))
 
     @note.command(name="list", description="What Dave has been taught")
     async def note_list(interaction: discord.Interaction):
@@ -738,18 +820,32 @@ def add_commands(bot: CaptainBot) -> None:
 
     memory = app_commands.Group(name="memory", description="What Dave remembers about you (only you can see this)", guild_only=True)
 
-    @memory.command(name="show", description="See everything Dave remembers about you")
-    async def memory_show(interaction: discord.Interaction):
-        person = interaction.user.id
-        facts, manners = bot.people.facts(person), bot.people.manners(person)
-        lines = [f"**{f.id}** {f.text}" + ("" if f.open else " *(from a private chat, so only used there)*") for f in facts]
-        lines += [f"**{i}** Someone else told me: {t}" for i, _, t in bot.people.said_about(person)]
-        chats = bot.people.episodes(person, interaction.guild_id or 0, interaction.channel_id or 0, 5)
-        lines += [""] + [f"{ago(e.when)}: {e.summary}" for e in chats] if chats else []
+    @memory.command(name="show", description="See what Dave remembers about you")
+    @app_commands.describe(about="Only things about this, like: Malta", page="If there's more than fits, which page")
+    async def memory_show(interaction: discord.Interaction, about: app_commands.Range[str, 2, 100] | None = None, page: app_commands.Range[int, 1, 100000] = 1):
+        person, guild, place = interaction.user.id, interaction.guild_id or 0, interaction.channel_id or 0
+        await interaction.response.defer(ephemeral=True)
+        totals = await asyncio.to_thread(bot.people.totals, person)
+        lines = []
+        if about:
+            vector = (await bot.meaning.of([about]))[0]
+            found = await asyncio.to_thread(lambda: bot.people.recall(person, guild, place, about, vector, limit=15, enough=0.25, past=True))
+            lines = [(f"**{m.id}** " if m.kind == FACT else "- ") + describe(m) for m in found] or ["Nothing about that, or not that I can say in this channel."]
+        else:
+            facts = await asyncio.to_thread(lambda: bot.people.facts(person, limit=PAGE, offset=(page - 1) * PAGE))
+            lines = [f"**{f.id}** {f.text}" + ("" if f.open else " *(from a private chat, so only used there)*") for f in facts]
+            pages = max(1, -(-totals["facts"] // PAGE))
+            if pages > 1:
+                lines.append(f"Page {page} of {pages:,}. `/memory show page:{page + 1}` for more, or `about:` to look for something.")
+            if page == 1:
+                lines += [f"**{i}** Someone else told me: {t}" for i, _, t in bot.people.said_about(person)]
+                chats = bot.people.episodes(person, guild, place, 4)
+                lines += ["", "Lately:"] + [f"- {ago(e.when)}: {e.summary}" for e in chats] if chats else []
         state = "on" if bot.people.is_on(person) else "OFF, so nothing is used or saved"
-        lines += ["", f"Memory is {state}. It's kept on our own server"
-                  + (", and you've let my online brain use it." if manners.cloud else ", and my online brain never sees it. `/memory cloud` changes that.")]
-        await interaction.response.send_message(split_message("\n".join(lines))[0], **quiet)
+        lines += ["", f"In all: {totals['facts']:,} facts, {totals['archived']:,} old ones that have changed, {totals['conversations']:,} chats and {totals['events']:,} things you've done. "
+                  f"Memory is {state}. It never leaves our own server."]
+        for part in split_message("\n".join(lines))[:4]:
+            await interaction.followup.send(part, **quiet)
         bot.people.set_manners(person, told=True)
 
     @memory.command(name="correct", description="Fix something Dave has got wrong about you")
@@ -765,8 +861,9 @@ def add_commands(bot: CaptainBot) -> None:
     @memory.command(name="forget", description="Make Dave forget one thing about you, or everything")
     @app_commands.describe(number="The number from /memory show. Leave both out to forget everything, conversations included.", about="Or a word or two, like: Malta trip")
     async def memory_forget(interaction: discord.Interaction, number: int | None = None, about: app_commands.Range[str, 3, 100] | None = None):
-        gone = bot.people.forget(interaction.user.id, about, number) or (number is not None and bot.people.unlink(interaction.user.id, number))
-        await interaction.response.send_message("Forgotten." if gone else "There was nothing to forget.", **quiet)
+        await interaction.response.defer(ephemeral=True)
+        gone = await asyncio.to_thread(bot.people.forget, interaction.user.id, about, number) or (number is not None and bot.people.unlink(interaction.user.id, number))
+        await interaction.followup.send(f"Forgotten: {int(gone):,}." if gone else "There was nothing to forget.", **quiet)
 
     @memory.command(name="off", description="Stop Dave using or saving anything about you")
     async def memory_off(interaction: discord.Interaction):
@@ -778,14 +875,6 @@ def add_commands(bot: CaptainBot) -> None:
         bot.people.switch(interaction.user.id, True)
         await interaction.response.send_message("Memory's on for you.", **quiet)
 
-    @memory.command(name="cloud", description="Choose whether Dave's online brain may use what he remembers about you")
-    @app_commands.choices(allow=[app_commands.Choice(name="Yes, it can use my memories", value=1), app_commands.Choice(name="No, keep them at home", value=0)])
-    async def memory_cloud(interaction: discord.Interaction, allow: app_commands.Choice[int]):
-        bot.people.set_manners(interaction.user.id, cloud=bool(allow.value))
-        await interaction.response.send_message(
-            "Done. When a question goes to the online model, what I remember about you goes with it. The free model's provider logs what it's sent. `/memory cloud` turns this back off."
-            if allow.value else "Done. What I remember about you stays on our own server.", **quiet)
-
     choices = [app_commands.Choice(name=c.name, value=c.name) for c in codes.CODES]
 
     @tree.command(name="decode", description="Decode Morse, binary, Base64, ciphers and more")
@@ -794,23 +883,25 @@ def add_commands(bot: CaptainBot) -> None:
     async def decode(interaction: discord.Interaction, text: app_commands.Range[str, 1, 3000], kind: app_commands.Choice[str] | None = None,
                      key: app_commands.Range[str, 1, 40] = ""):
         answer = codes.decode(codes.BY_NAME[kind.value], text, key) if kind else codes.answer("decode this: " + text)
-        await interaction.response.send_message(answer or "I can't tell what that is. Pick the kind and try again.")
+        bot._public(await interaction.response.send_message(answer or "I can't tell what that is. Pick the kind and try again."))
 
     @tree.command(name="encode", description="Turn text into Morse, binary, Base64, a cipher and more")
     @app_commands.describe(text="The text to encode", key="The shift for Caesar, or the key word for Vigenère")
     @app_commands.choices(kind=choices)
     async def encode(interaction: discord.Interaction, text: app_commands.Range[str, 1, 1500], kind: app_commands.Choice[str],
                      key: app_commands.Range[str, 1, 40] = ""):
-        await interaction.response.send_message(codes.encode(codes.BY_NAME[kind.value], text, key))
+        bot._public(await interaction.response.send_message(codes.encode(codes.BY_NAME[kind.value], text, key)))
 
-    async def translated(interaction: discord.Interaction, text: str, language: str, private: bool) -> None:
-        await interaction.response.defer(thinking=True, ephemeral=private)
+    async def translated(interaction: discord.Interaction, text: str, language: str, only_me: bool, home: bool = False) -> None:
+        await interaction.response.defer(thinking=True, ephemeral=only_me)
         try:
-            answer = await bot.captain.translate(text, language)
+            answer = await bot.captain.translate(text, language, home)
         except (BrainUnavailable, TooLarge):
             answer = "I can't get to my translator at the moment. Try again in a minute."
         for part in split_message(answer):
-            await interaction.followup.send(part, ephemeral=private)
+            sent = await interaction.followup.send(part, ephemeral=only_me, wait=True)
+            if not (only_me or home):
+                bot._public(sent)
 
     @tree.command(name="translate", description="Translate something into another language")
     @app_commands.describe(text="What to translate", to="The language you want. English if you leave it out.")
@@ -822,7 +913,9 @@ def add_commands(bot: CaptainBot) -> None:
         if not message.content.strip():
             await interaction.response.send_message("There's no text in that message.", **quiet)
             return
-        await translated(interaction, message.clean_content, "English", True)
+        # Something he said from memory is translated at home or not at all.
+        personal = message.author.id == bot.user.id and not bot.people.is_public(message.id)
+        await translated(interaction, message.clean_content, "English", True, personal)
 
     signoff = app_commands.Group(name="signoff", description="Dave's running-joke sign-offs", guild_only=True)
 

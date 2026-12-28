@@ -34,6 +34,7 @@ class Channel:
 
     async def send(self, text, **_):
         self.sent.append(text)
+        return NS(id=next(ids))
 
 
 class Picture(NS):
@@ -72,7 +73,7 @@ async def room(world, monkeypatch):
 
         async def reply(content, **_):
             m.replies.append(content)
-            channel.log.append(message("me", content))
+            return message("me", content)
 
         async def react(emoji):
             m.reactions.append(emoji)
@@ -88,7 +89,7 @@ async def room(world, monkeypatch):
 def test_name_calling():
     names = {"captain", "skipper", "Dodgy Dave", "Dave"}
     for text in ("Captain, why is the pack off?", "hey dave what's V1", "Dave you there?", "dodgy dave, help", "why's it doing that, dave?", "good morning skipper", "what's the trim for, captain?",
-                 "Captain", "alright Dave", "ey up dave", "night Dave", "nice one Dave", "welcome back Dave", "ta dave"):
+                 "Captain", "alright Dave", "ey up dave", "night Dave", "nice one Dave", "welcome back Dave", "ta dave", "> he said that\nDave, why?"):
         assert called_by_name(text, names), text
     for text in ("the captain said no", "captain's chair is broken", "I was captain", "captain of the ship", "Davey is on", "Dave's asleep", "Dave said it broke", "no cap that's mad"):
         assert not called_by_name(text, names), text

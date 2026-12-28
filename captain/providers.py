@@ -14,6 +14,7 @@ from typing import Any
 import aiohttp
 
 from .config import PROVIDERS, Model
+from .privacy import marked, unmark
 
 log = logging.getLogger(__name__)
 
@@ -99,6 +100,7 @@ class Brain:
         self.tokens: Counter[str] = Counter()
         self.used_day = self._today()
         self.last_error = ""
+        self.pace: dict[str, float] = {}        # how fast the home model reads and writes, measured from its own replies
 
     @staticmethod
     def _today() -> dt.date:
@@ -114,8 +116,22 @@ class Brain:
     def rest_left(self, model: Model) -> float:
         return max(0.0, self.resting.get(model.label, 0) - self.clock())
 
+    def chat_room(self) -> int:
+        """How many characters of recent chat the home model gets, so that a slow processor isn't kept reading for longer than about eight seconds."""
+        return int(min(2400, max(500, self.pace["read"] * 8 * 4))) if self.pace.get("read") else 1400
+
+    def _timed(self, body) -> None:
+        """Ollama says how long each part took."""
+        try:
+            for name, count, spent in (("read", "prompt_eval_count", "prompt_eval_duration"), ("write", "eval_count", "eval_duration")):
+                if body.get(count, 0) >= 20 and body.get(spent, 0) > 0:
+                    speed = body[count] / (body[spent] / 1e9)
+                    self.pace[name] = 0.7 * self.pace[name] + 0.3 * speed if name in self.pace else speed
+        except (AttributeError, TypeError):
+            pass
+
     async def chat(self, models: tuple[Model, ...], messages: list[dict], *, tools: list[dict] | None = None,
-                   max_tokens: int = 2000) -> tuple[dict, Model]:
+                   max_tokens: int = 2000, lively: bool = False) -> tuple[dict, Model]:
         """Return the assistant message and the model that wrote it."""
         if not models:
             raise BrainUnavailable("No model is set up for this.")
@@ -125,7 +141,7 @@ class Brain:
                 if self.rest_left(model):
                     continue
                 try:
-                    return await self._one(model, messages, tools, max_tokens), model
+                    return await self._one(model, messages, tools, max_tokens, lively), model
                 except TooLarge:
                     too_large = True
                 except BrainUnavailable as error:
@@ -141,10 +157,10 @@ class Brain:
             raise BrainUnavailable("Every model is busy, out of quota or offline.", wait)
         raise BrainUnavailable("Every model is busy, out of quota or offline.")
 
-    async def _local(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int) -> dict:
+    async def _local(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int, lively: bool = False) -> dict:
         """The same conversation in Ollama's own format, which is the only way to keep a model loaded for good."""
         converted = []
-        for message in messages:
+        for message in unmark(messages):
             item: dict[str, Any] = {"role": message["role"], "content": message.get("content") or ""}
             if isinstance(item["content"], list):
                 parts, item["content"] = item["content"], ""
@@ -161,7 +177,8 @@ class Brain:
             converted.append(item)
         payload: dict[str, Any] = {
             "model": model.name, "messages": converted, "stream": False, "think": False, "keep_alive": -1,
-            "options": {**self.local_load, "num_predict": min(max_tokens, 700), "temperature": 0.3}}
+            "options": {**self.local_load, "num_predict": min(max_tokens, 700),
+                        **({"temperature": 0.9, "top_p": 0.95, "top_k": 64, "repeat_penalty": 1.08} if lively else {"temperature": 0.3})}}
         if tools:
             payload["tools"] = tools
         if self.diary:
@@ -175,6 +192,7 @@ class Brain:
                         raise BrainUnavailable("the model isn't downloaded yet" if response.status == 404
                                                else f"Ollama error {response.status}")
                     body = await response.json(content_type=None)
+                    self._timed(body)
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
                 self.resting[model.label] = self.clock() + 15
                 raise BrainUnavailable(f"Ollama couldn't be reached ({type(error).__name__})") from None
@@ -189,38 +207,54 @@ class Brain:
             raise BrainUnavailable("sent an empty answer")
         return {"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})}
 
-    async def form(self, model: Model, text: str, shape: dict) -> dict:
-        """Have the home model fill in a form. Used for the diary, and never sent anywhere else."""
-        if not model.local:
-            raise BrainUnavailable("the diary is only ever read by the home model")
-        payload = {"model": model.name, "messages": [{"role": "user", "content": text}], "stream": False, "think": False, "keep_alive": -1, "format": shape,
-                   "options": {**self.local_load, "num_predict": 600, "temperature": 0.1}}
-        async def write():
+    async def _in_the_background(self, model: Model, payload: dict) -> dict:
+        """One request to the home model that is dropped the moment somebody wants an answer."""
+        async def work():
             async with self.session.post(f"{model.url}/api/chat", json=payload, timeout=self.local_timeout) as response:
                 if response.status != 200:
                     raise BrainUnavailable(f"Ollama error {response.status}")
-                return json.loads((await response.json(content_type=None))["message"]["content"])
+                return await response.json(content_type=None)
 
         async with self.local_lock:
             self._count(model)
-            self.diary = asyncio.ensure_future(write())
+            self.diary = asyncio.ensure_future(work())
             try:
                 await asyncio.wait({self.diary})
                 if self.diary.cancelled():
                     raise Interrupted("somebody wanted an answer")
-                form = self.diary.result()
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError) as error:
+                return self.diary.result()
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
                 raise BrainUnavailable(f"no usable answer ({type(error).__name__})") from None
             finally:
                 self.diary.cancel()
                 self.diary = None
+
+    async def warm(self, model: Model, system: str) -> None:
+        """Have the home model read his character again after other work, so that the next person doesn't wait while it does."""
+        await self._in_the_background(model, {
+            "model": model.name, "messages": [{"role": "system", "content": system}, {"role": "user", "content": "."}], "stream": False, "think": False, "keep_alive": -1,
+            "options": {**self.local_load, "num_predict": 1, "temperature": 0}})
+
+    async def form(self, model: Model, text: str, shape: dict) -> dict:
+        """Have the home model fill in a form. Used for the diary, and never sent anywhere else."""
+        if not model.local:
+            raise BrainUnavailable("the diary is only ever read by the home model")
+        payload = {"model": model.name, "messages": [{"role": "user", "content": unmark(text)}], "stream": False, "think": False, "keep_alive": -1, "format": shape,
+                   "options": {**self.local_load, "num_predict": 900, "temperature": 0.1}}
+        try:
+            form = json.loads((await self._in_the_background(model, payload))["message"]["content"])
+        except (ValueError, KeyError, TypeError) as error:
+            raise BrainUnavailable(f"no usable answer ({type(error).__name__})") from None
         if not isinstance(form, dict):
             raise BrainUnavailable("no usable answer")
         return form
 
-    async def _one(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int) -> dict:
+    async def _one(self, model: Model, messages: list[dict], tools: list[dict] | None, max_tokens: int, lively: bool = False) -> dict:
         if model.local:
-            return await self._local(model, messages, tools, max_tokens)
+            return await self._local(model, messages, tools, max_tokens, lively)
+        if marked(messages):
+            log.error("Stopped something personal from being sent to %s. This is a bug, please report it.", model.label)
+            raise BrainUnavailable("personal memories are never sent online")
         payload: dict[str, Any] = {
             "model": model.name,
             "messages": [{k: m[k] for k in MESSAGE_FIELDS if k in m} for m in messages],

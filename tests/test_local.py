@@ -20,7 +20,7 @@ OLD = ["nemotron-3.5-bolt:e2b", "qwen3.5:2b"]
 
 
 class Ollama:
-    slow = 0
+    slow, parrot = 0, None
 
     def __init__(self):
         self.loaded, self.installed, self.chats, self.replies, self.log = list(OLD), list(OLD), [], [], []
@@ -70,7 +70,10 @@ class Ollama:
         body = await request.json()
         self.chats.append(body)
         await asyncio.sleep(self.slow)
-        return web.json_response({"message": self.replies.pop(0), "done": True})
+        message = self.parrot(body) if self.parrot and "format" not in body else self.replies.pop(0) if self.replies else None
+        if not message:
+            return web.json_response({"error": "nothing to say"}, status=500)
+        return web.json_response({"message": message, "done": True, "prompt_eval_count": 400, "prompt_eval_duration": 5e9, "eval_count": 40, "eval_duration": 4e9})
 
 
 @pytest.fixture

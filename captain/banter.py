@@ -125,8 +125,10 @@ class Banter:
         pool = LINES["banter" if self.swearing else "clean"]
         return [random.choice(pool[kind]) for kind in random.sample(sorted(set(pool) - {"roast"}), count)]
 
-    def reply(self, text: str, channel: int = 0) -> str | None:
-        """One of his own lines if this message is a cue for it. Whole messages only, never part of a real question."""
+    def reply(self, text: str, channel: int = 0, everyday: bool = True) -> str | None:
+        """One of his own lines if this message is a cue for it. Whole messages only, never part of a real question.
+
+        Set `everyday` to False to leave hellos, goodbyes and the like to the home model, for when it has something personal to say. The running jokes always come from here."""
         if len(text) > 260 or "\n" in text.strip():
             return None
         value = _plain(text)
@@ -158,6 +160,8 @@ class Banter:
             style = _STYLES.get((joke["style"] or "").strip().split(" ")[-1])
             if style:
                 return self._pick(channel, self.jokes[style])
+        if not everyday:
+            return None
         pool = LINES["banter" if self.swearing else "clean"]
         if _ROAST_ME.fullmatch(value):
             return self._pick(channel, pool["roast"] + (LINES["invited_comebacks"] if self.swearing else []))
