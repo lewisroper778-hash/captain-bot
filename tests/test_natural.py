@@ -108,6 +108,8 @@ def test_a_shared_past_is_never_made_up():
     assert without_inventions(reply, real) == reply
     assert without_inventions(reply, "") == "Five days? Get some food in you."
     assert without_inventions("Remember when we went to Benidorm? Carnage. Put the kettle on.", "Lewis flies the A320") == "Carnage. Put the kettle on."
+    assert without_inventions("Relax, mate. Just remember what we said before.", "Lewis is nervous") == "Relax, mate." and without_inventions("Nah, don't be daft. Stick with the plan we made. You've got this.", "") == "Nah, don't be daft. You've got this."      # both real
+    assert without_inventions("Stick to the plan we made about the shed.", "a few weeks back Lewis planned to paint the shed") == "Stick to the plan we made about the shed."
     assert without_inventions("Last time I let Harry near the oven we had to move out.", "") == "Last time I let Harry near the oven we had to move out."            # his own life is his to tell
 
 

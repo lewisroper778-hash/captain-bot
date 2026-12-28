@@ -207,7 +207,7 @@ def mood(text: str) -> str:
 
 
 # Claims to share a past with somebody. Fine when it's in his memory or the chat, and made up otherwise.
-CLAIMS = re.compile(r"\b(?:last time (?:you|we|u)|remember (?:when|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
+CLAIMS = re.compile(r"\b(?:(?:what|like|as) we(?:'ve)? (?:said|agreed|discussed|talked about|always say)|the plan we (?:made|had|agreed)|(?:we|you and me)(?:'ve| have)? (?:talked|spoken|chatted) about (?:this|it)|(?:stick|go) (?:with|to) (?:our|the) plan|last time (?:you|we|u)|remember (?:when|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
                     r"(?:like|just like|since) (?:when|that time) (?:you|we)|the other (?:day|week|night),? (?:you|we)|(?:you|we)(?:'ve| have)? (?:did|said|had|got|were|flew|crashed|lost) .{0,40}\b(?:last (?:week|month|year|time|night)|the other (?:day|week|night))|"
                     r"you always (?:say|do|tell)|third time (?:this|you)|as you always)\b", re.I)
 

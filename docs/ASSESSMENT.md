@@ -8,7 +8,7 @@ Checked against the code at 2.1.0, then updated for 2.2.0.dev1. **Yes** means it
 
 | Wanted | At 2.1.0 | Now |
 |---|---|---|
-| Several people in one conversation | Partly: names, but not who was talking to whom | Yes. Replies and names are followed, and Gemma is shown "Adam (to Tom): ..." |
+| Several people in one conversation | Partly: names, but not who was talking to whom | Yes. Replies and names are followed, and Gemma is shown "Sam (to Tom): ..." |
 | Who "him", "them" or "this lad" is | No. He told off the person asking | Yes, from who has just been talking |
 | Taking a side when asked | No. "We haven't settled anything" | Yes |
 | Teasing, seriousness, excitement, frustration, feeling low, sarcasm | Partly. Good news with two exclamation marks counted as frustration | Yes, one reading per message, most important first |
@@ -74,7 +74,7 @@ It does mean more messages reach Gemma: a hello used to be instant, and now take
 
 ## How it did on the real model
 
-Judged by reading every reply, so it's one opinion. At 2.1.0, 8 of 15 awkward moments in invented group chats were misread. With 2.2.0.dev1 it was 4 of 58, one of which has since been fixed. A few more were right but flat.
+Judged by reading every reply, so it's one opinion, and the scenes were also the ones the directions were tuned on. At 2.1.0, 7 of 15 awkward moments in invented group chats were misread. With 2.2.0.dev1 it was 9 of 70, and the cause of 4 of those has since been fixed. The other 5 were a wrong target twice, two that made no sense, and one joke missed. More were right but flat. These are Gemma's raw words, before the program's own answer checks.
 
 ## Known limits
 
