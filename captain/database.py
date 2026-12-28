@@ -68,6 +68,15 @@ STEPS: tuple[tuple[str, str], ...] = (
         UPDATE episodes SET vector=NULL;
         UPDATE jokes SET vector=NULL;
     """),
+    ("2.0.0", """
+        ALTER TABLE facts ADD COLUMN sure REAL NOT NULL DEFAULT 0.75;      -- how certain he is, 0 to 1
+        ALTER TABLE facts ADD COLUMN until REAL;                           -- when something temporary stops being true
+        ALTER TABLE events ADD COLUMN because TEXT NOT NULL DEFAULT '';    -- why it happened, in their words
+        CREATE INDEX facts_until ON facts(until) WHERE until IS NOT NULL AND ended IS NULL;
+        CREATE TABLE timings(day TEXT, kind TEXT, count INTEGER, ms INTEGER, worst INTEGER, PRIMARY KEY(day, kind)) WITHOUT ROWID;   -- how long answers took, nothing about what was asked
+        CREATE TABLE exams(id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT, size TEXT, started REAL, finished REAL, models TEXT);
+        CREATE TABLE exam_answers(exam INTEGER, question TEXT, category TEXT, passed INTEGER, ms INTEGER, answer TEXT, why TEXT, PRIMARY KEY(exam, question)) WITHOUT ROWID;
+    """),
 )
 
 

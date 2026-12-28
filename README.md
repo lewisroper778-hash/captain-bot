@@ -15,7 +15,8 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 - **Reads posted files:** PDF, Word, Excel, CSV, code and logs. Passwords, keys, email addresses and Windows user names are blanked out before any model sees them.
 - **Has photos.** Ask for a selfie, or one with Harry. If someone posts one of his own photos, he knows it's him, even if it has been resized, compressed, mirrored, screenshotted or lightly cropped. It compares whole pictures, not faces, so he can't recognise a new photo of himself or a real person.
 - **Knows aviation**, sims and add-ons, with live METARs, TAFs and runway winds worldwide, exact flight maths, web search with sources, and your own manuals by page number.
-- **Reads screenshots**, such as an ECAM page or an MCDU error.
+- **Reads screenshots**, such as an ECAM page or an MCDU error. Personal pictures are only looked at on your own server.
+- **Troubleshoots** logs, settings files, PCs and code, including public GitHub repositories you mention. He can suggest commands but has no way to run them, and the program adds a warning to dangerous ones.
 - **Translates.** "Dave, translate this to Spanish", `/translate`, or right-click a message > Apps > Translate to English.
 - **Decodes and encodes** without using any AI: binary, hexadecimal, octal, ASCII decimal, Base32, Base58, Base64, Base85, Morse, NATO phonetic, URL, HTML entities, Unicode escapes, ROT13, Caesar, Atbash and Vigenere. He also reads JWTs, names common hashes, works out which code something is, and peels off several layers.
 
@@ -30,6 +31,7 @@ It is on for everyone by default, and he tells each person so the first time he 
 - **Whose it is:** each person's memories are filed under their Discord ID and only used when talking to that person. What was said in a channel that not everyone can read is only used in that channel.
 - **Keeping it right:** `/memory show` lists everything, a page at a time, or `about:` finds one subject. `correct`, `forget`, `off` and `on` do what they say. Plain words work too: "Dave, what do you know about me?", "forget about the 737". Forgetting is for good, so more than ten things at once needs an "I'm sure".
 - **Corrections for everyone:** when a server manager corrects him about aircraft or how something works, he learns it. When anyone else does, it waits in `/note pending` for a manager to approve. Nothing about a person is ever shared this way.
+- **How sure he is, and for how long:** things he has heard more than once count for more. "This week I'm on the ATR" runs out by itself.
 - **Looking after it:** backed up at 4am into `backups` in his storage, with the last seven kept. An update copies the database first, and undoes itself if anything goes wrong.
 
 ### It never leaves the server
@@ -68,6 +70,12 @@ He is told to look up exact figures and to say when he isn't sure. The sources l
 
 He will still be wrong sometimes. Your manuals and `/note add` are the best way to improve him. He is for simulators and general knowledge, not for flying or fixing a real aircraft.
 
+## Testing him
+
+`/benchmark start` asks him questions with known answers, when nobody needs him. **Quick** is 60 questions and takes two or three days. **Full** is 1,000 and takes three to six weeks, because it uses at most 25 of the 50 free online requests a day. `/benchmark results` shows his score by subject beside the last version's. Run a quick one after every update, and a full one before a big release.
+
+It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replies so that you can judge.
+
 ## Commands
 
 | Command | What it does |
@@ -79,10 +87,11 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 | `/note pending`, `approve`, `reject` | Corrections people have suggested |
 | `/memory show`, `correct`, `forget`, `off`, `on` | What he remembers about you. Only you see it |
 | `/signoff set`, `stop`, `allow` | Personal sign-offs |
+| `/benchmark start`, `results`, `stop`, `jokes` | Test how good he is, with 60 or 1,000 questions |
 | `/translate` | Translate something |
 | `/decode`, `/encode` | Codes and ciphers |
 
-`/manual` and `/note` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
+`/manual`, `/note` and `/benchmark` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
 
 ## Setup
 

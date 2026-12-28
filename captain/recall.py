@@ -73,12 +73,12 @@ def retell(memory: Memory, name: str) -> str:
     else:                       # "graphics card is a 4070" needs a 's, and "flies the A320" doesn't
         whose = f"{name}'s {text}" if re.match(r"(?!is\b|has\b|was\b)(?:[\w-]+ ){1,3}(?:is|are|has)\b|computer\b|home\b|favou?rite\b", text) else f"{name} {text}"
     if memory.kind == EVENT:
-        return f"{when} {whose}"
+        return f"{when} {whose}" + (f", because {memory.because}" if memory.because else "")
     if memory.kind == EPISODE:
         return f"{when}, {text}" + (f" (still to do: {memory.unfinished})" if memory.unfinished else "")
     if memory.kind == OLD:
         return f"{whose}, but that changed {when}"
-    return f"the running joke here is {text}" if memory.kind == JOKE else whose
+    return f"the running joke here is {text}" if memory.kind == JOKE else whose if memory.sure >= 0.65 else f"{whose} (you think, but you're not certain)"
 
 
 def best_first(memories: list[Memory]) -> list[Memory]:
@@ -141,9 +141,29 @@ STATEMENTS: tuple[tuple[re.Pattern[str], str, int], ...] = tuple((re.compile(pat
 # Things that happened, kept with their date so that he can notice when they happen again.
 _DID = {"done": "did", "flown": "flew", "broken": "broke", "come": "came", "been": "went", "driven": "drove", "written": "wrote", "eaten": "ate", "gone": "went", "beaten": "beat"}
 _VERBS_PAST = (r"finished|completed|done|flown|flew|landed|diverted|bought|sold|ordered|passed|failed|crashed|broken|broke|built|fitted|installed|fixed|won|lost|beat|beaten|moved|started|driven|drove|"
-               r"cooked|burnt|smashed|greased|butchered|binned|upgraded|painted|written|wrote|eaten|ate|played|watched|finally got|been to|been on|gone to|had|got back from|come back from|worked")
+               r"cooked|burnt|tried|reinstalled|updated|rolled back|cleared|reset|restarted|replaced|switched|disabled|smashed|greased|butchered|binned|upgraded|painted|written|wrote|eaten|ate|played|watched|finally got|been to|been on|gone to|had|got back from|come back from|worked")
 EVENTS = (re.compile(rf"\bi(?:'ve| have)? (?:just |finally |only just |literally |somehow |actually )+(?P<verb>{_VERBS_PAST}) (?P<rest>[^.!?,;\n]{{3,90}})", re.I),
           re.compile(rf"\b(?:i|we) (?P<verb>{_VERBS_PAST}) (?P<rest>[^.!?,;\n]{{3,80}}?\b(?:today|yesterday|last night|tonight|this morning|this week|at the weekend|last week|earlier))\b", re.I))
+
+
+TRIED = re.compile(r"(?:tried|reinstalled|updated|rolled back|cleared|reset|restarted|replaced|switched|disabled|changed|deleted) ", re.I)
+_TRIED = re.compile(r"\bi(?:'ve| have) (?:already |also |even |now )*(?P<verb>tried|reinstalled|updated|rolled back|cleared|reset|restarted|replaced|disabled|changed|deleted) (?P<rest>[^.!?;\n]{3,90})", re.I)
+
+
+def because(text: str) -> str:
+    """The reason somebody gave, in their own words."""
+    match = re.search(r"\b(?:because|cos|cause|'cause|thanks to|due to)\b (?:of )?(?P<why>[^.!?\n]{4,80})", text, re.I)
+    return in_third_person(match["why"]).strip(" ,") if match and not joking(text) else ""
+
+
+LASTING = tuple((re.compile(pattern, re.I), days) for pattern, days in (
+    (r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", 1), (r"\b(?:this week|for the week|until (?:the weekend|friday|saturday|sunday|monday))\b", 7), (r"\b(?:this month|for a (?:few|couple of) weeks|for a month)\b", 30),
+    (r"\b(?:at the moment|for now|temporarily|just for a bit|on holiday|borrowing|borrowed|while (?:mine|my))\b", 30)))
+
+
+def temporary(text: str) -> float | None:
+    """How many days something will be true for, when somebody says it isn't for good."""
+    return next((days for pattern, days in LASTING if pattern.search(text)), None)
 
 
 def happened(text: str) -> list[str]:
@@ -154,7 +174,7 @@ def happened(text: str) -> list[str]:
     for sentence in re.split(r"(?<=[.!?])\s+|\n+|;|,? but ", text):
         if UNSURE.search(sentence) or re.search(r"\bnot\b|n't\b", sentence, re.I):
             continue
-        match = next((m for m in (pattern.search(sentence) for pattern in EVENTS) if m), None)
+        match = next((m for m in (pattern.search(sentence) for pattern in (*EVENTS, _TRIED)) if m), None)
         if match:
             verb = match["verb"].lower().removeprefix("finally ")
             rest = re.split(r"\s+(?:so|because|cos|which|and (?:i|now|it|the|my))\b", match["rest"], maxsplit=1, flags=re.I)[0]
@@ -253,6 +273,7 @@ def grounded(fact: str, said: str) -> bool:
 
 
 # ---------------------------------------------------------------- what people ask of him
+TIMELINE = re.compile(r"\b(?:timeline|in order|from the (?:start|beginning)|history of (?:my|our)|how (?:did|has|have) (?:my|our) .{2,40}\b(?:go|gone|going|come along|coming along)|what (?:happened|have i done) (?:with|to|on) (?:my|our|the))\b", re.I)
 SURE = re.compile(r"\b(?:i'?m sure|i mean it|definitely|yes really|do it)\b", re.I)
 PAST = re.compile(r"\b(?:used to|before|back (?:in|when)|years? ago|old|previous|originally|last year|first)\b", re.I)
 ASKS_MEMORY = re.compile(

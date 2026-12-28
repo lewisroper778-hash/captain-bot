@@ -13,6 +13,7 @@ from .banter import Banter
 from .character import lore
 from .config import Settings
 from .files import Posted, present
+from . import diagnose, human, thinking
 from .library import Library
 from .index import FACT
 from .people import Manners, Memory
@@ -92,13 +93,16 @@ def thread(request: Request, home: bool = False) -> str:
 CALLED = re.compile(r"^\W*(?:(?:hey|hi|oi|ok|right|alright|so|morning|evening)\W+)?(?:dave|captain|skipper|cap)\b\W*|\W*,\s*(?:dave|captain|skipper|mate)\W*$", re.I)
 
 
+OPINION = re.compile(r"(?!\W*(?:what|why|how|when|where|who|which|is|are|does|can|should|would|tell|give|compare)\b).*\b(?:better than|worse than|the best|the worst|(?:over|under)rated|shit|crap|rubbish|ugly|gorgeous|boring|beautiful)\b[^?]*$", re.I | re.S)
+
+
 def small_talk(request: Request) -> bool:
     """A natter, which the model at home handles with everything he remembers. Anything that needs a right answer goes to the strongest model instead."""
     text = CALLED.sub("", request.text)
     if request.images or request.files or LOOK_UP.search(text) or airports_mentioned(text) or LINK.search(text):
         return False
-    tech, asks = bool(TECH.search(text)), "?" in text or bool(ASKS.match(text))
-    if tech and TROUBLE.search(text):
+    tech, asks = bool(TECH.search(text)), "?" in text or bool(ASKS.match(text)) and not OPINION.match(text)
+    if tech and TROUBLE.search(text) and (asks or not human.probably_sarcastic(text)):       # "oh brilliant, another update" wants a laugh, not a manual
         return False
     before = request.quoted if request.quoted and request.quoted.mine else next((line for line in reversed(request.history) if line.mine), None)
     if before and not before.private and TECH.search(before.text) and (request.quoted or before.text.rstrip().endswith("?") or TROUBLE.search(text)):
@@ -106,7 +110,7 @@ def small_talk(request: Request) -> bool:
     if asks:
         return bool(SOCIAL.search(text) or MATEY.search(text)) and not (tech and not re.search(r"\b(?:harry|your)\b", text, re.I)) and len(text.split()) <= 25
     lively = re.search(r"\b(?:i|i'?m|i'?ve|i'?ll|i'?d|me|my|we|us|our|you|your|he|she|they|it'?s|that'?s|him|her|mate|lads?|harry|landed|flew|finished|done|got|had|was|been|bought|went|came|just|again|finally|is|are|looks?|sounds?)\b", text, re.I)
-    return len(text.split()) <= 60 and bool(lively or not tech)
+    return len(text.split()) <= 60 and bool(lively or not tech or human.probably_sarcastic(text))
 
 
 def stays_home(request: Request) -> bool:
@@ -141,6 +145,10 @@ class Request:
     memories: list[str] = field(default_factory=list)    # what this message brings to mind
     loose_end: str = ""                                  # something they left unfinished
     style: str = ""                                      # how they talk
+    unlike: str = ""                                     # they don't seem themselves
+    timeline: bool = False                               # they want it told in order
+    personal: bool = False                               # a personal picture, which stays at home
+    tried: list[str] = field(default_factory=list)       # fixes they've already tried, added under the answer by the program
     recalled: list[Memory] = field(default_factory=list) # the same memories, to see afterwards which ones he used
     memory_question: bool = False                        # they're asking about something from before
     manners: Manners = field(default_factory=Manners)
@@ -176,18 +184,24 @@ class Captain:
         for number, file in enumerate(request.files):
             sources.keep(f"file{number}", f"{file.note}\n{file.text}")
         hard = upset(request)
-        home_only = stays_home(request)
+        home_only = stays_home(request) or request.personal
         if request.images and not self.settings.vision_models:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
         models = self.settings.vision_models if request.images else self.settings.models
         chatter = not hard and (home_only or bool(request.loose_end) or small_talk(request))
+        effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
         reference = "" if hard or chatter else await self._look_ahead(request, sources)
         notes = [request.note, UPSET_NOTE if hard else "", self._parts(request, chatter), self._manners(request)]
+        if not chatter and not hard:
+            notes += [thinking.plan(effort), self._diagnosis(request)]
         if story := lore(request.text):
             notes.append(("From your own life: " + story + " Make up what's going on there today.") if chatter else "Your story, for reference: " + story)
         if chatter:
-            notes.append(mood(request.text))
+            mine = [line.text for line in request.history if line.mine and not line.private]
+            notes += [mood(request.text), human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
+            if human.probably_sarcastic(request.text):
+                notes.append("That's probably sarcasm, so they mean the opposite. Answer what they mean, and don't point it out.")
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
         if chatter:
             models = tuple(sorted(models, key=lambda model: not model.local))
@@ -204,7 +218,7 @@ class Captain:
             for size in range(4 if chatter else 1 if local else -1 if roomy else 0, 4 if not chatter else 5):
                 messages = self._messages(name, request, reference, size, chatter, home=local)
                 try:
-                    text = await self._converse(chosen, messages, sources, size, tools=not chatter and not hard, chatter=chatter)
+                    text = await self._converse(chosen, messages, sources, size, tools=not chatter and not hard, chatter=chatter, room=effort.tokens)
                     doubts: list[Doubt] = []
                     if not chatter and not hard:
                         text, doubts = await self._second_look(chosen, messages, text, sources, request)
@@ -213,6 +227,8 @@ class Captain:
                     text = self._honest(text, request, local)
                     reply = self._finish(name, text, sources, doubts)
                     reply.private = local and (home_only or marked(messages))
+                    if warned := diagnose.warning(text):
+                        reply.footer = "\n".join(p for p in (warned, reply.footer) if p)
                     reply.withheld = bool(request.basics or request.memories) and not (local or chatter or hard)
                     return reply
                 except TooLarge:
@@ -249,6 +265,23 @@ class Captain:
         return ". ".join(asks)
 
     @staticmethod
+    def _diagnosis(request: Request) -> str:
+        """What the program can tell from logs, settings files and usage figures before any model sees them."""
+        found = []
+        pasted = request.text if request.text.count("\n") >= 2 or TROUBLE.search(request.text) else ""
+        for name, text in [*((f.name, f.text) for f in request.files if f.kind != "table"), ("the message", pasted)]:
+            if seen := diagnose.examine(text):
+                found.append(f"Known failures the program recognised in {name}, first one first, which is usually the cause:\n{diagnose.report(seen)}")
+        papers = [f for f in request.files if f.kind != "table"]
+        if len(papers) == 2 and (rows := diagnose.compare(papers[0].text, papers[1].text)):
+            found.append(f"Differences between {papers[0].name} and {papers[1].name}, worked out by the program:\n" + "\n".join(rows))
+        if limit := diagnose.bottleneck(request.text):
+            found.append(f"From the figures they gave, {limit}")
+        if found:
+            found.append("Give commands exactly, one at a time, looking before changing. Say what each does. You can't run anything, and nobody should run something that deletes without a backup")
+        return "\n".join(found)
+
+    @staticmethod
     def _evidence(text: str, sources: Sources) -> dict[str, str]:
         """What this answer should agree with. Passages that were only offered in case don't count unless he used them."""
         used = {tag: said for tag, said in sources.texts.items()
@@ -263,7 +296,9 @@ class Captain:
     async def _second_look(self, models, messages: list[dict], text: str, sources: Sources, request: Request) -> tuple[str, list[Doubt]]:
         """Compare his figures with what was looked up. If something doesn't match, he gets one chance to put it right."""
         known = "\n".join([request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history if not line.mine)])
-        doubts = check(text, self._evidence(text, sources), known)
+        before = [line.text for line in self._shareable(request) if line.mine][-4:]
+        look = lambda answer: check(answer, self._evidence(answer, sources), known) + thinking.argues_with_itself(answer, before)
+        doubts = look(text)
         model = models[0]
         short = model.name.endswith(":free") and self.brain.used[model.label] >= FREE_LIMIT - KEEP_BACK
         if not doubts or model.local or short:          # the home model would take minutes, so its doubts are just shown
@@ -277,7 +312,7 @@ class Captain:
         except (BrainUnavailable, TooLarge):
             return text, doubts
         better = message["content"]
-        left = check(better, self._evidence(better, sources), known) if better else doubts
+        left = look(better) if better else doubts
         return (better, left) if better and len(left) <= len(doubts) else (text, doubts)
 
     async def translate(self, text: str, language: str = "English", home: bool = False) -> str:
@@ -396,7 +431,7 @@ class Captain:
         if home and request.loose_end:
             parts.append(f"You both know about this: {request.loose_end} Say hello and ask how it went.")
         elif home and request.memory_question:
-            parts.append("This is all you remember about it:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.memories, *request.basics))) + f"\nAnswer {who} from that. If it doesn't cover it, say you can't remember."
+            parts.append("This is all you remember about it:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else "") + f"\nAnswer {who} from that. If it doesn't cover it, say you can't remember."
                          if request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess.")
         elif home and request.memories:
             lead, best = request.memories[0], request.recalled[0] if request.recalled else None
@@ -412,17 +447,19 @@ class Captain:
             parts.append("; ".join(request.basics) + ".")
         if home and request.style:
             parts.append(f"{who} is someone who {request.style}.")
-        parts.append("Two or three short sentences." if not request.memory_question else "Keep it short, and sound like yourself.")
+        if home and request.unlike:
+            parts.append(request.unlike)
+        parts.append(human.shape(CALLED.sub("", request.text), [line.text for line in request.history if line.mine]) if not request.memory_question else "Keep it short, and sound like yourself.")
         return "(" + " ".join(parts) + ")"
 
-    async def _converse(self, models, messages: list[dict], sources: Sources, size: int, tools: bool = True, chatter: bool = False) -> str:
+    async def _converse(self, models, messages: list[dict], sources: Sources, size: int, tools: bool = True, chatter: bool = False, room: int = 4000) -> str:
         limit = (4000, 2500, 1500, 1000, 1000, 7000)[size]
         for round_number in range(MAX_ROUNDS):
             last = round_number == MAX_ROUNDS - 1
             if last:
                 messages.append({"role": "user", "content": "(Answer now with what you have. Say what you couldn't check.)"})
             message, _ = await self.brain.chat(models, messages, tools=(LOCAL_TOOLS if models[0].local else TOOLS) if tools and not last else None,
-                                                max_tokens=4000 if size < 0 else 260 if chatter else 2000, lively=chatter)
+                                                max_tokens=room if size < 0 else 260 if chatter else 2000, lively=chatter)
             calls = [c for c in message.get("tool_calls") or [] if isinstance(c, dict) and isinstance(c.get("function"), dict)][:4]
             if not calls:
                 if message["content"]:

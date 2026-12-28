@@ -1,6 +1,56 @@
 # Changelog
 
-## 1.5.0 (in development, not live)
+## 2.0.0 (in development, not live)
+
+### First development version (2.0.0.dev1)
+
+#### Thinks harder when it's worth it
+- Works out how hard a question is, without using a model. Easy ones get a short answer. Hard ones get more room and a plan: take the parts in turn, say what's missing, check a claim before agreeing with it, compare sources, treat "what if" as a "what if".
+- Does exact sums, percentages and unit conversions himself, with no AI.
+- Is sent back once if an answer gives two different figures for the same thing, or contradicts what he said a few minutes earlier.
+- Moans and opinions about planes or computers are chat, so they're answered at home. "Oh brilliant Dave, ..." and "nah Dave" now count as talking to him.
+
+#### More like a mate
+- Knows what time it is when somebody says "morning" at half two.
+- Is told when something is probably sarcasm, when somebody sounds frustrated, and when somebody is saying much less than usual. These are nudges, never stated as fact.
+- Avoids starting replies the same way, and keeps replies shorter when the last few were long.
+- Has fixed opinions and is told to disagree when he does.
+- Only brings up unfinished business when somebody is saying hello.
+
+#### Memory
+- How sure he is of each fact. Things he picked up himself start lower and go up when he hears them again. Less certain ones are worded that way.
+- Temporary facts ("this week I'm on the ATR") run out by themselves and don't replace lasting ones.
+- Reasons are kept with what happened ("diverted to Shannon, because the fuel pump failed").
+- "What have I done on my cockpit?" is answered in date order.
+- Fixes somebody has already tried are listed under a troubleshooting answer. The program adds that line on the server, after the online model has finished.
+
+#### Research
+- Pages he has read are kept and reused, refreshed when they're old, and used with a warning if the web is down. Searches are stored only as a scrambled mark, never as text or with a name.
+- Points out where pages disagree on a figure, and headlines that their own text doesn't back up.
+
+#### Troubleshooting
+- Logs are checked against known faults for Docker, Ollama, TrueNAS, Python and simulators before the AI sees them, in the order they happened.
+- Compares two posted settings files, and works out from the figures whether a PC is held back by its processor or graphics card.
+- Can read public GitHub repositories that somebody has mentioned in the chat. Read only.
+- Dangerous commands in an answer get a warning that the program adds. He has no way to run a command on anything.
+
+#### Pictures
+- Personal pictures are looked at by the home model only. Cockpit and error screenshots still go to the online model.
+
+#### Benchmark
+- `/benchmark start` asks him 60 or 1,000 questions with known answers in 11 subjects. Uses at most 25 online requests a day, leaves at least 20 for people, stops whenever somebody is talking, and carries on after a restart.
+- `/benchmark results` compares him with the last version. `/benchmark jokes` shows his funny ones for people to judge, because a program can't.
+- Every question is invented, and runs in a separate, throwaway memory.
+
+#### Looking after itself
+- Checks the memory file for damage every night, and `/status` shows that, the pages kept and average answer times.
+
+#### Known limits
+- Finding sarcasm and mood from text is guesswork, and will miss some and imagine others.
+- The benchmark checks that a joke was understood, not that it was funny.
+- Private GitHub repositories can't be read.
+
+## 1.5.0 (in development, never released on its own)
 
 ### Second development version (1.5.0.dev2)
 

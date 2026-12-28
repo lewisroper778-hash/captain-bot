@@ -85,7 +85,7 @@ async def test_several_people_and_own_messages(world):
     await world.captain.answer("Captain", ask("and mine?", speaker="Tom", history=[
         Line("Lewis", "my IRS won't align"), Line("Captain", "Which aircraft?", mine=True), Line("Lewis", "Fenix")]))
     roles = [(m["role"], m["content"]) for m in world.asked[0]["messages"][1:]]
-    assert roles == [("user", "Lewis: my IRS won't align"), ("assistant", "Which aircraft?"), ("user", "Lewis: Fenix"), ("user", "[You are answering Tom.]\nTom: and mine?")]
+    assert roles == [("user", "Lewis: my IRS won't align"), ("assistant", "Which aircraft?"), ("user", "Lewis: Fenix"), ("user", "[You are answering Tom.]\nTom: and mine?\n[A simple one, so answer in a sentence or two unless it really needs more.]")]
 
 
 async def test_pictures_go_to_the_model_that_can_see(world):

@@ -9,6 +9,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Callable
+from contextvars import ContextVar
 from typing import Any
 
 import aiohttp
@@ -33,6 +34,9 @@ class BrainUnavailable(RuntimeError):
 
 class TooLarge(RuntimeError):
     """The request is bigger than every available model accepts."""
+
+
+BACKGROUND: ContextVar[bool] = ContextVar("background", default=False)     # set while the benchmark is asking, so that it gives way to people
 
 
 class Interrupted(BrainUnavailable):
@@ -181,6 +185,11 @@ class Brain:
                         **({"temperature": 0.9, "top_p": 0.95, "top_k": 64, "repeat_penalty": 1.08} if lively else {"temperature": 0.3})}}
         if tools:
             payload["tools"] = tools
+        if BACKGROUND.get():
+            try:
+                return self._read(await self._in_the_background(model, payload))
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+                raise BrainUnavailable(f"Ollama couldn't be reached ({type(error).__name__})") from None
         if self.diary:
             self.diary.cancel()                 # closing the connection makes Ollama stop straight away
         async with self.local_lock:
@@ -196,6 +205,11 @@ class Brain:
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
                 self.resting[model.label] = self.clock() + 15
                 raise BrainUnavailable(f"Ollama couldn't be reached ({type(error).__name__})") from None
+        return self._read(body)
+
+    @staticmethod
+    def _read(body) -> dict:
+        """Ollama's answer in the shape everything else uses."""
         message = body.get("message") if isinstance(body, dict) else None
         if not isinstance(message, dict):
             raise BrainUnavailable("sent an answer I couldn't read")

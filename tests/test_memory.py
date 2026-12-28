@@ -204,7 +204,7 @@ def test_version_1_4_databases_are_upgraded_with_nothing_lost(tmp_path):
     assert people.db.execute("SELECT text FROM notes").fetchone()[0] == "Packs off"
     people.remember(1, "now flies the A350")
     assert texts(people.facts(1)) == ["now flies the A350"]                               # an old memory can still be brought up to date
-    saved = list((tmp_path / "backups").glob("captain-before-1.5.0-dev2-*.db"))
+    saved = list((tmp_path / "backups").glob("captain-before-2.0.0-*.db"))
     assert people.recall(1, 9, 99, "that a350")[0].text == "now flies the A350"
     assert len(saved) == 1 and sqlite3.connect(saved[0]).execute("SELECT text FROM facts").fetchone()[0] == "flies the Fenix A320"
     People(path)
@@ -218,7 +218,7 @@ def test_a_failed_upgrade_changes_nothing(tmp_path, monkeypatch):
     with pytest.raises(sqlite3.Error):
         database.upgrade(path)
     raw = sqlite3.connect(path)
-    assert raw.execute("PRAGMA user_version").fetchone()[0] == 2 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
+    assert raw.execute("PRAGMA user_version").fetchone()[0] == 3 and not raw.execute("SELECT 1 FROM sqlite_master WHERE name='fine'").fetchone()
 
 
 def test_tidying_folds_repeats_together_and_deletes_nothing(people):

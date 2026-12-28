@@ -68,6 +68,8 @@ class Keeper:
         self.fetch, self.hard, self.clock = fetch, hard, clock
         self.backed_up = ""
         self.waiting: dict[int, float] = {}
+        self.knowledge = None                   # public pages, tidied at night too
+        self.trouble = ""                       # what the nightly check found, for /status
 
     def heard(self, place: int, guild: int, open: bool, message: int) -> None:
         """Somebody is talking to Dave here. Look back at it when it has gone quiet."""
@@ -164,7 +166,7 @@ class Keeper:
             return
         vector = (await self.meaning.of([fact]))[0]
         try:
-            await asyncio.to_thread(lambda: self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=vector, episode=episode))
+            await asyncio.to_thread(lambda: self.people.remember(person, fact, weight=min(weight, 4), place=place, open=open, vector=vector, episode=episode, sure=0.6))
         except NotSaved:
             log.debug("Left something out")
 
@@ -207,6 +209,11 @@ class Keeper:
         except (OSError, sqlite3.Error):
             log.exception("Tonight's backup didn't work")
         gone = await asyncio.to_thread(self.people.tidy)
+        self.trouble = await asyncio.to_thread(self.people.healthy)
+        if self.trouble:
+            log.error("The database check found a problem: %s. The backups are in the backups folder.", self.trouble)
+        if self.knowledge:
+            await asyncio.to_thread(self.knowledge.tidy)
         log.info("Memory backed up and tidied (%s repeated facts folded together, nothing deleted)", gone)
 
 
