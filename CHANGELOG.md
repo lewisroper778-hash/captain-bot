@@ -2,13 +2,53 @@
 
 ## 1.5.0 (in development, not live)
 
-### Added
+### Second development version (1.5.0.dev2)
+
+#### Memory has no limits
+- Removed the limit of 60 facts a person, the limit of 2,000 conversations and 2,000 in-jokes, and the deletion of old memories.
+- Facts that are replaced are archived, and found again by questions about how things used to be.
+- Things people did are kept with their dates, which is how habits get noticed.
+- Repeats are folded together at night, and the older wording is archived with them.
+- `/status` shows how many memories there are, the space used, the size of backups and the space free. `/memory show` has pages and `about:`.
+- Backups make room by dropping their own oldest copies when the disk is nearly full, and never touch the memory itself.
+- Forgetting more than ten things at once asks for "I'm sure".
+
+#### Memories never leave the server
+- Removed `/memory cloud`, and switched off any permission given with it.
+- The online model no longer has a memory tool, and never sees memories, or anything Dave may have said from memory, including in the chat history, quoted replies, pasted copies and translations.
+- Searches by the home model leave out words it only knows from memory.
+- A second check refuses to send anything that came from memory, whatever the reason.
+- If the home model is down he says that his memory isn't available, and asks nobody else.
+- Corrections about a person can't be shared with everyone.
+
+#### Better recall
+- Searches everything, however old, by meaning, words, importance, repetition and recency together. It no longer stops at the last 400 conversations.
+- Cut-offs set from the real meaning model's scores. The first version's were too strict and would have missed most memories.
+- Questions about the past follow what they find to other times it came up, and to the rest of the same conversation.
+- Works from indexes in the file: about a tenth of a second and 4 MB of RAM for 100,000 memories.
+
+#### More natural
+- Ordinary chat is answered at home with what it brings to mind, even when it's about flying. "I've just done five days of flying" used to count as a technical question.
+- A shorter brief for the home model with examples of the style, tried out on the real `gemma4:e2b-it-qat`.
+- Notices mood, how people like to talk, and habits. Leads with stories, not plain facts, and doesn't bring the same thing up again for a couple of days unless it's what they're on about.
+- Removes any "last time you..." that isn't in his memory or the chat.
+- His hand-written lines step in when no model can answer.
+- The diary only credits people with what they said about themselves, and falls back on their own words when the model's summary doesn't hold up.
+- `/status` shows how fast the home model is.
+
+#### Fixed
+- Messages that start with a quoted line are recognised as being for him.
+- "Dave" no longer counts as a subject when deciding which model answers.
+
+### First development version (1.5.0.dev1)
+
+#### Added
 - Memory of conversations, unfinished jobs and in-jokes, as well as facts. On by default, and each person is told the first time.
 - Recall by meaning, using a 46 MB model in Ollama. Falls back to matching words.
-- New facts replace the ones they contradict. Repeated and important ones are kept longest, and old trivia is dropped.
-- Personal memories stay on the TrueNAS. `/memory cloud` lets the online model use them, and shared ones need everyone's permission.
+- New facts replace the ones they contradict. 
+- Personal memories stay on the TrueNAS.
 - What's said in a private channel stays in that channel.
-- `/memory correct` and `/memory cloud`, forgetting by subject, and plain words for all of it.
+- `/memory correct`, forgetting by subject, and plain words for all of it.
 - Corrections from anyone who doesn't manage the server wait in `/note pending`.
 - People can ask for shorter or longer answers, no jokes, or no swearing.
 - Reads posted PDF, Word, Excel, CSV, code and log files, with passwords and personal details blanked out.
@@ -18,7 +58,7 @@
 - Personal sign-offs by Discord ID.
 - Nightly backups, and a copy of the database before every upgrade.
 
-### Changed
+#### Changed
 - Dave is 35.
 - The memories 1.4.0 already has are kept, but no longer go to the online model.
 - Anything about health, money, love lives, religion, politics or home addresses is no longer saved unless someone asks.

@@ -9,7 +9,8 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 - **Chats like one of the group.** He follows conversations between several people, knows who said what, and tells two people apart even if they use the same name. He answers when called ("Dave, ...", "Captain, ...", an @mention or a reply), and answers everything in his own channel.
 - **Remembers people and conversations.** See [Memory](#memory).
 - **Has an identity.** His age, husband Harry, the kids, his favourites, his looks and his stories are kept apart from memory in `captain/character.py`, so nobody can rewrite him from chat and he stays the same whichever model is answering.
-- **Has a sense of humour of his own.** His one-liners, running jokes and Harry's takeovers are the original Dave's, picked without any AI. They stop when somebody is having a hard time, or asks him to pack it in.
+- **Knows his mates.** In ordinary chat the home model answers, with whatever the message brings to mind: a callback, a habit, a job you left half done, how you like to talk. If nothing fits he leaves it out, and any "last time you..." that isn't in his memory is removed before it's sent.
+- **Has his own running jokes.** The original Dave's one-liners and Harry's takeovers are still there, picked without any AI. Jokes stop when somebody is having a hard time, or asks him to pack it in.
 - **Has personal sign-offs**, kept by Discord ID: `/signoff set`. Anyone can refuse theirs with `/signoff stop`.
 - **Reads posted files:** PDF, Word, Excel, CSV, code and logs. Passwords, keys, email addresses and Windows user names are blanked out before any model sees them.
 - **Has photos.** Ask for a selfie, or one with Harry. If someone posts one of his own photos, he knows it's him, even if it has been resized, compressed, mirrored, screenshotted or lightly cropped. It compares whole pictures, not faces, so he can't recognise a new photo of himself or a real person.
@@ -22,13 +23,42 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 
 It is on for everyone by default, and he tells each person so the first time he answers them.
 
-- **What he keeps:** what people fly, their sim and computer, projects, likes and dislikes, who their mates and family are, what was talked about, things left unfinished, and the group's in-jokes. Clear statements are saved on the spot. The rest is picked up when a conversation he was part of has been quiet for five minutes.
+- **There is no limit.** Nothing is dropped for being old or because there is too much of it. The only limit is the disk. `/status` shows how much there is, the space it takes and what's left.
+- **What he keeps:** facts (what people fly, their sim and computer, games, projects, likes and dislikes, who their mates and family are), things they did and when, what was talked about, jobs left unfinished, and the group's in-jokes. Clear statements are saved on the spot. The rest is picked up when a conversation he was part of has been quiet for five minutes.
+- **When things change:** a new fact replaces the one it contradicts, and the old one is archived, so he can still answer "what did I used to fly?". Repeats are folded together at night. Only the person themselves can delete anything.
 - **What he leaves out:** jokes and exaggeration, and anything about health, money, love lives, religion, politics, where people live, or passwords. Someone can ask him to remember most of those about themselves ("Dave, remember I'm allergic to nuts"), but never passwords or contact details, and never private things about somebody else.
-- **Whose it is:** each person's memories are only used when talking to that person. What was said in a channel that not everyone can read is only used in that channel.
-- **Where it stays:** on the TrueNAS. Only Gemma, the home model, reads it. The online model never does unless that person turns it on with `/memory cloud`, and a shared conversation needs everyone in it to have said yes.
-- **Keeping it right:** new facts replace the ones they contradict. `/memory show` lists everything, and `correct`, `forget`, `off` and `on` do what they say. Plain words work too: "Dave, what do you know about me?", "forget about the 737", "forget everything".
-- **Corrections for everyone:** when a server manager corrects him, he learns it. When anyone else does, it waits in `/note pending` for a manager to approve.
+- **Whose it is:** each person's memories are filed under their Discord ID and only used when talking to that person. What was said in a channel that not everyone can read is only used in that channel.
+- **Keeping it right:** `/memory show` lists everything, a page at a time, or `about:` finds one subject. `correct`, `forget`, `off` and `on` do what they say. Plain words work too: "Dave, what do you know about me?", "forget about the 737". Forgetting is for good, so more than ten things at once needs an "I'm sure".
+- **Corrections for everyone:** when a server manager corrects him about aircraft or how something works, he learns it. When anyone else does, it waits in `/note pending` for a manager to approve. Nothing about a person is ever shared this way.
 - **Looking after it:** backed up at 4am into `backups` in his storage, with the last seven kept. An update copies the database first, and undoes itself if anything goes wrong.
+
+### It never leaves the server
+
+Only the home model (Gemma) and the small meaning model, both in Ollama, ever see memories. There is no setting that changes this.
+
+- The online model gets the question and the recent chat. It doesn't get memories, and it doesn't get anything Dave said that he may have said from memory. A message of his counts as private unless it's certain it was written without any.
+- Replying to one of those messages, pasting it, or asking Dave to translate it doesn't carry it out either. A question that only makes sense with it is answered at home.
+- When the home model looks something up, words it can only know from memory are taken out of the search first.
+- If the home model is down, he says his memory isn't available. He doesn't ask anyone else.
+- Everything from memory also carries an invisible mark, and the code that talks to online models refuses to send anything with that mark. This is a second lock in case of a mistake in the first.
+
+What does go online: the question, up to 40 recent messages of ordinary chat, display names, and how to write the answer ("keep it short", "no swearing") without saying who asked for that.
+
+### Finding things
+
+A search uses meaning, shared words, importance, how often something has come up and how recent it is. What it's about decides whether something comes up at all. The rest only settles the order, so an old memory is never out of reach. The search goes through indexes in the database file and never loads it all.
+
+Measured with real sentences and the real meaning model on two 2.3 GHz server cores, with every memory belonging to one person, which is the worst case:
+
+| | 10,000 memories | 100,000 memories |
+| --- | --- | --- |
+| Recall during a chat | 45 ms | 102 ms |
+| A question about the past | 103 ms | 206 ms |
+| Saving something new | 23 ms | 34 ms |
+| Extra RAM | 4 MB | 4 MB |
+| Database file | 8 MB | 85 MB |
+
+Among 100,000 it found 96% of the true ten closest memories (77 of 80 in eight searches). `tests/test_scale.py` repeats both sizes on every build.
 
 ## How he avoids making things up
 
@@ -47,7 +77,7 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 | `/manual add`, `list`, `remove` | His aircraft manuals (PDF, TXT, MD) |
 | `/note add`, `list`, `remove` | Teach or correct him |
 | `/note pending`, `approve`, `reject` | Corrections people have suggested |
-| `/memory show`, `correct`, `forget`, `off`, `on`, `cloud` | What he remembers about you. Only you see it |
+| `/memory show`, `correct`, `forget`, `off`, `on` | What he remembers about you. Only you see it |
 | `/signoff set`, `stop`, `allow` | Personal sign-offs |
 | `/translate` | Translate something |
 | `/decode`, `/encode` | Codes and ciphers |
@@ -61,17 +91,20 @@ He will still be wrong sometimes. Your manuals and `/note add` are the best way 
 3. Stop the original Dave's app. Don't delete it.
 4. In TrueNAS go to Apps > Discover Apps > three dots > Install via YAML, paste `truenas-app.yaml`, and fill in the four values and your pool name.
 
-To update him, stop and start his app. To go back, stop him, restart Ollama and start the original.
+To update him, stop and start his app. To go back to the original Dave, stop him, restart Ollama and start the original.
+
+To go back to 1.4.0 from a later version, first replace `captain.db` in his storage with the `captain-before-...` copy in `backups`. Version 1.4.0 only keeps 30 facts a person, so left with a bigger database it drops the oldest one each time it saves something.
 
 He needs the Attach Files permission in Discord to send photos.
 
 ## His models
 
 - **Nemotron 3.5 Super VL** on OpenRouter answers real questions and reads pictures. The free allowance is 50 requests a day.
-- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and handles plain chatter, so that it doesn't use up the online allowance. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is slower and gets more wrong.
+- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS. It handles ordinary chat, everything to do with memory, and Dave's diary. It takes over completely when OpenRouter is out of allowance or offline. It also reads pictures. It is a small model: good company, but slower and more often wrong on technical questions, which is why those go to Nemotron.
 - **Groq** is supported but not used in `truenas-app.yaml`, to leave its allowance to NAVDECK.
+- **all-minilm** (46 MB) also runs in Ollama. It lets him find memories by meaning, not just by the same words. Without it he matches words.
 
-- **all-minilm** (46 MB) also runs in Ollama. It lets him find memories by meaning, not just by the same words.
+Answering people always comes first. If somebody speaks while Gemma is writing the diary, the diary is dropped and done later. `/status` shows how fast it reads and writes on your server.
 
 When he starts he unloads whatever else is in Ollama's memory, downloads Gemma if it is missing, loads it and keeps it loaded. He checks every five minutes and loads it again if Ollama has restarted. Unloading doesn't delete anything: the original Dave's models stay installed. `/status` shows how it is going.
 
@@ -80,7 +113,7 @@ When he starts he unloads whatever else is in Ollama's memory, downloads Gemma i
 ## Limits and privacy
 
 - OpenRouter's free models allow 50 requests a day, or 1,000 once 10 credits have been bought. Most real questions take one or two. After that Gemma answers until midnight UTC.
-- The recent messages in a conversation he answers, and any picture in it, are sent to OpenRouter, unless Gemma is answering. The free model's provider logs what it is sent, so keep personal details out of questions. Web searches go to Tavily. Let your friends know.
+- Questions that go online take the recent chat and any picture with them, but never memories (see [above](#it-never-leaves-the-server)). The free model's provider logs what it is sent, so keep personal details out of questions. Web searches go to Tavily. Let your friends know.
 - To use a stronger paid model, set `AI_MODELS` (see `.env.example`).
 
 ## Changing him

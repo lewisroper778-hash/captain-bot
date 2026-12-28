@@ -129,7 +129,9 @@ class Keeper:
         everything = " ".join(s.text for s in theirs)
         summary, episode = self._clean(form.get("summary"), 320), None
         # Checked against what people said, not what Dave said, or he'd end up remembering his own memories.
-        if summary and grounded_enough(summary, " ".join([everything, "dave", *names])):
+        if not (summary and grounded_enough(summary, " ".join([everything, "dave", *names]))):
+            summary = in_their_words(theirs)
+        if summary:
             unfinished = self._clean(form.get("unfinished"), 200)
             unfinished = unfinished if grounded_enough(unfinished, everything + " " + " ".join(names)) else ""
             vector = (await self.meaning.of([f"{summary} {unfinished}".strip()]))[0]
@@ -211,12 +213,31 @@ class Keeper:
 def bare(text, names) -> str:
     """'Lewis flies the A320' -> 'flies the A320', since who it's about is kept separately."""
     starts = "|".join(["he", "she", "they", *(re.escape(n) for n in names)])
-    return re.sub(rf"^(?:{starts})(?:'s)?\s+(?=[a-z])", "", re.sub(r"\s+", " ", str(text or "")).strip(" ."), flags=re.I)
+    text = re.sub(rf"^(?:{starts})(?:'s)?\s+(?=[a-z])", "", re.sub(r"\s+", " ", str(text or "")).strip(" ."), flags=re.I)
+    return text[:1].lower() + text[1:] if re.match(r"[A-Z][a-z]+(?:s|ed)\b|(?:Got|Put|Went|Came|Won|Bought|Sold|Flew|Broke|Built|Did|Had|Made|Took|Lost|Beat|Ate)\b", text) else text
 
 
 def own_words(person: int, theirs: list[Said]) -> str:
-    """What this person said and meant. Checking against it is what stops one person's life landing on another."""
-    return " ".join(s.text for s in theirs if s.person == person and not joking(s.text))
+    """What this person said about themselves, and meant. Checking against it is what stops one person's life landing on another.
+
+    "you put it in the sea last night" is about whoever they were talking to, and "Kit flies like he's delivering eggs" is about Kit."""
+    others = {s.name.split(" ")[0].casefold() for s in theirs if s.person != person}
+    kept = []
+    for said in theirs:
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", said.text) if said.person == person else ():
+            mine = re.search(r"\b(?:i|i'?m|i'?ve|i'?d|i'?ll|me|my|mine|we|we'?ve|our|us)\b", sentence, re.I)
+            first = (re.findall(r"\w+", sentence.casefold()) or [""])[0]
+            if joking(sentence) or not mine and (re.search(r"\b(?:you|your|yours|you're|ur|u)\b", sentence, re.I) or first in others or re.match(r"\W*(?:he|she|they)\b", sentence, re.I)):
+                continue
+            kept.append(sentence)
+    return " ".join(kept)
+
+
+def in_their_words(theirs: list[Said], most: int = 3) -> str:
+    """A summary made of what people actually said, for when the model's own doesn't hold up. It can't be wrong, only plain."""
+    worth = [(len(words(s.text)), n, s) for n, s in enumerate(theirs) if len(words(s.text)) >= 3 and not SENSITIVE.search(s.text) and not SECRET.search(s.text) and not joking(s.text)]
+    best = sorted(sorted(worth, key=lambda w: (-w[0], w[1]))[:most], key=lambda w: w[1])
+    return "; ".join(f'{s.name} said "{s.text[:110].strip()}"' for _, _, s in best)
 
 
 def grounded_enough(text: str, said: str) -> bool:

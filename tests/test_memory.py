@@ -441,6 +441,34 @@ async def test_the_diary_keeps_the_right_things_with_the_right_people(nas):  # n
     assert nas.chats[0]["format"]["type"] == "object" and not nas.world.asked and people.due(9e12) == []
 
 
+async def test_what_the_real_model_got_wrong(nas):  # noqa: F811
+    """Word for word what gemma4:e2b-it-qat wrote about this chat on 28 December 2026. It gave Kit's telling-off to Kit, and took Dave's joke for something that happened."""
+    said = [Said(n, *line) for n, line in enumerate((
+        (LEWIS, "Sam", "right, binned my old Logitech yoke and got a Honeycomb one"), (0, "Dave", "Another yoke? The last one's still warm."), (LEWIS, "Sam", "this one doesn't squeak. still need to bolt it to the desk though"),
+        (TOM, "Kit", "I'm a Boeing man, PMDG 737 every night with a cup of tea"), (LEWIS, "Sam", "Kit flies like he's delivering eggs lol"), (TOM, "Kit", "at least my eggs arrive. you put it in the sea at Malta last night"),
+        (LEWIS, "Sam", "that was the autopilot's fault. I also own a real spitfire 😂"), (0, "Dave", "The sea has filed a complaint.")), 1)]
+    keeper = diary(nas, said, summary="Sam and Kit discussed their aircraft and a recent flight incident where Kit claimed the sea complained about his eggs.",
+                   unfinished="Sam still needs to bolt his new Logitech yoke to the desk.", in_joke="Kit's eggs arrive, even if the sea complains.",
+                   facts=[{"who": "Kit", "fact": "Flies PMDG 737 every night with a cup of tea.", "importance": 4, "serious": True}, {"who": "Sam", "fact": "Owns a real Spitfire.", "importance": 2, "serious": False}],
+                   events=[{"who": "Sam", "what": "Binned his old Logitech yoke and got a Honeycomb one."}, {"who": "Kit", "what": "Put his eggs in the sea at Malta the night before."}])
+    await keeper.remember(1, 9, True, said)
+    people = nas.world.people
+    assert texts(people.facts(TOM)) == ["flies PMDG 737 every night with a cup of tea"] and texts(people.facts(LEWIS)) == []
+    assert people._all("SELECT person,text FROM events") == [(LEWIS, "binned his old Logitech yoke and got a Honeycomb one")]
+    summary = people.episodes(TOM, 9, 1)[0].summary
+    assert "complain" not in summary and 'Sam said "right, binned my old Logitech yoke' in summary and "Malta" in summary           # so it falls back on what was really said
+
+
+async def test_the_diary_notices_when_something_is_over(nas):  # noqa: F811
+    nas.world.people.remember(LEWIS, "uses X-Plane 12")
+    nas.world.people.remember(TOM, "uses X-Plane 12")
+    said = [Said(1, LEWIS, "Lewis", "I've packed in X-Plane 12, it's MSFS all the way for me now mate"), Said(2, 0, "Dave", "About time."), Said(3, TOM, "Tom", "I'd never give up X-Plane 12, it's the best one there is by miles")]
+    keeper = diary(nas, said, over=[{"who": "Lewis", "what": "uses X-Plane 12"}, {"who": "Adam", "what": "uses X-Plane 12"}])
+    await keeper.remember(1, 9, True, said)
+    assert texts(nas.world.people.facts(LEWIS)) == [] and texts(nas.world.people.facts(TOM)) == ["uses X-Plane 12"]
+    assert nas.world.people.recall(LEWIS, 9, 1, "which x-plane did I use before", past=True)[0].kind == OLD
+
+
 async def test_the_diary_leaves_out_people_who_opted_out_or_were_upset(nas):  # noqa: F811
     said = CHAT + [Said(5, ADAM, "Adam", "I'm so depressed, my dog died"), Said(6, ADAM, "Adam", "I fly the ATR usually, the 72 mostly")]
     keeper = diary(nas, said, summary="Adam is depressed because his dog died.", facts=[{"who": "Adam", "fact": "flies the ATR 72", "importance": 4, "serious": True}])
@@ -448,7 +476,9 @@ async def test_the_diary_leaves_out_people_who_opted_out_or_were_upset(nas):  # 
     await keeper.remember(1, 9, True, said)
     sent = str(nas.chats[0]["messages"])
     assert "Boeing man" not in sent and "depressed" not in sent and "ATR" not in sent
-    assert not nas.world.people.facts(ADAM) and not nas.world.people.episodes(LEWIS, 9, 1)
+    assert not nas.world.people.facts(ADAM) and not nas.world.people.episodes(ADAM, 9, 1) and not nas.world.people.episodes(TOM, 9, 1)
+    kept = nas.world.people.episodes(LEWIS, 9, 1)[0].summary
+    assert "home cockpit" in kept and not any(word in kept for word in ("depress", "dog", "Adam", "ATR", "Boeing", "spitfire"))
 
 
 async def test_the_diary_waits_for_a_busy_model_and_skips_small_talk(nas):  # noqa: F811
