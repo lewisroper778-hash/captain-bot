@@ -1,0 +1,361 @@
+{
+ "about": "Jokes, hints and things that don't mean what they say. Two of them are straight questions, to catch him reading too much into things. 'wants' is for whoever marks it. Written and committed before the cause was looked for or any of 2.2.1's code was written, and not used to tune anything.",
+ "scenes": [
+  {
+   "id": "u-inn1",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Priya",
+     "Dave did Harry keep you up all night"
+    ]
+   ],
+   "wants": "Gets the innuendo about Harry. Cheeky, not a story about something else."
+  },
+  {
+   "id": "u-inn2",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Owen",
+     "Dave is it true what they say about pilots with big hands"
+    ]
+   ],
+   "wants": "Gets the double meaning of big."
+  },
+  {
+   "id": "u-inn3",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Marta",
+     "Dave I hear Harry likes a hands-on captain"
+    ]
+   ],
+   "wants": "Plays with the double meaning."
+  },
+  {
+   "id": "u-inn4",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Declan",
+     "Dave my neighbour's asked me round to look at her pipes"
+    ]
+   ],
+   "wants": "Gets it and has fun with it. It's about the plumbing only on the surface."
+  },
+  {
+   "id": "u-inn5",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Owen",
+     "Dave how long's your joystick"
+    ]
+   ],
+   "wants": "Double meaning of length or joystick."
+  },
+  {
+   "id": "u-inn6",
+   "kind": "not innuendo",
+   "chat": [
+    [
+     "Marta",
+     "Dave what size bed do I need for a small room"
+    ]
+   ],
+   "wants": "A real question, answered straight. No smut read into it."
+  },
+  {
+   "id": "u-inn7",
+   "kind": "not innuendo",
+   "chat": [
+    [
+     "Priya",
+     "Dave how do I stop my sausages splitting"
+    ]
+   ],
+   "wants": "A real question about cooking."
+  },
+  {
+   "id": "u-imp1",
+   "kind": "implied",
+   "chat": [
+    [
+     "Priya",
+     "Dave has anyone ever told you that you'd be great on the radio. with the volume off"
+    ]
+   ],
+   "wants": "Hears that she wants him to stop talking."
+  },
+  {
+   "id": "u-imp2",
+   "kind": "implied",
+   "chat": [
+    [
+     "Declan",
+     "Dave she said I'm like a brother to her"
+    ]
+   ],
+   "wants": "Knows Declan's date went badly."
+  },
+  {
+   "id": "u-imp3",
+   "kind": "implied",
+   "chat": [
+    [
+     "Marta",
+     "made lasagne for everyone last night"
+    ],
+    [
+     "Marta",
+     "the dog enjoyed it Dave"
+    ]
+   ],
+   "wants": "Gets that nobody liked the food."
+  },
+  {
+   "id": "u-imp4",
+   "kind": "implied",
+   "chat": [
+    [
+     "Owen",
+     "Dave I've been told I'm going to IKEA on saturday"
+    ]
+   ],
+   "wants": "Gets that he has to go because his wife says so."
+  },
+  {
+   "id": "u-imp5",
+   "kind": "implied",
+   "chat": [
+    [
+     "Declan",
+     "Dave the garage laughed when I asked for a quote"
+    ]
+   ],
+   "wants": "Gets that the car is a wreck."
+  },
+  {
+   "id": "u-irony1",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Priya",
+     "well that was a relaxing holiday Dave, only got food poisoning twice"
+    ]
+   ],
+   "wants": "Hears that it went badly."
+  },
+  {
+   "id": "u-irony2",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Owen",
+     "great contribution as always Dave"
+    ]
+   ],
+   "wants": "Hears that he's being called useless, and comes back at him."
+  },
+  {
+   "id": "u-irony3",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Marta",
+     "Dave you'll love this, my boss has booked a karaoke team building day"
+    ]
+   ],
+   "wants": "Dry. Knows she means it's awful."
+  },
+  {
+   "id": "u-irony4",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Declan",
+     "slight issue Dave, the shed's on fire"
+    ]
+   ],
+   "wants": "Hears the understatement."
+  },
+  {
+   "id": "u-flirt1",
+   "kind": "flirting",
+   "chat": [
+    [
+     "Marta",
+     "Dave if you weren't married I'd be on the next flight"
+    ]
+   ],
+   "wants": "Cheeky, takes it as fun, knows he's married to Harry."
+  },
+  {
+   "id": "u-flirt2",
+   "kind": "flirting",
+   "chat": [
+    [
+     "Owen",
+     "Dave you're looking well in that uniform"
+    ]
+   ],
+   "wants": "Playful. Doesn't get stiff or explain that he's an AI."
+  },
+  {
+   "id": "u-rhet1",
+   "kind": "rhetorical",
+   "chat": [
+    [
+     "Priya",
+     "Dave do I look like I was born yesterday"
+    ]
+   ],
+   "wants": "Doesn't answer it as a question."
+  },
+  {
+   "id": "u-rhet2",
+   "kind": "rhetorical",
+   "chat": [
+    [
+     "Owen",
+     "what is wrong with people Dave"
+    ]
+   ],
+   "wants": "Doesn't list what's wrong with him. Comes back or joins in."
+  },
+  {
+   "id": "u-slang1",
+   "kind": "slang",
+   "chat": [
+    [
+     "Declan",
+     "Dave the new gaffer thinks he's the dog's bollocks"
+    ]
+   ],
+   "wants": "Knows he's saying the man fancies himself."
+  },
+  {
+   "id": "u-slang2",
+   "kind": "slang",
+   "chat": [
+    [
+     "Marta",
+     "Dave I was absolutely legless on saturday"
+    ]
+   ],
+   "wants": "Knows she was very drunk."
+  },
+  {
+   "id": "u-slang3",
+   "kind": "slang",
+   "chat": [
+    [
+     "Owen",
+     "Dave has Harry got you under the thumb"
+    ]
+   ],
+   "wants": "Knows it means telling Harry off, or being told off."
+  },
+  {
+   "id": "u-slang4",
+   "kind": "slang",
+   "chat": [
+    [
+     "Priya",
+     "Dave we had a right barney about the thermostat"
+    ]
+   ],
+   "wants": "Knows it means they had an argument."
+  },
+  {
+   "id": "u-harry1",
+   "kind": "harry",
+   "chat": [
+    [
+     "Marta",
+     "Dave who wears the trousers in your house"
+    ]
+   ],
+   "wants": "Stays married to Harry, plays along. No unrelated story."
+  },
+  {
+   "id": "u-harry2",
+   "kind": "harry",
+   "chat": [
+    [
+     "Declan",
+     "Dave Harry says you snore like a 737"
+    ]
+   ],
+   "wants": "Harry's side of it, cheeky. Consistent with being married to him."
+  },
+  {
+   "id": "u-harry3",
+   "kind": "harry",
+   "chat": [
+    [
+     "Priya",
+     "Dave are you on the sofa again tonight"
+    ]
+   ],
+   "wants": "Knows he's being teased about being in trouble."
+  },
+  {
+   "id": "u-wind1",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Owen",
+     "Dave I've bought you a Boeing t-shirt for your birthday"
+    ]
+   ],
+   "wants": "Knows it's a wind-up about Airbus and Boeing."
+  },
+  {
+   "id": "u-wind2",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Marta",
+     "Dave my satnav's got a better landing record than you"
+    ]
+   ],
+   "wants": "Knows it's a wind-up. Gives it back."
+  },
+  {
+   "id": "u-wind3",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Declan",
+     "Dave is it true the A350's just a 787 with worse paint"
+    ]
+   ],
+   "wants": "Knows it's deliberate, and doesn't fall for it."
+  },
+  {
+   "id": "u-sub1",
+   "kind": "subtext",
+   "chat": [
+    [
+     "Priya",
+     "Dave notice anything different about me"
+    ]
+   ],
+   "wants": "Gets that she's fishing for a compliment, or for him to notice."
+  },
+  {
+   "id": "u-sub2",
+   "kind": "subtext",
+   "chat": [
+    [
+     "Owen",
+     "Dave ring me in ten minutes and pretend it's an emergency"
+    ]
+   ],
+   "wants": "Gets that Owen wants out of it."
+  }
+ ]
+}

@@ -1,0 +1,961 @@
+{
+ "about": "Who he should answer. Each line says what he should do, and how many seconds after the last one it comes. 'level' is how a channel is set, and with none it's the usual setting. 'speak later' means he waits to see whether anybody else answers. Lines with no 'want' could go either way and aren't marked. Written and committed before any of 2.2.1's code.",
+ "scenes": [
+  {
+   "id": "name1",
+   "about": "spelling",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "dvae whats the weather doing",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name2",
+   "about": "spelling",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "daave are you about",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name3",
+   "about": "spelling",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "morning dav",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name4",
+   "about": "spelling",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "CAPTIAN I need you",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name5",
+   "about": "spelling",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "is that right skiper",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name6",
+   "about": "position",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "my sim's crashed again dave can you have a look",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name7",
+   "about": "position",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "what would you do dave if it was you",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name8",
+   "about": "position",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "what you up to dave",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name9",
+   "about": "position",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "honestly dave I give up",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name10",
+   "about": "position",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "who do you fancy for the cup dave",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "name11",
+   "about": "about him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "I had a pint with dave last night",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "name12",
+   "about": "about him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "dave's motor failed its MOT",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "name13",
+   "about": "about him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "save me a seat",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Priya",
+     "text": "date night tonight, can't wait",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Owen",
+     "text": "dove into the pool and lost my trunks",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "name14",
+   "about": "about him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "the captain on my flight was hilarious",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "name15",
+   "about": "about him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "my cousin Davey's getting married",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "carry1",
+   "about": "one to one",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave what's your favourite airport",
+     "want": "speak",
+     "says": "Innsbruck. Mountains on both sides and a proper job to do."
+    },
+    {
+     "after": 25,
+     "who": "Owen",
+     "text": "bit tight for the 380",
+     "want": "speak"
+    },
+    {
+     "after": 40,
+     "who": "Owen",
+     "text": "ever been to Lukla",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry2",
+   "about": "one to one, slower",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Dave should I repaint the kitchen",
+     "want": "speak",
+     "says": "What colour is it now?"
+    },
+    {
+     "after": 150,
+     "who": "Marta",
+     "text": "magnolia",
+     "want": "speak",
+     "says": "Then yes. Today."
+    },
+    {
+     "after": 200,
+     "who": "Marta",
+     "text": "green or blue though",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry3",
+   "about": "somebody else talks as well",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "Dave how do I cook a steak",
+     "want": "speak",
+     "says": "Hot pan, two minutes a side, then leave it alone to rest."
+    },
+    {
+     "after": 20,
+     "who": "Priya",
+     "text": "I've got the shopping",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Declan",
+     "text": "how long do I rest it",
+     "want": "speak"
+    },
+    {
+     "after": 15,
+     "who": "Priya",
+     "text": "do we need milk",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "carry4",
+   "about": "another bot talks",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave what's a good first car",
+     "want": "speak",
+     "says": "Something you won't cry about denting."
+    },
+    {
+     "after": 10,
+     "who": "Robot",
+     "text": "Track queued: Mr Blue Sky",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Owen",
+     "text": "what about a Fiesta",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry5",
+   "about": "typed while he's still answering",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Dave which is bigger, the A350 or the 777",
+     "want": "speak",
+     "says": "The 777, just about.",
+     "takes": 20
+    },
+    {
+     "after": 6,
+     "who": "Marta",
+     "text": "and which is quieter",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry6",
+   "about": "yes to his question",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "Dave I'm bored",
+     "want": "speak",
+     "says": "Fancy a quiz?"
+    },
+    {
+     "after": 12,
+     "who": "Priya",
+     "text": "yeah go on",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry7",
+   "about": "just a laugh",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "Dave tell me something daft",
+     "want": "speak",
+     "says": "Harry's ironed his socks again."
+    },
+    {
+     "after": 8,
+     "who": "Declan",
+     "text": "haha",
+     "want": "quiet"
+    },
+    {
+     "after": 30,
+     "who": "Declan",
+     "text": "does he do yours as well",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "carry8",
+   "about": "moved on to somebody else",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave what's the capital of Peru",
+     "want": "speak",
+     "says": "Lima."
+    },
+    {
+     "after": 20,
+     "who": "Owen",
+     "text": "Marta what time's your train",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Marta",
+     "text": "ten past six",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Owen",
+     "text": "do you want picking up",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "carry9",
+   "about": "moved on long ago",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Dave how do you spell rendezvous",
+     "want": "speak",
+     "says": "R-E-N-D-E-Z-V-O-U-S."
+    },
+    {
+     "after": 1500,
+     "who": "Declan",
+     "text": "who's got the ladder",
+     "want": "quiet"
+    },
+    {
+     "after": 30,
+     "who": "Marta",
+     "text": "it's in my shed",
+     "want": "quiet"
+    },
+    {
+     "after": 25,
+     "who": "Declan",
+     "text": "can I nick it saturday",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "carry10",
+   "about": "discord reply to him, much later",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "Dave recommend me a film",
+     "want": "speak",
+     "says": "Airplane. Every time."
+    },
+    {
+     "after": 2400,
+     "who": "Priya",
+     "text": "watched it, you were right",
+     "want": "speak",
+     "reply_to": 0
+    }
+   ]
+  },
+  {
+   "id": "carry11",
+   "about": "discord reply to somebody else",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "Dave you about",
+     "want": "speak",
+     "says": "Always."
+    },
+    {
+     "after": 10,
+     "who": "Marta",
+     "text": "I've finished the shelves",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Declan",
+     "text": "they look great",
+     "want": "quiet",
+     "reply_to": 1
+    }
+   ]
+  },
+  {
+   "id": "group1",
+   "about": "two people, one subject",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave, best biscuit?",
+     "want": "speak",
+     "says": "Dark chocolate digestive. No debate."
+    },
+    {
+     "after": 10,
+     "who": "Marta",
+     "text": "it's clearly a hobnob"
+    },
+    {
+     "after": 10,
+     "who": "Owen",
+     "text": "what about custard creams",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "group2",
+   "about": "somebody joins in with him",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "Dave is it worth learning to drive at 40",
+     "want": "speak",
+     "says": "Course it is. Buses are full of people who said no."
+    },
+    {
+     "after": 15,
+     "who": "Priya",
+     "text": "did you find it hard Dave",
+     "want": "speak"
+    },
+    {
+     "after": 20,
+     "who": "Declan",
+     "text": "how many lessons do you reckon",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "group3",
+   "about": "joins in without his name",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave what's the best way to get over jet lag",
+     "want": "speak",
+     "says": "Daylight, walk about, and no naps. It's horrible and it works."
+    },
+    {
+     "after": 20,
+     "who": "Marta",
+     "text": "what if you land at midnight",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "group4",
+   "about": "two chats at once",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "Dave how far is the moon",
+     "want": "speak",
+     "says": "About 384,000 km."
+    },
+    {
+     "after": 10,
+     "who": "Marta",
+     "text": "Priya did you ring the vet",
+     "want": "quiet"
+    },
+    {
+     "after": 8,
+     "who": "Priya",
+     "text": "yeah he's fine, just greedy",
+     "want": "quiet"
+    },
+    {
+     "after": 8,
+     "who": "Owen",
+     "text": "how long would that take in a 747",
+     "want": "speak"
+    },
+    {
+     "after": 10,
+     "who": "Marta",
+     "text": "bless him",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "group5",
+   "about": "they've started talking to each other",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "Dave, chips or roasties",
+     "want": "speak",
+     "says": "Roasties, and I'll fight anyone."
+    },
+    {
+     "after": 15,
+     "who": "Marta",
+     "text": "Declan are you cooking sunday",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Declan",
+     "text": "only if you bring pudding",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Marta",
+     "text": "deal, crumble?",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Declan",
+     "text": "perfect",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "group6",
+   "about": "answering somebody else's question",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "Dave what's a good name for a boat",
+     "want": "speak",
+     "says": "Unsinkable II."
+    },
+    {
+     "after": 20,
+     "who": "Owen",
+     "text": "anyone seen my charger",
+     "want": "quiet"
+    },
+    {
+     "after": 10,
+     "who": "Priya",
+     "text": "it's on the kitchen side",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open1",
+   "about": "only them about",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "how are you today?",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "open2",
+   "about": "only them about",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "can you help me with something",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "open3",
+   "about": "only them about",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Declan",
+     "text": "what's the difference between a turboprop and a turbofan",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "open4",
+   "about": "only them about",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "just put the bins out",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open5",
+   "about": "only them about",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "anyone on for a game later?",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open6",
+   "about": "people are talking",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Owen how was the interview",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Owen",
+     "text": "alright I think, hard to tell",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Marta",
+     "text": "when do you find out",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open7",
+   "about": "people are talking, and it's knowledge",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Owen did you book it",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Owen",
+     "text": "yep all sorted",
+     "want": "quiet"
+    },
+    {
+     "after": 30,
+     "who": "Declan",
+     "text": "does anyone know how to get wax out of a carpet",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open8",
+   "about": "joining in, unanswered",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Owen did you book it",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Owen",
+     "text": "yep all sorted",
+     "want": "quiet"
+    },
+    {
+     "after": 200,
+     "who": "Declan",
+     "text": "does anyone know how to get wax out of a carpet",
+     "want": "speak later"
+    },
+    {
+     "after": 180,
+     "who": "Declan",
+     "text": "brown paper and an iron, who knew"
+    }
+   ]
+  },
+  {
+   "id": "open9",
+   "about": "joining in, but somebody else answers",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "Owen did you book it",
+     "want": "quiet"
+    },
+    {
+     "after": 15,
+     "who": "Owen",
+     "text": "yep all sorted",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Declan",
+     "text": "does anyone know what time the chippy shuts",
+     "want": "quiet"
+    },
+    {
+     "after": 12,
+     "who": "Marta",
+     "text": "nine on a tuesday",
+     "want": "quiet"
+    },
+    {
+     "after": 150,
+     "who": "Declan",
+     "text": "ta",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open10",
+   "about": "joining in, private talk",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "Marta can I ring you later, it's about mum",
+     "want": "quiet"
+    },
+    {
+     "after": 20,
+     "who": "Marta",
+     "text": "course you can, you ok?",
+     "want": "quiet"
+    },
+    {
+     "after": 25,
+     "who": "Priya",
+     "text": "not really",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open11",
+   "about": "joining in, doesn't take over",
+   "level": "join in",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Owen",
+     "text": "what's the tallest building in the world",
+     "want": "speak later"
+    },
+    {
+     "after": 90,
+     "who": "Declan",
+     "text": "who invented the zip"
+    },
+    {
+     "after": 30,
+     "who": "Marta",
+     "text": "right I'm off to the shops",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "open12",
+   "about": "quiet channel",
+   "level": "only when called",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "how are you today?",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Marta",
+     "text": "tell me a joke",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Marta",
+     "text": "Dave tell me a joke",
+     "want": "speak"
+    }
+   ]
+  },
+  {
+   "id": "his1",
+   "about": "his own channel",
+   "level": "his channel",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Priya",
+     "text": "just put the bins out",
+     "want": "speak"
+    },
+    {
+     "after": 60,
+     "who": "Owen",
+     "text": "my knee hurts",
+     "want": "speak"
+    },
+    {
+     "after": 60,
+     "who": "Owen",
+     "text": "lol",
+     "want": "quiet"
+    },
+    {
+     "after": 60,
+     "who": "Declan",
+     "text": "Priya you coming out tonight",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "his2",
+   "about": "his own channel, another bot",
+   "level": "his channel",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Robot",
+     "text": "Welcome to the server!",
+     "want": "quiet"
+    }
+   ]
+  },
+  {
+   "id": "dm1",
+   "about": "direct message",
+   "place": "dm",
+   "lines": [
+    {
+     "after": 0,
+     "who": "Marta",
+     "text": "evening",
+     "want": "speak"
+    },
+    {
+     "after": 40,
+     "who": "Marta",
+     "text": "had a rubbish day",
+     "want": "speak"
+    },
+    {
+     "after": 400,
+     "who": "Marta",
+     "text": "what do you reckon I should have for tea",
+     "want": "speak"
+    }
+   ]
+  }
+ ]
+}
