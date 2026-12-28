@@ -1,0 +1,137 @@
+"""Sounding like a mate: who answers what, using memories when they fit, leaving them out when they don't, and never making a past up."""
+import time
+
+import pytest
+
+from captain.captain import Line, Request, small_talk, stays_home
+from captain.index import EPISODE, EVENT, FACT, JOKE
+from captain.people import Memory
+from captain.persona import EXAMPLES
+from captain.privacy import copied
+from captain.recall import best_first, loosely, mood, retell, without_inventions
+from tests.conftest import say
+from tests.test_discord import room  # noqa: F401
+from tests.test_local import nas  # noqa: F401
+from tests.test_privacy import LEWIS, gemma, home, left_the_server  # noqa: F401
+
+DAY = 86400
+
+
+def test_natters_stay_home_and_real_questions_go_to_the_big_model():
+    for text in ("Dave, I've just finished another five days of flying.", "Leo wants me to play Fortnite.", "How's Harry?", "Dave, landed like a sack of spuds again", "alright Dave", "Dave, I'm bored", "Dave, fancy a brew?",
+                 "my gran's coming for tea tomorrow", "Dave, should I go to bed or have one more game?" and "Dave, should I go to bed or stay up?", "what have you been up to?", "I bloody love the A350", "that new airport is a dump", "me and Tom flew to Oslo last night",
+                 "Dave, what do you reckon to my new haircut?", "why am I so tired", "Leo won't shut up"):
+        assert small_talk(Request([], "Lewis", text)), text
+    for text in ("Dave, why won't the packs start on my A320?", "Dave, my game keeps stuttering again", "Dave, what's the capital of Peru?", "Dave, A320 crosswind limit", "metar EGCC", "what does ELAC 1 FAULT mean?", "Dave, what's 15*3",
+                 "explain VNAV to me", "my APU has failed", "Dave, translate good morning into French", "how do I fix my GPU driver", "why is VNAV off?", "Dave, what's the weather at Leeds", "who won the 1966 world cup?"):
+        assert not small_talk(Request([], "Lewis", text)), text
+
+
+def test_the_middle_of_a_problem_stays_with_the_big_model():
+    asked = Line("Dave", "Which aircraft, and what does the ECAM say?", mine=True)
+    assert not small_talk(Request([asked], "Lewis", "the Fenix, says it's all fine")) and not small_talk(Request([], "Lewis", "cheers, didn't work though", quoted=Line("Dave", "Reset the FMGC.", mine=True)))
+    chat = Line("Dave", "Another five days of flying? How's the bed?", mine=True, private=True)
+    assert small_talk(Request([chat], "Lewis", "it's lovely thanks")) and stays_home(Request([chat], "Lewis", "what do you mean?", quoted=chat)) and not stays_home(Request([chat], "Lewis", "what does ELAC mean?", quoted=chat))
+
+
+async def test_a_memory_that_fits_is_put_in_front_of_him(home):  # noqa: F811
+    people = home.bot.people
+    vector = (await home.bot.meaning.of(["flying plane fly"]))[0]
+    for age in (60, 40, 20):
+        people.add_event(LEWIS, 9, 1, True, "finished five days of flying", vector=vector, when=time.time() - age * DAY)
+    people.add_episode(9, 1, True, [LEWIS], "Lewis got in after five days of flying, swore at everybody and fell asleep mid-sentence", "", vector, when=time.time() - 40 * DAY)
+    home.nas.replies = [gemma("Another five? Last time you swore at everybody and fell asleep mid-sentence. Food, then bed.")]
+    message = await home.tell("Lewis", "Dave, I've just finished another five days of flying.")
+    sent = home.nas.chats[0]["messages"][-1]["content"]
+    assert "fell asleep mid-sentence" in sent and "at least" in sent and "They sound worn out" in sent and sent.index("Lewis: Dave, I've just") < sent.index("(You remember")
+    assert home.nas.chats[0]["options"]["temperature"] == 0.9 and not home.world.asked
+    assert message.replies == ["Another five? Last time you swore at everybody and fell asleep mid-sentence. Food, then bed."]          # no footer to spoil it
+    # and what he's just been told is itself remembered for next time
+    assert people._one("SELECT count(*) FROM events WHERE text='finished another five days of flying'")[0] == 1
+
+
+async def test_memories_are_left_out_when_they_have_nothing_to_do_with_it(home):  # noqa: F811
+    home.bot.people.remember(LEWIS, "flies the Fenix A320")
+    home.bot.people.remember(LEWIS, "graphics card is a RTX 4070")
+    home.nas.replies = [gemma("Go on, two sugars.")]
+    await home.tell("Lewis", "Dave, fancy a brew with your biscuits?")
+    assert "Fenix" not in str(home.nas.chats) and "RTX" not in str(home.nas.chats) and "remember" not in home.nas.chats[0]["messages"][-1]["content"]
+
+
+async def test_he_does_not_harp_on(home):  # noqa: F811
+    people = home.bot.people
+    people.add_event(LEWIS, 9, 1, True, "burnt a curry so badly the alarm went off", when=time.time() - 9 * DAY)
+    memory = people.recall(LEWIS, 9, 1, "curry alarm")[0]
+    people.bring_up([memory])
+    assert people.lately([memory]) == [] and people.lately([memory], days=0) == [memory]
+
+
+async def test_hello_gets_his_own_line_unless_there_is_something_to_ask(home):  # noqa: F811
+    message = await home.tell("Lewis", "alright Dave")
+    assert message.replies and not home.nas.chats and not home.world.asked                      # instant, no model needed
+    home.channel.log.clear()
+    home.bot.people.add_episode(9, 1, True, [LEWIS], "Lewis was rebuilding his flight deck", "Lewis still has to fit the throttle quadrant", when=time.time() - DAY)
+    home.nas.replies = [gemma("Alright! Did you get that throttle in?")]
+    message = await home.tell("Lewis", "alright Dave")
+    assert message.replies == ["Alright! Did you get that throttle in?"] and "fit the throttle quadrant" in str(home.nas.chats[0]) and "ask how it went" in str(home.nas.chats[0])
+    home.channel.log.clear()
+    await home.tell("Lewis", "alright Dave")
+    assert len(home.nas.chats) == 1 and "throttle" not in left_the_server(home)                 # only the once
+
+
+async def test_his_own_lines_step_in_when_no_model_can_answer(home):  # noqa: F811
+    home.bot.people.add_event(LEWIS, 9, 1, True, "lost six games of Fortnite in a row", when=time.time() - DAY)
+    home.nas.replies, home.world.script = [], [(500, {}, {})] * 9
+    message = await home.tell("Lewis", "Dave, I lost again in Fortnite")
+    assert message.replies and "AI service" not in message.replies[0]
+
+
+async def test_reciting_an_example_gets_written_again(home):  # noqa: F811
+    home.nas.replies = [gemma("Another one? The last one sounded like a hailstorm in a cutlery drawer, babe."), gemma("Two keyboards, one brain cell.")]
+    message = await home.tell("Lewis", "Dave, I've bought a new keyboard mate")
+    assert message.replies == ["Two keyboards, one brain cell."]
+    assert "Fortnite" not in EXAMPLES and "twelve" not in EXAMPLES and not copied("Five days on the bounce again, Lewis?", EXAMPLES, 4)
+
+
+def test_a_shared_past_is_never_made_up():
+    real = "a few weeks back Lewis got in after five days of flying, swore at everybody"
+    reply = "Five days? Last time you did that you swore at the kettle. Get some food in you."
+    assert without_inventions(reply, real) == reply
+    assert without_inventions(reply, "") == "Five days? Get some food in you."
+    assert without_inventions("Remember when we went to Benidorm? Carnage. Put the kettle on.", "Lewis flies the A320") == "Carnage. Put the kettle on."
+    assert without_inventions("Last time I let Harry near the oven we had to move out.", "") == "Last time I let Harry near the oven we had to move out."            # his own life is his to tell
+
+
+def test_memories_are_told_the_way_a_mate_would():
+    now = time.time()
+    assert retell(Memory(EVENT, 1, "finished five days of flying", now - 9 * DAY, 1), "Lewis") == "last week Lewis finished five days of flying"
+    assert retell(Memory(FACT, 1, "graphics card is a RTX 4070", now, 1), "Lewis") == "Lewis's graphics card is a RTX 4070" and retell(Memory(FACT, 1, "is building a cockpit", now, 1), "Lewis") == "Lewis is building a cockpit"
+    assert retell(Memory(FACT, 1, "Tom is their brother", now, 1), "Lewis") == "Tom is Lewis's brother" and retell(Memory(FACT, 1, "their sister's called Jo", now, 1), "Lewis") == "Lewis's sister's called Jo"
+    assert loosely(now - 3 * 365.25 * DAY) == "about 3 years ago"
+    fact, story, same = Memory(FACT, 1, "plays Fortnite", now, .9, .7), Memory(EPISODE, 2, "Lewis lost", now, .6, .5), Memory(EVENT, 3, "played Fortnite again", now, .95, .9, times=4)
+    assert best_first([same, fact, story])[0] is story and story.times == 4 and best_first([fact])[0] is fact and best_first([Memory(JOKE, 1, "the goose", now, .2, .1), fact])[0].kind == JOKE
+
+
+@pytest.mark.parametrize("text, expect", [("I'm knackered mate", "worn out"), ("this is doing my head in", "fed up"), ("passed my test!", "pleased"), ("bricking it about tomorrow", "nervous"), ("nice weather", "")])
+def test_he_reads_the_room(text, expect):
+    assert expect in mood(text) and bool(expect) == bool(mood(text))
+
+
+async def test_he_learns_how_people_talk_without_keeping_what_they_said(home):  # noqa: F811
+    for _ in range(20):
+        home.bot.people.heard_talking(LEWIS, 4, True, False)
+    assert home.bot.people.style(LEWIS) == "swears a lot, so you can too, says things in a few words"
+    home.nas.replies = [gemma("Aye.")]
+    await home.tell("Lewis", "Dave, I'm bored mate")
+    assert "swears a lot" in str(home.nas.chats[0])
+    home.world.script = [say("Bleeds.")]
+    await home.tell("Lewis", "Dave, why won't my APU start?")
+    assert "swears a lot" not in left_the_server(home)
+
+
+async def test_a_bad_day_gets_no_jokes_and_no_memories(home):  # noqa: F811
+    home.bot.people.add_event(LEWIS, 9, 1, True, "crashed into a cow at Leeds", when=time.time() - 9 * DAY)
+    home.world.script = [say("I'm so sorry, mate.")]
+    message = await home.tell("Lewis", "Dave, my dog died this morning, he crashed out by the fire and that was it")
+    assert message.replies[0].startswith("I'm so sorry") and "cow" not in left_the_server(home) + str(home.nas.chats)
+    assert home.bot.people._one("SELECT count(*) FROM events")[0] == 1                             # and it isn't stored either

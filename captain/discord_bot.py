@@ -27,7 +27,7 @@ from .people import Memory, NotSaved, People
 from .persona import CHAT_PROMPT, SWEARING_OFF, SWEARING_ON
 from .privacy import MARK, private
 from .providers import Brain, BrainUnavailable, TooLarge
-from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, Meaning, ago, describe, happened, in_third_person, joking, manners_in, spot)
+from .recall import (ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, PAST, RELATED, REMEMBER, SURE, Meaning, ago, best_first, describe, happened, in_third_person, joking, manners_in, retell, spot)
 from .residence import Residence
 from .tools import Sources, Toolbox
 
@@ -170,7 +170,7 @@ class CaptainBot(discord.Client):
         home = next((m for m in (*self.settings.models, *self.settings.vision_models) if m.local), None)
         self.meaning = Meaning(self.http_session, home.url if home else "")
         self.keeper = Keeper(self.people, self.brain, self.meaning, home, self._conversation, lambda text: bool(UPSET.search(text)),
-                             character=CHAT_PROMPT.format(name=self.settings.name, now="", swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF).rstrip())
+                             character=CHAT_PROMPT.format(name=self.settings.name, now="", swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="fucking " if self.settings.swearing else "").rstrip())
         self._start(self.keeper.run())
 
     def _start(self, work) -> None:
@@ -446,7 +446,8 @@ class CaptainBot(discord.Client):
         chat = small_talk(request)
         basics = await asyncio.to_thread(self.people.essentials, person, place)
         # In a natter only the name matters. Told what somebody flies every time, he'd never stop going on about it.
-        request.basics = [private(fact.text) for fact in basics if asked or not chat or fact.slot == "name"]
+        request.basics = [private(retell(Memory(FACT, fact.id, fact.text, fact.when, 0), request.speaker)) for fact in basics
+                          if (asked or not chat or fact.slot == "name") and not (fact.slot == "name" and fact.text.casefold().endswith(" " + request.speaker.casefold()))]
         if upset(request) and not asked:
             return
         topic = thread(request, home=True)
@@ -470,8 +471,9 @@ class CaptainBot(discord.Client):
             elif not found and request.manners.banter and random.random() < SPONTANEOUS:
                 idea = self.people.out_of_the_blue(person, guild, place)
                 found = [idea] if idea else []
+        found = best_first(found) if chat and not asked else found
         request.recalled = found
-        request.memories = [private(describe(memory)) for memory in found]
+        request.memories = [private(retell(memory, request.speaker)) for memory in found]
         request.style = private(self.people.style(person)) if chat else ""
 
     async def _take_in(self, message: discord.Message, request: Request, reply: Reply) -> None:

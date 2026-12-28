@@ -9,7 +9,7 @@ import time
 
 import aiohttp
 
-from .index import EPISODE, EVENT, JOKE, OLD, words
+from .index import EPISODE, EVENT, FACT, JOKE, OLD, words
 from .people import Memory
 
 log = logging.getLogger(__name__)
@@ -56,14 +56,50 @@ def ago(when: float, now: float | None = None) -> str:
     return f"about {days / 365.25:.0f} years ago"
 
 
+def loosely(when: float, now: float | None = None) -> str:
+    """How a mate would put it. Nobody says "nine days ago"."""
+    days = ((now or time.time()) - when) / 86400
+    for limit, words_ in ((0.6, "earlier today"), (1.6, "yesterday"), (6, "the other day"), (11, "last week"), (25, "a couple of weeks back"), (60, "a few weeks back"), (330, "a few months back"), (700, "last year")):
+        if days < limit:
+            return words_
+    return f"about {days / 365.25:.0f} years ago"
+
+
+def retell(memory: Memory, name: str) -> str:
+    """One memory as something Dave was there for, with the name in it, because a small model loses track of who "they" is."""
+    text, when = re.sub(r"\btheir\b", f"{name}'s", memory.text) if memory.kind not in (EPISODE, JOKE) else memory.text, loosely(memory.when)
+    if text.startswith(name) or memory.kind in (EPISODE, JOKE) or RELATED.match(memory.text):
+        whose = text
+    else:                       # "graphics card is a 4070" needs a 's, and "flies the A320" doesn't
+        whose = f"{name}'s {text}" if re.match(r"(?!is\b|has\b|was\b)(?:[\w-]+ ){1,3}(?:is|are|has)\b|computer\b|home\b|favou?rite\b", text) else f"{name} {text}"
+    if memory.kind == EVENT:
+        return f"{when} {whose}"
+    if memory.kind == EPISODE:
+        return f"{when}, {text}" + (f" (still to do: {memory.unfinished})" if memory.unfinished else "")
+    if memory.kind == OLD:
+        return f"{whose}, but that changed {when}"
+    return f"the running joke here is {text}" if memory.kind == JOKE else whose
+
+
+def best_first(memories: list[Memory]) -> list[Memory]:
+    """For a natter, a story makes a better callback than a plain fact, and better still if it isn't just what they've this minute said."""
+    lead = [m for m in memories if m.kind != FACT and 0.3 <= m.meaning < 0.75] or [m for m in memories if m.kind != FACT and m.meaning >= 0.3]
+    if not lead:
+        return memories
+    first = lead[0]
+    same = [m.times for m in memories if m.kind == EVENT and m.meaning >= 0.6]
+    first.times = max([first.times, *same])
+    return [first, *(m for m in memories if m is not first)]
+
+
 def describe(memory: Memory) -> str:
     """One memory in plain words, for the home model."""
     if memory.kind == OLD:
         return f"no longer true, it changed {ago(memory.when)}: {memory.text}"
     if memory.kind == EVENT:
-        return f"{ago(memory.when)}: {memory.text}" + (f" (you know of {memory.times} times this has happened, so it's a habit)" if memory.times > 2 else " (not the first time)" if memory.times > 1 else "")
+        return f"{ago(memory.when)}: {memory.text}" + (f" (at least {memory.times} times before now, so it's a habit)" if memory.times > 2 else " (twice before now)" if memory.times > 1 else "")
     if memory.kind == EPISODE:
-        return f"{ago(memory.when)} you all talked: {memory.text}" + (f" Left to do: {memory.unfinished}" if memory.unfinished else "")
+        return f"{ago(memory.when)} you all talked: {memory.text}" + (f". Left to do: {memory.unfinished}" if memory.unfinished else "")
     return f"the group's running joke: {memory.text}" if memory.kind == JOKE else memory.text
 
 
@@ -220,7 +256,7 @@ def grounded(fact: str, said: str) -> bool:
 SURE = re.compile(r"\b(?:i'?m sure|i mean it|definitely|yes really|do it)\b", re.I)
 PAST = re.compile(r"\b(?:used to|before|back (?:in|when)|years? ago|old|previous|originally|last year|first)\b", re.I)
 ASKS_MEMORY = re.compile(
-    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call)\b|"
+    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
     r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"
     r"\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)

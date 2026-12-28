@@ -585,7 +585,7 @@ class People:
         said, spoken, swore, laughed = self._one("SELECT said,words,swore,laughed FROM style WHERE person=?", person) or (0, 0, 0, 0)
         if said < 15:
             return ""
-        ways = ["swears a lot" if swore / said > 0.2 else "hardly ever swears" if swore / said < 0.02 else ""]
+        ways = ["swears a lot, so you can too" if swore / said > 0.2 else "hardly ever swears, so go easy" if swore / said < 0.02 else ""]
         ways += ["laughs at most things" if laughed / said > 0.25 else "", "says things in a few words" if spoken / said < 6 else "likes a proper natter" if spoken / said > 22 else ""]
         return ", ".join(w for w in ways if w)
 

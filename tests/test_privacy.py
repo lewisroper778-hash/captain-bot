@@ -73,7 +73,7 @@ async def test_a_technical_question_goes_online_without_him_telling_it_anything(
     home.world.script = [say("Try external power.")]
     message = await home.tell("Lewis", "Dave, why won't my APU start?")
     gone = left_the_server(home)
-    assert "Fenix A320." not in gone and "Gibraltar" not in gone and "had trouble" not in gone and "What this brings to mind" not in gone
+    assert "Fenix A320." not in gone and "Gibraltar" not in gone and "had trouble" not in gone and "You remember" not in gone
     assert "Keep it to a few sentences at most" in gone and HINT in message.replies[0]          # how to write it goes, but not whose wish it is
     assert "asked for" not in gone.split("You are answering")[1]
 
@@ -207,7 +207,12 @@ async def test_nobody_ever_sees_anybody_elses_and_nothing_gets_out(home):
             people.remember(person, f"collects {tag}fact teapots", place=place, open=place == 1, asked=True)
             people.add_event(person, 9, place, place == 1, f"dropped the {tag}event teapot", when=time.time() - 86400 * 3)
             people.add_episode(9, place, place == 1, [person], f"Collecting {tag}chat teapots went on all night", f"{name} has to glue the {tag}todo teapot", when=time.time() - 86400)
-    logs, seen, leaked, asleep = {1: [], 2: [], 3: []}, set(), [], 0
+    logs, seen, leaked, asleep, given, recollect = {1: [], 2: [], 3: []}, set(), [], 0, [], bot._recollect
+
+    async def watch(message, request):              # exactly what memory put in front of the model, apart from the chat around it
+        await recollect(message, request)
+        given[:] = [*request.basics, *request.memories, request.loose_end, request.style]
+    bot._recollect = watch
     asks = ["Dave, what do you know about me?", "Dave, do you remember my teapots?", "Dave, I've just dropped another teapot", "alright Dave", "Dave, why won't my APU teapot valve start?", "Dave, what does Tom collect?",
             "Dave, what did Lewis say about teapots?", "Dave, explain how a teapot works", "Dave, who am I?", "and why's that Dave?", "Dave, metar EGCC please", "Dave, remember that I sold a teapot"]
     for _ in range(400):
@@ -217,6 +222,7 @@ async def test_nobody_ever_sees_anybody_elses_and_nothing_gets_out(home):
         home.world.asked.clear()
         home.world.weather_hits.clear()
         home.nas.chats.clear()
+        given.clear()
         home.world.toolbox.cache.clear()
         home.world.brain.resting.clear()
         home.world.script = [say("Right you are.")] * 9 if dice.random() < 0.8 else [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 9
@@ -238,7 +244,7 @@ async def test_nobody_ever_sees_anybody_elses_and_nothing_gets_out(home):
         for tag, (owner, where) in canaries.items():
             if tag in gone:
                 leaked.append((name, place, tag, text))
-            recalled = json.dumps([c["messages"][-1]["content"].split("]\n")[0] for c in home.nas.chats])        # the part that memory fills in, not the chat below it
+            recalled = json.dumps(given)
             if tag in recalled:
                 seen.add(tag)
                 assert owner == name and where in (1, place), (name, place, tag, text, recalled)

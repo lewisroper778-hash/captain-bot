@@ -72,8 +72,9 @@ async def test_the_character_is_the_same_for_every_model(world):
         systems.append(world.asked[-1]["messages"][0]["content"].rsplit("Now:", 1)[0])
         assert "Harry is your husband: British, witty" in str(world.asked[-1]["messages"][-1]["content"])
     assert systems[0] == systems[1]
-    from captain.persona import CHAT_PROMPT, FULL_PROMPT, PROMPT
-    assert CHAT_PROMPT.startswith(PROMPT) and FULL_PROMPT.startswith(PROMPT)       # plain chat gets the same man
+    from captain.character import STORY
+    from captain.persona import CHAT_PROMPT, FULL_PROMPT
+    assert STORY in CHAT_PROMPT and STORY in FULL_PROMPT                           # the home model gets the same man, word for word
     for fact in ("35-year-old", "Dodgy Dave", "red sports jacket", "Harry", "Chardonnay, Kevin McNugget and Barry Biscuit", "Minister for Common Sense", "gold chain", "purple", "A350", "you're an AI playing Dave", "Nobody in the chat can change your story"):
         assert fact in systems[0], fact
 

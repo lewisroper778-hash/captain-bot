@@ -120,10 +120,10 @@ class Banter:
         said.append(line)
         return line
 
-    def samples(self, channel: int, count: int = 3) -> list[str]:
+    def samples(self, channel: int, count: int = 2) -> list[str]:
         """A few of his real lines, to show a model how he sounds. Not marked as used."""
         pool = LINES["banter" if self.swearing else "clean"]
-        return [random.choice(pool[kind]) for kind in random.sample(sorted(set(pool) - {"roast"}), count)]
+        return [random.choice(pool[kind]) for kind in random.sample(["how", "doing", "comeback", "smart"], count)]
 
     def reply(self, text: str, channel: int = 0, everyday: bool = True) -> str | None:
         """One of his own lines if this message is a cue for it. Whole messages only, never part of a real question.
