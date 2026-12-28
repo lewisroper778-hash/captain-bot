@@ -207,3 +207,10 @@ async def test_with_nothing_to_go_on_he_says_so(home):  # noqa: F811
     home.nas.replies = [gemma("You've never told me, mate.")]
     message = await home.tell("Lewis", "Dave what's my parrot called")
     assert message.replies == ["You've never told me, mate."] and "Keith" not in str(home.nas.chats[-1]) and "never told you" in home.nas.chats[-1]["messages"][-1]["content"]
+
+
+async def test_harry_is_not_everybodys_wife(home):  # noqa: F811
+    home.bot.people.remember(LEWIS, "has a wife who's a nurse", guild=9, place=1, open=True)
+    home.nas.replies = [gemma("Her name is Harry. Yeah, she's a nurse."), gemma("You've never told me her name.")]
+    message = await home.tell("Lewis", "Dave what's my wife's name")                                                  # real
+    assert message.replies == ["You've never told me her name."]

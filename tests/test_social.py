@@ -436,3 +436,9 @@ def test_nothing_to_go_on_so_he_asks():
 def test_he_notices_what_they_said_just_before():
     mood = social.read("anyway. alright Dave", "Priya", chat("Priya: everyone's out tonight and nobody thought to ask me"))
     assert mood.name == "low" and not mood.joking
+
+
+def test_a_phobia_is_not_a_crisis():
+    from captain.captain import UPSET
+    assert not any(UPSET.search(t) for t in ("I'm scared of geese", "remember that I'm terrified of moths", "I'm scared of flying"))                  # real: he asked somebody scared of geese if they were safe
+    assert all(UPSET.search(t) for t in ("I'm scared", "I'm so scared of what he'll do", "I'm scared of being alone", "I'm terrified about my results", "I'm scared of myself"))

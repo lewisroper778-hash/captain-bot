@@ -69,7 +69,7 @@ def upset(request: Request) -> bool:
     return any(UPSET.search(text) for text in (request.text, *recent))
 
 
-_LOSS = re.compile(r"\b(?:died|passed (?:away|on)|(?:put|putting)\b.{1,30}\b(?:down|to sleep)|put to sleep|didn'?t make it|funeral|cancer|dying|diagnosed|hospital|intensive care|sacked|redundant|left me|dumped me|split up|broken up|broke up|(?:lost|losing) (?:my|our|the))\b", re.I)
+_LOSS = re.compile(r"\b(?:years? (?:today|tomorrow|ago today|this (?:week|month)) since|didn'?t (?:know who i was|recogni[sz]e me)|wobble|died|passed (?:away|on)|(?:put|putting)\b.{1,30}\b(?:down|to sleep)|put to sleep|didn'?t make it|funeral|cancer|dying|diagnosed|hospital|intensive care|sacked|redundant|left me|dumped me|split up|broken up|broke up|(?:lost|losing) (?:my|our|the))\b", re.I)
 _RISK = re.compile(r"\b(?:can'?t (?:cope|go on|do (?:this|it|life) any ?more|take (?:it|this|any ?more)|see a way)|hopeless|worthless|no point|(?:make|want) it (?:all )?(?:to )?stop|give up on (?:life|everything)|so alone|lonely|depressed|panic attack|better off without|don'?t want to|nothing left|hate myself|end (?:it|things)|suicid\w*|harm\w*|hurt(?:ing)? myself|kill)\b", re.I)
 
 
@@ -442,7 +442,9 @@ class Captain:
 
     def _misremembered(self, text: str, request: Request) -> quality.Problem | None:
         """An answer about somebody's own life has to come from what they've said. These are the three ways the home model gets it wrong."""
-        who, known = request.speaker, self._known(request, True) + " " + STORY
+        who, known = request.speaker, self._known(request, True)
+        if not re.search(r"\b(?:called|names?|who)\b", request.text, re.I):         # his own family can come up, but Harry isn't the name of anybody's wife
+            known += " " + STORY
         admits, remembered = bool(NEVER_TOLD.search(text.replace("’", "'"))), [unmark(m) for m in (*request.memories, *request.basics)]
         names = {n for n in re.findall(r"(?<=[a-z,] )[A-Z][a-z]{2,}|(?<=^)[A-Z][a-z]{2,}(?=,? (?:is|was)\b)", text)} - {who}
         if made_up := next((n for n in sorted(names) if not re.search(rf"\b{n}\b", known, re.I)), ""):

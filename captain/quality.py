@@ -103,7 +103,7 @@ def off_subject(answer: str, question: str, likeness: float, chat: bool) -> Prob
 
 def tidy_end(text: str) -> str:
     """If he ran out of room half way through a sentence, stop at the end of the one before."""
-    text = re.sub(r"(?<=\S)\s*\n+\s*[(*](?:i'?m|i am|\w+s|\w+ing)\b[^()\n]*[)*]$", "", text.rstrip(), flags=re.I).rstrip()          # real: "(I'm heading to the shed to see if I can find my old flight manual.)"
+    text = re.sub(r"(?<=\S)\s*\n+\s*[(*](?:i'?m|i am|note|wait|remember|as dave|\w+s|\w+ing)\b[^()\n]*[)*]$", "", text.rstrip(), flags=re.I).rstrip()          # real: "(I'm heading to the shed to see if I can find my old flight manual.)"
     if len(text) < 80 or re.search(r"[.!?…)\]*`\"'’”:|]$|[\U0001f300-\U0001faff\u2600-\u27bf]\W*$", text) or "```" in text or "\n" in text:
         return text
     end = max(text.rfind(mark) for mark in (". ", "! ", "? "))
