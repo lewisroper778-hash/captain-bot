@@ -88,6 +88,7 @@ class Brain:
         self.local_timeout = aiohttp.ClientTimeout(total=420)
         self.resting: dict[str, float] = {}
         self.used: Counter[str] = Counter()
+        self.tokens: Counter[str] = Counter()
         self.used_day = self._today()
         self.last_error = ""
 
@@ -98,6 +99,7 @@ class Brain:
     def _count(self, model: Model) -> None:
         if self.used_day != self._today():
             self.used.clear()
+            self.tokens.clear()
             self.used_day = self._today()
         self.used[model.label] += 1
 
@@ -201,8 +203,9 @@ class Brain:
                 continue
             self._fail(model, status, headers, text)
         try:
+            self.tokens[model.label] += int((body.get("usage") or {}).get("total_tokens") or 0)
             message = body["choices"][0]["message"]
-        except (KeyError, IndexError, TypeError):
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError):
             raise BrainUnavailable("sent an answer I couldn't read") from None
         content = THINK.sub("", message.get("content") or "").strip()
         calls = message.get("tool_calls") or []

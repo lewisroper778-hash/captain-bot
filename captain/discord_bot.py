@@ -361,7 +361,8 @@ def add_commands(bot: CaptainBot) -> None:
             state = f"back <t:{int(time.time() + rest)}:R>" if rest else "ready"
             if model.local:
                 state = "on the TrueNAS, " + bot.residence.state
-            lines.append(f"`{model.name}`: {state}, {bot.brain.used[model.label]} requests today")
+            lines.append(f"`{model.name}`: {state}, {bot.brain.used[model.label]} requests"
+                         + (f" and {bot.brain.tokens[model.label]:,} tokens" if bot.brain.tokens[model.label] else "") + " today")
         if bot.residence.others:
             lines.append(f"Also in Ollama's memory: {', '.join(bot.residence.others)}. Is the original Dave still running?")
         lines.append("Web search: " + ("Tavily" if bot.settings.tavily_key else "Groq browser" if bot.settings.groq_key else "off"))

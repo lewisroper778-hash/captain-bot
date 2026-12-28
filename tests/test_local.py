@@ -142,7 +142,7 @@ async def test_when_everything_is_down_the_wait_is_still_given(nas):
 
 async def test_groq_answers_first_when_it_can(nas):
     nas.world.script = [say("Morning.")]
-    assert (await nas.captain.answer("Dave", Request([], "Lewis", "hi"))).text == "Morning." and not nas.chats
+    assert (await nas.captain.answer("Dave", Request([], "Lewis", "is the ILS up at Leeds?"))).text == "Morning." and not nas.chats
 
 
 def test_settings_with_only_the_nas(monkeypatch):
@@ -156,3 +156,30 @@ def test_settings_with_only_the_nas(monkeypatch):
     monkeypatch.setenv("OLLAMA_URL", "ask harry")
     with pytest.raises(config.ConfigError, match="OLLAMA_URL"):
         config.load()
+
+
+@pytest.mark.parametrize("text", ["morning mate", "Dave, how are you?", "cheers skipper", "tell us a joke", "you're a legend", "you alright?", "night all"])
+async def test_chatter_stays_at_home(nas, text):
+    nas.replies = [{"role": "assistant", "content": "Aye."}]
+    assert (await nas.captain.answer("Dave", Request([], "Lewis", text))).text == "Aye."
+    assert not nas.world.asked and "tools" not in nas.chats[0]
+
+
+@pytest.mark.parametrize("text", ["why won't my APU start?", "what is VNAV", "the packs keep dropping out", "it says IR ALIGN", "MSFS crashed again",
+                                  "how do I trim it", "who invented the jet engine?", "what's 12 times 9", "best way into Innsbruck?", "is the A350 any good"])
+async def test_real_questions_go_to_the_stronger_model(nas, text):
+    nas.world.script = [say("Right then.")]
+    assert (await nas.captain.answer("Dave", Request([], "Lewis", text))).text == "Right then." and not nas.chats
+
+
+async def test_answering_daves_question_is_not_chatter(nas):
+    from captain.captain import Line
+    nas.world.script = [say("Got it.")]
+    await nas.captain.answer("Dave", Request([Line("Dave", "Which sim are you in?", mine=True)], "Lewis", "the new one"))
+    assert nas.world.asked and not nas.chats
+
+
+async def test_chatter_still_gets_a_reply_if_home_is_down(nas):
+    nas.world.script = [say("Morning.")]
+    nas.replies = [{"role": "assistant", "content": ""}]
+    assert (await nas.captain.answer("Dave", Request([], "Lewis", "morning mate"))).text == "Morning."

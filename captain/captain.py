@@ -22,6 +22,32 @@ FIGURE = re.compile(r"\b\d[\d,.]*\s?(?:kts?|knots|ft|feet|psi|kg|lbs?|tonnes|fpm
                     re.I)
 
 
+# Anything that smells of flying, computers or facts goes to the strongest model.
+EXPERT = re.compile(
+    r"\d|\b(?:a(?:ir|ero|via|uto(?:pilot|land|throttle|brake)|lti|ils?\b|pu\b|tc\b)\w*|plane|jet|fl(?:y|ies|ew|ight|ying|aps?|are)\w*|pilot\w*|cockpit|"
+    r"take\s?-?off|land(?:ing|ed)?|runway\w*|approach\w*|engine\w*|hydraulic\w*|fuel\w*|gear|spoiler\w*|rudder|trim|stall\w*|thrust|pack\w*|bleed|"
+    r"ecam|eicas|mcdu|fmc|fms|ils|rnav|rnp|vor|ndb|irs?|adirs|qnh|metar|taf|vatsim|ivao|gsx|simbrief|navigraph|fsuipc|simconnect|sim\w*|msfs|"
+    r"x-?plane|p3d|fenix|pmdg|fly\s?by\s?wire|fbw|inibuilds|toliss|boeing|airbus|cessna|weather|wind\w*|crosswind|checklist|procedure|limit\w*|"
+    r"fault|fail\w*|error|broken?|broke|crash\w*|problem|issue|fix|won'?t|doesn'?t|isn'?t|stuck|install\w*|updat\w*|setting\w*|"
+    r"explain|difference|calculate|convert|define|meaning)\b", re.I)
+SOCIAL = re.compile(r"\b(?:how(?:'s| is| are| r)?\s+(?:you|u|ya|it|things|life|tricks)\b.*|you\s+(?:ok|okay|alright|good|there|awake|up)|(?:what'?s|wots)\s+up|"
+                    r"what\s+(?:are\s+)?(?:you|u)\s+(?:up\s+to|doing)|alright|joke|miss(?:ed)?\s+me|love\s+(?:you|me)|who'?s\s+(?:the\s+)?(?:best|favou?rite))\b", re.I)
+
+
+def small_talk(request: Request, reference: str) -> bool:
+    """Plain chatter, which the model at home can handle, so the online allowance is kept for real questions."""
+    text = request.text
+    if request.images or reference or len(text.split()) > 25 or EXPERT.search(text):
+        return False
+    if request.quoted and EXPERT.search(request.quoted.text):
+        return False
+    said = next((line.text for line in reversed(request.history) if line.mine), "")
+    if said.rstrip().endswith("?"):
+        return False                        # probably an answer to something he asked while working a problem
+    return "?" not in text and not re.match(r"\W*(?:\w+\W+)?(?:what|why|how|when|where|who|which|can|could|does|is|are)\b", text, re.I) \
+        or bool(SOCIAL.search(text))
+
+
 @dataclass
 class Line:
     """One Discord message, already cleaned up."""
@@ -56,14 +82,17 @@ class Captain:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
         models = self.settings.vision_models if request.images else self.settings.models
+        chatter = not request.images and small_talk(request, reference)
+        if chatter:
+            models = tuple(sorted(models, key=lambda model: not model.local))
         problem = BrainUnavailable("That was too long for the AI service. Try a shorter question.")
         # Neighbouring online models share one attempt. A home processor gets its own, shorter one.
         for local, group in groupby(models, key=lambda model: model.local):
             chosen = tuple(group)
-            for size in range(1 if local else 0, 4):
+            for size in range(2 if chatter else 1 if local else 0, 4):
                 messages = self._messages(name, request, reference, size)
                 try:
-                    return self._finish(name, await self._converse(chosen, messages, sources, size), sources)
+                    return self._finish(name, await self._converse(chosen, messages, sources, size, tools=not chatter), sources)
                 except TooLarge:
                     log.info("Request too large, trimming (step %s)", size + 1)
                 except BrainUnavailable as error:
@@ -130,13 +159,13 @@ class Captain:
         messages.append({"role": "user", "content": content})
         return messages
 
-    async def _converse(self, models, messages: list[dict], sources: Sources, size: int) -> str:
+    async def _converse(self, models, messages: list[dict], sources: Sources, size: int, tools: bool = True) -> str:
         limit = (4000, 2500, 1500, 1000)[size]
         for round_number in range(MAX_ROUNDS):
             last = round_number == MAX_ROUNDS - 1
             if last:
                 messages.append({"role": "user", "content": "(Answer now with what you have. Say what you couldn't check.)"})
-            message, _ = await self.brain.chat(models, messages, tools=None if last else TOOLS)
+            message, _ = await self.brain.chat(models, messages, tools=TOOLS if tools and not last else None)
             calls = [c for c in message.get("tool_calls") or [] if isinstance(c, dict) and isinstance(c.get("function"), dict)][:4]
             if not calls:
                 if message["content"]:

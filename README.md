@@ -46,8 +46,8 @@ When he first starts he replaces the original Dave's slash commands with his own
 
 ## His models
 
-- **Groq** answers first, because its larger models are better at aircraft problems.
-- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and takes over when Groq is out of allowance or offline. It also reads pictures. It is slower and gets more wrong.
+- **Groq** answers real questions, because its larger models are better at aircraft problems.
+- **Gemma 4 E2B** (`gemma4:e2b-it-qat`, a 4.3 GB download) runs in Ollama on the TrueNAS and handles plain chatter, so that it doesn't use up the Groq allowance. It takes over completely when Groq is out of allowance or offline. It also reads pictures. It is slower and gets more wrong.
 
 When he starts he unloads whatever else is in Ollama's memory, downloads Gemma if it is missing, loads it and keeps it loaded. He checks every five minutes and loads it again if Ollama has restarted. Unloading doesn't delete anything: the original Dave's models stay installed. `/status` shows how it is going.
 
@@ -55,7 +55,7 @@ To run only on the TrueNAS, leave `GROQ_API_KEY` empty. To put Gemma first, set 
 
 ## Limits and privacy
 
-- Groq's free plan allows about 100 requests a day for each model, shared by everything on the same Groq account. He uses two models and most answers take one or two requests. When both run out Gemma takes over.
+- Groq's free plan allows 100 requests and 200,000 tokens a day for each model, shared by everything on the same Groq account. He uses two models. The tokens usually run out first: allow for very roughly 60 questions a day that need a lookup, or 150 that don't. `/status` shows what has been used. When both run out Gemma takes over.
 - The recent messages in a conversation he answers, and any picture in it, are sent to Groq, unless Gemma is answering. Web searches go to Tavily. Let your friends know.
 - To use a stronger paid model, set `AI_MODELS` (see `.env.example`).
 
