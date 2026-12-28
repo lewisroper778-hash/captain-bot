@@ -114,6 +114,11 @@ class Manners:
     length: str = ""
 
 
+def _day_of(when: float) -> int:
+    from .recall import day_of                              # it uses this module too
+    return day_of(when)
+
+
 def slot_of(text: str) -> str:
     for table in (ONE, MANY):
         for slot, pattern in table.items():
@@ -579,7 +584,7 @@ class People:
             alike = next((i for i, v in enumerate(meanings) if v is not None and vector is not None and memory.kind == chosen[i].kind and cosine(v, vector) > 0.8), None)
             if alike is not None:                   # the same sort of thing again, so it counts towards a habit and doesn't crowd out the rest
                 if memory.kind == EVENT:
-                    days[alike].add(int(memory.when // 86400))
+                    days[alike].add(_day_of(memory.when))
                     chosen[alike].times = len(days[alike])
                     chosen[alike].when = max(chosen[alike].when, memory.when)
                     continue
@@ -588,7 +593,7 @@ class People:
             if len(chosen) < limit:
                 chosen.append(memory)
                 meanings.append(vector)
-                days.append({int(memory.when // 86400)})
+                days.append({_day_of(memory.when)})
         return chosen
 
     def _same_chat(self, lead: Memory, person: int, guild: int, place: int) -> list[Memory]:

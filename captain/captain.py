@@ -408,6 +408,8 @@ class Captain:
         speaker = "" if mood and mood.name == "sides" else mood.to if mood and mood.to else request.speaker       # "Kit wins this one" is fine when Kit asked who wins
         found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if chatter else "", house=STORY, chat=chatter,
                              earlier=[line.text for line in lines if line.mine][-3:], translating=bool(re.search(r"translat|\bin \w+(?:ese|ish|ian|ch|an)\b", request.text, re.I)))
+        if chatter and not without_inventions(text, self._known(request, home)):
+            found.append(quality.Problem("made up a memory", f"you made out that something had happened with {request.speaker} before, and it hadn't"))
         if not found and chatter and not request.memory_question and (again := quality.same_old(text, self.lines[request.place], request.text)):
             found.append(quality.Problem("same old line", f'you keep saying "{again}", so put it another way', bad=False))
         if not found and self.meaning and not request.images and not request.files:
@@ -424,12 +426,16 @@ class Captain:
                      "Give me a few minutes, or `/memory show` has it all written down.", private=True)
 
     @staticmethod
-    def _honest(text: str, request: Request, home: bool) -> str:
-        """Takes out any "last time you..." that isn't in his memory or in the chat."""
+    def _known(request: Request, home: bool) -> str:
+        """Everything he could honestly be remembering."""
         known = [request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history)]
         if home:
             known += [*request.basics, *request.memories, request.loose_end, request.company, request.view]
-        return without_inventions(text, unmark(" ".join(known))) or text
+        return unmark(" ".join(known))
+
+    def _honest(self, text: str, request: Request, home: bool) -> str:
+        """Takes out any "last time you..." that isn't in his memory or in the chat. If that's all there was, it's left for `_wrong` to send back."""
+        return without_inventions(text, self._known(request, home)) or text
 
     @staticmethod
     def _manners(request: Request) -> str:

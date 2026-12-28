@@ -20,11 +20,11 @@ MONDAY = dt.datetime(2026, 12, 28, 17, 30, tzinfo=plans.UK)
 
 @pytest.mark.parametrize("text, what, first, last", [
     ("Dave, I'm off to Tenerife on Friday, can't wait", "is off to Tenerife", "2027-01-01", "2027-01-01"), ("I've got a job interview tomorrow", "has a job interview", "2026-12-29", "2026-12-29"),
-    ("my driving test is on the 14th", "has their driving test", "2027-01-14", "2027-01-14"), ("we're flying to Oslo next weekend", "is flying to Oslo", "2027-01-09", "2027-01-10"), ("I start my new job in two weeks", "starts their new job", "2027-01-11", "2027-01-11"),
+    ("my driving test is on the 14th", "has their driving test", "2027-01-14", "2027-01-14"), ("we're flying to Oslo this weekend", "is flying to Oslo", "2027-01-02", "2027-01-03"), ("I start my new job in two weeks", "starts their new job", "2027-01-11", "2027-01-11"),
     ("got my MOT a week on Tuesday", "has their MOT", "2027-01-05", "2027-01-05"), ("I'm moving house in March", "is moving house", "2027-03-01", "2027-03-31"), ("my exam's on Thursday", "has their exam", "2026-12-31", "2026-12-31"),
     ("I've got 3 days off next week", "has 3 days off", "2027-01-04", "2027-01-10"), ("I'm picking up the new car on 3 January, so excited", "is picking up the new car", "2027-01-03", "2027-01-03"), ("having people over for new year's eve", "is having people over", "2026-12-31", "2026-12-31")])
 def test_what_somebody_has_coming_up(text, what, first, last):
-    assert [(w, str(a), str(b)) for w, a, b in plans.coming_up(text, MONDAY)] == [(what, first, last)]
+    assert [(p.what, str(p.span.start), str(p.span.end)) for p in plans.coming_up(text, MONDAY) if p.clear] == [(what, first, last)]
 
 
 @pytest.mark.parametrize("text", ["I might go to Spain next week", "are you going out on Friday?", "I went to Leeds last Friday", "I'm working every Saturday", "I'm not going to Tenerife on Friday any more", "I've got a feeling it'll rain tomorrow", "I'm going to bed",
@@ -68,7 +68,7 @@ async def test_plans_can_be_asked_about_moved_and_called_off(home):  # noqa: F81
     await home.tell("Lewis", "Dave, my driving test is in two weeks")
     message = await home.tell("Lewis", "Dave, when's my driving test?")
     due = dt.datetime.now(plans.UK).date() + dt.timedelta(days=14)
-    assert message.replies == [f"On {due:%A} {due.day} {due:%B}, 14 days from now."] and len(home.nas.chats) == 1 and not home.world.asked      # real: Gemma dropped the date, so the program says it
+    assert message.replies == [f"Around {due:%A} {due.day} {due:%B}."] and len(home.nas.chats) == 1 and not home.world.asked      # real: Gemma dropped the date, so the program says it
     first = people._one("SELECT starts FROM plans")[0]
     await home.tell("Lewis", "Dave, my driving test is in three weeks now")
     rows = people._all("SELECT starts FROM plans")

@@ -35,8 +35,8 @@ def _either(names) -> str:
 def called_by_name(text: str, names: set[str]) -> bool:
     """'Captain, why...', 'hey cap ...', '..., captain?' or 'right, night Dave', but not 'the captain said'."""
     text, either = QUOTE.sub("", text).strip(), _either(names)
-    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|was|is|had|said|on)\b)"
-    if re.match(start, text, re.I) or re.match(rf"{EXCLAIMS},?\s+(?:{either})\s*(?:[,.!?]|$)", text, re.I):
+    start = rf"{GREETING}@?(?:{either})\b(?!['’]|\s+(?:of|(?:was|is|had)(?!\s+(?:it|that|this|there|he|she|they|i|you|your|my|the|a|an|any(?:one|body)|every(?:one|body))\b[^.!]*\?*\s*$)|said|on)\b)"
+    if re.match(start, text, re.I) or re.match(rf"{EXCLAIMS},?\s+(?:{either})\s*(?:[,.!?]|$|you\b)", text, re.I):
         return True
     if re.search(rf"(?:,\s*|(?<!the )\b{_PARTING}\s+)(?:{either})\s*[?!.\s]*$", text, re.I):
         return True
@@ -92,17 +92,17 @@ _THEIRS = r"(?:landings?|flying|jokes?|hair(?:cut|line)?|chain|cooking|singing|d
 _RUDE = (r"(?:useless|thick|dense|old|ancient|slow|ugly|shit|crap|rubbish|awful|terrible|boring|blind|deaf|lazy|fat|bald|soft|wet|mental|daft|sad|tragic|embarrassing|clueless|hopeless|overpaid|past it|washed up|shocking|pathetic|cheap|"
          r"(?:an? |such an? |the )(?:\w+ ){0,2}(?:muppet|melon|weapon|clown|donut|doughnut|spanner|fraud|liar|has-been|toaster|(?:bus|taxi) driver|idiot|wanker|dickhead|bellend|plonker|git|twat|cunt|prat|numpty|dinosaur|embarrassment|disgrace|joke|state|fossil|bot|robot))")
 _TEASE = re.compile(rf"\b(?:you(?:'?re|r| are| look| sound| smell)?|ur|u r)\b(?:(?!\bnot\b|n't\b|\?)[^.!]){{0,40}}\b{_RUDE}\b|\bas (?:much use|useful|sharp|bright|smooth|graceful|funny|subtle) as\b|\byour {_THEIRS}\b.{{0,40}}\b(?:are|is|was|were|look|sound|smell|belong|need|show|make)s?\b|"
-                    r"\bcall yourself a\b|\bshut up\b|\bok(?:ay)? (?:boomer|grandad)\b|\bnobody asked\b|\bwho asked you\b|\bbet you (?:can'?t|couldn'?t|cried|crashed|still)\b|\byou (?:couldn'?t|can'?t) (?:land|fly|park|drive|cook|count|find|hit)\b", re.I)
+                    r"\byou (?:absolute|total|utter|complete|massive|big|daft|useless|soppy|cheeky|right) \w+\W*$|\b(?:more|better|smarter|funnier|cleverer|nicer|quicker|\w+ier)\b.{0,25} than (?:you|dave)\b|\bcall yourself a\b|\bshut up\b|\bok(?:ay)? (?:boomer|grandad)\b|\bnobody asked\b|\bwho asked you\b|\bbet you (?:can'?t|couldn'?t|cried|crashed|still)\b|\byou (?:couldn'?t|can'?t) (?:land|fly|park|drive|cook|count|find|hit)\b", re.I)
 _SERIOUS = re.compile(r"\b(?:being serious|be serious|serious(?:ly)? (?:question|though|now|for a)|(?:in |in all )seriousness|no jokes?|not joking|i'?m (?:not kidding|serious)|genuine(?:ly)? (?:question|asking|need|want)|honest (?:advice|opinion|answer)|(?:can|could) i (?:ask|talk to) you (?:about )?(?:something|summat)|need (?:some |your )?(?:proper )?advice)\b", re.I)
 _WRONG = re.compile(r"^\W*(?:(?:dave|mate|er+|um+|hang on|hold on|no|nah|nope|but)\b[\s,.!]*){0,3}(?:(?:that|this)(?:'?s| is) (?:wrong|not (?:right|true|it)|incorrect|rubbish|bollocks|bullshit|nonsense)|(?:that|this) isn'?t (?:right|true|it)|you(?:'?re| are|r) wrong|you(?:'ve)? got (?:that|it) wrong|wrong\b|"
                     r"(?:it|he|she|that)(?:'?s| is) (?:not|actually)\b|(?:it|he|she) isn'?t\b|actually\b.{0,12}\b(?:it|he|she|that)(?:'?s| is)\b|i (?:never )?said\b|i didn'?t say)", re.I)
 _SIDES = re.compile(r"\bwho(?:'?s| is| was| do you (?:reckon|think) (?:is|was))? (?:right|wrong|in the right|winning|won (?:that|this))\b|\bwho (?:wins|won)\b(?=.{0,12}\b(?:argument|this|that|it|one)\b|\W*$)|\bsettle (?:this|it|an? argument)\b|\bwhose side\b|\bwhich (?:one )?of (?:them|us|these two|the two)\b|\b(?:me|\w+) or (?:me|him|her)\b|\bback me up\b|\bam i (?:right|wrong)\b", re.I)
 _AGREE = re.compile(r"\b(?:agree(?:d)?|don'?t you (?:think|agree|reckon)|right|innit|yeah)\s*\?+\s*$|\b(?:do|don'?t) you agree\b|\bi (?:reckon|think)\b.*\?\s*$", re.I)
-_TELL = re.compile(r"\b(?:tell|remind|warn|ask|slap|sort) (?P<who>him|her|them|(?:this|that) (?:lad|one|guy|girl|idiot|clown|fella|bloke|muppet|man|woman))\b", re.I)
+_TELL = re.compile(r"(?<!\bi )(?<!\bwe )(?<!\byou )(?<!\bto )(?<!n't )(?<!\bhe )(?<!\bshe )(?<!'ll )(?<!\bthey )(?<!gonna )\b(?:tell|remind|warn|ask|slap|sort) (?P<who>him|her|them|(?:this|that) (?:lad|one|guy|girl|idiot|clown|fella|bloke|muppet|man|woman))\b", re.I)
 _THIRD = re.compile(r"\b(?P<who>him|her|he|she|(?:this|that) (?:lad|guy|girl|idiot|clown|fella|bloke|muppet|man|woman))\b(?:'s)?", re.I)
 _THEM = re.compile(r"\b(?:which|who|either|neither|both|one) (?:one )?of (?P<who>them|these two|the two|this lot)\b", re.I)
-_LOW = re.compile(r"\b(?:(?:bad|rough|shit|shite|crap|awful|horrible|long old|rubbish) (?:day|week|night|time)|not (?:(?:been )?a (?:great|good) (?:day|week|night|one)|great|good|too good|feeling (?:great|it))(?! (?:at|for|enough|with)\b)|been better|feeling (?:down|low|rough|shit|crap|sorry for myself)|miss (?:him|her|them|home|my \w+)|gutted|feel(?:ing)? (?:like )?(?:shit|crap)|can'?t be bothered with (?:anything|life|people))\b", re.I)
-_GLAD = re.compile(r"\b(?:yess+|get in|woo+(?:hoo)?|omg|oh my god|can'?t wait|buzzing|so (?:excited|happy|chuffed)|guess what|finally|we won|i won|i passed|got (?:the|my) \w+|it (?:worked|works)|best (?:day|night|week) ever)\b", re.I)
+_LOW = re.compile(r"\b(?:(?:bad|rough|shit|shite|crap|awful|horrible|long old|rubbish) (?:day|week|night|time|one)(?! of (?:them|my|your|the))|not (?:(?:been )?a (?:great|good) (?:day|week|night|one)|great|good|too good|feeling (?:great|it))(?! (?:at|for|enough|with)\b)|been better|feeling (?:down|low|rough|shit|crap|sorry for myself)|miss (?:him|her|them|home|my \w+)|gutted|feel(?:ing)? (?:like )?(?:shit|crap)|can'?t be bothered with (?:anything|life|people))\b", re.I)
+_GLAD = re.compile(r"\b(?:yess+|get in|woo+(?:hoo)?|omg|oh my god|can'?t wait|buzzing|so (?:excited|happy|chuffed)|guess what|finally|we won|i won|i passed|got (?:the|my) \w+(?!.*\b(?:on|next|at|this|tomorrow|tonight|in|out|off|for)\b)|it (?:worked|works)|best (?:day|night|week) ever)\b", re.I)
 _ROAST = re.compile(r"\b(?:roast|insult|slag (?:me |us )?off|take the (?:piss|mick) (?:out of|with)|mock|do your worst (?:on|to|with)) ?(?:me|us|my \w+)?\b(?=\W*$|.{0,20}\b(?:me|please|then|go on)\b)", re.I)
 _FUNNY = re.compile(r"\b(?:tell|give|say) (?:me|us) (?:something|summat) (?:funny|daft|stupid|silly|good)\b|\b(?:make|cheer) (?:me|us) (?:laugh|smile|up)\b|\b(?:tell|give|got) (?:(?:me|us) )?(?:a|any|some|another|your best|one more) (?:\w+ )?(?:story|stories|jokes?)\b|\bentertain (?:me|us)\b", re.I)
 _SHOWING = re.compile(r"\b(?:excuses?|believe|heard|hear|see|seen|look at|(?:the )?state of|get a load|listen to|what (?:is|has|did) (?:he|she) (?:like|done|do))\b", re.I)
@@ -110,7 +110,7 @@ _AT_HOME = ("Harry", "Harry", "Chardonnay", "Kevin McNugget", "Barry Biscuit")
 _INVOLVING = ("the washing machine", "a wheelie bin", "the school run", "next door's cat", "the hoover", "a paddling pool", "the airing cupboard", "a multipack of crisps", "the smart speaker", "your good hoodie", "the car wash", "a tin of paint", "the self-checkout",
               "the loft", "a bath toy", "your captain's hat", "the parents' evening", "a trampoline", "the wi-fi", "a birthday cake", "the bus", "a traffic cone", "the air fryer", "a school play", "the garden hose")
 _HOW_ON_EARTH = re.compile(r"\bhow (?:do|does|can|did|the (?:hell|fuck) (?:do|does|did)|on earth (?:do|does|did)) (?:you|anyone|anybody|someone|he|she|they) (?:even |actually |manage to |somehow )*(?P<did>(?:burn|lose|crash|break|fail|forget|miss|mess|cock|fuck|ruin|drop|get lost|fall)\b[^.?!\n]{0,60})", re.I)
-_BYE = re.compile(r"\b(?:good ?night|night night|nighty night|(?:off|going|heading|time) (?:to|for) bed|bed ?time|(?:gotta|got to|have to) (?:go now|shoot|run)|i'?m (?:off(?= (?:now|then|out)\b|\W*$|[,.!])|going now)|see (?:you|ya) (?:later|tomorrow|soon)|speak (?:later|tomorrow)|catch (?:you|ya) later|laters?|bye)\b|\bnight,? (?:dave|mate|all|lads|everyone|skip(?:per)?)\W*$", re.I)
+_BYE = re.compile(r"(?<!say )(?<!saying )(?<!said )\b(?:good ?night|night night|nighty night|(?:off|going|heading|time) (?:to|for) bed|bed ?time|(?:gotta|got to|have to) (?:go now|shoot|run)|i'?m (?:off(?= (?:now|then|out)\b|\W*$|[,.!])|going now)|see (?:you|ya) (?:later|tomorrow|soon)|speak (?:later|tomorrow)|catch (?:you|ya) later|laters?|bye)\b|\bnight,? (?:dave|mate|all|lads|everyone|skip(?:per)?)\W*$", re.I)
 _BOAST = re.compile(r"\b(?:smug|unlike some|jealous|beat that|read it and weep|easy (?:peasy|life)|as per usual|natural(?:ly)? (?:talented|gifted)|i'?m (?:just )?(?:that good|the best|a legend|a genius)|genius,? me)\b", re.I)
 
 
@@ -126,25 +126,137 @@ def _quoted(history, people) -> str:
     return " ".join(f'{who} said "{said}".' for who in people if (said := _last_words(history, who)))
 
 
-def about_whom(text: str, speaker: str, history) -> tuple[str, list[str]]:
-    """What "him" or "them" stands for here: (the word used, who it means), from whoever has just been talking."""
-    lately = list(dict.fromkeys(line.speaker for line in reversed(history[-8:]) if not line.mine and line.speaker != speaker))
-    if (them := _THEM.search(text)) and len(lately) > 1:
-        return them["who"], list(reversed(lately[:2])) if them["who"].lower() != "this lot" else list(reversed(lately))
-    if (one := _TELL.search(text) or _THIRD.search(text)) and lately and (one["who"].lower() != "them" or len(lately) == 1):
-        # Someone named in the same breath is a better guess than whoever spoke last. "Leo's late, tell him" is about Leo.
-        named = re.search(r"\b[A-Z][a-z]{2,}\b(?=.{0,60}\b" + re.escape(one["who"]) + r"\b)", re.sub(r"^\W*(?:dave|captain|skipper)\W*", "", text, flags=re.I))
-        if not named:
-            return one["who"], lately[:1]
-    return "", []
+@dataclass(frozen=True)
+class Who:
+    word: str = ""                  # "him"
+    people: tuple[str, ...] = ()    # who that is, or who it might be
+    sure: bool = False
+    outside: str = ""               # "his new girlfriend", when it's somebody who has been mentioned and isn't in the chat
+
+
+# Somebody who has been talked about and isn't here.
+_ELSEWHERE = re.compile(r"(?<!like )(?<!than )\b(?P<whose>my|his|her|their|our|your|the|some|this|that|a|an|\w+'s) (?P<who>(?:\w+ ){0,2}?(?:boss|manager|mum|mam|dad|nan|gran|grandad|brother|sister|son|daughter|kid|wife|husband|girlfriend|boyfriend|missus|partner|fianc\w+|ex|cousin|uncle|aunt|auntie|nephew|niece|neighbour|"
+                        r"landlord|landlady|teacher|instructor|driver|doctor|dentist|mechanic|plumber|builder|colleague|flatmate|housemate|mate|friend|lad|bloke|fella|man|woman|guy|girl|boy|customer|passenger|referee|ref|copper|postman|waiter|waitress))\b(?! (?:said|says) (?:you|dave))", re.I)
+
+
+# "Leo's late again, tell him": a name that nobody in the chat has. A capital at the start of a message only counts if it's followed by something a person does.
+_NOT_NAMES = frozenset("monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter discord ryanair boeing airbus english british".split())
+_NAMED = re.compile(r"(?:(?<=[a-z,;] )(?P<mid>[A-Z][a-z]{2,})\b|^\W*(?P<first>[A-Z][a-z]{2,})(?='s\b| (?:is|was|has|had|keeps?|says?|said|thinks?|reckons?|won't|will|can't|got|wants|and)\b))")
+
+
+def _somebody_else(text: str, here) -> str:
+    """Somebody in this text who isn't in the chat: "my boss", or a name."""
+    if found := _ELSEWHERE.search(text):
+        return found[0]
+    first = {n.split(" ")[0].casefold() for n in here} | _NOT_NAMES
+    return next((name for m in _NAMED.finditer(text) if (name := m["mid"] or m["first"]).casefold() not in first), "")
+
+
+def about_whom(text: str, speaker: str, history) -> Who:
+    """What "him" or "them" stands for here. The last person to speak is only one guess among several, and where two are about as likely he says so instead of picking one."""
+    lines = [line for line in history[-8:] if not line.mine]
+    here = list(dict.fromkeys(line.speaker for line in lines if line.speaker != speaker))
+    said = re.sub(r"^\W*(?:(?:hey|oi|right|so|ok)\W+)?(?:dave|captain|skipper)\W*", "", text, flags=re.I)
+    if them := _THEM.search(said):
+        return Who(them["who"], tuple(here), them["who"].lower() == "this lot" or len(here) == 2) if len(here) > 1 else Who()
+    one = _TELL.search(said) or _THIRD.search(said)
+    if not one or one["who"].lower() == "them" and len(here) != 1:
+        return Who()
+    word, pointing = one["who"], bool(re.match(r"this |that ", one["who"], re.I))
+    before, after = said[:one.start("who")], said[one.end("who"):]
+    if named := next((n for n in here if re.search(rf"\b{re.escape(n.split(' ')[0])}\b", before, re.I)), ""):
+        return Who(word, (named,), True)
+    if pointing and re.match(r" (?:at|from|in|on|who|i (?:know|met|work))\b", after, re.I):                # "this lad at work"
+        return Who(word, (), True, word + re.match(r" \w+(?: \w+)?", after)[0])
+    if other := _somebody_else(before, [*here, speaker]):
+        return Who(word, (), True, other)
+    # Nobody named in the same breath, so weigh up everybody it could be.
+    about = words(said) - words(word)
+    score: dict[str, float] = dict.fromkeys(here, 0.0)
+    for age, line in enumerate(reversed(lines)):
+        if line.speaker in score:
+            said_something = len(words(line.text)) > 1           # "evening all" makes nobody the subject
+            score[line.speaker] += (1.0 * (age == 0) + 0.5 * (age == 1)) * said_something + 1.0 * bool(about & words(line.text)) + 2.0 * (line.to == speaker)
+        else:                                               # who the speaker has been talking to, or about
+            for name in here:
+                score[name] += 2.0 * bool(line.to == name or re.search(rf"\b{re.escape(name.split(' ')[0])}\b", line.text, re.I))
+    away = ""
+    if not pointing:                                        # "this lad" is somebody here. "Him" may well not be
+        for age, line in enumerate(reversed(lines[-4:])):
+            if other := _somebody_else(line.text, [*here, speaker]):
+                away = other
+                score["\0"] = 3.0 - 0.4 * age + 1.0 * (line.speaker == speaker)
+                break
+    ranked = sorted(score.items(), key=lambda item: -item[1])
+    if not ranked:
+        return Who()
+    likely = [name for name, value in ranked if ranked[0][1] - value < 1.0]
+    if len(likely) == 1:
+        return Who(word, (), True, away) if likely == ["\0"] else Who(word, tuple(likely), True)
+    return Who(word, tuple(name for name in likely if name != "\0"), False, away if "\0" in likely else "")
+
+
+# Does he mean it? ----------------------------------------------------------------------------------------------------
+_NASTY = re.compile(r"\b(?:i (?:actually |genuinely |really |fucking )*(?:hate|despise|can'?t stand) (?:you|him|her|them|this bot)|(?:nobody|no ?one|none of us) (?:likes|wants|can stand|asked for) (?:you|him|her|them)|(?:absolute |fucking |total )*(?:piece of shit|waste of (?:space|oxygen|skin)|pathetic excuse)|"
+                    r"worthless|vile|disgusting (?:person|human|excuse)|shut the fuck up|get (?:the fuck )?out(?: of here)?\W*$|(?:i'?m )?(?:done|finished) with (?:you|him|her|them)|sick (?:to death )?of (?:you|him|her|them)\b|don'?t (?:ever )?(?:talk|speak) to me|leave me alone|"
+                    r"i'?ll (?:kick|smash|punch|knock) (?:your|his|her)|go (?:and )?(?:die|fuck yourself)|k ?y ?s|(?:go )?kill (?:your|him|her)self)\b", re.I)
+_ROUGH = re.compile(r"\b(?:fuck off|fuck you|piss off|shut up|stupid (?:bot|thing|idiot)|useless (?:bot|thing|idiot)|dickhead|prick|wanker|bellend|you(?:'?re| are) (?:shit|useless|pathetic)|do one)\b", re.I)
+_PLAYFUL = re.compile(r"\b(?:lo+l+|lma?o+|ha(?:ha)+|mate|babe|love you|pal|mush|you (?:absolute|daft|big|silly) \w+|muppet|melon|donut|doughnut|spanner|plonker|numpty|wally|weapon|as (?:much use|useful|sharp|bright|smooth|graceful|subtle) as|like a \w+ (?:in|on|with|of)|richter|you old)\b|[😂🤣😜😝😉😘❤💜]|\bx+\W*$", re.I)
+
+
+def meant(text: str, speaker: str, history=()) -> str:
+    """"hostile", "unsure" or "" for the sort of rudeness friends go in for. Swearing isn't the sign: in Britain that's most of the banter. Saying you hate somebody, with nothing in it to soften it, is."""
+    lately = [line.text for line in list(history)[-8:] if line.speaker == speaker and not line.mine][-2:]
+    cross = lambda t: bool(_NASTY.search(t) or _ROUGH.search(t)) and not _PLAYFUL.search(t)
+    score = 2.0 * bool(_NASTY.search(text)) + 1.0 * bool(_ROUGH.search(text)) - 1.5 * bool(_PLAYFUL.search(text))
+    if score == 0 and _MEANT_IT.search(text) and any(map(cross, lately)):               # "get him out of here, I mean it"
+        score = 1.0
+    if not score > 0:
+        return ""
+    score += 0.5 * bool(re.search(r"\b(?:actually|genuinely|seriously|i mean it|for once|every (?:single )?time)\b", text, re.I)) + 0.5 * bool(re.search(r"\b[A-Z]{3,}\b(?:\W+\b[A-Z]{2,}\b)+", text))
+    score += 0.5 * sum(map(cross, lately)) - 0.5 * any(_PLAYFUL.search(t) or joking(t) for t in lately)
+    return "hostile" if score >= 1.5 else "unsure" if score > 0 else ""
+
+
+_MISSED = re.compile(r"\b(?:(?:it|that|this) (?:was|is) (?:a |just a |clearly a |obviously a )?(?:joke|wind[- ]?up|banter|sarcasm)|(?:it|that)'?s (?:a joke|the joke|called sarcasm|sarcasm)|i(?:'?m| was) (?:only |just |clearly |obviously )?(?:joking|kidding|messing|being sarcastic|taking the (?:piss|mick)|pulling your leg|winding you up|having (?:you on|a laugh))|"
+                     r"you(?:'?ve)? (?:completely |totally )?missed (?:the|my) (?:joke|point)|wh?oo+sh|(?:went |gone |flew )?(?:right |straight )?over your head|(?:just|only) (?:joking|kidding|messing)|sarcasm,? (?:mate|dave))\b", re.I)
+_MEANT_IT = re.compile(r"\b(?:i(?:'?m| was)(?:n'?t| not) (?:joking|kidding|messing|being funny)|(?:it|that) (?:wasn'?t|isn'?t|was not) (?:a joke|funny)|(?:it|that)'?s not (?:a joke|funny)|i (?:actually |do )?mean(?:t)? it|i was being serious|i'?m being serious)\b", re.I)
+
+
+_OLD_TIMES = re.compile(r"\b(?:we(?:'?ve| have) been through|(?:like|good) old times|old(?:est)? (?:mates?|friends?|pals?)|(?:known|knew) (?:you|me|each other) (?:for )?(?:years|ages|forever|since)|back in the day|all these years|last time|(?:after )?all we'?ve)\b", re.I)
+
+
+def _said_before(history, who: str) -> str:
+    """What they said that he answered."""
+    lines, seen = list(history)[-10:], False
+    for line in reversed(lines):
+        if line.mine:
+            seen = True
+        elif seen and line.speaker == who and not line.private:
+            return re.sub(r"\s+", " ", line.text).strip(' "')[:110]
+    return ""
 
 
 def read(text: str, speaker: str, history=()) -> Mood | None:
     """The one thing about this message that most changes how a friend would answer it. `history` is the chat before it, oldest first."""
     history, who = list(history), speaker
     before = next((line for line in reversed(history[-4:]) if line.mine), None)
-    word, meant = about_whom(text, who, history)
-    pointing = f'"{word[:1].upper() + word[1:]}" means {" and ".join(meant)}. {_quoted(history, meant)} ' if meant else ""
+    him = about_whom(text, who, history)
+    known = list(him.people) if him.sure else []
+    called = f'"{him.word[:1].upper() + him.word[1:]}"'
+    pointing = (f'{called} means {" and ".join(known)}. {_quoted(history, known)} ' if known else f'{called} means "{him.outside}", who has been talked about and isn\'t in this chat. ' if him.sure and him.outside else "")
+    if before and (_MEANT_IT.search(text) or _MISSED.search(text)):
+        earlier = _said_before(history, who)
+        quote = f' "{earlier}"' if earlier else " that"
+        if _MEANT_IT.search(text):
+            return Mood("meant it", f"{who} meant it when {who} said{quote}, and you made a joke of it. Say sorry in a few words, then answer it properly", joking=False)
+        return Mood("missed it", f"{who} was joking when {who} said{quote}, and it went over your head. Admit it, laugh at yourself, and don't explain the joke", brief=True)
+    if temper := meant(text, who, history):
+        if temper == "unsure":
+            return Mood("unsure", f"You can't tell whether {who} means that. Keep it light, and don't bite back hard", gentle=True, brief=True)
+        at = next((n for n in dict.fromkeys(line.speaker for line in history[-8:] if not line.mine and line.speaker != who) if re.search(rf"\b{re.escape(n.split(' ')[0])}\b", text, re.I)), known[0] if known else "")
+        return Mood("hostile", f"{who} sounds really angry with {at}, and not in a jokey way. Don't join in, don't pass it on, don't take sides and don't joke about it. Calm things down in a line" if at
+                    else f"{who} sounds really angry, and not in a jokey way. Don't insult {who} back and don't make a joke of it. Say something short and calm, and ask what's up", joking=False, brief=True)
     if _SERIOUS.search(text):
         return Mood("serious", f"{pointing}{who} means this seriously, so no jokes and no wind-ups. Say what you honestly think {who} should do and why, like a good friend would. Don't bring up any plans or talks from before, or make out you know more about it than {who} has said", joking=False)
     if before and _WRONG.search(text) and not joking(text):
@@ -157,14 +269,22 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
     if note := next((note for pattern, note in MOODS if pattern.search(text)), ""):
         return Mood("mood", note, joking="nervous" not in note, gentle="pleased" not in note and "bored" not in note)
     if _SIDES.search(text) or _THEM.search(text):
-        sides = meant or [n for n in dict.fromkeys(line.speaker for line in history[-8:] if not line.mine) if n == who or re.search(rf"\b{re.escape(n.split(' ')[0])}\b", text, re.I) or re.search(r"\bus\b|settle", text, re.I)][-3:]
+        sides = known or [n for n in dict.fromkeys(line.speaker for line in history[-8:] if not line.mine) if n == who or re.search(rf"\b{re.escape(n.split(' ')[0])}\b", text, re.I) or re.search(r"\bus\b|settle", text, re.I)][-3:]
         if len(sides) < 2:                                  # "who wins this one?" is about whoever has been at it
             sides = list(dict.fromkeys(line.speaker for line in history[-8:] if not line.mine))[-3:]
-        return Mood("sides", f"{pointing or _quoted(history, sides) + ' '}They want you to choose, so pick one by name and give one good reason. Don't sit on the fence".strip())
-    if meant and _TELL.search(text):
-        message = re.search(rf"\b{re.escape(word)}\s+(?:to|that|he'?s|she'?s|they'?re)\b.{{2,80}}", text, re.I)
-        message = re.sub(r"[?!.\s]+$", "", re.sub(rf"^{re.escape(word)}\s+", "", message[0], flags=re.I)) if message else ""
-        return Mood("telling", pointing + (f"{who} wants you to tell {meant[0]} {message}, so do it in your own words, talking straight to {meant[0]}" if message else f"Take {who}'s side and say it straight to {meant[0]}"), to=meant[0], brief=True)
+        heard = [n for n in sides if len(words(_last_words(history, n))) >= 2]
+        if len(heard) < 2:                                  # nothing to judge, and a small model makes an argument up
+            return Mood("no idea", (f"You've only heard {heard[0]}'s side of this: {_quoted(history, heard)} Say so, and ask for the other side" if heard else f"You don't know what this is about, because nobody has said. Ask {who} what it is") + " before you pick anybody. Don't make anything up", brief=True)
+        return Mood("sides", f"{pointing if known else _quoted(history, sides) + ' '}They want you to choose, so pick one by name and give one good reason. Don't sit on the fence".strip())
+    if _TELL.search(text) and him.word and not him.sure and (him.people or him.outside):
+        might = [*him.people, *([f'"{him.outside}"'] if him.outside else [])]
+        return Mood("which one", f"You can't tell who {called.lower()} is: it could be {' or '.join(might)}. Ask {who} which, in a few words. Don't guess", brief=True)
+    if _TELL.search(text) and him.sure and him.outside:
+        return Mood("telling", f"{pointing}Say what you'd tell them if they were here")
+    if known and _TELL.search(text):
+        message = re.search(rf"\b{re.escape(him.word)}\s+(?:to|that|he'?s|she'?s|they'?re)\b.{{2,80}}", text, re.I)
+        message = re.sub(r"[?!.\s]+$", "", re.sub(rf"^{re.escape(him.word)}\s+", "", message[0], flags=re.I)) if message else ""
+        return Mood("telling", pointing + (f"{who} wants you to tell {known[0]} {message}, so do it in your own words, talking straight to {known[0]}" if message else f"Take {who}'s side and say it straight to {known[0]}"), to=known[0], brief=True)
     if _ROAST.search(text):
         return Mood("roast", f"{who} has asked for it, so take the mick out of {who}, about something in the chat or in these brackets. If there's nothing, go for the sort of person who asks a pilot to insult them. Don't make up anything {who} did or owns")
     if _FUNNY.search(text):
@@ -190,6 +310,8 @@ def read(text: str, speaker: str, history=()) -> Mood | None:
         return Mood("joking", f"{pointing}{who} is having a laugh, so play along with it")
     if _BOAST.search(text):
         return Mood("boasting", f"{who} is showing off, so bring them down a peg")
+    if _OLD_TIMES.search(text):
+        return Mood("old times", f"{who} is on about old times. You've got no memory of any, so play along without saying anything that happened")
     if pointing:
-        return Mood("pointing", pointing.strip() + (f" Take the mick out of {meant[0]} for it" if len(meant) == 1 and _SHOWING.search(text) else ""))
+        return Mood("pointing", pointing.strip() + (f" Take the mick out of {known[0]} for it" if len(known) == 1 and _SHOWING.search(text) else ""))
     return None

@@ -157,6 +157,7 @@ class CaptainBot(discord.Client):
         self.opened_with: dict[int, list[discord.Message]] = {}
         self.typing_at: dict[tuple[int, int], float] = {}
         self.patience = PATIENCE
+        self.which_day: dict[tuple[int, int], tuple[plans.Plan, float]] = {}      # a plan he has asked the date of, by channel and person, until it's answered or they've moved on
         self.gentle: dict[int, float] = {}                              # channels where somebody has just been having a hard time, and since when
         self.jokes_told: dict[int, tuple[int, str, float, set[int], list[tuple[int, int]]]] = {}       # per channel: who his last line was for, what sort it was, when, its messages, and the memories in it
         self.jobs: set[asyncio.Task] = set()
@@ -393,6 +394,8 @@ class CaptainBot(discord.Client):
                         if not reply:
                             raise
                         reply.trace = Trace("program", "one of his own lines, because no model could answer", fallback=str(error)[:160], seconds=tally.seconds, requests=tally.online)
+                    if not upset(request):
+                        self._ask_which_day(message, reply)
                     self._sign_off(message, request, reply)
                 await self._take_in(message, request, reply)
         except BrainUnavailable as error:
@@ -576,8 +579,10 @@ class CaptainBot(discord.Client):
                 if about is None:
                     return Reply("Done. Clean slate. Who are you again?" if gone else "There was nothing in there anyway.", private=True)
                 return Reply("Gone. Never heard of it." if gone else "I haven't got anything saved about that. `/memory show` has the list.", private=True)
+        if settled := await self._day_settled(message, said):
+            return settled
         match = REMEMBER.fullmatch(said)
-        if match and not upset(request):
+        if match and not upset(request) and not re.match(r"\W*remember\b.*\?\W*$", said, re.I | re.S):              # "remember that weekend in Whitby?" is a question, not something to write down
             try:
                 clear = spot(match["what"])
                 facts = [f for f, _ in clear] if len(clear) == 1 and len(match["what"].split()) < 9 else [in_third_person(match["what"])]
@@ -667,7 +672,8 @@ class CaptainBot(discord.Client):
         if asked and coming and WHEN_IS.search(said) and not (message.guild is not None and SENSITIVE.search(coming.text)):
             # Shown "Thursday 7 January", Gemma said "Thursday" three times out of three. A date has to be right, so the program says it.
             first, last = (dt.datetime.fromtimestamp(t, plans.UK).date() for t in (coming.when, coming.ends or coming.when))
-            request.told = Reply(f"{plans.exactly(first, last)[:1].upper()}{plans.exactly(first, last)[1:]}.", private=True, trace=Trace("program", "a date from their own plans, which has to be right"))
+            told = plans.exactly(first, last, rough=coming.rough)
+            request.told = Reply(f"{told[:1].upper()}{told[1:]}.", private=True, trace=Trace("program", "a date from their own plans, which has to be right"))
             return
         if not chat and not asked and TROUBLE.search(said):
             request.tried = [m.text for m in found if m.kind == EVENT and TRIED.match(m.text) and (m.meaning >= 0.35 or {w for w in words(TRIED.sub("", m.text)) if len(w) > 3} & set(words(said)))][:3]
@@ -740,17 +746,41 @@ class CaptainBot(discord.Client):
 
     async def _ahead(self, said: str, person: int, guild: int, place: int, open: bool, name: str) -> None:
         """What they have coming up, what's been called off, and what they've got done."""
-        for what, first, last in plans.coming_up(said):
-            starts, ends = (dt.datetime.combine(day, moment, plans.UK).timestamp() for day, moment in ((first, dt.time(0, 0)), (last, dt.time(23, 0))))
-            try:
-                vector = (await self.meaning.of([what]))[0]
-                await asyncio.to_thread(self.people.add_plan, person, guild, place, open, what, starts, ends, vector)
-            except NotSaved:
-                pass
+        for plan in plans.coming_up(said):
+            if plan.clear:                                          # the rest he asks about, and assumes nothing
+                await self._save_plan(plan, person, guild, place, open)
         if plans.called_off(said):
             await asyncio.to_thread(self.people.plan_off, person, guild, place, said, (await self.meaning.of([said]))[0], open)
         elif DONE.search(said) and "?" not in said and not joking(said) and not re.search(r"\b(?:not|never|nearly|almost|haven't|hasn't|still|need|got to|have to|going to|gonna|if|when)\b|n't\b", said, re.I):
             await asyncio.to_thread(self.people.finished, person, guild, place, said, name, open)
+
+    async def _save_plan(self, plan: plans.Plan, person: int, guild: int, place: int, open: bool) -> bool:
+        try:
+            vector = (await self.meaning.of([plan.what]))[0]
+            await asyncio.to_thread(self.people.add_plan, person, guild, place, open, plan.what, *plan.span.times(), vector, plan.span.rough)
+            return True
+        except NotSaved:
+            return False
+
+    def _ask_which_day(self, message: discord.Message, reply: Reply) -> None:
+        """Half of people mean this week by "next Friday". He asks, once, and the program words it so that the days are right."""
+        person = message.author.id
+        plan = next((p for p in plans.coming_up(without_name(message.content, self._names(message.guild))) if not p.clear), None)
+        if not plan or not self.people.is_on(person) or SENSITIVE.search(plan.what):
+            return
+        self.which_day[message.channel.id, person] = (plan, time.monotonic())
+        kept = re.sub(r"(?:^|(?<=[.!?]))\s*[^.!?\n]*\?\s*$", "", reply.text).strip()       # two questions at once is one too many
+        reply.text = f"{kept} {plan.question()}".strip()
+
+    async def _day_settled(self, message: discord.Message, said: str) -> Reply | None:
+        plan, asked = self.which_day.pop((message.channel.id, message.author.id), (None, 0.0))        # one chance to answer, then he lets it go
+        if not plan or time.monotonic() - asked > 2 * FOLLOW_UP_SECONDS or not self.people.is_on(message.author.id) or not (settled := plans.choose(said, plan)):
+            return None
+        if not await self._save_plan(settled, message.author.id, message.guild.id if message.guild else 0, message.channel.id, self.is_open(message.channel)):
+            return None
+        span = settled.span
+        day = f"{plans.DAYS[span.start.weekday()].title()} the {plans._th(span.start.day)}" if span.end - span.start < dt.timedelta(days=2) else f"{plans.MONTHS[span.start.month - 1].title()} {span.start.year}"
+        return Reply(f"Got it, {day}.", private=True, trace=Trace("program", "noting which day they meant"))
 
     async def _keep_view(self, said: str, request: Request, reply: Reply, guild: int, place: int, open: bool) -> None:
         """His own opinions, so that he doesn't love something on Monday and hate it on Tuesday. Never one that was written with anybody's memories in front of him, or that's about somebody."""

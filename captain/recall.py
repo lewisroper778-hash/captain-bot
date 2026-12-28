@@ -5,6 +5,7 @@ import datetime as dt
 import logging
 import re
 import time
+from zoneinfo import ZoneInfo
 
 from .index import EPISODE, EVENT, FACT, JOKE, OLD, PLAN, words
 from .people import Memory
@@ -12,10 +13,18 @@ from .people import Memory
 log = logging.getLogger(__name__)
 
 
+UK = ZoneInfo("Europe/London")
+
+
+def day_of(when: float) -> int:
+    """Which UK day that was, as a number. Counting in lots of 24 hours goes wrong late at night, and twice a year when the clocks change."""
+    return dt.datetime.fromtimestamp(when, UK).toordinal()
+
+
 def ago(when: float, now: float | None = None) -> str:
-    days = ((now or time.time()) - when) / 86400
+    days = day_of(now or time.time()) - day_of(when)
     if days < 14:
-        return "earlier today" if days < 0.6 else "yesterday" if days < 1.6 else f"{days:.0f} days ago"
+        return "earlier today" if days < 1 else "yesterday" if days < 2 else f"{days} days ago"
     if days < 700:
         return f"{days / 7:.0f} weeks ago" if days < 60 else f"{days / 30.4:.0f} months ago"
     return f"about {days / 365.25:.0f} years ago"
@@ -23,8 +32,8 @@ def ago(when: float, now: float | None = None) -> str:
 
 def loosely(when: float, now: float | None = None) -> str:
     """How a mate would put it. Nobody says "nine days ago"."""
-    days = ((now or time.time()) - when) / 86400
-    for limit, words_ in ((0.6, "earlier today"), (1.6, "yesterday"), (6, "the other day"), (11, "last week"), (25, "a couple of weeks back"), (60, "a few weeks back"), (330, "a few months back"), (700, "last year")):
+    days = day_of(now or time.time()) - day_of(when)
+    for limit, words_ in ((1, "earlier today"), (2, "yesterday"), (6, "the other day"), (11, "last week"), (25, "a couple of weeks back"), (60, "a few weeks back"), (330, "a few months back"), (700, "last year")):
         if days < limit:
             return words_
     return f"about {days / 365.25:.0f} years ago"
@@ -54,7 +63,7 @@ def coming(memory: Memory, name: str, exact: bool = False) -> str:
     first, last = (dt.datetime.fromtimestamp(t, plans.UK).date() for t in (memory.when, memory.ends or memory.when))
     text = plans.past(memory.text) if (memory.ends or memory.when) < time.time() else memory.text
     whose = text if text.startswith("their ") else f"{name} {text}"
-    return re.sub(r"\btheir\b", f"{name}'s" if whose is text else "their", whose, count=1) + " " + (plans.exactly if exact else plans.near)(first, last)
+    return re.sub(r"\btheir\b", f"{name}'s" if whose is text else "their", whose, count=1) + " " + (plans.exactly if exact else plans.near)(first, last, rough=memory.rough)
 
 
 def best_first(memories: list[Memory]) -> list[Memory]:
@@ -209,16 +218,29 @@ def mood(text: str) -> str:
 # Claims to share a past with somebody. Fine when it's in his memory or the chat, and made up otherwise.
 CLAIMS = re.compile(r"\b(?:(?:what|like|as) we(?:'ve)? (?:said|agreed|discussed|talked about|always say)|the plan we (?:made|had|agreed)|(?:we|you and me)(?:'ve| have)? (?:talked|spoken|chatted) about (?:this|it)|(?:stick|go) (?:with|to) (?:our|the) plan|last time (?:you|we|u)|remember (?:when|that time|the time|last)|you (?:told|said to) me|you (?:said|mentioned) (?:the other|last|before|once)|"
                     r"(?:like|just like|since) (?:when|that time) (?:you|we)|the other (?:day|week|night),? (?:you|we)|(?:you|we)(?:'ve| have)? (?:did|said|had|got|were|flew|crashed|lost) .{0,40}\b(?:last (?:week|month|year|time|night)|the other (?:day|week|night))|"
-                    r"you always (?:say|do|tell)|third time (?:this|you)|as you always)\b", re.I)
+                    r"you always (?:say|do|tell)|third time (?:this|you)|as you always|"
+                    # Things the home model has really come out with, to people it had never spoken to.
+                    r"(?<!if )(?<!wish )(?:we|you and me|me and you|(?:the )?two of us) (?:(?:both|all|once|nearly|almost|only|even|really|just) )*(?:used to|had|did|went|were|flew|spent|survived|tried|ended up|got (?:lost|stuck|chucked|thrown|stranded|drunk|kicked)|met|shared|landed|crashed)\b(?!n'?t| (?:a|the) (?:chance|choice|deal)\b| (?:all|from|both) )|"
+                    r"you used to|back (?:then|in the day),? (?:when )?(?:we|you)|those days (?:when )?(?:we|you)|that night (?:we|you|in|at)|i (?:still |can still |do |distinctly )?remember (?:you|your|that|when|us|the)|(?:i'll|i will|i'?ve|i have|never|don'?t think i'?ve) (?:never |not )?(?:forget|forgotten|forgot) (?:you|your|that|the (?:day|night|time|look)|when|us)\b|"
+                    r"i(?:'ve| have)? (?:still )?(?:saw|seen|got) (?:the|your) (?:receipts?|photos?|pictures?|evidence|video|footage|messages?|search history)|i(?:'ve seen| saw) you\b|(?:you'?ve |you |you'?re )?still (?:got|have|using|wearing|driving) that|you (?:promised|owe me|still owe)|after what (?:you did|happened)|like (?:you did )?last time|"
+                    r"we (?:said|agreed|talked|discussed|spoke))\b", re.I)
+
+
+_HOME = re.compile(r"\b(?:harry|chardonnay|kevin|mcnugget|barry|biscuit|the kids|my husband|at home)\b", re.I)
+
+
+def invented(sentence: str, known: str) -> bool:
+    """Claims a past with somebody, about something that's nowhere in what he had in front of him. "We had to move out" is his own life when Harry's in the same sentence, and he can say what he likes about that."""
+    sentence = sentence.replace("\u2019", "'")
+    claim = CLAIMS.search(sentence)
+    if claim and _HOME.search(sentence) and not re.search(r"\byou(?:'ve|'re)?\b", sentence, re.I):
+        return False
+    return bool(claim) and not words(CLAIMS.sub(" ", sentence)) & words(known)
 
 
 def without_inventions(reply: str, known: str) -> str:
-    """The reply minus any sentence that claims a shared past he has no record of. `known` is what he had in front of him."""
-    real, kept = words(known), []
-    for sentence in re.split(r"(?<=[.!?])(\s+)", reply):
-        if CLAIMS.search(sentence) and not (words(CLAIMS.sub(" ", sentence)) & real):
-            continue
-        kept.append(sentence)
+    """The reply minus any sentence that claims a shared past he has no record of. `known` is what he had in front of him. It can come back empty."""
+    kept = [part for part in re.split(r"(?<=[.!?])(\s+)", reply) if not invented(part, known)]
     return re.sub(r"[ \t]{2,}", " ", "".join(kept)).strip()
 
 
@@ -284,12 +306,12 @@ TIMELINE = re.compile(r"\b(?:timeline|in order|from the (?:start|beginning)|hist
 SURE = re.compile(r"\b(?:i'?m sure|i mean it|definitely|yes really|do it)\b", re.I)
 PAST = re.compile(r"\b(?:used to|before|back (?:in|when)|years? ago|old|previous|originally|last year|first)\b", re.I)
 ASKS_MEMORY = re.compile(
-    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
+    r"\bdo you (?:still )?remember\b|^\W*remember\b[^?]*\?\W*$|\bwhat happened (?:last time|before)\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
     r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"
     r"\bwhen(?:'?s| is) (?:my|our)\b|\bwhen (?:am|are) (?:i|we)\b|\bwhat(?:'ve| have) (?:i|we) got (?:on|coming up|planned)\b|\bwhat am i (?:doing|up to) (?:on|this|next|tomorrow|at)\b|\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)
 ALL_ABOUT_ME = re.compile(r"\W*(?:so )?(?:who am i|(?:(?:tell me )?what (?:do|can) you (?:know|remember)|what have you (?:got|remembered|saved)|what'?s in your memory|tell me (?:everything|what) you(?: know|'ve got| have)|what have you (?:stored|written down|noted)|what info(?:rmation)? (?:do you have|have you got)|(?:list|show|read out|give me|tell me) (?:me )?(?:everything|all|what) (?:that )?you(?:'ve| have)? (?:know|remember|got|have|saved|stored)|do you (?:know|remember) (?:anything|much|everything)|(?:list|show|read out|give me) (?:me )?(?:everything|all) you know) (?:saved |stored )?(?:about|on) me|(?:list|show|read out|tell|give)(?: me)? (?:all )?my (?:saved |stored )?(?:memories|facts|profile|memory|data|info(?:rmation)?)|what(?:'s| is) (?:in )?my (?:profile|memory|memories|file)(?: say)?)\W*(?:then|mate)?\W*", re.I)
-STOP_BANTER = re.compile(r"\b(?:stop (?:joking|taking the (?:piss|mick)|with the (?:jokes|banter)|being (?:funny|a dick)|swearing at me|the (?:jokes|banter))|(?:that|this|it)(?:'s| is|s)? (?:not|isn'?t) funny|not in the mood|"
+STOP_BANTER = re.compile(r"\b(?:stop (?:joking|taking the (?:piss|mick)|with the (?:jokes|banter)|being (?:funny|a dick)|swearing at me|the (?:jokes|banter))|not in the mood|"
                          r"(?:be|get) serious|(?:no|enough) (?:more )?(?:jokes|banter)|that (?:was|went) too far|leave it out,? (?:dave|mate)|don'?t (?:joke|take the (?:piss|mick)))\b", re.I)
 START_BANTER = re.compile(r"\b(?:you can (?:joke|take the (?:piss|mick)|be funny|banter)|(?:banter|jokes)(?:'s| is| are)? (?:fine|ok|okay|back on|allowed)|(?:bring back|start) the (?:banter|jokes)|be yourself again)\b", re.I)
 SHORT = re.compile(r"\b(?:keep (?:it|your answers?|answers|replies) short|(?:i (?:like|prefer|want) )?(?:short|shorter|brief) (?:answers|replies)|be (?:brief|concise) with me)\b.*\b(?:always|from now on|with me|please|for me|in future|answers|replies|short)\b", re.I)
