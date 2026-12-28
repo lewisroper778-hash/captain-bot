@@ -115,11 +115,13 @@ If both use the same OpenRouter key they share its 50 requests a day, and neithe
 
 ### Going back to an older version
 
-This is only needed if a new version has been running on the live Dave's own storage.
+**From 2.1.0 to 2.0.0:** stop his app, change the image from `:latest` to `:2.0.0`, and start it. His memories stay as they are, with nothing to copy.
+
+**To 1.4.0:**
 
 1. Stop his app.
 2. In his dataset, rename `captain.db` to `captain-new.db`. If there are files called `captain.db-wal` or `captain.db-shm`, rename those too.
-3. Open `backups`, copy the file called `captain-before-...` with the newest date into the dataset, and name the copy `captain.db`.
+3. Open `backups`, copy the file called `captain-before-2.0.0-...` into the dataset, and name the copy `captain.db`.
 4. In the app's settings change the image from `:latest` to `:1.4.0`, then start it.
 
 Everything he knew before the update is back. Anything he learned afterwards is still in `captain-new.db`. Step 3 matters: version 1.4.0 only keeps 30 facts a person, so with a newer database it would drop the oldest one each time it saves something.

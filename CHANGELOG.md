@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (in development, not live)
+## 2.1.0 (28 December 2026)
 
 ### Second development version (2.1.0.dev2)
 
