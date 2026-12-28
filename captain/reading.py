@@ -48,6 +48,7 @@ class Reading:
     kind: str = ""
     sure: float = 0.0
     plain: float = 1.0              # how likely it is to mean just what it says
+    him: float = 0.0                # how likely it is to be a joke at his expense of some sort, even if it isn't clear which
 
     @property
     def joke(self) -> bool:
@@ -56,7 +57,7 @@ class Reading:
 
     @property
     def about_him(self) -> bool:
-        return self.joke and self.kind in ABOUT_HIM
+        return self.plain <= PLAIN and (self.kind in ABOUT_HIM or self.him >= 0.5)
 
     def note(self, who: str, text: str = "") -> str:
         they, them = _whoever(text)
@@ -74,7 +75,7 @@ def of(text: str, vector) -> Reading:
         best = "innuendo"
     elif best == "plain" or found[best] < SURE:
         best = ""
-    return Reading(best, found[best] if best else 0.0, plain)
+    return Reading(best, found[best] if best else 0.0, plain, sum(found[kind] for kind in ABOUT_HIM))
 
 
 # What Gemma is told about each. Told only what's going on, she'd go on and answer the words anyway, so most of these say what to tell them. How it's said is up to her.

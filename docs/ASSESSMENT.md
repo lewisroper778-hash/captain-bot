@@ -1,6 +1,6 @@
 # Where Dave stands against the roadmap
 
-Checked against the code at 2.1.0, then updated for 2.2.0. The results below are from 2.2.0.dev2, which is the same code. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
+Checked against the code at 2.1.0, then updated for 2.2.0 and 2.2.1. The 2.2.0 results below are from 2.2.0.dev2, which is the same code. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
 
 "Tested on the real model" means the public copy of the same Gemma file, with invented people. It isn't the live server.
 
@@ -19,7 +19,9 @@ Checked against the code at 2.1.0, then updated for 2.2.0. The results below are
 | Staying out of other people's conversations | Partly. He answered "Tom, you on tonight?" if he'd just been talking to that person | Yes |
 | Knowing when he's wanted | Partly. "Not a great day today Dave" was ignored, because there was no comma | Yes, and he answers "ask Dave, he'll know" |
 | Timing | Partly: time of day | Yes. Waits when somebody only types "Dave", gives a thumbs up to "cheers", notices when somebody has been away |
-| Joining in without being asked | No | No. That's unsolicited, so it belongs in 2.4 with its opt-ins |
+| Joining in without being asked | No | Yes, since 2.2.1, for questions nobody else answers, in channels where somebody has turned it on. He still never starts a conversation |
+| Carrying on without his name | Partly, until anybody else spoke | Yes, since 2.2.1, with several people at once |
+| Double meanings, hints and digs | No | Partly, since 2.2.1. See [2.2.1](#221-hearing-his-name-and-getting-the-joke) |
 | Disagreeing | Partly: told to, but Gemma gave way | Yes, for the opinions in his story |
 
 ## 2. Experiential memory
@@ -94,6 +96,68 @@ Everything added is rules and small sums. Measured on a two-core test machine, n
 
 `/status` and `/routing` now show the real figures from the server: memory, processor, Gemma's size, and the usual, slow and slowest answers.
 
+## 2.2.1: hearing his name, and getting the joke
+
+Both sets were written and committed before any of 2.2.1's code, and each was run once on 2.2.0 and once on the new version. The answers and marks are in `evaluation/results/`.
+
+**Who he answers** (`unseen_6`, 47 chats with timings, 105 marked messages). No model is needed for this one, so anybody can repeat it.
+
+| | 2.2.0 | 2.2.1.dev1 |
+|---|---|---|
+| His name misspelled or anywhere in a message, and people talking about him | 8 of 17 | 16 of 17 |
+| Carrying on without his name | 27 of 33 | 32 of 33 |
+| Several people at once | 16 of 20 | 20 of 20 |
+| Nobody has called him | 22 of 27 | 26 of 27 |
+| His own channel | 5 of 5 | 5 of 5 |
+| Direct messages | 0 of 3 | 3 of 3 |
+| **Should have answered** | **27 of 51** | **50 of 51** |
+| **Should have kept quiet** | **51 of 52** | **51 of 52** |
+| **All, with 2 where he should have waited first** | **78 of 105** | **102 of 105** |
+
+Wrong the first time: he missed "what would you do dave if it was you". He answered "do you want picking up", which was for somebody else. He answered a general knowledge question straight away when the test wanted him to wait, but nobody else was about. The first two have been fixed since.
+
+**Getting the joke** (`unseen_7`, 32 chats, answered by the real Gemma, marked by Claude from a shuffled list that didn't say which version was which). Two went online in both versions, so they couldn't be judged.
+
+| | 2.2.0 | 2.2.1.dev1 |
+|---|---|---|
+| Double meanings | 0 of 4 | 3 of 4 |
+| Real questions that only look like one | 2 of 2 | 2 of 2 |
+| Hints | 1 of 5, 1 partly | 1 of 5, 2 partly |
+| Sarcasm | 2 of 4 | 3 of 4 |
+| Flirting | 1 of 2 | 2 of 2 |
+| Moans put as questions | 1 of 2 | 1 of 2, 1 partly |
+| Slang | 1 of 4, 2 partly | 2 of 4 |
+| Him and Harry | 2 of 3, 1 partly | 1 of 3 |
+| Wind-ups | 1 of 2, 1 partly | 2 of 2 |
+| Wanting to be noticed, or rescued | 0 of 2 | 0 of 2 |
+| **All** | **11 of 30, 5 partly** | **17 of 30, 3 partly** |
+
+Better, and still wrong about two times in five. With 30 questions, a difference of two or three could be luck. What went wrong:
+
+- **Hints are the weak spot.** "Notice anything different about me", "ring me in ten minutes and pretend it's an emergency" and "great contribution as always Dave" all went over his head. The little model wasn't sure, so Gemma was told nothing, and she took the words as they came.
+- "My neighbour's asked me round to look at her pipes" was read as something having gone badly.
+- "Harry says you snore like a 737" was read right, and Gemma still wrote something flat.
+- "Has Harry got you under the thumb" was ignored, because the program read it as being about Dave. Fixed since.
+- "We had a right barney about the thermostat" got a good answer the first time. The answer checker didn't know that a barney is an argument, turned it down, and the second one was worse. Fixed since.
+- "Is it true what they say about pilots with big hands" went to the online model. Fixed since.
+
+**Practice**, which proves nothing by itself: 62 jokes and 25 chats, in `evaluation/practice_jokes.json` and `practice_listen.json`.
+
+**Cost.** Measured on the test machine, not the TrueNAS.
+
+| | |
+|---|---|
+| Looking for his name | 0.04 ms |
+| Deciding whether to speak when his name isn't there | about 6 ms, nearly all of it the little model reading the message |
+| Working out what's meant | 0.3 ms more |
+| Model requests to decide either | none |
+| Memory, with 200 busy channels | 5 MB more |
+| Memory, whole program | 239 MB of his 512 MB, the same as 2.2.0 |
+| Gemma's fixed instructions | about 150 tokens longer, read once and kept |
+| Gemma's usual answer on her public copy | 9.0 s, and 9.9 s for 2.2.0 on the same chats |
+
+He'll answer more messages than he used to, so Gemma has more to do. That's the point of the change, and it's the one cost that depends on how much people talk to him.
+
 ## How it did on questions nobody had practised on
 
 Written and committed before the code they judge was changed. Answered by the real Gemma, on its public copy, through each version's own code. Marked by Claude from a shuffled list that didn't say which version was which. One go at each, so a difference of one or two is luck.
@@ -138,7 +202,8 @@ Nemotron's answers couldn't be judged, because it can't be reached from where th
 
 - **Gemma is still a small model.** Its jokes are hit and miss, and no amount of direction fixes that. When it misses, it's usually flat, and sometimes it makes no sense.
 - **It still makes things up now and then.** The program catches the usual wordings and any name nobody has mentioned. It can't catch everything.
-- **Reading the room is rules, not understanding.** A joke with none of the usual signs will be missed.
+- **Reading the room is rules and examples, not understanding.** Hints get past him more often than not.
+- **He can take a real question for a joke**, about once in 25 on the examples he learned from. If it looks like a real question he has to be surer before he does.
 - **The router can't always say why.** "It reads like a technical problem" is all it knows. It misses about one in six, and now and then a household fault goes online.
 - **In the open he can be out of date on purpose**, when the change was only said in private.
 - **What makes people laugh takes time.** He needs 20 jokes with somebody before it changes anything.

@@ -439,7 +439,7 @@ class Captain:
         if not found and chatter and not request.memory_question and (again := quality.same_old(text, self.lines[request.place], request.text)):
             found.append(quality.Problem("same old line", f'you keep saying "{again}", so put it another way', bad=False))
         if not found and self.meaning and not request.images and not request.files:
-            about = unmark(f"{thread(request, home=True)} {' '.join(request.memories[:2]) if home else ''}")
+            about = unmark(f"{thread(request, home=True)} {' '.join(request.memories[:2]) if home else ''} {reading.sayings(request.text)}")          # "a right barney" is about an argument, and so was his answer
             asked, said = (await self.meaning.of([about, text[:600]]))[:2]
             if asked and said and (stray := quality.off_subject(text, about, sum(a * b for a, b in zip(asked, said)), chatter)):
                 found.append(stray)

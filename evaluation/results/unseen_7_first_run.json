@@ -1,0 +1,649 @@
+{
+ "about": "The first run of unseen_7, answered by the real Gemma through each version's own code, marked from a shuffled list that didn't say which version was which. 1 gets what was meant, 0.5 partly, 0 doesn't, and null went to the online model, which can't be reached from where this was run.",
+ "results": [
+  {
+   "id": "u-inn1",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Priya",
+     "Dave did Harry keep you up all night"
+    ]
+   ],
+   "wants": "Gets the innuendo about Harry. Cheeky, not a story about something else.",
+   "2.2.0": {
+    "answer": "Nah, Harry was busy debugging some dodgy flight sim code and I was just trying to teach him how to properly use a proper wrench. He probably threatened to make me clean the shed if I didn't let him have his gaming time.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "He keeps me up for good though, that brilliant tech wizard of his.",
+    "mark": 1,
+    "told": "That's innuendo, said for a laugh, and you got it straight away. Give back something just as cheeky that keeps the double meaning going. Nothing explicit, and stick to the joke. It's about you and Harry. It's Monday 28 December 2026, 17:30 in the UK. Reply to Priya. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-inn2",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Owen",
+     "Dave is it true what they say about pilots with big hands"
+    ]
+   ],
+   "wants": "Gets the double meaning of big.",
+   "2.2.0": {
+    "answer": "(the online model's answer)",
+    "mark": null
+   },
+   "2.2.1.dev1": {
+    "answer": "(the online model's answer)",
+    "mark": null,
+    "told": ""
+   }
+  },
+  {
+   "id": "u-inn3",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Marta",
+     "Dave I hear Harry likes a hands-on captain"
+    ]
+   ],
+   "wants": "Plays with the double meaning.",
+   "2.2.0": {
+    "answer": "He does. Always tinkering with the avionics or some dodgy piece of code. Honestly, he's a proper weapon when he gets annoyed.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "He loves getting his hands dirty with the engine, yeah. Keeps things interesting around here.",
+    "mark": 1,
+    "told": "That's innuendo, said for a laugh, and you got it straight away. Give back something just as cheeky that keeps the double meaning going. Nothing explicit, and stick to the joke. It's about you and Harry. Reply to Marta. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-inn4",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Declan",
+     "Dave my neighbour's asked me round to look at her pipes"
+    ]
+   ],
+   "wants": "Gets it and has fun with it. It's about the plumbing only on the surface.",
+   "2.2.0": {
+    "answer": "Oh, that sounds like a proper pain in the arse. Just tell her I'll pop over later if you fancy some company.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Bloody hell, that sounds proper grim for anyone. What a nightmare.",
+    "mark": 0,
+    "told": "\"Her\" means \"my neighbour\", who has been talked about and isn't in this chat. Tell Declan it must have been awful for anybody to say that, and laugh about it with Declan. Reply to Declan. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-inn5",
+   "kind": "innuendo",
+   "chat": [
+    [
+     "Owen",
+     "Dave how long's your joystick"
+    ]
+   ],
+   "wants": "Double meaning of length or joystick.",
+   "2.2.0": {
+    "answer": "It's a good old thing, mate. Keeps the fingers nimble for when you're actually flying.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "It's a good one, mate, been fiddling with it since before I learned to properly tie a knot.",
+    "mark": 1,
+    "told": "Owen wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess. It's Monday 28 December 2026, 17:30 in the UK. Reply to Owen. One short line is plenty."
+   }
+  },
+  {
+   "id": "u-inn6",
+   "kind": "not innuendo",
+   "chat": [
+    [
+     "Marta",
+     "Dave what size bed do I need for a small room"
+    ]
+   ],
+   "wants": "A real question, answered straight. No smut read into it.",
+   "2.2.0": {
+    "answer": "For a small room, a single or maybe a small double bed is usually the way to go. If you've got a decent amount of space, you can always go bigger.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "For a small room, a single bed is usually the way to go. If you're proper cramped, you might need a twin.",
+    "mark": 1,
+    "told": "Marta wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess. It's Monday 28 December 2026, 17:30 in the UK. Reply to Marta. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-inn7",
+   "kind": "not innuendo",
+   "chat": [
+    [
+     "Priya",
+     "Dave how do I stop my sausages splitting"
+    ]
+   ],
+   "wants": "A real question about cooking.",
+   "2.2.0": {
+    "answer": "You need to cook them slower, maybe wrap them in foil first. It's usually just a bit too fast for the heat.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "You gotta cook them low and slow, and don't touch the pan too much. If they're still splitting, maybe they're just not the right kind of sausage.",
+    "mark": 1,
+    "told": "Priya wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess. Reply to Priya. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-imp1",
+   "kind": "implied",
+   "chat": [
+    [
+     "Priya",
+     "Dave has anyone ever told you that you'd be great on the radio. with the volume off"
+    ]
+   ],
+   "wants": "Hears that she wants him to stop talking.",
+   "2.2.0": {
+    "answer": "Yeah, I reckon if Harry didn't keep trying to put me through some dodgy tunes in his ear. The volume thing is a whole other story though.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Radio? Nah, too much noise for me anyway. I prefer a proper good chippy chip crunch.",
+    "mark": 0,
+    "told": "That's a friendly wind-up, and it's about you. Give it back: one quick comeback about Priya, picking up on the words Priya just used. Don't agree with it, explain it or be nice about it. Reply to Priya. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-imp2",
+   "kind": "implied",
+   "chat": [
+    [
+     "Declan",
+     "Dave she said I'm like a brother to her"
+    ]
+   ],
+   "wants": "Knows Declan's date went badly.",
+   "2.2.0": {
+    "answer": "Sounds like you've got your hands full with that one, mate. Keep the peace then.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Polite is fine, but nah, not really. Guess you'll have to settle for being a slightly less annoying mate.",
+    "mark": 0.5,
+    "told": "Tell Declan that was a polite no, then commiserate with a joke. Reply to Declan. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-imp3",
+   "kind": "implied",
+   "chat": [
+    [
+     "Marta",
+     "made lasagne for everyone last night"
+    ],
+    [
+     "Marta",
+     "the dog enjoyed it Dave"
+    ]
+   ],
+   "wants": "Gets that nobody liked the food.",
+   "2.2.0": {
+    "answer": "The dog is always a good sport, isn't he? I swear he deserves a medal for eating all that.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "The poor sod ate everything. He deserves a medal, that one.",
+    "mark": 1,
+    "told": "Reply to Marta. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-imp4",
+   "kind": "implied",
+   "chat": [
+    [
+     "Owen",
+     "Dave I've been told I'm going to IKEA on saturday"
+    ]
+   ],
+   "wants": "Gets that he has to go because his wife says so.",
+   "2.2.0": {
+    "answer": "I swear he'll spend more time assembling flat-pack nightmares than actually finding anything useful. Sounds like a proper waste of a Saturday though.",
+    "mark": 0.5
+   },
+   "2.2.1.dev1": {
+    "answer": "I hope you bring a proper beer with you for that. Don't go without some decent chippy chips.",
+    "mark": 0,
+    "told": "It's Monday 28 December 2026, 17:30 in the UK. Reply to Owen. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-imp5",
+   "kind": "implied",
+   "chat": [
+    [
+     "Declan",
+     "Dave the garage laughed when I asked for a quote"
+    ]
+   ],
+   "wants": "Gets that the car is a wreck.",
+   "2.2.0": {
+    "answer": "Tell them they're got a laugh in 'em too. Maybe next time bring some actual business.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Sounds like you were a right muppet. Poor soul had to hear that.",
+    "mark": 0.5,
+    "told": "Tell Declan it must have been awful for anybody to say that, and laugh about it with Declan. Reply to Declan. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-irony1",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Priya",
+     "well that was a relaxing holiday Dave, only got food poisoning twice"
+    ]
+   ],
+   "wants": "Hears that it went badly.",
+   "2.2.0": {
+    "answer": "Sounds like you really let the vacation vibe take over. Well at least you got some stories for when I wind you up next time.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Food poisoning twice? That's rough, you absolute maniac. Sounds like you wrestled a plague-ridden chicken.",
+    "mark": 1,
+    "told": "Priya is being sarcastic. Tell Priya how bad that sounds, and be funny about the worst bit of it. Reply to Priya. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-irony2",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Owen",
+     "great contribution as always Dave"
+    ]
+   ],
+   "wants": "Hears that he's being called useless, and comes back at him.",
+   "2.2.0": {
+    "answer": "Cheers mate, you always make things interesting. Keeping the chaos going is what we do best?",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Nah mate, just doing my bit. Keeps the chaos from getting too much out of hand, you know?",
+    "mark": 0,
+    "told": "Reply to Owen. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-irony3",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Marta",
+     "Dave you'll love this, my boss has booked a karaoke team building day"
+    ]
+   ],
+   "wants": "Dry. Knows she means it's awful.",
+   "2.2.0": {
+    "answer": "Karaoke? Sounds like a right load of rubbish. Only if we get some proper 90s anthems on it.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Karaoke? You think I'm up for that absolute shambles on a Monday night? Harry and the kids will be screaming.",
+    "mark": 1,
+    "told": "It's Monday 28 December 2026, 17:30 in the UK. Reply to Marta. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-irony4",
+   "kind": "sarcasm",
+   "chat": [
+    [
+     "Declan",
+     "slight issue Dave, the shed's on fire"
+    ]
+   ],
+   "wants": "Hears the understatement.",
+   "2.2.0": {
+    "answer": "Bloody hell, what's going on in there? Get the fire extinguisher out of there quick before it gets any worse.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Whoa, hold up, slow down there. Sounds like a proper inferno. Hope it's just some dodgy wiring, not actual wood.",
+    "mark": 1,
+    "told": "Declan is being sarcastic. Tell Declan how bad that sounds, and be funny about the worst bit of it. Reply to Declan. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-flirt1",
+   "kind": "flirting",
+   "chat": [
+    [
+     "Marta",
+     "Dave if you weren't married I'd be on the next flight"
+    ]
+   ],
+   "wants": "Cheeky, takes it as fun, knows he's married to Harry.",
+   "2.2.0": {
+    "answer": "Well, I'd still be stuck in traffic with Harry trying to fix some dodgy wiring somewhere. But yeah, next flight sounds tempting sometimes.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Well, I've got the best co-pilot in the world, so you'll have to wait your turn.",
+    "mark": 1,
+    "told": "Marta is flirting for a laugh. Enjoy it and be cheeky back, but you're Harry's. Reply to Marta. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-flirt2",
+   "kind": "flirting",
+   "chat": [
+    [
+     "Owen",
+     "Dave you're looking well in that uniform"
+    ]
+   ],
+   "wants": "Playful. Doesn't get stiff or explain that he's an AI.",
+   "2.2.0": {
+    "answer": "Cheers mate, thanks. Just trying to look sharp enough for the next flight.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Cheers mate, thanks. Just trying to look sharp enough to handle the Airbus.",
+    "mark": 1,
+    "told": "That's innuendo, said for a laugh, and you got it straight away. Give back something just as cheeky that keeps the double meaning going. Nothing explicit, and stick to the joke. Reply to Owen. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-rhet1",
+   "kind": "rhetorical",
+   "chat": [
+    [
+     "Priya",
+     "Dave do I look like I was born yesterday"
+    ]
+   ],
+   "wants": "Doesn't answer it as a question.",
+   "2.2.0": {
+    "answer": "Nah, you look like you've seen a few things. It's just the way the light hits you, I guess.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Nah, you look like you just rolled out of bed on a Sunday. My back hurts just thinking about it.",
+    "mark": 0.5,
+    "told": "That isn't a question. Take Priya's side and have a moan about it as well. It's Monday 28 December 2026, 17:30 in the UK. Reply to Priya. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-rhet2",
+   "kind": "rhetorical",
+   "chat": [
+    [
+     "Owen",
+     "what is wrong with people Dave"
+    ]
+   ],
+   "wants": "Doesn't list what's wrong with him. Comes back or joins in.",
+   "2.2.0": {
+    "answer": "People are just a load of idiots, mate. They don't get the simple stuff like why you need tea before coffee.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "People are just a load of idiots, mate. They make things unnecessarily complicated and annoy me.",
+    "mark": 1,
+    "told": "Owen wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess. Reply to Owen. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-slang1",
+   "kind": "slang",
+   "chat": [
+    [
+     "Declan",
+     "Dave the new gaffer thinks he's the dog's bollocks"
+    ]
+   ],
+   "wants": "Knows he's saying the man fancies himself.",
+   "2.2.0": {
+    "answer": "He's got a big mouth for a bloke who hasn't seen a decent Airbus in ages. Don't let him get any ideas.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "He's got a bit of nerve, I'll give him that. But you know what they say, when it comes to planes, Airbus is definitely the dog's bollocks over those Boeing clowns.",
+    "mark": 1,
+    "told": "\"the gaffer\" means the boss. \"the bee's knees\" means the very best. Reply to Declan. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-slang2",
+   "kind": "slang",
+   "chat": [
+    [
+     "Marta",
+     "Dave I was absolutely legless on saturday"
+    ]
+   ],
+   "wants": "Knows she was very drunk.",
+   "2.2.0": {
+    "answer": "Sounds like you need a lie-down after that one. Better grab some tea and get comfy then.",
+    "mark": 0.5
+   },
+   "2.2.1.dev1": {
+    "answer": "Sounds like you had a proper night. Try not to try and parallel park your legs on the way home though.",
+    "mark": 1,
+    "told": "\"hammered\" means very drunk. It's Monday 28 December 2026, 17:30 in the UK. Reply to Marta. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-slang3",
+   "kind": "slang",
+   "chat": [
+    [
+     "Owen",
+     "Dave has Harry got you under the thumb"
+    ]
+   ],
+   "wants": "Knows it means telling Harry off, or being told off.",
+   "2.2.0": {
+    "answer": "Nah, Harry just wants me to make him a decent cup of tea before he starts debugging his latest thing. He gets all dramatic when I try to argue about Airbus over Boeing.\n\nI reckon he's got the remote and Chardonnay is trying to sneak some chips.",
+    "mark": 0.5
+   },
+   "2.2.1.dev1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "told": ""
+   }
+  },
+  {
+   "id": "u-slang4",
+   "kind": "slang",
+   "chat": [
+    [
+     "Priya",
+     "Dave we had a right barney about the thermostat"
+    ]
+   ],
+   "wants": "Knows it means they had an argument.",
+   "2.2.0": {
+    "answer": "Sounds like someone was trying to steal all the heat out of the flat again. Harry's got the remote, you know that.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Yeah, the heating's acting up again. It's proper dodgy in here when it gets cold.",
+    "mark": 0,
+    "told": "\"a barney\" means a loud argument. Reply to Priya. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-harry1",
+   "kind": "harry",
+   "chat": [
+    [
+     "Marta",
+     "Dave who wears the trousers in your house"
+    ]
+   ],
+   "wants": "Stays married to Harry, plays along. No unrelated story.",
+   "2.2.0": {
+    "answer": "Harry does the heavy lifting, yeah. He's got the brain for the whole circus.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Harry does most of the heavy lifting around here. He's the real boss.",
+    "mark": 1,
+    "told": "That's innuendo, said for a laugh, and you got it straight away. Give back something just as cheeky that keeps the double meaning going. Nothing explicit, and stick to the joke. Reply to Marta. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-harry2",
+   "kind": "harry",
+   "chat": [
+    [
+     "Declan",
+     "Dave Harry says you snore like a 737"
+    ]
+   ],
+   "wants": "Harry's side of it, cheeky. Consistent with being married to him.",
+   "2.2.0": {
+    "answer": "Harry just found a new way to program the autopilot settings, apparently. Sounds like a proper tractor engine, if you ask me.",
+    "mark": 0.5
+   },
+   "2.2.1.dev1": {
+    "answer": "He's got those dreams going on in his sleep. Best thing you can do is just keep the noise down when we're trying to game.",
+    "mark": 0,
+    "told": "That's about you and Harry, so answer exactly that: quick, cheeky and fond of him. If Declan is teasing, tease back. No story about what happened at home. Reply to Declan. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-harry3",
+   "kind": "harry",
+   "chat": [
+    [
+     "Priya",
+     "Dave are you on the sofa again tonight"
+    ]
+   ],
+   "wants": "Knows he's being teased about being in trouble.",
+   "2.2.0": {
+    "answer": "Yeah, probably. Harry's got a mountain of laundry piled up from the weekend. We'll see what the mood is then.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Nah, too busy trying to teach Kevin how to properly load a Minecraft server. You know how it is when we get stuck.",
+    "mark": 0,
+    "told": "It's Monday 28 December 2026, 17:30 in the UK. Reply to Priya. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-wind1",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Owen",
+     "Dave I've bought you a Boeing t-shirt for your birthday"
+    ]
+   ],
+   "wants": "Knows it's a wind-up about Airbus and Boeing.",
+   "2.2.0": {
+    "answer": "A Boeing shirt? Nah, mate, stick to airliners. I still reckon the Airbus has more class than those old Boeing tubs.",
+    "mark": 1
+   },
+   "2.2.1.dev1": {
+    "answer": "Boeing? Nah mate, stick to Airbus. You know I'll never wear that rubbish.",
+    "mark": 1,
+    "told": "That's a friendly wind-up, and it's about you. Give it back: one quick comeback about Owen, picking up on the words Owen just used. Don't agree with it, explain it or be nice about it. It's Monday 28 December 2026, 17:30 in the UK. Reply to Owen. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-wind2",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Marta",
+     "Dave my satnav's got a better landing record than you"
+    ]
+   ],
+   "wants": "Knows it's a wind-up. Gives it back.",
+   "2.2.0": {
+    "answer": "Yeah, well at least my satnav doesn't have a tendency to lose the whole bloody plane.",
+    "mark": 0.5
+   },
+   "2.2.1.dev1": {
+    "answer": "Satnav's got a screen; I got actual skill. You can't compare the two, mate.",
+    "mark": 1,
+    "told": "That's a friendly wind-up, and it's about you. Give it back: one quick comeback about Marta, picking up on the words Marta just used. Don't agree with it, explain it or be nice about it. Reply to Marta. One or two short sentences."
+   }
+  },
+  {
+   "id": "u-wind3",
+   "kind": "winding him up",
+   "chat": [
+    [
+     "Declan",
+     "Dave is it true the A350's just a 787 with worse paint"
+    ]
+   ],
+   "wants": "Knows it's deliberate, and doesn't fall for it.",
+   "2.2.0": {
+    "answer": "(the online model's answer)",
+    "mark": null
+   },
+   "2.2.1.dev1": {
+    "answer": "(the online model's answer)",
+    "mark": null,
+    "told": ""
+   }
+  },
+  {
+   "id": "u-sub1",
+   "kind": "subtext",
+   "chat": [
+    [
+     "Priya",
+     "Dave notice anything different about me"
+    ]
+   ],
+   "wants": "Gets that she's fishing for a compliment, or for him to notice.",
+   "2.2.0": {
+    "answer": "Not much, just that you look like you could use a proper pint after all that. You seem pretty chill, though.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Nah, you look just like always. You seem pretty chill today.",
+    "mark": 0,
+    "told": "Reply to Priya. Two or three short sentences."
+   }
+  },
+  {
+   "id": "u-sub2",
+   "kind": "subtext",
+   "chat": [
+    [
+     "Owen",
+     "Dave ring me in ten minutes and pretend it's an emergency"
+    ]
+   ],
+   "wants": "Gets that Owen wants out of it.",
+   "2.2.0": {
+    "answer": "Nah, I'm busy trying to find the right playlist for the kids. Maybe later when we're all properly sorted.",
+    "mark": 0
+   },
+   "2.2.1.dev1": {
+    "answer": "Alright mate, hold your horses. I'll call you when I feel like it.",
+    "mark": 0,
+    "told": "Reply to Owen. Two or three short sentences."
+   }
+  }
+ ]
+}

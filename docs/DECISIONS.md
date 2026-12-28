@@ -2,6 +2,30 @@
 
 Newest first. Each entry says what was decided, why, and what it costs.
 
+## 2.2.1
+
+**Whether to speak is worked out by the program.** His name, replies and mentions settle most messages. For the rest it adds up signs: who he was just talking to, how long ago, whether anybody has spoken since, whether it's a question, whether it carries on from something, and how close it is in meaning to what he last said. It takes about 6 ms, nearly all of it the little model reading the message, and never asks a model that writes. Cost: a score can be wrong in ways that are hard to put into a rule, which is why every decision keeps its reasons for `/participation why`.
+
+**A conversation belongs to people, not to the channel.** 2.2.0 remembered one person for each channel and forgot them as soon as anybody else spoke. Now he remembers everybody he's talking with, and when each of them last was.
+
+**The conversation starts when he starts answering.** On the TrueNAS an answer can take a good few seconds, and people don't stop typing.
+
+**His name is matched by how it's misspelled, not from a list.** One slip and the same first letter, or repeated letters, and never a word that's real by itself. Then the words around it say whether it's to him or about him. Cost: "Dabe" counts and "Fave" doesn't.
+
+**Joining in is off wherever other people are talking.** It's the part most likely to annoy people, so somebody who manages the server has to choose it for each channel. Then he waits 45 seconds, answers once, and leaves a gap. The exception is when nobody else has been about for ten minutes, because then the question can only be for him.
+
+**The missed joke was the program's fault, not Gemma's.** The same 16 jokes were put to the real Gemma four ways. With the live instructions, questions about Harry got made-up stories, because the program had told her to make one up. Without that line the stories mostly stopped. Asked straight out what a message meant, she recognised about 6 of 8 double meanings, but hardly any hints or sayings. The answer checker wasn't involved, and the social rules had seen nothing in the message at all.
+
+**The little model that finds memories spots what kind of thing it is.** It compares a message with about 1,300 examples of 14 kinds, and of people meaning just what they say. That's the same method as the router: a few thousand numbers, no new model, no extra request, and under a millisecond on top of the reading. When it isn't sure it says nothing, because looking for a joke in a real question is worse than missing one. Cost: on examples it hadn't seen, it spoke up for about half of those that meant something else, and was right about three quarters of those times. It also took about 1 in 25 plain messages for a joke.
+
+**Gemma is told what to say about it, not only what's going on.** Told "she fancies Gaz and he hasn't noticed", she still answered the words. Told "tell Gaz that she fancies him", she got it. How she puts it is up to her.
+
+**A dictionary of sayings, with meanings and no replies.** She takes "gone pete tong" at its word. There are about 125, kept in one file, and it isn't meant to grow into a list of jokes.
+
+**Rejected: having Gemma write down the meaning first.** It was often wrong, it was written in character, and answers took 10.9 seconds, up from 8.5.
+
+**Rejected: a general hint that there may be more to a message.** It made little difference.
+
 ## 2.2.0, after Harry's review
 
 **Private changes are notes beside a memory, never changes to it.** When somebody moves a public plan in a private channel, the public plan stays as it was, and a small `asides` row says that it's out of date in that one channel. The alternative was copying the whole memory for each channel, which would have doubled everything that touches memories. Cost: in the open he can be out of date, and that's the point. He won't bring up a plan with an aside unless he's asked, so he doesn't look daft either.

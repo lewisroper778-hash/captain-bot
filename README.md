@@ -6,7 +6,7 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 
 ## What he does
 
-- **Chats like one of the group.** He follows conversations between several people, knows who said what, and tells two people apart even if they use the same name. He answers when called ("Dave, ...", "Captain, ...", an @mention or a reply), and answers everything in his own channel.
+- **Chats like one of the group.** He follows conversations between several people, knows who said what, and tells two people apart even if they use the same name. He answers to his name however it's spelled and wherever it is in the message, and once you're talking to him you don't need it. How much he joins in is [up to you](#in-a-group-chat).
 - **Remembers people and conversations.** See [Memory](#memory).
 - **Has an identity.** His age, husband Harry, the kids, his favourites, his looks and his stories are kept apart from memory in `captain/character.py`, so nobody can rewrite him from chat and he stays the same whichever model is answering.
 - **Knows his mates.** In ordinary chat the home model answers, with whatever the message brings to mind: a callback, a habit, a job you left half done, how you like to talk. If nothing fits he leaves it out, and any "last time you..." that isn't in his memory is removed before it's sent.
@@ -86,6 +86,9 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | --- | --- |
 | `/metar` | Live weather and runway winds, without using the AI |
 | `/routing` | Who answered lately, why, how long it took and what it cost |
+| `/participation set`, `show` | How much he joins in in this channel |
+| `/participation why` | Why he answered or ignored the last few messages. Also on a message: right-click > Apps > Why did Dave do that? |
+| `/participation me` | Ask him to wait until you call him, everywhere |
 | `/status` | AI allowance used today, memory and processor, manuals, version |
 | `/manual add`, `list`, `remove` | His aircraft manuals (PDF, TXT, MD) |
 | `/note add`, `list`, `remove` | Teach or correct him |
@@ -96,7 +99,7 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | `/translate` | Translate something |
 | `/decode`, `/encode` | Codes and ciphers |
 
-`/manual`, `/note`, `/benchmark` and `/routing` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
+`/manual`, `/note`, `/benchmark`, `/routing` and `/participation set` need the Manage Server permission. You can change that in Server Settings > Integrations. Manuals too big for Discord can be copied into the `manuals` folder in his storage, and he picks them up within five minutes.
 
 ## Setup
 
@@ -114,6 +117,8 @@ Give the test version its own app, its own Discord bot and its own dataset (such
 If both use the same OpenRouter key they share its 50 requests a day, and neither can see what the other has used. Don't run `/benchmark` on the test one while people need the live one.
 
 ### Going back to an older version
+
+**From 2.2.1 to 2.2.0:** stop his app, change the image from `:latest` to `:2.2.0`, and start it. His memories stay as they are. 2.2.0 doesn't know about `/participation`, so it ignores those settings, and they're still there if you come back.
 
 **From 2.2.0 to 2.1.0:** stop his app, change the image from `:latest` to `:2.1.0`, and start it. His memories stay as they are, with nothing to copy. 2.1.0 doesn't know about plans, so it won't mention them, and they're still there if you come back.
 
@@ -139,7 +144,24 @@ He needs the Attach Files permission in Discord to send photos.
 
 ### In a group chat
 
-He answers when he's spoken to: by name, with or without a comma, by a reply, or in the next few minutes if you're still talking to him. If you turn to somebody else by name, he keeps out of it. He never starts a conversation.
+He answers to Dave, Captain and Skipper, spelled right or not ("Dvae", "Captian"), anywhere in the message. He knows "what do you reckon Dave" is for him and "I told Dave" isn't. After that you don't need his name for the next five minutes or so, even if other people are talking as well. If you turn to somebody else, he keeps out of it. He never starts a conversation.
+
+Each channel has a level, which `/participation set` changes:
+
+| Level | When he answers |
+| --- | --- |
+| Only when called | His name, a mention or a reply, and nothing else |
+| Normal, unless you change it | Also carries on a conversation, and answers a question if nobody else has been about for ten minutes |
+| Joins in | Also answers a question that nobody else has after 45 seconds |
+| His channel | Everything that isn't for somebody else |
+
+He leaves at least five minutes between times he joins in without being asked, and `/participation set` can change that too.
+
+Direct messages never need his name. `ALLOW_DMS=false` turns them off. In a private channel he doesn't join in until somebody has chosen a level there. He keeps out of anything that sounds personal unless it's said to him, never answers other bots, and says nothing if joining in goes wrong. `/participation why` says what made him answer or not, and never what was said.
+
+All of that is worked out in his own program. No model that writes is asked, so it costs none of the 50 requests. To follow a conversation he holds the last 16 messages of each channel in memory. They aren't saved, and they're gone when he restarts.
+
+He also works out when somebody means more than they say, such as a double meaning, a dig, or "I'm fine", and tells Gemma before she answers. That comes from about 1,300 written examples in `evaluation/what_they_mean.py`, and a short dictionary of British sayings in `captain/sayings.json`. If somebody has said they're under 18, he doesn't flirt or make rude jokes with them.
 
 If you only type "Dave", he waits a moment for the rest. Say "change the record" and he'll drop a joke for six months.
 
@@ -149,7 +171,7 @@ Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll a
 
 Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
 
-You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing them, run `python evaluation/train.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
+You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing any of the examples in `evaluation/`, run `python evaluation/train.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
 
 Say "look it up" to send the last question online. Ask "what model answered that?" to find out who did, from the record. `/routing` shows the totals, the reasons and what each answer cost.
 
@@ -169,4 +191,4 @@ When he starts he unloads whatever else is in Ollama's memory, downloads Gemma i
 
 His character is in `captain/character.py`, and how he talks and works is in `captain/persona.py`. New versions are built on the `develop` branch and published only as `:dev`. The live app uses `:latest`, which only `main` can publish. His name is set by `BOT_NAME`. Tests: `pip install -r requirements-dev.txt && python -m pytest`.
 
-`evaluation/` has chats for comparing versions. `python evaluation/run.py --scenes evaluation/unseen_5.json --code . --meaning FOLDER --ollama http://SERVER:11434` puts them through Dave's own code with the real Gemma, and `--code` can point at any version. Use invented people only.
+`evaluation/` has chats for comparing versions. `python evaluation/run.py --scenes evaluation/unseen_5.json --code . --meaning FOLDER --ollama http://SERVER:11434` puts them through Dave's own code with the real Gemma, and `--code` can point at any version. `python evaluation/listen.py --scenes evaluation/unseen_6.json --code . --meaning FOLDER` plays out chats with their timings and checks who he answers. It needs no model. Use invented people only.

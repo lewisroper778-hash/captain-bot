@@ -152,3 +152,16 @@ async def test_nothing_saucy_for_somebody_young(him, seems):
     for text in ("Dave do you like a tight approach", "Dave is Harry getting lucky tonight"):
         await him.tell("Tom", text)
         assert "innuendo" not in told(him) and "Nothing flirty or rude" in told(him) and "18" not in told(him) and "15" not in told(him)
+
+
+def test_an_unclear_joke_about_him_still_stays_home():
+    assert Reading("", 0.0, 0.18, 0.55).about_him and not Reading("", 0.0, 0.6, 0.55).about_him and not Reading("keen", 0.9, 0.05, 0.02).about_him
+
+
+@there
+async def test_a_saying_counts_as_the_subject(him):
+    """Real: "a proper scrap" was turned down as having nothing to do with a barney, and the next answer was worse."""
+    him.bot.meaning = him.bot.captain.meaning = Meaning.inside()
+    him.nas.parrot = lambda body: gemma("Sounds like you two were having a proper scrap. Hopefully nobody lost their marbles.")
+    message = await him.tell("Lewis", "Dave we had a right barney about the thermostat")
+    assert "proper scrap" in message.replies[0] and len(him.nas.chats) == 1

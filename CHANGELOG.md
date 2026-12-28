@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.2.1 (development)
+
+Two faults found in live use of 2.2.0: he often didn't notice he was being talked to, and he missed the joke.
+
+### Knowing when he's wanted
+- Fixed, **live**: anybody else saying anything, even another bot, ended his conversation with you.
+- Fixed, **live**: anything you typed while he was still answering was ignored.
+- Fixed, **live**: "What do you reckon Dave?", "Dvae what do you think" and "Dave does Harry like football" were ignored.
+- He knows his name with a slip in it, in any case, with or without punctuation, anywhere in a message. "I told Dave" and "Dave's a legend" are still about him, not to him. Somebody in the chat called Davy isn't a spelling mistake.
+- Once you're talking to him you don't need his name. He can follow several people at once, and lets go when you turn to somebody else or the chat moves on.
+- With nobody else about, he answers a question that has no name in it. With other people there, he only does that in channels set to "Joins in", and he gives them 45 seconds to answer first.
+- Direct messages work, and never need his name. They were off unless somebody turned them on.
+- New: `/participation set`, `show`, `why` and `me`, and "Why did Dave do that?" on any message.
+- After a restart he reads the last few messages once, so a conversation carries on.
+- Joining in never uses the last 20 online requests of the day, and if it goes wrong he says nothing.
+
+### Getting the joke
+- Fixed, **live**: anything with Harry's name in it told Gemma to make up what was going on at home, so "is Harry getting lucky tonight?" got a story about debugging and tea. He now only does that when somebody asks what's happening at home.
+- He works out when somebody means more than they say: a double meaning, flirting, a wind-up, sarcasm, a hint, an excuse, a polite no, a moan put as a question, or "I'm fine" when they aren't. Gemma is told which before she answers.
+- He knows about 125 British sayings, such as "gone pete tong" and "a face like a slapped arse". They're meanings, not replies.
+- Banter about planes stays with Gemma and doesn't use an online request.
+- Nothing flirty or rude for anybody who has said they're under 18.
+- "I think" at the end of a message could get a speech about being an AI.
+
+### Testing
+- `evaluation/listen.py` plays out chats with their timings through any version. Two new locked sets, one for who he answers and one for jokes, with their results in `docs/ASSESSMENT.md`.
+- `evaluation/train_router.py` is now `evaluation/train.py`, because it trains three things.
+
 ## 2.2.0 (28 December 2026)
 
 ### Second development version (2.2.0.dev2)

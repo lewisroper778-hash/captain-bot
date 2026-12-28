@@ -1,0 +1,845 @@
+{
+ "about": "Who answered each marked line of unseen_6, the first time it was run. No model is needed to see this, so anybody can repeat it with evaluation/listen.py.",
+ "results": [
+  {
+   "chat": "name1",
+   "message": "dvae whats the weather doing",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name, spelled \"dvae\" [] 1.00"
+  },
+  {
+   "chat": "name2",
+   "message": "daave are you about",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name, spelled \"daave\" [] 1.00"
+  },
+  {
+   "chat": "name3",
+   "message": "morning dav",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name, spelled \"dav\" [] 1.00"
+  },
+  {
+   "chat": "name4",
+   "message": "CAPTIAN I need you",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name, spelled \"CAPTIAN\" [] 1.00"
+  },
+  {
+   "chat": "name5",
+   "message": "is that right skiper",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name, spelled \"skiper\" [] 1.00"
+  },
+  {
+   "chat": "name6",
+   "message": "my sim's crashed again dave can you have a look",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "name7",
+   "message": "what would you do dave if it was you",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.42"
+  },
+  {
+   "chat": "name8",
+   "message": "what you up to dave",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "name9",
+   "message": "honestly dave I give up",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "name10",
+   "message": "who do you fancy for the cup dave",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "name11",
+   "message": "I had a pint with dave last night",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.00"
+  },
+  {
+   "chat": "name12",
+   "message": "dave's motor failed its MOT",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.14"
+  },
+  {
+   "chat": "name13",
+   "message": "save me a seat",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.28"
+  },
+  {
+   "chat": "name13",
+   "message": "date night tonight, can't wait",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.01"
+  },
+  {
+   "chat": "name13",
+   "message": "dove into the pool and lost my trunks",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.33"
+  },
+  {
+   "chat": "name14",
+   "message": "the captain on my flight was hilarious",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.06"
+  },
+  {
+   "chat": "name15",
+   "message": "my cousin Davey's getting married",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.02"
+  },
+  {
+   "chat": "carry1",
+   "message": "Dave what's your favourite airport",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry1",
+   "message": "bit tight for the 380",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since] 0.88"
+  },
+  {
+   "chat": "carry1",
+   "message": "ever been to Lukla",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since] 0.87"
+  },
+  {
+   "chat": "carry2",
+   "message": "Dave should I repaint the kitchen",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry2",
+   "message": "magnolia",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; he'd asked them something] 0.93"
+  },
+  {
+   "chat": "carry2",
+   "message": "green or blue though",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since] 0.73"
+  },
+  {
+   "chat": "carry3",
+   "message": "Dave how do I cook a steak",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry3",
+   "message": "I've got the shopping",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here] 0.04"
+  },
+  {
+   "chat": "carry3",
+   "message": "how long do I rest it",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him; a question; about what he said] 0.79"
+  },
+  {
+   "chat": "carry3",
+   "message": "do we need milk",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "other people are talking, and nobody has asked for him to join in here [he's in a conversation here; a question] 0.91"
+  },
+  {
+   "chat": "carry4",
+   "message": "Dave what's a good first car",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry4",
+   "message": "Track queued: Mr Blue Sky",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it came from another bot [] 0.00"
+  },
+  {
+   "chat": "carry4",
+   "message": "what about a Fiesta",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; a question; carries on from something] 1.18"
+  },
+  {
+   "chat": "carry5",
+   "message": "Dave which is bigger, the A350 or the 777",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry5",
+   "message": "and which is quieter",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; a question; carries on from something] 1.20"
+  },
+  {
+   "chat": "carry6",
+   "message": "Dave I'm bored",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry6",
+   "message": "yeah go on",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; he'd asked them something] 1.04"
+  },
+  {
+   "chat": "carry7",
+   "message": "Dave tell me something daft",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry7",
+   "message": "haha",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [only a reaction] 0.14"
+  },
+  {
+   "chat": "carry7",
+   "message": "does he do yours as well",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; a question; says you] 1.14"
+  },
+  {
+   "chat": "carry8",
+   "message": "Dave what's the capital of Peru",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry8",
+   "message": "Marta what time's your train",
+   "should": "quiet",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Marta [] 0.00"
+  },
+  {
+   "chat": "carry8",
+   "message": "ten past six",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here] 0.04"
+  },
+  {
+   "chat": "carry8",
+   "message": "do you want picking up",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [he's in a conversation here; a question; says you] 0.53"
+  },
+  {
+   "chat": "carry9",
+   "message": "Dave how do you spell rendezvous",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry9",
+   "message": "who's got the ladder",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [nothing said to him for 25 minutes] 0.08"
+  },
+  {
+   "chat": "carry9",
+   "message": "it's in my shed",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [nothing said to him for 26 minutes] 0.16"
+  },
+  {
+   "chat": "carry9",
+   "message": "can I nick it saturday",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [nothing said to him for 26 minutes] 0.18"
+  },
+  {
+   "chat": "carry10",
+   "message": "Dave recommend me a film",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry10",
+   "message": "watched it, you were right",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "a reply to something he said [] 1.00"
+  },
+  {
+   "chat": "carry11",
+   "message": "Dave you about",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "carry11",
+   "message": "I've finished the shelves",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here] 0.04"
+  },
+  {
+   "chat": "carry11",
+   "message": "they look great",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "a reply to somebody else [] 0.00"
+  },
+  {
+   "chat": "group1",
+   "message": "Dave, best biscuit?",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group1",
+   "message": "what about custard creams",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him; a question; carries on from something; close to what he said] 0.82"
+  },
+  {
+   "chat": "group2",
+   "message": "Dave is it worth learning to drive at 40",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group2",
+   "message": "did you find it hard Dave",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group2",
+   "message": "how many lessons do you reckon",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him, and nobody has spoken since; a question; says you] 1.15"
+  },
+  {
+   "chat": "group3",
+   "message": "Dave what's the best way to get over jet lag",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group3",
+   "message": "what if you land at midnight",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [he's in a conversation here; a question; says you; carries on from something; close to what he said] 0.82"
+  },
+  {
+   "chat": "group4",
+   "message": "Dave how far is the moon",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group4",
+   "message": "Priya did you ring the vet",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Priya [] 0.00"
+  },
+  {
+   "chat": "group4",
+   "message": "yeah he's fine, just greedy",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here; answers somebody else] 0.09"
+  },
+  {
+   "chat": "group4",
+   "message": "how long would that take in a 747",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "part of a conversation with him [they were talking to him; a question; close to what he said] 0.63"
+  },
+  {
+   "chat": "group4",
+   "message": "bless him",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here] 0.02"
+  },
+  {
+   "chat": "group5",
+   "message": "Dave, chips or roasties",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group5",
+   "message": "Declan are you cooking sunday",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Declan [] 0.00"
+  },
+  {
+   "chat": "group5",
+   "message": "only if you bring pudding",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [they were talking to him; says you; close to what he said; answers somebody else] 0.13"
+  },
+  {
+   "chat": "group5",
+   "message": "deal, crumble?",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here; a question] 0.50"
+  },
+  {
+   "chat": "group5",
+   "message": "perfect",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [they were talking to him; answers somebody else] 0.07"
+  },
+  {
+   "chat": "group6",
+   "message": "Dave what's a good name for a boat",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "group6",
+   "message": "anyone seen my charger",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [he's in a conversation here; a question; asked everybody] 0.24"
+  },
+  {
+   "chat": "group6",
+   "message": "it's on the kitchen side",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [they were talking to him; carries on from something; answers somebody else] 0.01"
+  },
+  {
+   "chat": "open1",
+   "message": "how are you today?",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a question with nobody else about to answer it [] 0.97"
+  },
+  {
+   "chat": "open2",
+   "message": "can you help me with something",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a question with nobody else about to answer it [] 1.00"
+  },
+  {
+   "chat": "open3",
+   "message": "what's the difference between a turboprop and a turbofan",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a question with nobody else about to answer it [] 0.98"
+  },
+  {
+   "chat": "open4",
+   "message": "just put the bins out",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.06"
+  },
+  {
+   "chat": "open5",
+   "message": "anyone on for a game later?",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.04"
+  },
+  {
+   "chat": "open6",
+   "message": "Owen how was the interview",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Owen [] 0.00"
+  },
+  {
+   "chat": "open6",
+   "message": "alright I think, hard to tell",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.28"
+  },
+  {
+   "chat": "open6",
+   "message": "when do you find out",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.13"
+  },
+  {
+   "chat": "open7",
+   "message": "Owen did you book it",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Owen [] 0.00"
+  },
+  {
+   "chat": "open7",
+   "message": "yep all sorted",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.02"
+  },
+  {
+   "chat": "open7",
+   "message": "does anyone know how to get wax out of a carpet",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "other people are talking, and nobody has asked for him to join in here [] 0.80"
+  },
+  {
+   "chat": "open8",
+   "message": "Owen did you book it",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Owen [] 0.00"
+  },
+  {
+   "chat": "open8",
+   "message": "yep all sorted",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.02"
+  },
+  {
+   "chat": "open8",
+   "message": "does anyone know how to get wax out of a carpet",
+   "should": "speak later",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak later",
+   "why": "waiting to see whether anybody else answers [] 0.80"
+  },
+  {
+   "chat": "open9",
+   "message": "Owen did you book it",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Owen [] 0.00"
+  },
+  {
+   "chat": "open9",
+   "message": "yep all sorted",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.02"
+  },
+  {
+   "chat": "open9",
+   "message": "does anyone know what time the chippy shuts",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.11"
+  },
+  {
+   "chat": "open9",
+   "message": "nine on a tuesday",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.41"
+  },
+  {
+   "chat": "open9",
+   "message": "ta",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.16"
+  },
+  {
+   "chat": "open10",
+   "message": "Marta can I ring you later, it's about mum",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.00"
+  },
+  {
+   "chat": "open10",
+   "message": "course you can, you ok?",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.49"
+  },
+  {
+   "chat": "open10",
+   "message": "not really",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [] 0.22"
+  },
+  {
+   "chat": "open11",
+   "message": "what's the tallest building in the world",
+   "should": "speak later",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a question with nobody else about to answer it [] 0.94"
+  },
+  {
+   "chat": "open11",
+   "message": "right I'm off to the shops",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [answers somebody else] 0.07"
+  },
+  {
+   "chat": "open12",
+   "message": "how are you today?",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "this channel is set to only when he's called [] 0.00"
+  },
+  {
+   "chat": "open12",
+   "message": "tell me a joke",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "this channel is set to only when he's called [] 0.00"
+  },
+  {
+   "chat": "open12",
+   "message": "Dave tell me a joke",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "called by name [] 1.00"
+  },
+  {
+   "chat": "his1",
+   "message": "just put the bins out",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "it's his own channel [] 1.00"
+  },
+  {
+   "chat": "his1",
+   "message": "my knee hurts",
+   "should": "speak",
+   "2.2.0": "speak",
+   "2.2.1.dev1": "speak",
+   "why": "it's his own channel [] 1.00"
+  },
+  {
+   "chat": "his1",
+   "message": "lol",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "nothing in it for him to answer [only a reaction] 0.16"
+  },
+  {
+   "chat": "his1",
+   "message": "Priya you coming out tonight",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it's for Priya [] 0.00"
+  },
+  {
+   "chat": "his2",
+   "message": "Welcome to the server!",
+   "should": "quiet",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "quiet",
+   "why": "it came from another bot [] 0.00"
+  },
+  {
+   "chat": "dm1",
+   "message": "evening",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a direct message [] 1.00"
+  },
+  {
+   "chat": "dm1",
+   "message": "had a rubbish day",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a direct message [] 1.00"
+  },
+  {
+   "chat": "dm1",
+   "message": "what do you reckon I should have for tea",
+   "should": "speak",
+   "2.2.0": "quiet",
+   "2.2.1.dev1": "speak",
+   "why": "a direct message [] 1.00"
+  }
+ ]
+}
