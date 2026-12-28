@@ -2,6 +2,48 @@
 
 ## 2.2.0 (in development, not live)
 
+### Second development version (2.2.0.dev2)
+
+After Harry's independent review of dev1. Every fault marked **live** is in 2.1.0 too.
+
+#### Privacy
+- Something said in a private channel can only change what he knows in that channel. In the open he carries on as if it hadn't been said.
+- Fixed: moving a plan in a private channel changed the date everybody could see.
+- Fixed: finishing something in a private channel wrote what was said into a memory everybody could see.
+- Fixed, **live**: `/memory show` told somebody what another person had said about them in a private channel or on another server.
+- Fixed, **live**: "I mainly fly the 737 now", said in private, retired the public fact, and so did "I've given up Fortnite".
+- He won't keep a fact about somebody whose memory is off.
+
+#### Dates
+- "In a month" is the same day next month, or the last day if there isn't one. It was 30 days.
+- He asks when people really do mean different things: "next Friday" said on a Monday, "on Friday" said on a Friday, "next weekend", "next March" said in January. He asks once, and saves nothing until he knows.
+- He says so when a date can't exist (31 April) or doesn't agree with its day (Friday the 14th, when that's a Thursday).
+- "In March", said in March, was a year out. "24/7" was a date.
+- Days are UK days everywhere, so a clock change can't move anything.
+
+#### Reading the room
+- Works out who "him" is from who was talking to whom, names, and what was said, not from who spoke last. Knows when it's somebody who isn't there, like "my landlord". Asks when it could be either of two people.
+- Doesn't take sides until he has heard both. Asks what it's about.
+- Tells real anger from banter. Doesn't bite back, join in or pass it on.
+- Admits it when a joke went over his head, and says sorry when he joked about something serious.
+- "That's not funny" used to switch his jokes off for good. Now he says sorry and carries on.
+- "Dave is it rude to..." was ignored, **live**. "Remember that weekend in Whitby?" was saved as a memory, **live**.
+
+#### Not making things up
+- His instructions said "you go back years with these people", which invited it. That's gone.
+- Catches more ways of claiming a shared past. If that's all there was in an answer, he has one more go, and if it happens again he says he has lost his thread.
+
+#### Who answers
+- **Live**: a technical problem told as a statement ("my A320 won't hold the localiser") mostly went to Gemma. The router now weighs up what a message means as well as its words.
+- "RTX 4070" and "PMDG 737" no longer count as error messages.
+
+#### Speed
+- **Live**: the time was at the start of Gemma's instructions, so a quarter to a third of them had to be read again whenever the minute changed. He's now told the date in the message, and only when it matters.
+- `/status` shows how much memory and processor he uses, and how much the server has left. `/routing` shows the usual, slow and slowest times.
+
+#### Testing
+- `evaluation/` has a runner that puts the same chats through any two versions, four sets of unseen questions, and the examples the router learned from. None of it goes on the server.
+
 ### First development version (2.2.0.dev1)
 
 The first part of the long-term roadmap: social intelligence, shared experiences and humour. `docs/ASSESSMENT.md` says what was there already and what's still missing, and `docs/DECISIONS.md` says why it's built this way.

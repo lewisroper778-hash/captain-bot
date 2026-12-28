@@ -2,6 +2,26 @@
 
 Newest first. Each entry says what was decided, why, and what it costs.
 
+## 2.2.0, after Harry's review
+
+**Private changes are notes beside a memory, never changes to it.** When somebody moves a public plan in a private channel, the public plan stays as it was, and a small `asides` row says that it's out of date in that one channel. The alternative was copying the whole memory for each channel, which would have doubled everything that touches memories. Cost: in the open he can be out of date, and that's the point. He won't bring up a plan with an aside unless he's asked, so he doesn't look daft either.
+
+**Functions that change a memory assume they're private.** Forgetting to say where something was said now fails safe.
+
+**He asks which day, in the program's words.** Gemma gets dates wrong too often to ask the question itself. One question, one chance to answer, and then he lets it go.
+
+**The calendar is checked against counting.** The tests walk through every day from November 2023 to March 2029, one at a time, with none of the parser's own arithmetic, so a mistake in one can't hide in the other.
+
+**The router learns from examples.** Word lists were tried first. New rules got all 20 of one set of technical messages right, and then 2 of the next 20, because they only knew the wordings they had been written for. Now 389 numbers, worked out from about 690 example messages, are applied to what the message means. It uses the model that already finds memories, so there's no new dependency and no extra request, and it takes about a hundredth of a second. The word lists still decide everything they're sure of, and still work alone if that model is missing. Cost: it can't always be explained why one message went one way, and `/routing` just says "it reads like a technical problem".
+
+**Tell him who to talk to by how the answer starts.** Asked to "tell him to pack it in", Gemma told the wrong person, or gave in, in both tries. Given "Start with 'Gaz,'", it was right in all three.
+
+**Nothing in his instructions changes from one message to the next.** Ollama keeps the start of what it last read. The clock was in there, so it kept losing its place.
+
+**What's shown as an example matters more than what's asked for.** Two examples were added, a comeback and owning up to a missed joke. They're read once and kept, so they cost nothing for each message.
+
+**Rejected: a second Gemma call to work out the mood.** It would have doubled the wait for every message, for something the rules get right most of the time.
+
 ## 2.2.0
 
 **The program reads the room, and Gemma does the talking.** Gemma 4 E2B is good company once it knows what's going on, and poor at working out what's going on. Told only "Reply to Kit", it told Kit off when Kit had asked it to tell Ben something. Told who "him" is, it got it right. So `social.py` works out one thing about each message, in plain rules, and says it in a sentence. Cost: rules miss what they weren't written for.
