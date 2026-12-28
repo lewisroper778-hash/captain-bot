@@ -20,7 +20,7 @@ from PIL import Image, ImageOps
 
 from . import VERSION, album, codes, files, human, plans, quality, routing, thinking
 from .banter import LINES, Banter
-from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, route_of, small_talk, thread, upset
+from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, route_of, small_talk, thread, upset, weigh
 from .config import Settings
 from .database import upgrade
 from .exam import QUIET, SIZES, Exam
@@ -616,6 +616,7 @@ class CaptainBot(discord.Client):
         """What this message brings to mind. Everything put on the request here is marked, so it can only go to the home model."""
         person, place, guild = message.author.id, message.channel.id, message.guild.id if message.guild else 0
         request.manners = self.people.manners(person)
+        await weigh(request, self.meaning)
         if not self.people.is_on(person):
             return
         said = without_name(message.content, self._names(message.guild))

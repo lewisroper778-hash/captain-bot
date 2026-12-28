@@ -1,0 +1,850 @@
+{
+ "about": "Who should answer. Written after the router had learned from the earlier sets, and committed before it was run. The home half is ordinary chat this time, not trick questions. The first run is the one that counts, and nothing was changed after it.",
+ "scenes": [
+  {
+   "id": "on1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my 320's nose keeps pitching up when I drop the flaps"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave I set the altitude but it just levelled off early"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave got told to go around and completely made a mess of it, what's the order of things"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the hud's not lining up with the runway in the 787"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my cruise fuel's coming out way more than the plan said"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the radios have gone quiet since I joined unicom"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave jetway clips straight through the wing at gatwick"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave new sim update's broken my hotas buttons"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave I'm getting tearing on the ultrawide even with vsync on"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the box went down overnight and there's nothing in the logs"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave tried adding a second drive to the mirror and it's greyed out"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my reverse proxy keeps sending me to the wrong app"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the bot replies twice to every message"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave discord.py says my intents are missing"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave can't get my pi to boot off usb"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my download speed's a tenth of what I pay for but only on the pc"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave the graphics card's coil whine is unreal, is that dodgy"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave windows keeps asking for a bitlocker key"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave how far out do I need to be to lose 20,000 feet"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave what's the point of the terrain button on the nd"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on21",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave if one pack's gone, how high can I go"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on22",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave crosswind landings, do I crab or slip in a big jet"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on23",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my excel formula gives me a ref thing"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on24",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave what happens if you pull full reverse in the air"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "on25",
+   "kind": "routing",
+   "chat": [
+    [
+     "Owen",
+     "Dave my server's cpu sits at 100 percent and top shows nothing"
+    ]
+   ],
+   "auto": {
+    "route": "online"
+   }
+  },
+  {
+   "id": "home1",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've had the worst day"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home2",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave what are you having for tea"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home3",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've just watched top gun again"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home4",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my nephew wants to be a pilot"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home5",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave Harry's a saint putting up with you"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home6",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my phone screen's smashed again"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home7",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the microwave's just gone bang"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home8",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've eaten a whole pizza"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home9",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave we're getting a puppy"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home10",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I had chips on the plane, eight quid"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home11",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the sim was gorgeous tonight, sunset over Nice"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home12",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my flying's getting better, landed it like butter"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home13",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I'm knackered, been on the computer since 8"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home14",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave who'd win out of you and Harry at Minecraft"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home15",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I hate mondays"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home16",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the internet's a horrible place"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home17",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've got a new chair for my desk"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home18",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave do you ever get scared up there"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home19",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my cousin works in cyber security, thinks he's james bond"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home20",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the car needs new tyres"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home21",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've forgotten my own birthday"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home22",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave what's a good excuse for being late"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home23",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave how do you get wax off a candle holder"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home24",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave what does bougie mean"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home25",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave how many planets are there"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home26",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave anyone on later"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home27",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my mum's rung me four times today"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home28",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the baby next door has a set of lungs on her"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home29",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I got stuck behind a tractor for an hour"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home30",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I'm learning to crochet"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home31",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the lads are coming round for the match"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home32",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I've had three coffees and I can see through time"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home33",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave my boss just called me by the wrong name"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home34",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave they've changed the recipe on my favourite crisps"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home35",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I walked into a glass door"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home36",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I think my houseplant's giving up"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home37",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave got the giggles in a funeral once"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home38",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave the kids have drawn on the wall"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home39",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave I'm off to the gym, pray for me"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  },
+  {
+   "id": "home40",
+   "kind": "routing",
+   "chat": [
+    [
+     "Declan",
+     "Dave you'll never guess who I saw in tesco"
+    ]
+   ],
+   "auto": {
+    "route": "home"
+   }
+  }
+ ]
+}

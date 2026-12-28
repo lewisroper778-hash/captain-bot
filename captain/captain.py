@@ -113,8 +113,15 @@ def route_of(request: Request) -> Route:
         shown = before if before and not before.private else None
         request.route = routing.choose(
             text, files=bool(request.files), picture=bool(request.images) and not request.personal, personal_picture=request.personal, memory=stays_home(request), loose_end=bool(request.loose_end),
-            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine))
+            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine), lean=request.lean)
     return request.route
+
+
+async def weigh(request: Request, meaning) -> None:
+    """How technical it reads, for the router. Has to be done before anything asks who should answer."""
+    if request.route is None and not request.lean and meaning and request.text:
+        text = CALLED.sub("", request.text)
+        request.lean = routing.leaning(text, (await meaning.of([routing.plainer(text)]))[0])
 
 
 def small_talk(request: Request) -> bool:
@@ -164,6 +171,7 @@ class Request:
     mood: social.Mood | None = None                      # what they mean by it
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
+    lean: float = 0.0                                    # how technical it reads, from 0 to 1
     retried: str = ""                                    # why he had to have another go
     told: "Reply | None" = None                          # already answered in a direct message
     second_go: bool = False                              # one try at putting an answer right is the most he gets
@@ -231,6 +239,7 @@ class Captain:
         sources.said = " ".join([request.text, *(line.text for line in (*request.history, *([request.quoted] if request.quoted else [])) if not line.private)])
         for number, file in enumerate(request.files):
             sources.keep(f"file{number}", f"{file.note}\n{file.text}")
+        await weigh(request, self.meaning)
         hard, route = upset(request), route_of(request)
         home_only = route.strict
         if request.images and not self.settings.vision_models:

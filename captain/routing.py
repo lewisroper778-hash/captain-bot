@@ -7,8 +7,12 @@ What earns it was decided by trying the real gemma4:e2b-it-qat. It got about 25 
 """
 from __future__ import annotations
 
+import json
+import math
 import re
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 from . import human, thinking
 from .tools import LINK, airports_mentioned
@@ -20,7 +24,7 @@ AVIATION = re.compile(
     r"\b(?:aero(?:plane|dynamic|batic|drome)\w*|aviat\w*|auto(?:pilot|land|throttle|brake|thrust)|altimeters?|ailerons?|ils|apu|atc|atis|aoa|air(?:bus|craft|plane|speed|field|liner|frame|worth\w*|space)s?|planes?|pilots?|co-?pilot|cockpit|flight ?deck|"
     r"take\s?-?offs?|runways?|taxiways?|glide\s?(?:slope|path)|localiser|papi|slats?|pitot|side\s?stick|"
     r"ecam|eicas|mcdu|fmg?c|fms|rnav|rnp|rvsm|vor|ndb|dme|adirs|tcas|gpws|fadec|etops|squawk\w*|transponder|v1|vref|vnav|lnav|qnh|qfe|metars?|tafs?|cavok|notams?|vatsim|ivao|gsx|simbrief|navigraph|fsuipc|simconnect|msfs|"
-    r"x-?plane|p3d|fenix|pmdg|fly\s?by\s?wire|fbw|inibuilds|toliss|boeing|cessna|a3[1-8]\d|7[0-8]7|nautical miles?|ground (?:effect|speed)|critical engine|memory items?|top of (?:descent|climb)|qrh|stall speed|control surfaces?|yaw|wingtips?|sea level pressure|isa|tropopause|icao|iata|nato (?:word|alphabet)|phonetic alphabet|wilco|microburst|concorde|"
+    r"x-?plane|p3d|fenix|pmdg|fly\s?by\s?wire|fbw|inibuilds|toliss|boeing|cessna|a3[1-8]\d|7[0-8]7|b?73[6-9]|77w|a2[01]n|nautical miles?|ground (?:effect|speed)|critical engine|memory items?|top of (?:descent|climb)|qrh|stall speed|control surfaces?|yaw|wingtips?|sea level pressure|isa|tropopause|icao|iata|nato (?:word|alphabet)|phonetic alphabet|wilco|microburst|concorde|"
     r"distress frequency|\d+ ?(?:kts?|knots|nm)|fl ?\d{2,3})\b", re.I)
 # Words that mean something else to everybody else. It takes two of them.
 MAYBE = re.compile(r"\b(?:fl(?:y|ies|ew|ying|ights?|aps?|are)|airports?|airlines?|jets?|engines?|landings?|land(?:ed)?|approach(?:es)?|hydraulics?|spoilers?|rudder|elevators?|stall(?:s|ed|ing)?|thrust|packs?|bleed|yoke|wings?|cruise|descent|climb(?:ing)?|"
@@ -29,7 +33,7 @@ COMPUTERS = re.compile(r"\b(?:pc|computers?|laptop|server|truenas|nas|docker|con
                        r"stutter\w*|fps|ollama|discord bot|yaml|json|api)\b", re.I)
 SYSTEM = re.compile(r"\b(?:packs?|bleed|apu|hydraulics?|engines?|ecam|eicas|mcdu|fmg?c|irs?|adirs|autopilot|autothrottle|flaps?|slats?|gear|elac|sec|fac|vnav|lnav|ils|generator|fuel pumps?|transponder|gsx|navigraph|simconnect|fsuipc|wasm)\b", re.I)
 TROUBLE = re.compile(r"\b(?:fault|fail\w*|error|broken?|broke|crash\w*|problem|issue|fix|won'?t|doesn'?t|isn'?t|can'?t|not working|(?:didn'?t|hasn'?t|never) (?:work|help|do anything)\w*|stuck|keeps?|freez\w*|stutter\w*|install\w*|updat\w*|setting\w*|black screen|lag\w*|dropp?(?:ed|ing) out)\b", re.I)
-MESSAGE = re.compile(r"(?i:\b0x[0-9a-f]{4,}\b|\b(?:error|exit) (?:code )?\d+|\b(?:it|screen|ecam|display|log|sim|message) (?:says?|shows?|reads?|gives? me)\b|\btraceback\b|\bexception\b)|\b[A-Z]{3,}(?: [A-Z0-9]{2,}){1,4}\b")
+MESSAGE = re.compile(r"(?i:\b0x[0-9a-f]{4,}\b|\b(?:error|exit) (?:code )?\d+|\b(?:it|screen|ecam|display|log|sim|message) (?:says?|shows?|reads?|gives? me)\b|\btraceback\b|\bexception\b)|\b(?!(?:RTX|GTX|AMD|MSI|ASUS|PMDG|MSFS|USB|SSD|CPU|GPU|LOL|OMG|FFS|WTF)\b)[A-Z]{3,}(?: [A-Z0-9]{2,}){1,4}\b")
 # A report, not a moan: "error on my server", but not "crashed again".
 FAULT = re.compile(r"\b(?:fault\w*|fail(?:s|ed|ing|ure)?|errors?|broken?|broke|crash\w*|problems?|won'?t|doesn'?t|isn'?t working|can'?t|not working|(?:didn'?t|hasn'?t|never) (?:work|help|do anything)\w*|stuck|freez\w*|stutter\w*|black screen|lag(?:s|ging|gy)?|dropp?(?:ed|ing) out|fix(?:ed|ing)?|(?:reboot|restart|shut|turn|switch)(?:s|ed|ting|ing)? (?:itself|off|down)|hangs?|hanging)\b", re.I)
 REPORT = re.compile(r"\b(?:error|fault|failed|failure|not working|won'?t (?:start|load|connect|open|work|align|run|boot))\b", re.I)
@@ -91,6 +95,38 @@ def about_flying(text: str) -> bool:
     return bool(AVIATION.search(text)) or len({m.lower() for m in MAYBE.findall(text)}) >= 2
 
 
+# Word lists only catch the wordings somebody thought of. On 20 technical problems told as statements, the rules below sent 6 to the online model, and on 20 more they sent 2.
+# So the meaning of the message is weighed up as well, with a few hundred numbers learned from written examples: see evaluation/train_router.py. It uses the little model that finds memories,
+# which takes about a hundredth of a second and no request to anybody.
+LEAN, STRONG_LEAN = 0.7, 0.85               # the second is enough on its own. The first gives way to anything that sounds like a question for a mate
+
+
+@lru_cache(maxsize=1)
+def _learned() -> tuple[list[float], float]:
+    try:
+        found = json.loads((Path(__file__).parent / "leaning.json").read_text())
+        return found["weights"], found["start"]
+    except (OSError, ValueError, KeyError):
+        return [], 0.0
+
+
+def plainer(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"^\W*(?:(?:hey|hi|oi|right|so|ok|mate)\W+)?(?:dave|captain|skipper)\b\W*", "", text, flags=re.I)).strip()[:400].lower()
+
+
+def signs(text: str) -> list[float]:
+    """What the word lists make of it, as a help to the numbers."""
+    return [float(bool(found)) for found in (AVIATION.search(text), len({m.lower() for m in MAYBE.findall(text)}) >= 2, COMPUTERS.search(text), TROUBLE.search(text) or FAULT.search(text), is_question(text))]
+
+
+def leaning(text: str, vector) -> float:
+    """How much this reads like something technical, from 0 to 1. `vector` is what `plainer(text)` means, or None if that couldn't be worked out."""
+    text, (weights, start) = plainer(text), _learned()
+    if not vector or len(weights) != len(vector) + 5:
+        return 0.0
+    return 1 / (1 + math.exp(-start - sum(w * v for w, v in zip(weights, [*vector, *signs(text)]))))
+
+
 def is_question(text: str) -> bool:
     return not NOT_REALLY.match(text) and ("?" in text or bool(ASKS.match(text)) and not STATED.match(text))
 
@@ -116,7 +152,7 @@ def _hard(text: str, effort: thinking.Effort, parts: int, technical: bool) -> tu
 
 
 def choose(text: str, *, files: bool = False, picture: bool = False, personal_picture: bool = False, memory: bool = False, loose_end: bool = False, upset: bool = False, about_memory: bool = False,
-           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False) -> Route:
+           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False, lean: float = 0.0) -> Route:
     """`before` is the last thing Dave said, if this could be a reply to it. `before_online` is whether that came from the online model, from the record and not a guess."""
     if memory or about_memory:
         return Route(HOME, "about their memories, which never leave the server", strict=True)
@@ -155,6 +191,8 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
         return Route(ONLINE, "an aviation question, which has to be right", answer=True)
     if not asks and aviation and EXACT.search(text) and len(text.split()) <= 8 and not ABOUT_US.search(text):
         return Route(ONLINE, "an aviation question, which has to be right", answer=True)      # "A320 crosswind limit"
+    if lean >= STRONG_LEAN and not STATED.match(text) or lean >= LEAN and not (matey or himself or STATED.match(text) or TASTE.search(text)):
+        return Route(ONLINE, "it reads like a technical problem", answer=True)
     if not asks:
         return Route(HOME, "everyday chat")
     if HARM.search(text) and not himself and not WHAT_IS.match(text):
