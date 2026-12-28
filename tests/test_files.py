@@ -68,8 +68,8 @@ def test_long_documents_give_the_part_that_was_asked_about():
 
 
 def test_private_things_never_leave():
-    text = scrub('C:\\Users\\Lewis Roper\\AppData key gsk_abcdefghijklmnop1234 password="hunter2" mail lewis@example.com /home/lewis/x api_key: abcd1234')
-    for secret in ("Lewis Roper\\", "gsk_abc", "hunter2", "lewis@", "/home/lewis", "abcd1234"):
+    text = scrub('C:\\Users\\Some Body\\AppData key gsk_abcdefghijklmnop1234 password="hunter2" mail lewis@example.com /home/lewis/x api_key: abcd1234')
+    for secret in ("Some Body\\", "gsk_abc", "hunter2", "lewis@", "/home/lewis", "abcd1234"):
         assert secret not in text, text
     assert "AppData" in text
 
