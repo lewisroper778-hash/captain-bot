@@ -247,3 +247,25 @@ async def test_quick_looks_are_rationed_and_shown(home, monkeypatch):  # noqa: F
     searched = len(home.world.asked)
     await home.tell("Lewis", "Dave, how many legs does a duck have?")
     assert len(home.world.asked) == searched
+
+
+def test_he_only_talks_about_himself_when_asked_about_himself():
+    """"Where is the train station?" once counted as asking how he was trained."""
+    from captain import human
+    for text in ("how do you say where is the train station in Spanish?", "are you getting the train?", "how do you use an ai to write a cv", "how do you work out a tip", "how do you make a robot costume",
+                 "how do you learn to juggle", "do you support Real Madrid", "have you made dinner", "do you know how magnets work together", "how do you train a puppy", "how do you build a model plane"):
+        assert not human.about_his_mind(text), text
+    for text in ("how intelligent are you?", "how smart are you", "are you an AI", "what model are you", "how do you work", "how do you work?", "how does your brain work", "do you use ChatGPT", "are you better than chatgpt", "what are you running on",
+                 "are you real", "who made you", "how were you trained", "do you learn", "are you clever", "are you human", "what are you made of"):
+        assert human.about_his_mind(text), text
+
+
+def test_the_words_to_translate_are_picked_out():
+    """Real Gemma, asked for "where is the train station" in Spanish, gave only "the train station"."""
+    from captain import human
+    for text, words, language in (("Dave, how do you say where is the train station in Spanish?", "where is the train station", "Spanish"), ('translate "I\'d like two beers please" into german', "I'd like two beers please", "German"),
+                                  ("what's cheese in french", "cheese", "French"), ("how would I say good luck in welsh?", "good luck", "Welsh")):
+        note = human.translation(text)
+        assert f'"{words}"' in note and language in note, (text, note)
+    for text in ("how do you say that in french", "what is it in spanish", "is Spanish hard to learn?", "what's the best beach in Spain", "how do you say Worcester"):
+        assert not human.translation(text), text

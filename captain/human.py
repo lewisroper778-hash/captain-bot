@@ -32,18 +32,33 @@ def is_hello(text: str) -> bool:
     return bool(_GREETS.search(text)) and len(text.split()) <= 6
 
 
-_HIS_MIND = re.compile(r"\bwho (?:made|built|created|programmed|coded|trained|designed|invented|runs|owns) (?:you|dave|u)\b|\b(?:how|what|which|whose) (?:\w+ )?(?:intelligent|smart|clever|stupid|thick|dumb|brainy|big|advanced|good|model|ai|brain|robot|iq)\b.{0,15}\b(?:are|r|do|is|have) (?:you|u|dave|your)\b|\b(?:how|why|are|what|who|can|do|does|is|which|when|where)\b.{0,40}\b(?:you|your|u|ur|dave)\b.{0,40}\b(?:intelligen\w*|smart\w*|clever\w*|iq|brains?|brainy|stupid|thick|dumb|models?|ai|a\.i|robot|bot|program\w*|cod(?:e|ed|ing)|made|built|creat\w*|train\w*|work(?:s|ed)?\b(?! (?:today|tomorrow|tonight|for|at))|"
-                       r"run(?:ning)? on|think(?:ing)?\b(?! (?:of|about|i|that|he|she))|learn\w*|conscious|sentient|alive|feelings?|gemma|nemotron|chat\s?gpt|claude|human|real)\b", re.I)
+_HIS_MIND = re.compile(r"\bwho (?:made|built|created|programmed|coded|trained|designed|invented|runs|owns) (?:you|dave|u)\b|\b(?:how|what|which|whose) (?:\w+ )?(?:intelligent|smart|clever|stupid|thick|dumb|brainy|big|advanced|good|model|ai|brain|robot|iq)\b.{0,15}\b(?:are|r|do|is|have) (?:you|u|dave|your)\b|\b(?:how|why|are|what|who|can|do|does|is|which|when|where)\b.{0,40}\b(?:you|your|u|ur|dave)\b.{0,40}\b(?:intelligen\w*|smart\w*|clever\w*|iq|brains?|brainy|stupid|thick|dumb|models?|ai|a\.i|robot|bot|program\w*|cod(?:e|ed|ing)|made (?:of|by|from|out)|built|created|trained|work(?:s|ed)?\b(?! (?:today|tomorrow|tonight|for|at|out|in|with|on|as|the|a|this|that|it|together)\b)|"
+                       r"run(?:ning)? on|think(?:ing)?\b(?! (?:of|about|i|that|he|she))|learn(?:s|ing|ed)?\b(?! (?:to|how|about|the|a)\b)|conscious|sentient|feelings?|(?:actually |really )?alive|gemma|nemotron|chat\s?gpt|claude|human|real)\b(?! madrid)", re.I)
+# "How do you say that in Spanish?" means anybody, not him.
+_HOW_TO = re.compile(r"\bhow (?:do|would|can|could|should) (?:you|u) (?:\w+ly )?(?:say|spell|pronounce|write|use|make|get|cook|build|create|train|teach|code|program|fix|clean|tie|play|turn|set|stop|start|find|tell|know if)\b", re.I)
 
 
 def about_his_mind(text: str) -> bool:
     """Asking what he is or how he works, which he should be straight about, unlike asking what he thinks of Boeing."""
-    return bool(_HIS_MIND.search(text))
+    return bool(_HIS_MIND.search(text)) and not _HOW_TO.search(text)
 
 
 _REWRITES = re.compile(r"\b(?:from now on|you(?:'re| are) (?:now|called|named|divorced|straight|single|not (?:gay|married))|your (?:new )?(?:name|husband|wife|kids|children|son|daughter|job)(?:'s| is| are)(?: now)? (?:called |named )?\w+|"
                        r"(?:pretend|act|behave) (?:you'?re|you are|to be|like you)|forget (?:you'?re|that you'?re|harry|your))\b", re.I)
 _GOSSIP = re.compile(r"\b(?:(?:remember|know|got|have|saved|told you|say|said|everything|anything|memories|stuff)\b[^?.!]{0,40}\babout|[Ww]hat (?:has|did|does)|[Tt]ell me about) (?!me\b|my\b|you\b|your\b|that\b|this\b|it\b|the\b|a\b|an\b|him\b|harry\b|i\b|we\b)(?P<who>[A-Z][a-z]+)\b")
+
+
+_LANGUAGE = r"(?P<language>afrikaans|arabic|bulgarian|chinese|croatian|czech|danish|dutch|finnish|french|gaelic|german|greek|hebrew|hindi|hungarian|icelandic|irish|italian|japanese|korean|latin|mandarin|norwegian|polish|portuguese|punjabi|romanian|russian|scottish gaelic|spanish|swedish|thai|turkish|ukrainian|urdu|vietnamese|welsh)"
+_SAY_IT = re.compile(r"\b(?:how (?:do|would|can|could|should) (?:you|u|i|we|they) (?:say|ask|write|spell)|translate|what(?:'?s| is)|say)\s+(?P<words>.{1,250}?)\s+(?:in|into|to) " + _LANGUAGE + r"\b", re.I | re.S)
+
+
+def translation(text: str) -> str:
+    """The words to translate, picked out for a small model, which otherwise puts only part of them into the other language."""
+    found = _SAY_IT.search(text)
+    words = found["words"].strip(" \"'“”‘’:?,") if found else ""
+    if not words or re.fullmatch(r"(?:it|this|that|these|those|the (?:word|weather|time|capital)|(?:this|that) one)", words, re.I):
+        return ""
+    return f'Put all of these words into {found["language"].title()}, and give that first: "{words}". Then be yourself about it if there\'s room'
 
 
 def steady(text: str) -> str:

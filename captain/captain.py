@@ -227,7 +227,7 @@ class Captain:
         if human.about_his_mind(request.text):
             notes.append(self._about_himself())
         if answering:
-            notes.append(f"{request.speaker} wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess")
+            notes.append(human.translation(request.text) or f"{request.speaker} wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess")
             notes.append(human.plainly(request.text))
         elif chatter and not hard:
             mine = [line.text for line in request.history if line.mine and not line.private]

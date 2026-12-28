@@ -2,6 +2,11 @@
 
 ## 2.1.0 (in development, not live)
 
+### Second development version (2.1.0.dev2)
+
+- Asked how to say something in another language, he picks out the exact words first. The home model had given only "the train station" for "where is the train station".
+- A question with the word "train" in it, or "how do you make…", no longer counts as asking how he works.
+
 ### First development version (2.1.0.dev1). Includes 2.0.1, which was never released on its own.
 
 #### Who answers
