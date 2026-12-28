@@ -46,6 +46,8 @@ MANY = {
     "sim": r"\b(?:msfs|microsoft flight sim\w*|x-?plane|p3d|prepar3d|fsx|dcs)\b",
     "working on": r"\b(?:working on|building|learning|training for|studying)\b",
 }
+SOMEONE_ELSE = re.compile(r"[A-Z][\w-]+(?:'s)?\s|(?:he|she|they|\w+ (?:is|has|was) their)\b|their (?:\w+ )?(?:brother|sister|husband|wife|boyfriend|girlfriend|partner|cousin|mate|friend|flatmate|housemate|boss|"
+                          r"son|daughter|kid|child|dad|mum|father|mother|uncle|aunt|nephew|niece|grandad|nan|ex|colleague|neighbour)s?\b")
 CHANGED = re.compile(r"\b(?:now|switched|moved (?:on )?to|instead|no longer|not .{0,20}any ?more|these days|changed|gone over to|swapped|upgraded|replaced|new)\b", re.I)
 ALSO = re.compile(r"\b(?:also|as well|too|another|both)\b", re.I)
 
@@ -61,6 +63,7 @@ class Fact:
     open: bool
     slot: str = ""
     vector: tuple[float, ...] | None = None
+    place: int = 0
 
 
 @dataclass(frozen=True)
@@ -109,6 +112,16 @@ def words(text: str) -> set[str]:
     return {w[:6] for w in re.findall(r"[a-z][a-z0-9]+|\d+[a-z0-9]*", text.lower()) if w not in dull}
 
 
+def plain(text: str) -> list[str]:
+    return [w for w in re.findall(r"[^\W_]+", text.casefold()) if w not in ("the", "a", "an")]
+
+
+def telling(text: str) -> set[str]:
+    """The parts that make two similar sentences different things: numbers, names, and whether it's a yes or a no."""
+    no = {"no"} if re.search(r"\b(?:not|never|no|hates?|dislikes?|stopped|can't|\w+n't)\b", text, re.I) else set()
+    return no | {w.casefold() for w in re.findall(r"\b(?:\w*\d\w*|(?-i:[A-Z])\w+)\b", text)}
+
+
 class People:
     def __init__(self, database: Path):
         upgrade(database)
@@ -132,7 +145,7 @@ class People:
     def facts(self, person: int, place: int | None = None) -> list[Fact]:
         """What's true now. With `place`, only what may be used in that channel."""
         rows = self._all("SELECT id,text,open,slot,vector,place FROM facts WHERE person=? AND ended IS NULL ORDER BY id", person)
-        return [Fact(i, t, bool(o), s, unpack(v)) for i, t, o, s, v, where in rows if place is None or o or where == place]
+        return [Fact(i, t, bool(o), s, unpack(v), where) for i, t, o, s, v, where in rows if place is None or o or where == place]
 
     def is_on(self, person: int) -> bool:
         return not self._one("SELECT 1 FROM memory_off WHERE person=?", person)
@@ -153,6 +166,8 @@ class People:
             raise NotSaved("that's personal, so it's only saved if they ask for it to be remembered")
         if about_dave(text):
             raise NotSaved("Dave's own story can't be changed from chat")
+        if SENSITIVE.search(text) and SOMEONE_ELSE.match(text):
+            raise NotSaved("I only keep that sort of thing when people tell me it about themselves")
         return text
 
     def remember(self, person: int, text: str, *, asked: bool = False, weight: int = 3, place: int = 0, open: bool = True, vector=None) -> str:
@@ -162,13 +177,15 @@ class People:
         with self.lock, self.db:
             known = self.facts(person)
             for fact in known:
-                same = fact.text.casefold() == text.casefold() or (words(fact.text) == words(text) and words(text))
-                if same or (vector and fact.vector and cosine(vector, fact.vector) > 0.95):
-                    # Hearing it again makes it matter more. If it was private and is now said in the open, it's no longer private.
-                    self.db.execute("UPDATE facts SET seen=seen+1, open=MAX(open,?) WHERE id=?", (int(open), fact.id))
+                same = plain(fact.text) == plain(text)
+                close = vector and fact.vector and cosine(vector, fact.vector) > 0.95 and telling(fact.text) == telling(text) and words(text) <= words(fact.text)
+                usable = fact.open or fact.place == place or same and open
+                if (same or close) and usable:
+                    # Hearing it again makes it matter more. If it was private and they now say exactly that in the open, it's no longer private.
+                    self.db.execute("UPDATE facts SET seen=seen+1, open=MAX(open,?) WHERE id=?", (int(open and same), fact.id))
                     return ""
             for fact in known:
-                if slot and fact.slot == slot and (slot in ONE or CHANGED.search(text) and not ALSO.search(text)):
+                if slot and fact.slot == slot and plain(fact.text) != plain(text) and (slot in ONE or CHANGED.search(text) and not ALSO.search(text)):
                     self.db.execute("UPDATE facts SET ended=? WHERE id=?", (now, fact.id))
             if len(known) >= MOST:
                 self.db.execute("DELETE FROM facts WHERE id=(SELECT id FROM facts WHERE person=? AND ended IS NULL ORDER BY weight+MIN(seen,5), id LIMIT 1)", (person,))
@@ -209,10 +226,17 @@ class People:
                 self.db.execute("DELETE FROM linked WHERE person=? OR fact NOT IN (SELECT id FROM facts)", (person,))
                 return gone
             wanted = {w for w in words(about or "") if len(w) > 2 and w not in {"said", "forget", "thing", "everyt"}}
-            chosen = [f for f in self.facts(person) if f.id == ident or wanted and len(wanted & words(f.text)) >= max(1, (len(wanted) + 1) // 2)]
+            chosen = [f for f in self.facts(person) if f.id == ident or wanted and len(wanted & words(f"{f.text} {f.slot}")) >= max(1, (len(wanted) + 1) // 2)]
             for fact in chosen:
                 self.db.execute("DELETE FROM facts WHERE person=? AND (id=? OR (ended IS NOT NULL AND slot<>'' AND slot=?))", (person, fact.id, fact.slot))
-            return len(chosen)
+            gone = len(chosen)
+            if wanted:                          # and any conversation he remembers this person having about it
+                mine = [(e, w) for e, w in self.db.execute("SELECT e.id,e.summary||' '||e.unfinished FROM episodes e JOIN episode_people p ON p.episode=e.id WHERE p.person=?", (person,))]
+                ids = [(e,) for e, w in mine if len(wanted & words(w)) >= len(wanted)]
+                self.db.executemany("DELETE FROM episodes WHERE id=?", ids)
+                self.db.executemany("DELETE FROM episode_people WHERE episode=?", ids)
+                gone += len(ids)
+            return gone
 
     def without_meaning(self, limit: int = 32) -> list[tuple[str, int, str]]:
         """(table, id, text) for anything saved before its meaning could be worked out."""
@@ -329,7 +353,7 @@ class People:
         for (person,) in self._all("SELECT DISTINCT person FROM facts"):
             kept: list[Fact] = []
             for fact in self.facts(person):
-                twin = next((k for k in kept if k.open == fact.open and (words(k.text) == words(fact.text) or k.vector and fact.vector and cosine(k.vector, fact.vector) > 0.93)), None)
+                twin = next((k for k in kept if k.open == fact.open and (plain(k.text) == plain(fact.text) or k.vector and fact.vector and cosine(k.vector, fact.vector) > 0.93 and telling(k.text) == telling(fact.text))), None)
                 if twin:                                # keep the newer wording
                     self._do("UPDATE facts SET seen=seen+(SELECT seen FROM facts WHERE id=?) WHERE id=?", twin.id, fact.id)
                     self._do("DELETE FROM facts WHERE id=?", twin.id)

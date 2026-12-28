@@ -87,6 +87,8 @@ STATEMENTS: tuple[tuple[re.Pattern[str], str, int], ...] = tuple((re.compile(pat
     (r"\bmy (?:home|local) (?:airport|base|field) is (?P<x>[\w' ]{3,30})", "home airport is {x}", 4),
     (r"\bi(?:'m| am) based (?:at|out of) (?P<x>[A-Z]{4})\b", "home airport is {x}", 4),
     (rf"\b(?:i(?:'ve| have) (?:just )?(?:got|bought|installed|upgraded to)|my (?:gpu|cpu|graphics card|processor|pc|rig|card) (?:is|has|runs)|i(?:'m| am) (?:running|using)) (?:an? |the )?(?:new )?(?P<x>{KIT})", "computer has {x}", 4),
+    (r"\bmy (?:gpu|graphics card) is (?:an? |the )?(?P<x>\d{4}(?:\s?(?:ti|super|xtx|xt))*)\b", "graphics card is a {x}", 4),
+    (r"\bmy name(?:'s| is) (?P<x>(?-i:[A-Z])[\w'-]{1,20})\b(?!\s+[a-z])", "goes by {x}", 5),
     (r"\b(?P<n>(?-i:[A-Z])[\w-]{2,20})(?:'s| is) my (?P<x>(?:little |big |older |younger |twin |best |ex-?)?(?:brother|sister|husband|wife|boyfriend|girlfriend|partner|fianc[eé]e?|cousin|mate|friend|flatmate|"
      r"housemate|boss|son|daughter|dad|mum|father|mother|uncle|aunt|nephew|niece|grandad|nan))\b", "{n} is their {x}", 4),
     (r"\b(?:just )?call me (?P<x>(?-i:[A-Z])[\w'-]{1,20})\b(?! (?:when|if|later|back|crazy|old|stupid|an?))", "likes to be called {x}", 5),
@@ -142,8 +144,8 @@ def in_third_person(text: str) -> str:
 
 
 REMEMBER = re.compile(r"\W*(?:please |can you |could you |will you )*(?:remember|don'?t forget|make a note|note|bear in mind|keep in mind)(?: (?:that|this|for me|about me))*\s*[:,-]?\s+(?P<what>(?!when\b|what\b|who\b|where\b|how\b|why\b|the time\b|to\b).{4,200})", re.I | re.S)
-FORGET = re.compile(r"\W*(?:please |can you |could you )*(?:forget|stop remembering|delete what you know)(?: (?:that|about|what i (?:said|told you)(?: about)?|the (?:bit|thing|fact) (?:about|that)))*\s+(?P<what>.{2,150})", re.I | re.S)
-EVERYTHING = re.compile(r"(?:everything|all of it|it all|me|all about me|everything (?:about me|you know(?: about me)?|i(?:'ve)? (?:said|told you)))\W*(?:please)?\W*", re.I)
+FORGET = re.compile(r"\W*(?:please |can you |could you )*(?:forget|stop remembering|delete what you know|(?:wipe|clear|delete|erase)(?= (?:my|your|all|every)))(?: (?:that|about|what i (?:said|told you)(?: about)?|the (?:bit|thing|fact) (?:about|that)))*\s+(?P<what>.{2,150})", re.I | re.S)
+EVERYTHING = re.compile(r"(?:(?:my|your|all (?:of )?(?:my|your)) memor(?:y|ies)(?: (?:of|about) me)?|everything|all of it|it all|me|all about me|everything (?:about me|you know(?: about me)?|i(?:'ve)? (?:said|told you)))\W*(?:please)?\W*", re.I)
 
 
 def grounded(fact: str, said: str) -> bool:
@@ -154,10 +156,11 @@ def grounded(fact: str, said: str) -> bool:
 
 # ---------------------------------------------------------------- what people ask of him
 ASKS_MEMORY = re.compile(
-    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:fly|use|like|prefer|say|tell|call|drive|play|run|have|want)\b|"
+    r"\bdo you (?:still )?remember\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
+    r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"
     r"\blast time (?:we|i|you)\b|\bdid i (?:tell|say|mention)\b|\bwhere (?:did|had) we (?:get to|leave|left|got)\b|\bwhat (?:were|was) (?:we|i) (?:talking|working|saying|doing|on)\b", re.I)
-ALL_ABOUT_ME = re.compile(r"\W*(?:so )?(?:(?:tell me )?what (?:do|can) you (?:know|remember)|what have you (?:got|remembered|saved)|what'?s in your memory|tell me (?:everything|what) you know) (?:about|on) me\W*(?:then|mate)?\W*", re.I)
+ALL_ABOUT_ME = re.compile(r"\W*(?:so )?(?:who am i|(?:(?:tell me )?what (?:do|can) you (?:know|remember)|what have you (?:got|remembered|saved)|what'?s in your memory|tell me (?:everything|what) you know) (?:about|on) me)\W*(?:then|mate)?\W*", re.I)
 STOP_BANTER = re.compile(r"\b(?:stop (?:joking|taking the (?:piss|mick)|with the (?:jokes|banter)|being (?:funny|a dick)|swearing at me|the (?:jokes|banter))|(?:that|this|it)(?:'s| is|s)? (?:not|isn'?t) funny|not in the mood|"
                          r"(?:be|get) serious|(?:no|enough) (?:more )?(?:jokes|banter)|that (?:was|went) too far|leave it out,? (?:dave|mate)|don'?t (?:joke|take the (?:piss|mick)))\b", re.I)
 START_BANTER = re.compile(r"\b(?:you can (?:joke|take the (?:piss|mick)|be funny|banter)|(?:banter|jokes)(?:'s| is| are)? (?:fine|ok|okay|back on|allowed)|(?:bring back|start) the (?:banter|jokes)|be yourself again)\b", re.I)

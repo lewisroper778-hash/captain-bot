@@ -755,9 +755,9 @@ def add_commands(bot: CaptainBot) -> None:
         await interaction.response.send_message(f"Fixed: {done}" if done else "I haven't got one of yours with that number.", **quiet)
 
     @memory.command(name="forget", description="Make Dave forget one thing about you, or everything")
-    @app_commands.describe(number="The number from /memory show. Leave it out to forget everything, conversations included.")
-    async def memory_forget(interaction: discord.Interaction, number: int | None = None):
-        gone = bot.people.forget(interaction.user.id, ident=number) or (number is not None and bot.people.unlink(interaction.user.id, number))
+    @app_commands.describe(number="The number from /memory show. Leave both out to forget everything, conversations included.", about="Or a word or two, like: Malta trip")
+    async def memory_forget(interaction: discord.Interaction, number: int | None = None, about: app_commands.Range[str, 3, 100] | None = None):
+        gone = bot.people.forget(interaction.user.id, about, number) or (number is not None and bot.people.unlink(interaction.user.id, number))
         await interaction.response.send_message("Forgotten." if gone else "There was nothing to forget.", **quiet)
 
     @memory.command(name="off", description="Stop Dave using or saving anything about you")

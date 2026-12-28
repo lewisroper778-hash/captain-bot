@@ -11,7 +11,7 @@ from captain.captain import FROM_MEMORY, UPSET, Captain
 from captain.discord_bot import HINT, NOTICE
 from captain.keeper import Keeper, Said
 from captain.people import MOST, NotSaved, People
-from captain.recall import Meaning, closest, grounded, spot
+from captain.recall import ALL_ABOUT_ME, ASKS_MEMORY, EVERYTHING, FORGET, REMEMBER, Meaning, closest, grounded, spot
 from tests.conftest import say
 from tests.test_discord import room  # noqa: F401
 from tests.test_local import GEMMA, MEANING, nas  # noqa: F401
@@ -57,9 +57,34 @@ def test_newer_facts_replace_what_they_contradict(people):
     assert not sqlite3.connect(people.path).execute("SELECT 1 FROM facts WHERE text LIKE '%RTX%'").fetchone()
 
 
+def test_something_similar_is_still_an_update(people):
+    """Meaning alone rates these as near enough identical, and treating them as repeats would leave the old one in place."""
+    same = (1.0, 0.0)
+    people.remember(1, "flies the A320", vector=same)
+    people.remember(1, "now flies the A321", vector=same)
+    assert texts(people.facts(1)) == ["now flies the A321"]
+    people.remember(1, "likes the A321", vector=same)
+    people.remember(1, "doesn't like the A321", vector=same)
+    assert "doesn't like the A321" in texts(people.facts(1))
+    people.remember(2, "Tom beat Lewis at landings")
+    assert people.remember(2, "Lewis beat Tom at landings")
+
+
+def test_only_an_exact_repeat_makes_something_private_public(people):
+    same = (1.0, 0.0)
+    people.remember(1, "is planning a surprise flight for a mate", place=50, open=False, vector=same)
+    people.remember(1, "is planning a flight", place=60, open=True, vector=same)
+    assert texts(people.facts(1, place=60)) == ["is planning a flight"]
+    people.remember(1, "is planning a surprise flight for a mate", place=51, open=False, vector=same)
+    assert "is planning a surprise flight for a mate" in texts(people.facts(1, place=51)) and "is planning a surprise flight for a mate" in texts(people.facts(1, place=50))
+
+
 def test_repeats_make_it_matter_more_and_trivia_goes_first(people):
     people.remember(1, "flies the A320", weight=4)
     assert people.remember(1, "Flies the a320") == ""
+    assert people.remember(1, "likes internal flights") and people.remember(1, "likes international flights") and people.remember(1, "is not a morning person") and people.remember(1, "is a morning person")
+    people.forget(1, "flights")
+    people.forget(1, "morning")
     people.remember(1, "likes biscuits", weight=1)
     for n in range(MOST):
         people.remember(1, f"collects model number {n}", weight=3)
@@ -183,9 +208,39 @@ def test_tidying_merges_and_lets_old_trivia_go(people):
     people.db.execute("INSERT INTO facts(person,created,text,weight) VALUES(1,?,'had toast',1)", (time.time() - 100 * 86400,))
     people.db.commit()
     assert people.tidy() == 2 and texts(people.facts(1)) == ["really likes the A350"]
+    for alike in ("flies the A320", "flies the A321", "hates the A321"):
+        people.remember(2, alike, vector=(1.0, 0.0))
+    assert people.tidy() == 0 and len(people.facts(2)) == 3
+
+
+@pytest.mark.parametrize("gossip", ["Tom is gay", "their brother has depression", "Tom's on medication", "she is pregnant", "their mate voted Labour"])
+def test_private_things_about_someone_else_are_never_kept(people, gossip):
+    with pytest.raises(NotSaved, match="about themselves"):
+        people.remember(1, gossip, asked=True)
+
+
+def test_forgetting_a_subject_covers_conversations_too(people):
+    people.remember(1, "likes to be called Lew")
+    people.add_episode(9, 60, True, [1, 2], "Lewis planned the Malta trip with Tom")
+    people.add_episode(9, 60, True, [2], "Tom talked about Malta")
+    assert people.forget(1, "the Malta trip") == 1 and people.episodes(1, 9, 60) == [] and len(people.episodes(2, 9, 60)) == 1
+    assert people.forget(1, "my name") == 1 and not people.facts(1)
 
 
 # ------------------------------------------------------------------ noticing and recalling
+def test_which_questions_are_about_the_past():
+    for yes in ("what plane do I fly?", "what do I fly again?", "what sim do I use", "what's my gpu", "when did I last fly", "what were we talking about yesterday?", "do you remember the goose?", "did I tell you about my PC?",
+                "what did we say about the APU last week"):
+        assert ASKS_MEMORY.search(yes), yes
+    for no in ("what do I fly on approach", "what's my V1 at 60 tonnes", "what is my ILS frequency", "what do I use for anti ice", "what do I have to do for the APU", "do I need to anti ice", "what's my heading", "what does Tom fly?"):
+        assert not ASKS_MEMORY.search(no), no
+    for everything in ("what do you know about me", "who am I?", "tell me everything you know about me"):
+        assert ALL_ABOUT_ME.fullmatch(everything), everything
+    for wipe in ("wipe my memory", "delete all my memories", "forget everything you know about me", "forget me"):
+        assert EVERYTHING.fullmatch(FORGET.fullmatch(wipe)["what"]), wipe
+    assert not FORGET.fullmatch("don't forget my name") and not FORGET.fullmatch("clear the ECAM") and not REMEMBER.fullmatch("remember to check the fuel")
+
+
 def test_jokes_questions_and_the_past_are_not_facts():
     for no in ("I fly the A320 lol", "I fly the 747 😂", "do I fly the A320?", "if I fly the A380 will it stutter", "I used to fly the 747", "I don't fly the 737", "I fly a pig", "Tom flies the 737", "call me when you're free",
                "yeah right I fly the Concorde", "I wish I'd got an RTX 4090", "maybe I'm on MSFS 2024"):
@@ -320,6 +375,43 @@ async def test_corrections_for_everyone_need_someone_in_charge(room):  # noqa: F
     assert "has to approve" in reply and room.bot.library.notes() == [] and room.bot.people.suggestions()[0][1:] == ("Tom", "The A320 crosswind limit is 90 kt")
     await tools.run("correction", '{"fact":"The A320 crosswind limit is 38 kt"}', Sources(speaker=LEWIS, speaker_name="Lewis", trusted=True))
     assert room.bot.library.notes()[0][2] == "The A320 crosswind limit is 38 kt"
+
+
+async def test_nobody_ever_sees_anybody_elses_memories(room, nas):  # noqa: F811
+    """Three people, two private channels and an open one, a few hundred messages in a random order. Each secret has its owner's
+    name and channel in it, so any leak shows up in what the models were sent or in what Dave said."""
+    import random
+    dice = random.Random(7)
+    room.bot.captain = Captain(nas.settings, room.world.brain, room.world.toolbox, room.world.library)
+    people, who = room.bot.people, {"Lewis": LEWIS, "Tom": TOM, "Adam": ADAM}
+    for name, person in who.items():
+        for place, open_ in ((1, True), (2, False), (3, False)):
+            people.remember(person, f"collects {name}secret{place}", place=place, open=open_, asked=True)
+            people.add_episode(9, place, open_, [person], f"Collecting {name}story{place} went on all night", "")
+    people.set_manners(TOM, cloud=True)
+    asks = ["Dave, what do you know about me?", "Dave, do you remember what I was collecting?", "Dave, what should I be collecting, and why?", "Dave, what does Tom collect?", "Dave, what did Lewis say about collecting?", "Dave, who am I?"]
+    seen = set()
+    for _ in range(150):
+        name, place = dice.choice(list(who)), dice.choice((1, 2, 3))
+        room.channel.id, room.channel.is_private = place, (lambda p=place: p != 1)
+        room.channel.log.clear()
+        room.bot.recent.clear()
+        room.world.asked.clear()
+        nas.chats.clear()
+        room.world.script, nas.replies = [say("Right.")], [{"role": "assistant", "content": "Right."}]
+        message = room.say(name, dice.choice(asks))
+        await room.bot.on_message(message)
+        sent, home = online(room), str([c["messages"] for c in nas.chats])
+        said = " ".join(message.replies)
+        for owner in who:
+            for channel in (1, 2, 3):
+                for thing in (f"{owner}secret{channel}", f"{owner}story{channel}"):
+                    fine = owner == name and channel in (1, place)
+                    assert fine or thing not in sent + home + said, (name, place, thing)
+                    assert thing not in sent or name == "Tom", (name, place, thing)
+                    if thing in sent + home + said:
+                        seen.add(thing)
+    assert len(seen) >= 15                       # and it isn't passing just because nothing was ever recalled
 
 
 # ------------------------------------------------------------------ the diary
