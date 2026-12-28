@@ -28,7 +28,7 @@ It is on for everyone by default, and he tells each person so the first time he 
 - **What he keeps:** facts (what people fly, their sim and computer, games, projects, likes and dislikes, who their mates and family are), things they did and when, what was talked about, jobs left unfinished, and the group's in-jokes. Clear statements are saved on the spot. The rest is picked up when a conversation he was part of has been quiet for five minutes.
 - **When things change:** a new fact replaces the one it contradicts, and the old one is archived, so he can still answer "what did I used to fly?". Repeats are folded together at night. Only the person themselves can delete anything.
 - **What he leaves out:** jokes and exaggeration, and anything about health, money, love lives, religion, politics, where people live, or passwords. Someone can ask him to remember most of those about themselves ("Dave, remember I'm allergic to nuts"), but never passwords or contact details, and never private things about somebody else.
-- **Whose it is:** each person's memories are filed under their Discord ID, only used when talking to that person, and only on the Discord server they were said on. Their saved details are never listed in a channel: he sends them in a direct message. What was said in a channel that not everyone can read is only used in that channel.
+- **Whose it is:** each person's memories are filed under their Discord ID, only used when talking to that person, and only on the Discord server they were said on. Their saved details are never listed in a channel: he sends them in a direct message. What was said in a channel that not everyone can read is only used in that channel, and it can't change what he says anywhere else. If somebody moves a plan or gives something up in a private channel, he carries on in the open as if it hadn't been said.
 - **Keeping it right:** `/memory show` lists everything, a page at a time, or `about:` finds one subject. `correct`, `forget`, `off` and `on` do what they say. Plain words work too: "Dave, what do you know about me?", "forget about the 737". Forgetting is for good, so more than ten things at once needs an "I'm sure".
 - **Corrections for everyone:** when a server manager corrects him about aircraft or how something works, he learns it. When anyone else does, it waits in `/note pending` for a manager to approve. Nothing about a person is ever shared this way.
 - **How sure he is, and for how long:** things he has heard more than once count for more. "This week I'm on the ATR" runs out by itself.
@@ -86,7 +86,7 @@ It can't tell whether he's funny. `/benchmark jokes` shows a dozen of his replie
 | --- | --- |
 | `/metar` | Live weather and runway winds, without using the AI |
 | `/routing` | Who answered lately, why, how long it took and what it cost |
-| `/status` | AI allowance used today, manuals, version |
+| `/status` | AI allowance used today, memory and processor, manuals, version |
 | `/manual add`, `list`, `remove` | His aircraft manuals (PDF, TXT, MD) |
 | `/note add`, `list`, `remove` | Teach or correct him |
 | `/note pending`, `approve`, `reject` | Corrections people have suggested |
@@ -141,11 +141,13 @@ He answers when he's spoken to: by name, with or without a comma, by a reply, or
 
 If you only type "Dave", he waits a moment for the rest. Say "change the record" and he'll drop a joke for six months.
 
-Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll ask how it went the next time you talk. `/memory show` has everything he's kept, and `/memory off` stops it.
+Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll ask how it went the next time you talk. If the day isn't clear, like "next Friday" on a Monday, he asks which one you mean. `/memory show` has everything he's kept, and `/memory off` stops it.
 
 ### Who answers what
 
 Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
+
+You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing them, run `python evaluation/train_router.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
 
 Say "look it up" to send the last question online. Ask "what model answered that?" to find out who did, from the record. `/routing` shows the totals, the reasons and what each answer cost.
 
@@ -164,3 +166,5 @@ When he starts he unloads whatever else is in Ollama's memory, downloads Gemma i
 ## Changing him
 
 His character is in `captain/character.py`, and how he talks and works is in `captain/persona.py`. New versions are built on the `develop` branch and published only as `:dev`. The live app uses `:latest`, which only `main` can publish. His name is set by `BOT_NAME`. Tests: `pip install -r requirements-dev.txt && python -m pytest`.
+
+`evaluation/` has chats for comparing versions. `python evaluation/run.py --scenes evaluation/unseen_5.json --code . --meaning FOLDER --ollama http://SERVER:11434` puts them through Dave's own code with the real Gemma, and `--code` can point at any version. Use invented people only.

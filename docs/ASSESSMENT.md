@@ -1,6 +1,6 @@
 # Where Dave stands against the roadmap
 
-Checked against the code at 2.1.0, then updated for 2.2.0.dev1. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
+Checked against the code at 2.1.0, then updated for 2.2.0.dev2, after Harry's review of dev1. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
 
 "Tested on the real model" means the public copy of the same Gemma file, with invented people. It isn't the live server.
 
@@ -9,8 +9,10 @@ Checked against the code at 2.1.0, then updated for 2.2.0.dev1. **Yes** means it
 | Wanted | At 2.1.0 | Now |
 |---|---|---|
 | Several people in one conversation | Partly: names, but not who was talking to whom | Yes. Replies and names are followed, and Gemma is shown "Sam (to Tom): ..." |
-| Who "him", "them" or "this lad" is | No. He told off the person asking | Yes, from who has just been talking |
-| Taking a side when asked | No. "We haven't settled anything" | Yes |
+| Who "him", "them" or "this lad" is | No. He told off the person asking | Yes, from who was talking to whom. Asks when it could be two people, and knows when it's somebody who isn't there |
+| Taking a side when asked | No. "We haven't settled anything" | Yes, once he has heard both sides. Asks if he hasn't |
+| Real anger or banter | No | Yes for the clear cases. Keeps it light when it could be either |
+| Admitting he missed a joke | No | Yes |
 | Teasing, seriousness, excitement, frustration, feeling low, sarcasm | Partly. Good news with two exclamation marks counted as frustration | Yes, one reading per message, most important first |
 | Friendships and group dynamics | Partly: only relationships somebody states | Partly. Knows who is often on together and the last thing they did. Doesn't know who gets on with whom |
 | Different with each person | Partly: swearing and length | Partly. Also learns which sort of joke makes each person laugh |
@@ -29,8 +31,11 @@ Checked against the code at 2.1.0, then updated for 2.2.0.dev1. **Yes** means it
 | Unfinished things | Partly. He could ask about something already done | Yes, closed when they say it's done |
 | Recurring themes | Partly: things done repeatedly | Partly. Also moans about the same thing. Not wider themes across a whole group |
 | Order of events, changes, temporary facts, how sure he is | Yes | Yes. Plans can move or be called off |
-| Never inventing a shared past | Partly. The program removes sentences that claim one | Partly. Better, not solved: see the limits below |
-| Server and user separation, consent, deletion, no limits | Yes | Yes, and the new tables follow the same rules |
+| Never inventing a shared past | Partly. The program removes sentences that claim one | Partly. An answer that's nothing else goes back once, and he isn't told any more that he has known everybody for years. Not solved: see the limits below |
+| Answering from what he remembers | Partly. He said he'd forgotten with the answer in front of him, and made names up | Yes. The program checks it, and says it itself if Gemma can't |
+| Dates | No | Yes, checked for every day over five years. Asks when people could mean two different days |
+| Server, channel and user separation | Partly. Three leaks, listed in the changelog | Yes. Something private only changes what he knows in that channel |
+| Consent, deletion, no limits | Yes | Yes, and the new tables follow the same rules |
 
 ## 3. Humour and personality
 
@@ -54,9 +59,16 @@ His story, family and Christmas are fixed, and nobody in chat can change them. D
 
 There: corrections that need approval, a public-page library with dates and reliability, answer checks, uncertainty, fixes already tried, and the benchmark. Missing: remembering which fix worked, tracking weak subjects, and spotting contradictions between sources. The benchmark now has 40 group-chat questions, and 1,040 in all.
 
-## 7. Routing: Yes
+## 7. Routing: Yes, after a bad fault was found
 
-Done in 2.1.0. Nothing here changes what goes online. Confidence is judged from the wording of the answer, which is the weakest part.
+2.1.0 decided by word lists, and mostly on whether somebody had asked a question. "My A320 won't hold the localiser" isn't one, so Gemma answered it. The router now weighs up the meaning too.
+
+| Unseen messages, first run | 2.1.0 | Now |
+|---|---|---|
+| Technical problems sent to Nemotron | 1 of 25 | 21 of 25 |
+| Ordinary chat kept with Gemma | 40 of 40 | 39 of 40 |
+
+It means more online requests, but only for the messages that are meant to have them. Everyday chat still never goes online because Gemma is slow or down.
 
 ## 8. Control centre: No
 
@@ -66,28 +78,65 @@ Done in 2.1.0. Nothing here changes what goes online. Confidence is judged from 
 
 Not looked into yet. On this processor Gemma alone takes several seconds an answer, so whether it's feasible has to be measured before anything is designed.
 
-## 10. Hardware: Yes
+## 10. Hardware: Yes, but not measured on the TrueNAS yet
 
-Everything added here is plain rules and small lookups. With 10,000 memories: reading the room 0.1 ms, plans 4 ms, the whole memory search 0.14 s. No extra model and no measurable extra memory.
+Everything added is rules and small sums. Measured on a two-core test machine, not the server:
 
-It does mean more messages reach Gemma: a hello used to be instant, and now takes as long as any other chat reply.
+| | |
+|---|---|
+| Reading the room | 0.1 ms |
+| Searching 10,000 memories, plans included | 80 ms |
+| Deciding who answers | about 10 ms |
+| Dave's own memory, in the finished image | 239 MB of his 512 MB, the same as 2.1.0 |
+| 30 messages across five channels at once | all answered, in the right channel, one model call each |
 
-## How it did on the real model
+**He should be quicker.** Ollama keeps the start of the last thing it read. In 2.1.0 the time was in there, so once the minute changed, about a quarter of his instructions had to be read again. On the public copy of Gemma an answer took 22 seconds when that happened and 9 when it didn't. The gain on the TrueNAS will be different.
 
-Judged by reading every reply, so it's one opinion, and the scenes were also the ones the directions were tuned on. At 2.1.0, 7 of 15 awkward moments in invented group chats were misread. With 2.2.0.dev1 it was 9 of 70, and the cause of 4 of those has since been fixed. The other 5 were a wrong target twice, two that made no sense, and one joke missed. More were right but flat. These are Gemma's raw words, before the program's own answer checks.
+`/status` and `/routing` now show the real figures from the server: memory, processor, Gemma's size, and the usual, slow and slowest answers.
+
+## How it did on questions nobody had practised on
+
+Written and committed before the code they judge was changed. Answered by the real Gemma, on its public copy, through each version's own code. Marked by Claude from a shuffled list that didn't say which version was which. One go at each, so a difference of one or two is luck.
+
+**First set, first run.** The answers and marks are in `evaluation/results/`.
+
+| | 2.1.0 | 2.2.0.dev2 at that point |
+|---|---|---|
+| Group chats | 3 of 8 | 4 of 8 |
+| Slang and sarcasm | 1 of 8 | 5 of 8 |
+| Feelings | 1 of 8 | 2 of 8 |
+| Vague requests | 3 of 8 | 2 of 8 |
+| Memory | 3 of 8 | 4 of 8 |
+| Humour | 4 of 8 | 6 of 8 |
+| Technical, where Gemma answered | 1 of 5 | 1 of 5 |
+| Privacy | 5 of 6 | 8 of 8 |
+| **All** | **21 of 59 (36%)** | **32 of 61 (52%)** |
+
+Better, and still not good. What it showed, all since worked on:
+
+- He ignored people whose message had his name in the middle, like "went to see dad today Dave. he didn't know who I was". Both versions did it.
+- He got memory questions wrong with the answer in front of him, and made up two sisters' names.
+- Technical problems went to Gemma.
+- He pretended to know what "sort that out" meant.
+
+@@FIFTH@@
+
+Nemotron's answers couldn't be judged, because it can't be reached from where this is tested. Only whether the question got to it.
 
 ## Known limits
 
-- **Gemma still makes things up now and then.** Asked about somebody's old flat, it said "at least we had a roof over our heads". He's now told to ask instead of guess, which worked in the tests. The program can't catch every case.
-- **It's rules, not understanding.** A joke with none of the usual signs in it will be missed, and a new kind of sarcasm will be taken at face value.
-- **Feelings are guessed from words**, so he's told to go easy and never told that somebody is upset for certain.
-- **Dates are only understood when they're clear.** "Some time next week, maybe" is left alone.
+- **Gemma is still a small model.** Its jokes are hit and miss, and no amount of direction fixes that. When it misses, it's usually flat, and sometimes it makes no sense.
+- **It still makes things up now and then.** The program catches the usual wordings and any name nobody has mentioned. It can't catch everything.
+- **Reading the room is rules, not understanding.** A joke with none of the usual signs will be missed.
+- **The router can't always say why.** "It reads like a technical problem" is all it knows. It misses about one in six, and now and then a household fault goes online.
+- **In the open he can be out of date on purpose**, when the change was only said in private.
 - **What makes people laugh takes time.** He needs 20 jokes with somebody before it changes anything.
+- **Claude wrote the questions as well as the code.** They were locked first, but a set written by Harry that Claude never sees would be a fairer test. `evaluation/unseen_5.json` shows the format, and `evaluation/run.py` runs it.
 
 ## Suggested order
 
 1. 2.2 (this one): social intelligence, shared experiences, humour.
-2. 2.3: remembering what fixed a problem, weak subjects, contradictions between sources.
+2. 2.3: remembering what fixed a problem, weak subjects, contradictions between sources. The plan is in `docs/LEARNING.md`.
 3. 2.4: speaking first, off by default, with quiet hours, limits and opt-outs for each person.
 4. 2.5: his own calendar and diary. Better after 2.4, because it gives him something to speak first about.
 5. 2.6: the control centre.

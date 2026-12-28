@@ -302,3 +302,17 @@ async def test_the_message_is_weighed_once_and_before_anybody_answers(home, monk
 
 def test_a_part_number_is_not_an_error_message():
     assert routing.choose("my graphics card is a RTX 4070").where == "home" and routing.choose("I love my PMDG 737").where == "home"         # real: both used an online request
+
+
+def test_a_strong_lean_beats_a_matey_wording():
+    said = "do you reckon it's meant to do that when I arm it"
+    assert routing.choose(said, lean=0.75).where == "home" and routing.choose(said, lean=0.9).where == "online"
+
+
+async def test_the_benchmark_weighs_its_questions_too(home, monkeypatch):  # noqa: F811
+    """It talks to the captain directly, and has to be routed the way people are."""
+    monkeypatch.setattr(routing, "leaning", lambda text, vector: 0.9)
+    home.world.script = [say("Check the pedal axis.")]
+    home.bot.captain.meaning = home.bot.meaning
+    request = Request([], "Lewis", "my toe brakes only work on one side")
+    assert "pedal axis" in (await home.bot.captain.answer("Dave", request)).text and request.route.where == "online"
