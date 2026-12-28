@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.1 (development)
+## 2.2.1 (28 December 2026)
 
 Two faults found in live use of 2.2.0: he often didn't notice he was being talked to, and he missed the joke.
 

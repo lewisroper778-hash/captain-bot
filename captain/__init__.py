@@ -1,2 +1,2 @@
 """Dave, reborn as an airline captain who lives in your Discord server."""
-VERSION = "2.2.1.dev1"
+VERSION = "2.2.1"
