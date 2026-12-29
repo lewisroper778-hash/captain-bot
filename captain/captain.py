@@ -22,7 +22,7 @@ from .people import SENSITIVE, Manners, Memory
 from .persona import (ANSWER_PROMPT, CHAT_PROMPT, EXAMPLE_TEXT, FULL_PROMPT, INTO_ENGLISH, NO_SOURCE_NOTE, OUT_OF_ENGLISH, SWEARING_OFF, SWEARING_ON, SAD_NOTE, UPSET_NOTE, examples_for)
 from .privacy import copied, marked, private, unmark
 from .providers import TALLY, Brain, BrainUnavailable, HomeAsleep, Tally, TooLarge
-from .recall import REMEMBER, FORGET, without_inventions
+from .recall import ASKS_MEMORY, ASKS_MINE, FORGET, REMEMBER, without_inventions
 from .routing import AVIATION, COMPUTERS, HOME, MAYBE, ONLINE, TROUBLE, Route
 from .tools import LINK, LOCAL_TOOLS, TOOLS, Sources, Toolbox, airports_mentioned
 from .verify import Doubt, check
@@ -148,14 +148,14 @@ async def _from_the_chat(request: Request, meaning) -> None:
     lines = [line for line in request.history[-12:] if line.mine and line.to in ("", request.speaker) or line.speaker == request.speaker]
     his = request.quoted if request.quoted and request.quoted.mine else lines[-1] if lines and lines[-1].mine else None
     asked = next((line for line in reversed(lines) if not line.mine and line is not his), None)
-    if not his or not asked or his.private:
+    if not his or not asked or his.private and (ASKS_MEMORY.search(asked.text) or ASKS_MINE.search(asked.text)):
         return
     said = learned.plainer(names.read(asked.text, ("Dave", "Captain")).rest or asked.text)
     foreign = languages.spot(CALLED.sub("", asked.text)) if languages.asks_for_english(asked.text) else None
     if foreign:
-        request.job = jobs.Job("translation", asked.text, his.text, his.went, foreign=foreign, owner=request.speaker)
+        request.job = jobs.Job("translation", asked.text, his.text, his.went, his.private, foreign=foreign, owner=request.speaker)
     elif routing.needs_an_answer(said, (await meaning.of([said]))[0]) >= routing.WANTS:
-        request.job = jobs.Job("answer", asked.text, his.text, his.went, owner=request.speaker)
+        request.job = jobs.Job("answer", asked.text, his.text, his.went, his.private, owner=request.speaker)
     request.still_on_it = bool(request.job)
 
 
@@ -353,8 +353,8 @@ class Captain:
                 except (BrainUnavailable, TooLarge):
                     break
                 said = re.sub(r"</?text>", "", message["content"] or "").strip().split("\n\n")[0].strip()
-                said = re.sub(r"^(?:(?:the )?(?:english|translation|it means)\b[^:\n]{0,20}:\s*)", "", said, flags=re.I).strip()
-                said = said[1:-1].strip() if len(said) > 2 and said[0] in "\"“'" and said[-1] in "\"”'" else said
+                said = re.sub(r"^(?:(?:the )?(?:english|translation|it means)\b[^:\n]{0,20}:\s*|(?:that|it|this)(?:'s| is| means| translates (?:to|as))\s+(?=[\"“']))", "", said, flags=re.I).strip()
+                said = (said[1:-1].strip() if len(said) > 2 and said[0] in "\"“'" and said[-1] in "\"”'" and not re.search(r"[\"”]", said[1:-1]) else said).replace('"', "'")
                 if said and said.casefold().strip(" .!?") != original.casefold().strip(" .!?") and len(said) < 60 + 4 * len(original):
                     return said, HOME if models[0].local else ONLINE, getattr(model, "name", "") or models[0].name
         return "", "", ""
@@ -449,13 +449,12 @@ class Captain:
             mood = request.mood = social.Mood("family", kin, brief=True)
         factual = answering and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
         # Something to get right goes to her with a short brief and the conversation, and nothing about who he is. So does whatever follows on from it: "never done it before", "about 40 miles", "try again".
-        working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names))
+        working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
+                                                                                 or bool(request.images) and not request.is_him and (routing.is_question(request.text) or request.wants >= routing.WANTS))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact and not request.family.names else ""
         if working:
             notes = [request.note, self._manners(request), kin, self._again(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
-            if human.about_his_mind(request.text):
-                notes.append(self._about_himself())
         else:
             notes = self._manner(request, mood, kin, chatter, hard, effort)
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
@@ -572,7 +571,7 @@ class Captain:
         who, job = request.speaker, redo.job
         about = f'You were asked "{unmark(job.asked)[:400]}" and you said "{unmark(job.answer)[:500]}"'
         if redo.how == jobs.WRONG:
-            return f"{who} says that's wrong. {about} Check it from the start"
+            return f"{who} says that's wrong. {about} Check it from the start. If you had it wrong, say so and put it right. If you had it right, don't say sorry: stick to it, and say why"
         if redo.how == jobs.SURE:
             return f"{who} is asking whether you're sure. {about} Check it from the start, and say yes only if it comes out the same"
         return f"{who} wants another go at it. {about} Do it again from the start, better"
@@ -705,7 +704,7 @@ class Captain:
             found.append(quality.Problem("let it stand", f"{request.speaker} has your family wrong and you didn't say so. " + ". ".join(family.facts(request.family)), bad=False))
         if request.family.theirs and not request.family.names and (mixed := family.mentioned(text)) and not family.mentioned(unmark(" ".join([request.text, *(line.text for line in request.history[-4:])]))):
             found.append(quality.Problem("mixed up whose family", f"{request.speaker} is talking about their own family, and {mixed[0]} is yours. Leave yours out of it", bad=False))
-        if (request.want.kind in ("cannot", "make", "act", "change") or request.images) and doing.pretends(text):          # nothing was done, or the program would have answered
+        if (request.want.chance("cannot", "make", "act", "change") >= 0.25 or request.images) and doing.pretends(text):          # nothing was done, or the program would have answered
             found.append(quality.Problem("pretended to do something", "you made out that you'd done it, or would, and you can't. Say plainly that you can't"))
         if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
             found.append(slip)
@@ -894,7 +893,9 @@ class Captain:
         keep = (self.settings.history_messages, 6, 2, 0, 24, 40)[size]       # the last entry is for size -1
         budget = (5000, 2500, 800, 0, 2 * self.brain.chat_room(), 14000)[size]
         history = request.history if home else self._shareable(request)
-        if size == 4:
+        if request.images:                                          # what's in a picture has nothing to do with whatever was being talked about before it
+            history = history[-3:]
+        elif size == 4:
             history = self._from_the_same_place(request.place, history, budget)
         chosen: list[Line] = []
         for line in reversed(history[-keep:] if keep else []):

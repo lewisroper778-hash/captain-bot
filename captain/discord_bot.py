@@ -170,6 +170,7 @@ class CaptainBot(discord.Client):
         self.gentle: dict[int, float] = {}                              # channels where somebody has just been having a hard time, and since when
         self.jokes_told: dict[int, tuple[int, str, float, set[int], list[tuple[int, int]]]] = {}       # per channel: who his last line was for, what sort it was, when, its messages, and the memories in it
         self.jobs: set[asyncio.Task] = set()
+        self.last_want = doing.Want()
         self.opener = ""                                                # how he last handed a picture back
         self.doing = Jobs()                                             # the last thing he did for each person, so that "try again" means something. Only in memory
         self.synced = False
@@ -298,7 +299,8 @@ class CaptainBot(discord.Client):
             return yes("the rest of what they were saying to him")
         others = self._others(message)
         name = read_name(QUOTE.sub("", message.content), self._names(message.guild), others)
-        called = yes("called by name" + (f', spelled "{name.typed}"' if name.typed else "")) if name.how == "to" else yes("somebody asked about him") if name.how and asked_about(message.content, self._names(message.guild)) else None
+        shown = name.how == "about" and self._has_picture(message)            # "Dave just wants a little sharpen", with a photo
+        called = yes("called by name, with a picture") if shown else yes("called by name" + (f', spelled "{name.typed}"' if name.typed else "")) if name.how == "to" else yes("somebody asked about him") if name.how and asked_about(message.content, self._names(message.guild)) else None
         if message.reference:
             original = message.reference.resolved
             theirs = original.author.id == self.user.id if isinstance(original, discord.Message) else bool(self.people.route(getattr(message.reference, "message_id", None) or 0))
@@ -337,7 +339,7 @@ class CaptainBot(discord.Client):
         talk = self.attention.talks[place]
         meant, his = (await self.meaning.of([plainer(text), plainer(talk.last)[:300]]) if text and self.meaning else (None, None))
         alike = max(0.0, sum(a * b for a, b in zip(meant, his))) if meant and his and talk.last else 0.0
-        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, inviting(text, meant))
+        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, routing.needs_an_answer(plainer(text), meant))
         if read_name(message.content, self._names(message.guild), self._others(message)).how == "about" and self.attention.in_touch(place):
             score, signs = score + 0.25, (*signs, "talks about him")
         if score >= NEEDED[setting.sensitivity]:
@@ -608,7 +610,7 @@ class CaptainBot(discord.Client):
         theirs = [a for a in original.attachments if self._is_picture(a)] if original and not here else []
         job = request.job if request.job and request.job.kind == "picture" and request.job.picture and not here and (not theirs or original.id in request.job.numbers) else None
         vector = (await self.meaning.of([said]))[0]
-        want = request.want = doing.read(said, vector, picture=bool(here or theirs))
+        want = request.want = self.last_want = doing.read(said, vector, picture=bool(here or theirs))
         if job:
             follow = jobs.follows(said, vector)
             about = max(follow, key=follow.get) if follow else jobs.NEW
@@ -712,7 +714,7 @@ class CaptainBot(discord.Client):
     def _about_routing(self, message: discord.Message) -> Reply | None:
         """"What model answered that?", from the record. No model is ever asked, because it would only guess."""
         said = self._said(message)
-        if not routing.asks_which_model(said):
+        if not routing.asks_which_model(said) or self._has_picture(message):             # "what engine's that?", with a photo of one
             return None
         original = message.reference.resolved if message.reference else None
         mine = original.id if isinstance(original, discord.Message) and original.author.id == self.user.id else 0

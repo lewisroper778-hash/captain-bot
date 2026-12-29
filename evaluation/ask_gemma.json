@@ -25,11 +25,10 @@
    "scenes": "evaluation/practice_family.json"
   },
   {
-   "name": "new baseline 2",
+   "name": "new doing",
    "how": "dave",
-   "go": "2",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_baseline.json"
+   "scenes": "evaluation/practice_doing.json"
   },
   {
    "name": "home only",
@@ -37,6 +36,21 @@
    "online": "none",
    "ref": "HEAD",
    "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "home only 2",
+   "how": "dave",
+   "go": "2",
+   "online": "none",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "home only talk",
+   "how": "dave",
+   "online": "none",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_talk.json"
   },
   {
    "name": "home only abroad",

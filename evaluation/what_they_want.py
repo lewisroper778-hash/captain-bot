@@ -800,7 +800,69 @@ call me a cab
 record this
 stream it for us
 react with a thumbs up to that
-move us all to the lobby""",
+move us all to the lobby
+ban gaz
+ban that bloke
+kick tess
+kick him out
+boot him off the server
+mute them both
+time him out for an hour
+unban my mate
+delete his last message
+clear the chat
+lock this channel
+rename the channel to flights
+make me an admin
+give sam the pilot role
+change the server icon
+change my name to bigfoot
+remind me tomorrow to put the bins out
+remind me in an hour
+remind us all on friday
+give me a shout at half past
+ping me when it's done
+let me know when it stops raining
+wake me at 7
+start a countdown
+email the school for me
+send my nan a card
+send harry the link
+text my mum I'm late
+phone the garage and book it in
+order some milk
+order us a takeaway
+book a table for four
+book me a flight to malaga
+buy it for me
+pay that for me
+transfer him a tenner
+put the kettle on for me with that smart plug
+turn my pc off
+turn the telly over
+switch the lights on in the lounge
+lock the front door
+start the car
+restart the bot
+update windows for me
+install discord on my phone
+fix my computer remotely
+open spotify
+play despacito
+skip this song
+turn the music up
+join us in voice
+stream your screen
+record the call
+take a screenshot of my desktop
+save that to my drive
+upload that to youtube
+post this on facebook
+tweet that
+add it to the calendar
+put a reminder in for monday
+do my shopping
+print that out for me""",
 }
 
 # Everything else: talk, and things he does by talking. These are here so that they're not taken for any of the above.

@@ -62,6 +62,7 @@ class Decision:
 LASTS = {"low": 120, "normal": 300, "high": 600}
 NEEDED = {"low": 0.65, "normal": 0.5, "high": 0.38}
 INVITING = {"low": 0.8, "normal": 0.65, "high": 0.5}
+ANSWERABLE = 0.7                             # how sure to be that there's a proper answer to it, before it counts as a question whatever way it's put
 ALONE = 600                                 # with nobody else about for this long, a question is as good as put to him
 WAIT = 45                                   # how long the others get to answer first
 MOVED_ON = 8                                # this many lines without him, and they're talking among themselves
@@ -157,7 +158,7 @@ class Attention:
             return 0.0, ("they've been talking among themselves",)
         others = [line for line in after if line.person != person]
         theirs = person in talk.people and now - talk.people[person] <= 2 * lasts
-        question = bool(QUESTION.search(text))
+        question = bool(QUESTION.search(text)) or wanted >= ANSWERABLE
         if REACTION.fullmatch(text.strip()) and not (theirs and not others and talk.last.rstrip().endswith("?") and YES_NO.match(text)):
             return 0.0, ("only a reaction",)
         if theirs and not others:
@@ -172,7 +173,7 @@ class Attention:
                 (question, 0.15, "a question"), (YOU.search(text) and not TO_ALL.search(text), 0.12, "says you"), (CARRIES_ON.match(text), 0.15, "carries on from something"),
                 (alike >= 0.4, 0.25, "about what he said"), (0.28 <= alike < 0.4, 0.12, "close to what he said"),
                 (talk.last.rstrip().endswith("?") and theirs and not question, 0.15, "he'd asked them something"),
-                (theirs and others and question and wanted >= INVITING["normal"], 0.3, "something he could answer")):          # Neil chipped in, and Gemma has gone back to asking him about shoes
+                (theirs and others and wanted >= ANSWERABLE, 0.3, "something he could answer")):          # Neil chipped in, and Gemma has gone back to asking him about shoes
             if right:
                 score += worth
                 found.append(name)

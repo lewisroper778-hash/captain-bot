@@ -278,6 +278,8 @@ def _same_saying(title: str, foreign: Foreign) -> bool:
         return False
     alike = lambda a, b: a == b or len(a) > 3 and len(b) > 3 and a[:max(3, min(len(a), len(b)) - 2)] == b[:max(3, min(len(a), len(b)) - 2)]
     shared = [w for w in parts if any(alike(w, s) for s in said)]
+    if parts and max(parts, key=len) not in shared:                 # the word that carries it has to be there: "nie chce mi się" isn't "wierzyć się nie chce"
+        return False
     return len(parts) > 1 and len(shared) >= max(2, 0.7 * len(parts)) and any(len(w) > 3 for w in shared)
 
 
@@ -293,7 +295,7 @@ def _settled(foreign: Foreign, known: dict[str, str]) -> Foreign:
 
 
 _NOT = frozenset("no not nicht kein keine nie ne pas non não nao niet geen ikke inte ingen ei ekki не ни nem nu nie nav ne ddim ní değil δεν μην".split())
-_EMPTY = re.compile(r"(?:ego|self|i|me|my|you|he|she|it|this|that|am|is|are|to be|to have|the|hello|of me|on me|used|forms?|indicat\w*|expresses|marks)\b", re.I)
+_EMPTY = re.compile(r"(?:not|no|ego|self|i|me|my|you|he|she|it|this|that|am|is|are|to be|to have|the|hello|of me|on me|used|forms?|indicat\w*|expresses|marks)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -322,7 +324,7 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
     def note(said: str, title: str) -> bool:
         found, lemma = meanings(known.get(title, ""), foreign.code, 9)
         if found:
-            told[said], count[said] = found, len(found)
+            told[said], count[said] = found, len(found) + 3 * bool(lemma)            # something else as well as a form of another word, so there's no telling which
         elif lemma:
             more[said] = lemma
         return bool(found or lemma)
@@ -332,7 +334,10 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
         for search in searches(foreign):
             found = await pages([], search)
             known.update(found)
-            if any([note(title, title) for title in found if _same_saying(title, foreign)]):
+            alike = [title for title in found if _same_saying(title, foreign)]
+            if alike and not any(meanings(found[title], foreign.code)[0] or meanings(found[title], foreign.code)[1] for title in alike):         # it's a saying, only not in the language we thought
+                foreign = next((replace(foreign, code=code) for code in foreign.others for title in alike if meanings(found[title], code)[0]), foreign)
+            if any([note(title, title) for title in alike]):
                 break
     for word in words:
         any(note(word, title) for title in dict.fromkeys((word if foreign.code == "de" else word.lower(), word, word.lower())) if title in known)
@@ -344,7 +349,7 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
     brief = lambda said: " / ".join(m for m in map(_short, told[said][:2]) if m)
     sayings = [said for said in told if len(said.split()) > 1 or said == text][:2]
     share = lambda said: sum(any(w.lower()[:3] == v.lower()[:3] for v in _WORD.findall(said)) for w in _WORD.findall(text)) / max(1, len(_WORD.findall(text)))
-    if sayings and (text in told or share(sayings[0]) >= 0.75):     # the dictionary has all of it, so there's nothing left for a model to get wrong
+    if sayings and (text in told or share(sayings[0]) >= 0.7):     # the dictionary has all of it, so there's nothing left for a model to get wrong
         said = text if text in told else sayings[0]
         meaning = re.sub(r"^\([^)]*\)\s*", "", _short(told[said][0]))
         usage = bool(re.match(r"(?:literally|expresses|used (?:to|for|when|as|in)|an? (?:expression|intensifier|exclamation)|indicates|alternative)\b", meaning, re.I))

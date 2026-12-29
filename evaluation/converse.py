@@ -155,8 +155,33 @@ class Answer:
         if self.payload["options"]["num_predict"] == 1:
             return {"message": {"content": "."}}
         got = await ollama({**self.payload, "model": args.model, "stream": False})
-        self.wire.home.append({"told": self.payload["messages"][-1]["content"], "read": got.get("prompt_eval_count", 0), "wrote": got.get("eval_count", 0), "said": got["message"]["content"]})
+        self.wire.home.append({"saw": any(m.get("images") for m in self.payload["messages"]), "told": self.payload["messages"][-1]["content"], "read": got.get("prompt_eval_count", 0), "wrote": got.get("eval_count", 0), "said": got["message"]["content"]})
         return got
+
+
+def scene_picture(n: int) -> bytes:
+    """An invented airport, a bit dark and a bit soft, and a different size each time so that it's clear which one he used."""
+    import io
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    w, h = 640 + 32 * n, 360 + 18 * n
+    image = Image.linear_gradient("L").resize((w, h)).point(lambda v: 60 + v // 3).convert("RGB")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, h * 0.72, w, h), fill=(62, 66, 60))
+    draw.polygon([(w * 0.15, h * 0.55), (w * 0.8, h * 0.5), (w * 0.88, h * 0.55), (w * 0.8, h * 0.6), (w * 0.15, h * 0.62), (w * 0.11, h * 0.585)], fill=(170, 172, 178))
+    draw.polygon([(w * 0.72, h * 0.51), (w * 0.8, h * 0.33), (w * 0.835, h * 0.33), (w * 0.81, h * 0.51)], fill=(20, 50, 120))
+    draw.polygon([(w * 0.42, h * 0.58), (w * 0.57, h * 0.7), (w * 0.6, h * 0.7), (w * 0.5, h * 0.58)], fill=(130, 134, 140))
+    for i in range(24):
+        draw.rectangle((w * (0.2 + i * 0.021), h * 0.545, w * (0.208 + i * 0.021), h * 0.56), fill=(30, 36, 44))
+    draw.text((w * 0.3, h * 0.565), "NORTHWIND", fill=(20, 50, 120), font=ImageFont.load_default(max(10, h // 24)))
+    out = io.BytesIO()
+    image.filter(ImageFilter.GaussianBlur(1)).save(out, "JPEG", quality=70)
+    return out.getvalue()
+
+
+def attached(data: bytes, name: str):
+    async def read():
+        return data
+    return NS(id=abs(hash(name)) % 10**9, filename=name, content_type="image/jpeg", size=len(data), read=read)
 
 
 async def whole(scene: dict, meaning) -> list[dict]:
@@ -194,13 +219,20 @@ async def whole(scene: dict, meaning) -> list[dict]:
         bot.people.set_manners(person.id, told=True)
     people["Dave"] = me
 
-    def say(who, text, to=None):
-        message = NS(id=next(ids), author=people[who], content=text, clean_content=text, channel=channel, guild=guild, attachments=[], mentions=[], role_mentions=[], mention_everyone=False, type=discord.MessageType.default,
-                     reference=NS(resolved=to, message_id=to.id) if to else None, created_at=Plain.fromtimestamp(time.time(), real_datetime.timezone.utc), replies=[], nods=[])
+    def say(who, text, to=None, pictures=()):
+        message = NS(id=next(ids), author=people[who], content=text, clean_content=text, channel=channel, guild=guild, attachments=list(pictures), mentions=[], role_mentions=[], mention_everyone=False, type=discord.MessageType.default,
+                     reference=NS(resolved=to, message_id=to.id) if to else None, created_at=Plain.fromtimestamp(time.time(), real_datetime.timezone.utc), replies=[], nods=[], posted=[])
 
-        async def reply(text="", **_):
+        async def reply(text="", **how):
             message.replies.append(text)
-            return say("Dave", text, message)
+            given = []
+            for file in how.get("files") or []:
+                from PIL import Image
+                file.fp.seek(0)
+                data = file.fp.read()
+                message.posted.append(f"{file.filename} {'x'.join(map(str, Image.open(__import__('io').BytesIO(data)).size))}")
+                given.append(attached(data, file.filename))
+            return say("Dave", text, message, given)
 
         async def react(emoji):
             message.nods.append(emoji)
@@ -210,17 +242,21 @@ async def whole(scene: dict, meaning) -> list[dict]:
     lines, latest = scene["lines"], None
     for n, (who, text, *more) in enumerate(lines):
         moved[0] += 25
+        shown = [attached(scene_picture(n), f"IMG_{2000 + n}.jpg")] if more[:1] == ["pic"] else []
+        more = [] if shown else more
         if who == "Dave" or scene.get("kind") != "conversation" and n < len(lines) - 1:
-            latest = say(who, text, latest if who == "Dave" else None)
+            latest = say(who, text, latest if who == "Dave" else None, shown)
+            if who == "Dave":
+                bot._public(latest)                                                            # as he'd have noted when he said it
             continue
-        message, before, asked, started = say(who, text), len(wire.home), len(wire.online), real_clock()
+        message, before, asked, started = say(who, text, None, shown), len(wire.home), len(wire.online), real_clock()
         await bot.on_message(message)
         if getattr(bot, "_tend", None) and not message.replies and not message.nods:               # a question he waits a while over, in case somebody else answers
             moved[0] += 46
             await bot._tend()
         home, online = wire.home[before:], wire.online[asked:]
         out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": "\n".join(message.replies) or ("(only a reaction: " + " ".join(message.nods) + ")" if message.nods else "(said nothing)"),
-                    "seconds": round(real_clock() - started, 1), "read": sum(h["read"] for h in home), "went": "online" if online else "home" if home else "program", "calls": len(home) + len(online),
+                    "seconds": round(real_clock() - started, 1), "read": sum(h["read"] for h in home), "went": "online" if online else "home" if home else "program", "calls": len(home) + len(online), "posted": message.posted, "saw": sum(bool(h["saw"]) for h in home), "want": getattr(getattr(bot, "last_want", None), "kind", ""),
                     "told": home[0]["told"][-700:] if home else "", "tries": [h["said"][:300] for h in home[:-1]]})
         moved[0] += 5
     bot.people.db.close()

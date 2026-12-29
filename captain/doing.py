@@ -30,7 +30,8 @@ _FROM_NOTHING = re.compile(r"\b(?:draw|paint|sketch|generate|design|imagine|knoc
 _ASKS = re.compile(r"\?|^\W*(?:what|whats|which|who|where|why|how|is|are|does|do|did|has|any idea|thoughts|rate|describe|tell me)\b", re.I)
 _CAN_YOU = re.compile(r"^\W*(?:dave\W+)?(?:can|could|do|are|if|would) (?:you|u|i)\b|\byou (?:able|capable|any good)\b|\bwhat (?:can|could|are|else) (?:you|u|your)\b", re.I)
 _THIS = re.compile(r"\b(?:this|that|it|these|my|the)\b", re.I)
-_OUT_THERE = re.compile(r"\b(?:remind|alarm|timer|wake me|order|book|email|e-mail|text (?!on|to|say)|ring|call|play|join|vc|voice|ban|kick|mute|unmute|delete|pin|channel|nickname|role|lights?|heating|restart|shut|install|download|buy|calendar|list|poll|invite|message|pay|print|record|stream|save this to|log in|start the)\b", re.I)
+_OUT_THERE = re.compile(r"^\W*(?:(?:can|could|will|would) (?:you|u) |please |just |go and |pls )?(?:remind|set|wake|give me a shout|order|book|email|e-mail|text|ring|phone|call|play|join|come in|ban|unban|kick|boot|mute|unmute|time \w+ out|delete|clear|pin|make (?:me an? (?:admin|mod)|a (?:new )?(?:channel|poll|role))|change (?:my|the) (?:nick\w*|name|server|channel)|rename|lock|turn (?:the|my|on|off)|switch|"
+                        r"restart|reboot|shut|start (?:a|the|my)|stop the|install|download|update|buy|pay|transfer|post|tweet|upload|print|record|stream|save (?:this|that|it) to|log in|open (?:the|my|up|spotify|chrome)|skip|send|message|tell every\w+|ping|let me know when|invite|add (?:it|that|\w+) to|put (?:it|that|a) \w+ ?in|check my|move (?:us|them|him))\b", re.I)
 
 
 # What a whole picture has. Anything else that somebody wants something done to, such as a lamp post or a hat, is in the picture, and would have to be painted.
