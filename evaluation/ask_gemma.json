@@ -1,11 +1,33 @@
 {
  "jobs": [
   {
-   "name": "choose",
-   "how": "form",
-   "with": "choose",
+   "name": "tr named-careful",
+   "how": "named-careful",
+   "with": "translate",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_pictures.json"
+   "scenes": "evaluation/practice_translate.json"
+  },
+  {
+   "name": "tr dictionary-careful",
+   "how": "dictionary-careful",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
+  },
+  {
+   "name": "tr dictionary",
+   "how": "dictionary",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
+  },
+  {
+   "name": "tr dictionary-careful e4b",
+   "how": "dictionary-careful",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json",
+   "model": "gemma4:e4b-it-qat"
   }
  ]
 }

@@ -20,8 +20,19 @@ from captain import languages                                                   
 from captain.tools import Toolbox                                                            # noqa: E402
 
 CHAT = json.load(open(pathlib.Path(__file__).parent / "variants.json"))["mate"]["system"]
-CAREFUL = ("You turn other languages into plain English for a group of friends. First give what it means in natural English, the way a person would say it, keeping slang, jokes and swearing just as strong. "
-           "Then, only if it needs it, one short line on what's behind it. If you aren't certain, say which part you're unsure of. Never leave something rude out, never tone it down, and never make up a meaning.")
+CAREFUL = ("You turn other languages into plain British English for a group of friends. Say which language it is and what it means, the way somebody British would really say it, keeping the slang, the jokes and the "
+           "swearing just as strong. A saying means what people use it for, not its separate words. If you're given dictionary entries, they're right, so go by them. If you aren't certain, say which bit you're not sure of, and never make "
+           "a meaning up. Two or three short sentences, with no headings or lists.")
+
+
+async def patiently(box, titles, search):
+    """This runs from a shared address, which the dictionary turns away when it's busy."""
+    for wait in (3, 10, 25, 60):
+        try:
+            return await box._wiktionary(titles, search)
+        except LookupError:
+            await asyncio.sleep(wait)
+    return {}
 
 
 async def main():
@@ -34,11 +45,11 @@ async def main():
             foreign = languages.spot(scene.get("ask", "{}").format(said)) or languages.look(said, asked=True)
             told, found = scene.get("ask", 'Dave what does "{}" mean').format(said), ""
             if args.how != "nothing" and foreign:
-                found = await box.dictionary(foreign) if args.how.startswith("dictionary") else ""
-                told = f"{told}\n[It's {foreign.name}." + (f" From a dictionary: {found}." if found else "") + "]"
+                found = await languages.look_up(foreign, lambda t, q: patiently(box, t, q)) if args.how.startswith("dictionary") else ""
+                told = f"{told}\n[It's {foreign.name}." + (f" In the dictionary: {found}." if found else "") + "]"
             looked = time.monotonic() - began
             async with session.post(f"{args.ollama}/api/chat", json={"model": args.model, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 300, "temperature": 0.3, "seed": int(args.go)},
-                                                                     "messages": [{"role": "system", "content": CAREFUL if args.how.endswith("careful") else CHAT}, {"role": "user", "content": told}]}) as response:
+                                                                     "messages": [{"role": "system", "content": CAREFUL if "careful" in args.how else CHAT}, {"role": "user", "content": told}]}) as response:
                 got = await response.json()
             out.append({"id": scene["id"], "code": scene["code"], "spotted": foreign.code if foreign else "", "text": said, "wants": scene["wants"], "dictionary": found, "looked": round(looked, 1), "seconds": round(time.monotonic() - began, 1), "answer": got["message"]["content"].strip()})
     json.dump(out, open(args.out, "w"), ensure_ascii=False)

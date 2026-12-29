@@ -9,7 +9,6 @@ The table is from py3langid 0.4.0 (Marco Lui, Adrien Barbaresi, BSD 3-Clause), c
 """
 from __future__ import annotations
 
-import asyncio
 import html
 import json
 import logging
@@ -18,7 +17,6 @@ import os
 import re
 import sys
 import unicodedata
-import urllib.parse
 from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
@@ -188,52 +186,131 @@ def spot(text: str) -> Foreign | None:
 
 
 # The dictionary ----------------------------------------------------------------------------------------------------
-_KEYS = {"no": ("nb", "no", "nn"), "nn": ("nn", "nb", "no"), "hr": ("sh",), "sr": ("sh",), "bs": ("sh",), "tl": ("tl", "fil")}
-_UNSPACED = frozenset(("ja", "zh", "th", "km", "lo", "my"))          # no gaps between words, so there's nothing to look up one at a time
-_LEMMA = re.compile(r'form-of-definition-link.*?href="/wiki/([^"#]+)', re.S)
+_CALLED = {"no": ("Norwegian Bokmål", "Norwegian Nynorsk", "Norwegian"), "nn": ("Norwegian Nynorsk", "Norwegian Bokmål"), "hr": ("Serbo-Croatian",), "sr": ("Serbo-Croatian",), "bs": ("Serbo-Croatian",), "tl": ("Tagalog", "Filipino"),
+           "ga": ("Irish",), "gd": ("Scottish Gaelic",), "pa": ("Punjabi",), "ms": ("Malay",)}
+_UNSPACED = frozenset(("ja", "zh", "th", "km"))                     # no gaps between words, so there's nothing to look up one at a time
+_FORM_OF = re.compile(r"(?:^|[ -])(?:of|form|syn of|synof)$|\bform of\b|\b(?:infl|alt|plural|participle|syn|dim|abbr|clipping)\w* of\b")
+WORD, SAYING = "word", "saying"
 
 
-def worth_looking_up(foreign: Foreign, most: int = 8) -> list[str]:
-    """The words that carry the meaning: the longer ones, in the order they were said. Short lines are looked up whole as well, because a saying isn't the sum of its words."""
-    text = foreign.text.strip(" .,!?:;¿¡\"“”„'‘’()")
-    words = [w for w in dict.fromkeys(_WORD.findall(text)) if len(w) > 2 or not w.isascii()]
+def _said(foreign: Foreign) -> tuple[str, list[str]]:
+    text = re.sub(r"\s+", " ", foreign.text.strip(" .,!?:;¿¡\"“”„'‘’()…"))
+    return text, [w for w in dict.fromkeys(_WORD.findall(text)) if len(w) > 2 or not w.isascii()]
+
+
+def titles(foreign: Foreign) -> list[str]:
+    """The pages worth asking for: each word, and the whole thing, because a saying isn't the sum of its words."""
+    text, words = _said(foreign)
     if foreign.code in _UNSPACED:
         return [text] if len(text) <= 12 else []
-    longest = set(sorted(words, key=len, reverse=True)[:most])
-    whole = [text] if 2 <= len(text.split()) <= 5 else []
-    return whole + [w for w in words if w in longest]
+    return list(dict.fromkeys(t for w in (text, *words[:14]) for t in (w, w.lower())))[:40]
 
 
-def meanings(page: dict, code: str) -> tuple[list[str], str]:
-    """From a Wiktionary page: what the word means in this language, and the word it's a form of, if it's only a form of another."""
-    entries = next((page[key] for key in _KEYS.get(code, (code,)) if page.get(key)), None) or [e for e in page.get("other", []) if e.get("language") == NAMES[code]]
+def searches(foreign: Foreign) -> list[str]:
+    """What to search for, to find a saying written another way: "no me jodas" is under "joder"."""
+    text, words = _said(foreign)
+    if foreign.code in _UNSPACED or len(words) < 2 or len(text.split()) > 12:
+        return []
+    weighty = " ".join(w for w in words if w in sorted(words, key=len, reverse=True)[:3])
+    return list(dict.fromkeys((text, weighty)))
+
+
+def _plain(line: str) -> tuple[str, str]:
+    """A definition without its wiki markup, and the word it's a form of, if that's all it says."""
+    lemma = ""
+
+    def template(found: re.Match) -> str:
+        nonlocal lemma
+        parts = [re.sub(r"<[^>]*>", "", p).strip() for p in found[1].split("|")]
+        name, given = parts[0].lower(), [p for p in parts[1:] if "=" not in p]
+        if name in ("lb", "lbl", "label", "term-label", "tlb"):
+            kept = [w for w in given[1:] if w in ("vulgar", "slang", "idiomatic", "informal", "offensive", "derogatory", "colloquial", "figurative", "figuratively", "literally", "sarcastic", "ironic", "humorous")]
+            return f"({', '.join(kept)}) " if kept else ""
+        if name in ("gloss", "gl", "q", "qual", "qualifier", "i"):
+            return f"({', '.join(given)})" if len(" ".join(given)) < 60 else ""
+        if name in ("non-gloss definition", "non-gloss", "n-g", "ngd", "ng", "n-g-lite"):
+            return given[0] if given else ""
+        if name in ("l", "m", "ll", "link", "mention", "l-lite", "m-lite"):
+            return (given[2] if len(given) > 2 and given[2] else given[1]) if len(given) > 1 else ""
+        if name in ("w", "wp", "pedlink"):
+            return given[-1] if given else ""
+        if _FORM_OF.search(name) and given:
+            lemma = lemma or (given[1] if len(given) > 1 and re.fullmatch(r"[a-z]{2,3}(?:-[a-z]+)?", given[0]) else given[0])
+            return given[3] if len(given) > 3 and len(given[3]) > 2 and name in ("form of", "syn of", "synonym of") else ""
+        return ""
+
+    line = re.sub(r"<ref[^>]*>.*?</ref>|<ref[^>]*/>|<!--.*?-->", "", line)
+    for _ in range(4):
+        line, changed = re.subn(r"\{\{([^{}]*)\}\}", template, line)
+        if not changed:
+            break
+    line = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]", r"\1", line)
+    line = re.sub(r"'{2,}|<[^>]+>|\{\{.*|\}\}", "", html.unescape(line))
+    return re.sub(r"\s+([,;:.)])", r"\1", re.sub(r"\s+", " ", line)).strip(" .:;,"), lemma
+
+
+def meanings(page: str, code: str) -> tuple[list[str], str]:
+    """From the text of a Wiktionary page: what it means in this language, and the word it's a form of, if it's only a form of another."""
     found, lemma = [], ""
-    for entry in entries:
-        for definition in entry.get("definitions", []):
-            raw = definition.get("definition", "")
-            if link := _LEMMA.search(raw):
-                lemma = lemma or urllib.parse.unquote(link[1]).replace("_", " ")
-                continue
-            plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<style.*?</style>|<[^>]+>", "", raw, flags=re.S))).strip(" .:;")
-            if plain and plain not in found:
-                found.append(plain[:90])
+    for name in _CALLED.get(code, (NAMES[code],)):
+        section = re.search(rf"^==\s*{re.escape(name)}\s*==\s*$(.*?)(?=^==[^=]|\Z)", page, re.M | re.S)
+        for row in re.findall(r"^# *([^#:*\s][^\n]*)", section[1], re.M) if section else []:
+            text, other = _plain(row)
+            lemma = lemma or other
+            if re.search(r"\w{2}|^[a-z]$", re.sub(r"\([^)]*\)", "", text)) and text not in found:
+                found.append(text[:80] if len(text) <= 80 else text[:80].rsplit(" ", 1)[0])
+        if found or lemma:
+            break
     return found[:3], lemma
 
 
-async def look_up(foreign: Foreign, define) -> str:
-    """What the dictionary says about the words in this, on one line. `define(word)` fetches a page, or None."""
-    async def one(word: str) -> tuple[str, list[str]]:
-        for form in dict.fromkeys((word, word.lower(), word.capitalize() if foreign.code == "de" else word)):
-            if page := await define(form):
-                found, lemma = meanings(page, foreign.code)
-                if not found and lemma and (page := await define(lemma)):
-                    found, _ = meanings(page, foreign.code)
-                if found:
-                    return word, found
-        return word, []
+def _same_saying(title: str, foreign: Foreign) -> bool:
+    """Whether a page found by searching is what they said, give or take a "to have" on the end."""
+    parts, said = ([w.lower() for w in _WORD.findall(t)] for t in (title, foreign.text))
+    alike = lambda a, b: a == b or len(a) > 3 and len(b) > 3 and a[:max(3, min(len(a), len(b)) - 2)] == b[:max(3, min(len(a), len(b)) - 2)]
+    shared = [w for w in parts if any(alike(w, s) for s in said)]
+    return len(parts) > 1 and len(shared) >= max(2, 0.6 * len(parts)) and any(len(w) > 3 for w in shared)
 
-    found = await asyncio.gather(*(one(word) for word in worth_looking_up(foreign)))
-    return "; ".join(f"{word} = {', '.join(said)}" for word, said in found if said)
+
+async def look_up(foreign: Foreign, pages) -> str:
+    """What the dictionary says about this, on one line, sayings first. `pages(titles, search)` fetches {title: text}."""
+    text, words = _said(foreign)
+    known = await pages(titles(foreign), "") if titles(foreign) else {}
+    told: dict[str, list[str]] = {}
+    more: dict[str, str] = {}
+
+    def note(said: str, title: str) -> bool:
+        found, lemma = meanings(known.get(title, ""), foreign.code)
+        if found:
+            told[said] = found
+        elif lemma:
+            more[said] = lemma
+        return bool(found or lemma)
+
+    whole = any(note(text, title) for title in (text, text.lower()) if title in known) if len(text.split()) > 1 or foreign.code in _UNSPACED else False
+    if not whole:
+        for search in searches(foreign):
+            found = await pages([], search)
+            known.update(found)
+            if any([note(title, title) for title in found if _same_saying(title, foreign)]):
+                break
+    for word in words:
+        any(note(word, title) for title in dict.fromkeys((word if foreign.code == "de" else word.lower(), word, word.lower())) if title in known)
+    if more:                                                        # "Tassen" only says that it's more than one "Tasse", so that's looked up as well
+        known.update(await pages([title for title in dict.fromkeys(more.values()) if title not in known], "") if any(title not in known for title in more.values()) else {})
+        for said, lemma in list(more.items()):
+            if said not in told and (found := meanings(known.get(lemma, ""), foreign.code)[0]):
+                told[said] = found
+    sayings = [said for said in told if len(said.split()) > 1 or said == text][:2]
+    covered = {w.lower() for said in sayings for w in _WORD.findall(said)}
+    rest = [] if text in sayings else sorted((w for w in told if w not in sayings and w.lower() not in covered), key=len, reverse=True)[:2 if sayings else 6]
+    return "; ".join(f'"{said}" means {" / ".join(_short(m) for m in told[said][:2])}' for said in sayings + [w for w in words if w in rest])
+
+
+def _short(meaning: str) -> str:
+    """Without a bracket that never closes, and without the lecture."""
+    meaning = re.sub(r"(?<=\w) \([^()]{25,}\)", "", meaning)
+    return re.sub(r"\s*\([^()]*$", "", meaning).strip(" ,;")
 
 
 if __name__ == "__main__":
