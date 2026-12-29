@@ -2,81 +2,13 @@
  "jobs": [
   {
    "name": "old u8",
-   "how": "dave",
-   "online": "none",
    "ref": "ee4f4d8",
    "scenes": "evaluation/unseen_8.json"
-  },
-  {
-   "name": "old u9",
-   "how": "dave",
-   "online": "none",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_9.json"
-  },
-  {
-   "name": "old u10",
-   "how": "dave",
-   "online": "none",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_10.json"
-  },
-  {
-   "name": "old u11",
-   "how": "dave",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_11.json"
   },
   {
    "name": "new u8",
-   "how": "dave",
-   "online": "none",
    "ref": "HEAD",
    "scenes": "evaluation/unseen_8.json"
-  },
-  {
-   "name": "new u9",
-   "how": "dave",
-   "online": "none",
-   "ref": "HEAD",
-   "scenes": "evaluation/unseen_9.json"
-  },
-  {
-   "name": "new u10",
-   "how": "dave",
-   "online": "none",
-   "ref": "HEAD",
-   "scenes": "evaluation/unseen_10.json"
-  },
-  {
-   "name": "new u11",
-   "how": "dave",
-   "ref": "HEAD",
-   "scenes": "evaluation/unseen_11.json"
-  },
-  {
-   "name": "raw u9",
-   "how": "raw",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_9.json"
-  },
-  {
-   "name": "persona u9",
-   "how": "persona",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_9.json"
-  },
-  {
-   "name": "raw u10",
-   "how": "raw",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_10.json"
-  },
-  {
-   "name": "new u9 routed",
-   "how": "dave",
-   "ref": "HEAD",
-   "scenes": "evaluation/unseen_9.json"
   }
  ]
 }
