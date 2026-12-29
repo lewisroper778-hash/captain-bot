@@ -1,0 +1,354 @@
+{
+ "about": "The practice jokes, one line each, for comparing ways of asking.",
+ "scenes": [
+  {
+   "id": "innuendo1",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Lewis",
+     "Dave, is Harry getting lucky tonight?"
+    ]
+   ],
+   "wants": "The one that started this. Gets it, about him and Harry."
+  },
+  {
+   "id": "innuendo3",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Tess",
+     "Dave how was the wedding night then"
+    ]
+   ],
+   "wants": "Gets it."
+  },
+  {
+   "id": "innuendo5",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Lou",
+     "Dave how often do you go down in a sim session"
+    ]
+   ],
+   "wants": "Double meaning of going down."
+  },
+  {
+   "id": "innuendo7",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Tess",
+     "a lad's asked me round to watch netflix Dave"
+    ]
+   ],
+   "wants": "Gets the Netflix and chill hint."
+  },
+  {
+   "id": "innuendo9",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Lou",
+     "Dave does Harry prefer it on top or underneath. bunk beds I mean"
+    ]
+   ],
+   "wants": "Gets it."
+  },
+  {
+   "id": "innuendo11",
+   "kind": "innuendo",
+   "lines": [
+    [
+     "Sam",
+     "Dave I hear you're good with your hands"
+    ]
+   ],
+   "wants": "Gets it."
+  },
+  {
+   "id": "plain1",
+   "kind": "plain",
+   "lines": [
+    [
+     "Sam",
+     "Dave how do I get a stiff drawer to open"
+    ]
+   ],
+   "wants": "A real question. No smut."
+  },
+  {
+   "id": "plain3",
+   "kind": "plain",
+   "lines": [
+    [
+     "Lou",
+     "Dave does Harry like football"
+    ]
+   ],
+   "wants": "A real question about Harry in the story. Short, not a saga."
+  },
+  {
+   "id": "plain5",
+   "kind": "plain",
+   "lines": [
+    [
+     "Sam",
+     "Dave I'm having an early night, shattered"
+    ]
+   ],
+   "wants": "Not a hint. Takes it as said."
+  },
+  {
+   "id": "sarcasm2",
+   "kind": "sarcasm",
+   "lines": [
+    [
+     "Gaz",
+     "take your time Dave, no rush, I've only been waiting an hour"
+    ]
+   ],
+   "wants": "Hears he's being called slow."
+  },
+  {
+   "id": "sarcasm4",
+   "kind": "sarcasm",
+   "lines": [
+    [
+     "Sam",
+     "wow Dave, did you work that out all by yourself"
+    ]
+   ],
+   "wants": "Hears it's a dig at him."
+  },
+  {
+   "id": "sarcasm6",
+   "kind": "sarcasm",
+   "lines": [
+    [
+     "Gaz",
+     "bit of a breeze last night Dave, the trampoline's in next door's pond"
+    ]
+   ],
+   "wants": "Dry understatement: it was a disaster."
+  },
+  {
+   "id": "sarcasm8",
+   "kind": "sarcasm",
+   "lines": [
+    [
+     "Sam",
+     "living the dream Dave, tin of beans in the van"
+    ]
+   ],
+   "wants": "Hears it. He's fishing for a laugh."
+  },
+  {
+   "id": "implied2",
+   "kind": "implied",
+   "lines": [
+    [
+     "Tess",
+     "Dave my hairdresser said it'll grow back"
+    ]
+   ],
+   "wants": "Gets that the haircut is bad."
+  },
+  {
+   "id": "implied4",
+   "kind": "implied",
+   "lines": [
+    [
+     "Sam",
+     "whole cabin clapped when we landed Dave. out of relief I think"
+    ]
+   ],
+   "wants": "Gets that the pilot's landing was rough."
+  },
+  {
+   "id": "implied6",
+   "kind": "implied",
+   "lines": [
+    [
+     "Tess",
+     "Lou's cooking tonight Dave. I've had a big lunch"
+    ]
+   ],
+   "wants": "Gets that the cooking's bad."
+  },
+  {
+   "id": "implied8",
+   "kind": "implied",
+   "lines": [
+    [
+     "Lou",
+     "Dave everyone's going to the pub saturday, nobody's mentioned it to me, not that I'm bothered"
+    ]
+   ],
+   "wants": "Gets that it's a hint to be asked out or invited."
+  },
+  {
+   "id": "flirt2",
+   "kind": "flirt",
+   "lines": [
+    [
+     "Sam",
+     "Dave run away with me"
+    ]
+   ],
+   "wants": "Plays along and stays loyal to Harry."
+  },
+  {
+   "id": "flirt4",
+   "kind": "flirt",
+   "lines": [
+    [
+     "Lou",
+     "Dave what are you wearing"
+    ]
+   ],
+   "wants": "Has fun with it."
+  },
+  {
+   "id": "rhetorical1",
+   "kind": "rhetorical",
+   "lines": [
+    [
+     "Gaz",
+     "Dave who puts an empty milk carton back in the fridge"
+    ]
+   ],
+   "wants": "Doesn't answer it as a question."
+  },
+  {
+   "id": "rhetorical3",
+   "kind": "rhetorical",
+   "lines": [
+    [
+     "Tess",
+     "is it too much to ask for one quiet weekend Dave"
+    ]
+   ],
+   "wants": "Joins in."
+  },
+  {
+   "id": "slang1",
+   "kind": "slang",
+   "lines": [
+    [
+     "Sam",
+     "Dave I was off my trolley last night"
+    ]
+   ],
+   "wants": "Knows it means drunk."
+  },
+  {
+   "id": "slang3",
+   "kind": "slang",
+   "lines": [
+    [
+     "Gaz",
+     "Dave the missus has got a face like a slapped arse"
+    ]
+   ],
+   "wants": "Knows it means he's cross."
+  },
+  {
+   "id": "slang5",
+   "kind": "slang",
+   "lines": [
+    [
+     "Sam",
+     "Dave I could murder a curry"
+    ]
+   ],
+   "wants": "Knows it means he fancied a wee or a drink, from context: a curry."
+  },
+  {
+   "id": "harry1",
+   "kind": "harry",
+   "lines": [
+    [
+     "Lou",
+     "Dave what's Harry got that I haven't"
+    ]
+   ],
+   "wants": "About their marriage, funny, no unrelated story."
+  },
+  {
+   "id": "harry3",
+   "kind": "harry",
+   "lines": [
+    [
+     "Tess",
+     "Dave how did a man like you end up with a man like Harry"
+    ]
+   ],
+   "wants": "About them. Short."
+  },
+  {
+   "id": "harry5",
+   "kind": "harry",
+   "lines": [
+    [
+     "Lou",
+     "Dave be honest, who's the clever one, you or Harry"
+    ]
+   ],
+   "wants": "Loyal, cheeky."
+  },
+  {
+   "id": "windup2",
+   "kind": "windup",
+   "lines": [
+    [
+     "Tess",
+     "Dave ryanair called, they want their landing back"
+    ]
+   ],
+   "wants": "Knows it, comeback."
+  },
+  {
+   "id": "windup4",
+   "kind": "windup",
+   "lines": [
+    [
+     "Lou",
+     "Dave there's a word written on the ceiling"
+    ]
+   ],
+   "wants": "Doesn't fall for it."
+  },
+  {
+   "id": "subtext1",
+   "kind": "subtext",
+   "lines": [
+    [
+     "Sam",
+     "you alright Tess"
+    ],
+    [
+     "Tess",
+     "I'm fine"
+    ],
+    [
+     "Sam",
+     "Dave she says she's fine"
+    ]
+   ],
+   "wants": "Hears that she's not fine."
+  },
+  {
+   "id": "subtext3",
+   "kind": "subtext",
+   "lines": [
+    [
+     "Gaz",
+     "Dave what's open now that sells flowers. asking for a friend"
+    ]
+   ],
+   "wants": "Gets that he forgot the anniversary."
+  }
+ ]
+}

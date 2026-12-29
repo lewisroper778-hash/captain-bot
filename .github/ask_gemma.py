@@ -5,6 +5,15 @@ import subprocess
 import sys
 
 job = json.loads(os.environ["JOB"])
+if job.get("fetch"):                      # whether a public page can be reached, and what comes back
+    import urllib.request
+    for url in job["fetch"]:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CaptainDiscordBot/dev (private flight simulation group)"}), timeout=20) as page:
+                print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": page.status, "text": page.read(6000).decode("utf-8", "replace")}))
+        except Exception as error:
+            print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": str(error)}))
+    sys.exit()
 subprocess.run(["git", "worktree", "add", "-q", "/tmp/version", job["ref"]], check=True)
 for model in {job.get("model"), job.get("online")} - {None, ""}:
     subprocess.run(["docker", "exec", "ollama", "ollama", "pull", model], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
