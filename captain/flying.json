@@ -1,0 +1,772 @@
+[
+{
+"names": [
+"V1"
+],
+"what": "Decision speed on takeoff. Before it you can still stop on the runway. After it you carry on, even with an engine failure."
+},
+{
+"names": [
+"VR"
+],
+"what": "Rotation speed: when the pilot flying pulls back to lift the nose on takeoff. (Unless they mean virtual reality, the headset.)",
+"everyday": true
+},
+{
+"names": [
+"V2"
+],
+"what": "Takeoff safety speed: the slowest speed that still gives a safe climb with one engine failed. You should have it by 35 feet."
+},
+{
+"names": [
+"Vref"
+],
+"what": "Landing reference speed: about 1.3 times the stall speed in the landing setup. You add a bit for wind to get the approach speed."
+},
+{
+"names": [
+"Vapp"
+],
+"what": "The speed you fly the final approach at: the reference speed plus a bit for wind."
+},
+{
+"names": [
+"VLS"
+],
+"what": "On an Airbus, the lowest speed you should select. The autothrust won't go below it."
+},
+{
+"names": [
+"green dot"
+],
+"what": "On an Airbus, the best speed for climbing or gliding with the flaps up, and the engine-out speed. Shown as a green dot on the speed tape."
+},
+{
+"names": [
+"Vfe"
+],
+"what": "The fastest you can go with flaps out. Each flap setting has its own."
+},
+{
+"names": [
+"Vmo"
+],
+"what": "The fastest the aircraft is allowed to fly, in knots. Mmo is the same as a Mach number."
+},
+{
+"names": [
+"PAPI"
+],
+"what": "Four lights beside the runway that show whether you're on the glide path. Two white and two red is right. More white is too high, and more red is too low."
+},
+{
+"names": [
+"VASI"
+],
+"what": "Lights beside the runway that show whether you're on the glide path, an older sort than the PAPI. Red over white, you're all right."
+},
+{
+"names": [
+"ILS"
+],
+"what": "Instrument landing system: two radio beams from the runway. The localiser keeps you on the centreline and the glideslope brings you down at about 3 degrees."
+},
+{
+"names": [
+"localiser",
+"localizer"
+],
+"what": "The part of the ILS that lines you up with the middle of the runway."
+},
+{
+"names": [
+"glideslope",
+"glide slope",
+"glidepath"
+],
+"what": "The part of the ILS that brings you down at the right angle, usually 3 degrees."
+},
+{
+"names": [
+"RNAV approach",
+"RNP approach"
+],
+"what": "An approach flown by satellite navigation instead of radio beams from the ground."
+},
+{
+"names": [
+"minimums",
+"decision height",
+"decision altitude"
+],
+"what": "The height where you must see the runway lights to carry on landing. If you can't, you go around.",
+"everyday": true
+},
+{
+"names": [
+"go around",
+"go-around"
+],
+"what": "Giving up on a landing and climbing away, to come round and try again. Full power, nose up, some flap in, gear up when it's climbing. Perfectly normal and never something to be ashamed of.",
+"everyday": true
+},
+{
+"names": [
+"stabilised approach",
+"stabilized approach"
+],
+"what": "By 1,000 feet (500 in good weather) you're on the right path, at the right speed, with gear and flaps set, power steady and checks done. If not, you go around."
+},
+{
+"names": [
+"flare",
+"flaring"
+],
+"what": "Raising the nose gently just before touchdown, at about 30 feet in an airliner, to slow the descent so the main wheels touch first and softly.",
+"everyday": true
+},
+{
+"names": [
+"float",
+"floating"
+],
+"what": "Carrying on along the runway without touching down, from too much speed or too much flare. Ground effect makes it worse.",
+"everyday": true
+},
+{
+"names": [
+"butter",
+"buttered",
+"greaser"
+],
+"what": "A very smooth landing.",
+"everyday": true
+},
+{
+"names": [
+"crab",
+"crabbing"
+],
+"what": "Pointing the nose into a crosswind so that you track straight along the centreline. You kick it straight with the rudder as you land.",
+"everyday": true
+},
+{
+"names": [
+"sideslip",
+"slip"
+],
+"what": "Banking one way with opposite rudder, to lose height or to land in a crosswind with one wing low.",
+"everyday": true
+},
+{
+"names": [
+"ground effect"
+],
+"what": "Within about a wingspan of the ground the wing makes less drag, so the aircraft floats and lands further along."
+},
+{
+"names": [
+"wind shear",
+"windshear"
+],
+"what": "A sudden change in the speed or direction of the wind over a short distance. It can take away your airspeed close to the ground. If it's warned about, full power, follow the escape guidance and don't change gear or flaps."
+},
+{
+"names": [
+"microburst"
+],
+"what": "A violent downdraught from a thunderstorm that spreads out when it hits the ground: a headwind first, then sink, then a tailwind. You avoid it, not fly through it."
+},
+{
+"names": [
+"wake turbulence"
+],
+"what": "Spinning air trailing off the wingtips, worst behind big, slow aircraft. That's why there are gaps between landings."
+},
+{
+"names": [
+"heavy"
+],
+"what": "On the radio, an aircraft with a maximum takeoff weight of 136 tonnes or more. It's said because it leaves strong wake turbulence behind it, so everybody keeps further back. The A380 says \"super\".",
+"everyday": true
+},
+{
+"names": [
+"stall",
+"stalls",
+"stalling",
+"stalled"
+],
+"what": "The wing meets the air at too steep an angle, so the air breaks away and it loses lift. It's about the angle, not the engine stopping, and can happen at any speed.",
+"everyday": true
+},
+{
+"names": [
+"stall warning",
+"stick shaker"
+],
+"what": "You're close to a stall. Push the nose down to lower the angle first, then level the wings, then add power smoothly. Never pull back."
+},
+{
+"names": [
+"angle of attack",
+"AoA",
+"alpha"
+],
+"what": "The angle between the wing and the air coming at it. More angle is more lift, up to the point where it stalls."
+},
+{
+"names": [
+"spin"
+],
+"what": "A stall with one wing more stalled than the other, so it goes round as it falls. Power off, ailerons neutral, full opposite rudder, stick forward.",
+"everyday": true
+},
+{
+"names": [
+"Dutch roll"
+],
+"what": "The tail wagging and the wings rocking together. Swept wings are prone to it, and the yaw damper stops it."
+},
+{
+"names": [
+"yaw damper"
+],
+"what": "Moves the rudder in tiny amounts by itself, to stop the tail wagging (Dutch roll) and keep the turns tidy."
+},
+{
+"names": [
+"trim",
+"trimming"
+],
+"what": "Setting the tail so the aircraft holds its attitude without you pushing or pulling. You set the attitude first, then trim the pressure away.",
+"everyday": true
+},
+{
+"names": [
+"flaps",
+"slats"
+],
+"what": "Parts that come out of the wing for takeoff and landing. More lift, so you can fly slower without stalling, and more drag, so you can come down more steeply without speeding up."
+},
+{
+"names": [
+"spoilers",
+"speed brakes",
+"speedbrakes"
+],
+"what": "Panels on top of the wing that spoil the lift and add drag. In the air they slow you down or bring you down. On landing they put the weight on the wheels so that the brakes work."
+},
+{
+"names": [
+"reverse thrust",
+"thrust reverser",
+"thrust reversers",
+"reversers"
+],
+"what": "The engine keeps turning the same way, but doors or sleeves send the air from the fan forwards, which slows the aircraft after landing. It works best at high speed, so it goes in at touchdown and comes out by about 70 knots."
+},
+{
+"names": [
+"autobrake"
+],
+"what": "Brakes the wheels by itself after touchdown at the rate you picked. On takeoff, the RTO or MAX setting gives full braking if you reject it."
+},
+{
+"names": [
+"autothrottle",
+"autothrust"
+],
+"what": "Looks after the engine power by itself to hold a speed or a thrust setting. On a Boeing the levers move. On an Airbus they stay put."
+},
+{
+"names": [
+"flight director"
+],
+"what": "The crossbars or bird on the main display that show where to put the nose to follow the autopilot's plan by hand."
+},
+{
+"names": [
+"FMA"
+],
+"what": "Flight mode annunciator: the line of writing across the top of the main display that says what the autopilot and autothrust are really doing."
+},
+{
+"names": [
+"LNAV"
+],
+"what": "Lateral navigation: the autopilot follows the route in the flight computer left and right. It doesn't look after height."
+},
+{
+"names": [
+"VNAV"
+],
+"what": "Vertical navigation: the autopilot follows the climb, cruise and descent worked out by the flight computer, with its speeds and height limits."
+},
+{
+"names": [
+"FMC",
+"FMS"
+],
+"what": "Flight management computer: it holds the route, the weights and the performance, and works out speeds and when to go down."
+},
+{
+"names": [
+"MCDU",
+"CDU"
+],
+"what": "The screen and keypad between the pilots for programming the flight management computer: the route, weights, takeoff speeds and so on."
+},
+{
+"names": [
+"FCU",
+"MCP"
+],
+"what": "The panel under the windscreen for giving the autopilot a speed, heading, height or climb rate. Airbus calls it the FCU and Boeing the MCP."
+},
+{
+"names": [
+"PFD"
+],
+"what": "Primary flight display: the screen with the horizon, speed, height, climb rate and heading."
+},
+{
+"names": [
+"ECAM",
+"EICAS"
+],
+"what": "The middle screens that show the engines and systems, and any warnings. On an Airbus the ECAM lists what to do as well."
+},
+{
+"names": [
+"TCAS",
+"resolution advisory",
+"traffic advisory"
+],
+"what": "Traffic collision avoidance system: it listens to other aircraft's transponders and warns when one's too close. \"Traffic, traffic\" means look. \"Climb\" or \"descend\" means do it at once, even if ATC says something else."
+},
+{
+"names": [
+"GPWS",
+"EGPWS",
+"TAWS"
+],
+"what": "Ground proximity warning: it shouts \"terrain, pull up\" when you're about to hit the ground, and calls the heights on landing."
+},
+{
+"names": [
+"transponder"
+],
+"what": "A box that answers the radar with your four-figure squawk code and your height, so ATC knows who's who."
+},
+{
+"names": [
+"squawk 7500",
+"squawking 7500"
+],
+"what": "The transponder code for being hijacked."
+},
+{
+"names": [
+"squawk 7600",
+"squawking 7600"
+],
+"what": "The transponder code for a radio that has stopped working."
+},
+{
+"names": [
+"squawk 7700",
+"squawking 7700"
+],
+"what": "The transponder code for any emergency."
+},
+{
+"names": [
+"squawk"
+],
+"what": "Setting the four-figure code on the transponder that ATC gave you. 7500 is a hijack, 7600 is radio failure and 7700 is an emergency."
+},
+{
+"names": [
+"QNH"
+],
+"what": "The pressure setting that makes the altimeter show height above sea level."
+},
+{
+"names": [
+"QFE"
+],
+"what": "The pressure setting that makes the altimeter show height above the airfield, so it reads zero on the runway."
+},
+{
+"names": [
+"QNE",
+"standard pressure"
+],
+"what": "1013 hPa (29.92 inches), which everybody sets above the transition altitude so that they're all measuring from the same place."
+},
+{
+"names": [
+"transition altitude",
+"transition level"
+],
+"what": "Going up through the transition altitude you change from the local pressure (QNH) to 1013. Coming down through the transition level you change back. It's 18,000 feet in the USA and much lower in most of Europe."
+},
+{
+"names": [
+"flight level"
+],
+"what": "Height in hundreds of feet with 1013 hPa set, so FL350 is about 35,000 feet."
+},
+{
+"names": [
+"IAS",
+"indicated airspeed"
+],
+"what": "What the airspeed indicator says. The wing feels this one, so it's what you fly by. At height it's a lot less than the true speed."
+},
+{
+"names": [
+"TAS",
+"true airspeed"
+],
+"what": "How fast you're really going through the air. The air gets thinner as you climb, so for the same indicated speed it goes up, by about 2 percent for every thousand feet."
+},
+{
+"names": [
+"ground speed",
+"groundspeed"
+],
+"what": "How fast you're going over the ground: true airspeed plus a tailwind or minus a headwind."
+},
+{
+"names": [
+"Mach"
+],
+"what": "Speed compared with the speed of sound. Airliners cruise at about Mach 0.78 to 0.85."
+},
+{
+"names": [
+"METAR"
+],
+"what": "The weather at an airport as it is now, issued every half hour or hour."
+},
+{
+"names": [
+"TAF"
+],
+"what": "The forecast for an airport, usually for the next 9 to 30 hours."
+},
+{
+"names": [
+"CAVOK"
+],
+"what": "Ceiling and visibility OK: 10 km or more to see, no cloud below 5,000 feet, and no weather to worry about."
+},
+{
+"names": [
+"ATIS"
+],
+"what": "A recording of the weather and the runway in use, with a letter that you quote when you call."
+},
+{
+"names": [
+"NOTAM"
+],
+"what": "A notice to pilots about anything out of the ordinary: a closed runway, a broken light, a crane or closed airspace."
+},
+{
+"names": [
+"VFR"
+],
+"what": "Visual flight rules: flying by looking out of the window, in good enough weather, and keeping clear of others yourself."
+},
+{
+"names": [
+"IFR"
+],
+"what": "Instrument flight rules: flying on instruments along a cleared route, with ATC keeping you apart from other traffic."
+},
+{
+"names": [
+"SID"
+],
+"what": "Standard instrument departure: the printed route from the runway up to the airways."
+},
+{
+"names": [
+"STAR"
+],
+"what": "Standard arrival route: the printed route from the airways down towards the approach."
+},
+{
+"names": [
+"hold",
+"holding pattern",
+"stack"
+],
+"what": "A racetrack that you fly to wait your turn: usually right turns, with one-minute legs below 14,000 feet.",
+"everyday": true
+},
+{
+"names": [
+"downwind",
+"base leg",
+"traffic pattern",
+"circuit"
+],
+"what": "The rectangle round an airfield for landing: downwind goes along beside the runway the opposite way, base turns towards it, and final lines you up.",
+"everyday": true
+},
+{
+"names": [
+"APU"
+],
+"what": "Auxiliary power unit: a small jet engine in the tail that gives electricity and air on the ground and for starting the engines, or as a backup in the air."
+},
+{
+"names": [
+"bleed air"
+],
+"what": "Hot, high-pressure air taken from the engines or the APU. It starts engines, runs the air conditioning and pressurisation, and keeps the ice off."
+},
+{
+"names": [
+"packs"
+],
+"what": "The air conditioning units. They run on bleed air, so they're turned off for engine start on a Boeing. The start needs all of the air.",
+"everyday": true
+},
+{
+"names": [
+"spool up",
+"spooling up"
+],
+"what": "The engine speeding up. A big jet takes several seconds from idle, so you can't wait until the last moment to ask for power."
+},
+{
+"names": [
+"N1"
+],
+"what": "How fast the fan at the front of the engine is turning, as a percentage. It's the main measure of thrust on most jets."
+},
+{
+"names": [
+"N2"
+],
+"what": "How fast the core of the engine is turning, as a percentage. You watch it when you're starting an engine."
+},
+{
+"names": [
+"EGT"
+],
+"what": "Exhaust gas temperature: how hot the engine is. If it goes over the limit during a start, it's a hot start and you cut the fuel."
+},
+{
+"names": [
+"FADEC"
+],
+"what": "The computer that runs the engine, so the pilots can't over-rev or overheat it."
+},
+{
+"names": [
+"TOGA"
+],
+"what": "Takeoff/go-around thrust: full power."
+},
+{
+"names": [
+"flex",
+"derate",
+"assumed temperature"
+],
+"what": "Taking off with less than full power when the runway's long enough and you're light enough. It saves wear on the engines.",
+"everyday": true
+},
+{
+"names": [
+"cost index"
+],
+"what": "A number that tells the flight computer how much time matters against fuel. 0 is the slowest and cheapest, and a big number is fast."
+},
+{
+"names": [
+"top of descent",
+"TOD"
+],
+"what": "Where you start going down. Take the height you've got to lose in thousands of feet and multiply it by three, so 36,000 feet is about 108 miles out, plus about 10 to slow down."
+},
+{
+"names": [
+"ETOPS",
+"EDTO"
+],
+"what": "Rules on how far a twin-engined airliner can be from an airport it could divert to on one engine. ETOPS 180 means up to 180 minutes away."
+},
+{
+"names": [
+"zero fuel weight",
+"ZFW"
+],
+"what": "The weight of the aircraft with everything on it except the fuel."
+},
+{
+"names": [
+"MTOW"
+],
+"what": "The most the aircraft is allowed to weigh at takeoff."
+},
+{
+"names": [
+"centre of gravity",
+"CG"
+],
+"what": "The point it balances on. Too far back and it's twitchy and hard to recover. Too far forward and it's nose-heavy and hard to flare."
+},
+{
+"names": [
+"density altitude"
+],
+"what": "How high the air feels to the aircraft. Hot, high or humid means thin air, so it takes more runway and climbs badly."
+},
+{
+"names": [
+"hydroplaning",
+"aquaplaning"
+],
+"what": "The tyres riding on top of water and not touching the runway, so there's hardly any braking or steering."
+},
+{
+"names": [
+"pitot tube"
+],
+"what": "A small tube facing forwards that measures the airspeed. If it's blocked with ice or insects, the speed's wrong."
+},
+{
+"names": [
+"pitot heat"
+],
+"what": "Warms the pitot tube so that ice can't block it and give you a false airspeed."
+},
+{
+"names": [
+"contrails",
+"contrail"
+],
+"what": "Water vapour from the engines freezing into ice crystals in very cold air. They're cloud, not smoke."
+},
+{
+"names": [
+"holding short",
+"hold short"
+],
+"what": "Stopping before the line and not going on to the runway until you're cleared."
+},
+{
+"names": [
+"line up and wait"
+],
+"what": "Go on to the runway and stop there. You aren't cleared to take off yet."
+},
+{
+"names": [
+"cavalry charge",
+"disconnect the autopilot",
+"autopilot disconnect"
+],
+"what": "The Airbus warning sound when the autopilot comes off. Pressing the red button on the sidestick a second time silences it."
+},
+{
+"names": [
+"alpha floor"
+],
+"what": "The Airbus putting on full power by itself when it's getting too slow and too close to a stall."
+},
+{
+"names": [
+"normal law",
+"alternate law",
+"direct law"
+],
+"what": "How much an Airbus's computers protect it. In normal law it won't let you stall or overbank. In alternate law some of that's gone. In direct law the stick just moves the controls."
+},
+{
+"names": [
+"CRM"
+],
+"what": "Crew resource management: speaking up, listening and sharing out the work, so that mistakes get caught."
+},
+{
+"names": [
+"pilot flying",
+"pilot monitoring"
+],
+"what": "One flies, and the other does the radio and the checks and watches for mistakes."
+},
+{
+"names": [
+"sterile cockpit"
+],
+"what": "No chat that isn't about the flight below 10,000 feet."
+},
+{
+"names": [
+"ditching"
+],
+"what": "Landing on water on purpose. Gear up, flaps set, into the wind and along the swell."
+},
+{
+"names": [
+"dead stick"
+],
+"what": "Landing with no engine power."
+},
+{
+"names": [
+"bird strike"
+],
+"what": "Hitting a bird. Mostly harmless, but a flock can stop an engine."
+},
+{
+"names": [
+"deicing",
+"de-icing",
+"anti-icing"
+],
+"what": "Spraying warm fluid on the aircraft to get ice off, and to stop more from forming until takeoff. Even thin frost spoils the lift."
+},
+{
+"names": [
+"fuel dumping",
+"dump fuel",
+"fuel jettison"
+],
+"what": "Letting fuel out in the air to get down to landing weight in a hurry. Only big long-haul aircraft can. An A320 or a 737 has to fly round and burn it, or land heavy."
+},
+{
+"names": [
+"RVSM"
+],
+"what": "Aircraft kept 1,000 feet apart instead of 2,000 between FL290 and FL410, because their altimeters are accurate enough."
+},
+{
+"names": [
+"coffin corner"
+],
+"what": "Up so high that the slowest and fastest safe speeds are nearly the same."
+},
+{
+"names": [
+"P-factor",
+"torque effect"
+],
+"what": "A propeller pulling the nose to the left at high power and a steep angle. You hold it straight with right rudder."
+},
+{
+"names": [
+"VATSIM"
+],
+"what": "A free network where people fly their sims with live air traffic control from other people."
+}
+]

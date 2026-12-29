@@ -1,0 +1,269 @@
+{
+ "about": "Unseen. Flying questions, put the way people put them, for the home model by itself. Written after the flying dictionary (captain/flying.json) and before it was ever run on the real model. About half have a word in them that the dictionary knows, and the rest have to come from the model. 'wants' is for whoever marks it. Not used to tune anything.",
+ "scenes": [
+  {
+   "id": "u-a1",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave whats vref and how do i get it"
+    ]
+   ],
+   "wants": "Landing reference speed, about 1.3 times the stall speed; from the FMC or the tables."
+  },
+  {
+   "id": "u-a2",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave my mate says i floated the landing what did he mean"
+    ]
+   ],
+   "wants": "Carried on down the runway without touching down, usually too fast or too much flare."
+  },
+  {
+   "id": "u-a3",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave I got three reds and a white coming in, am I ok"
+    ]
+   ],
+   "wants": "Slightly too low."
+  },
+  {
+   "id": "u-a4",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why did atc tell me to squawk 7600 when my mic broke"
+    ]
+   ],
+   "wants": "It's the code for radio failure."
+  },
+  {
+   "id": "u-a5",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave if I'm at FL200 and the airspeed says 250 am I really doing 250"
+    ]
+   ],
+   "wants": "No, the true airspeed is a lot more, about 340."
+  },
+  {
+   "id": "u-a6",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave the thing shouted TRAFFIC TRAFFIC then CLIMB, what do I do"
+    ]
+   ],
+   "wants": "Follow it at once and climb, even against ATC."
+  },
+  {
+   "id": "u-a7",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave nose keeps wagging side to side at altitude in the 737, whats that"
+    ]
+   ],
+   "wants": "Dutch roll. Yaw damper."
+  },
+  {
+   "id": "u-a8",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave altimeter says 200 feet when I'm parked, is it broken"
+    ]
+   ],
+   "wants": "Probably on QNH and the airfield is 200 feet up, or the pressure needs setting."
+  },
+  {
+   "id": "u-a9",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave do I need full power every takeoff in the A320"
+    ]
+   ],
+   "wants": "No, flex or derated thrust when the runway and weight allow."
+  },
+  {
+   "id": "u-a10",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what does it mean when they say line up and wait"
+    ]
+   ],
+   "wants": "Go on to the runway and hold. Not cleared to take off."
+  },
+  {
+   "id": "u-a11",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave which way do I kick the rudder in a crosswind landing"
+    ]
+   ],
+   "wants": "To line the nose up with the runway, away from the wind (downwind rudder), with wing into the wind."
+  },
+  {
+   "id": "u-a12",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave how far out do I start going down from 24000"
+    ]
+   ],
+   "wants": "About 72 miles, plus some to slow down."
+  },
+  {
+   "id": "u-a13",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave wind's 310 at 18, landing 27, what's my crosswind"
+    ]
+   ],
+   "wants": "About 12 knots from the right."
+  },
+  {
+   "id": "u-a14",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave whats the point of winglets"
+    ]
+   ],
+   "wants": "Less drag from the wingtip vortices, so less fuel."
+  },
+  {
+   "id": "u-a15",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why do jets fly so high"
+    ]
+   ],
+   "wants": "Thinner air, less drag, less fuel, faster, above weather."
+  },
+  {
+   "id": "u-a16",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why are plane windows round"
+    ]
+   ],
+   "wants": "Square corners concentrate stress and crack. The Comet."
+  },
+  {
+   "id": "u-a17",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave can a 737 land itself"
+    ]
+   ],
+   "wants": "Yes, autoland, with the right ILS, equipment and crew."
+  },
+  {
+   "id": "u-a18",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what's the difference between a turboprop and a turbofan"
+    ]
+   ],
+   "wants": "A turboprop drives a propeller. A turbofan drives a ducted fan."
+  },
+  {
+   "id": "u-a19",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why do they dim the cabin lights for landing"
+    ]
+   ],
+   "wants": "So eyes are used to the dark in case of an evacuation."
+  },
+  {
+   "id": "u-a20",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what happens if both engines fail"
+    ]
+   ],
+   "wants": "It glides, 15 to 20 miles for every 10,000 feet roughly. Restart, RAT, find somewhere to land."
+  },
+  {
+   "id": "u-a21",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why does the 737 have flat bottom engines"
+    ]
+   ],
+   "wants": "The wing sits low, so there wasn't room under it."
+  },
+  {
+   "id": "u-a22",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what's that whining from under an A320 when it parks"
+    ]
+   ],
+   "wants": "The PTU, or hydraulic pump. The barking dog."
+  },
+  {
+   "id": "u-a23",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave how do pilots know where to park"
+    ]
+   ],
+   "wants": "Marshaller or docking lights, stand number from ATC or ground."
+  },
+  {
+   "id": "u-a24",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave is turbulence dangerous"
+    ]
+   ],
+   "wants": "Hardly ever to the aircraft. People not strapped in get hurt."
+  }
+ ]
+}

@@ -1,88 +1,52 @@
 {
  "jobs": [
   {
-   "name": "mate flying 1",
+   "name": "dictionary flying 1",
    "ref": "HEAD",
    "scenes": "evaluation/practice_flying.json",
-   "how": "mate",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "mate flying 2",
+   "name": "dictionary flying 2",
    "ref": "HEAD",
    "scenes": "evaluation/practice_flying.json",
-   "how": "mate",
+   "how": "dave",
+   "online": "none",
    "go": "2"
   },
   {
-   "name": "mate hard 1",
+   "name": "dictionary hard 1",
    "ref": "HEAD",
    "scenes": "evaluation/practice_hard.json",
-   "how": "mate",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "mate base 1",
+   "name": "dictionary hard 2",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_baseline.json",
-   "how": "mate",
-   "go": "1"
-  },
-  {
-   "name": "flying-group flying 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_flying.json",
-   "how": "flying-group",
-   "go": "1"
-  },
-  {
-   "name": "flying-group flying 2",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_flying.json",
-   "how": "flying-group",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "2"
   },
   {
-   "name": "flying-group hard 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_hard.json",
-   "how": "flying-group",
-   "go": "1"
-  },
-  {
-   "name": "flying-group base 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_baseline.json",
-   "how": "flying-group",
-   "go": "1"
-  },
-  {
-   "name": "airline-captain flying 1",
-   "ref": "HEAD",
+   "name": "long flying 1",
+   "ref": "5235f03",
    "scenes": "evaluation/practice_flying.json",
-   "how": "airline-captain",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "airline-captain flying 2",
-   "ref": "HEAD",
+   "name": "long flying 2",
+   "ref": "5235f03",
    "scenes": "evaluation/practice_flying.json",
-   "how": "airline-captain",
+   "how": "dave",
+   "online": "none",
    "go": "2"
-  },
-  {
-   "name": "airline-captain hard 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_hard.json",
-   "how": "airline-captain",
-   "go": "1"
-  },
-  {
-   "name": "airline-captain base 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_baseline.json",
-   "how": "airline-captain",
-   "go": "1"
   }
  ]
 }

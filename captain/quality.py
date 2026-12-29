@@ -45,7 +45,7 @@ def _loops(text: str) -> bool:
 
 def _garbled(text: str) -> bool:
     plain = re.sub(r"https?://\S+|`[^`]*`", " ", FENCE.sub(" ", text))
-    if plain.count("\ufffd") > 1:
+    if plain.count("\ufffd") > 1 or re.search(r"<\|[^>]{0,20}>|\b[a-z]+_[a-z_]+\{\w+:", plain):              # half a lookup, written out as if it were the answer: flight_math{inputs:...
         return True
     long = [w for w in re.findall(r"[^\W\d_]{4,}", plain) if w.isascii() and not w.isupper()]
     odd = [w for w in long if not re.search(r"[aeiouy]", w, re.I) or len(w) > 28 or re.search(r"(.)\1{4,}", w) and not re.fullmatch(r"\w*?(\w)\1+\w?", w)]

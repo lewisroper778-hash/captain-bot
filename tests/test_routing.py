@@ -338,3 +338,17 @@ async def test_a_problem_or_a_wrong_fact_gets_a_proper_answer(meaning, text, pla
     request = Request([], "Tom", text)
     await weigh(request, meaning)
     assert route_of(request).answer == plain, (request.wants, route_of(request))
+
+
+@pytest.mark.parametrize("text,has", [
+    ("what's the crosswind if it's 30 degrees off at 20 knots", "10 kt of crosswind"), ("wind's 240/15, how much crosswind on runway 27", "crosswind 7.5 kt from the left"), ("where's my top of descent from FL360", "108 nautical miles"),
+    ("when should I start descending from 34,000 to 3000", "93 nautical miles"), ("what's the crosswind limit on an A320", ""), ("we came down from 5000 feet lol", ""), ("is 25 knots a lot", ""), ("crosswind landing at 20 knots, nailed it", "")])
+def test_flying_sums_are_done_by_the_program(text, has):
+    """The home model said that she'd use trigonometry, and then didn't."""
+    from captain import aero
+    assert has in aero.asked_in_words(text) and bool(has) == bool(aero.asked_in_words(text))
+
+
+def test_half_a_lookup_is_never_an_answer():
+    assert quality.look('flight_math{inputs:{descent:{"from_altitude":36000,"angle":3}},operation:<|"|>descent<|"|>}', said="how do I work out my top of descent")
+    assert not quality.look("It's about 108 miles, mate. Three for every thousand.", said="how do I work out my top of descent")

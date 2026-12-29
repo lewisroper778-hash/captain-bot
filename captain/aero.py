@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import math
+import re
 import operator
 
 P0 = 1013.25          # hPa
@@ -65,6 +66,35 @@ def descent(from_altitude=None, to_altitude=None, groundspeed=None, angle=None) 
         rate = gs * NM_FT / 60 * math.tan(slope)
         text += f" At {gs:g} kt groundspeed that needs {rate:,.0f} ft/min and takes {distance / gs * 60:.1f} minutes."
     return text
+
+
+_KNOTS, _DEGREES = r"(\d{1,3}) ?(?:kts?|knots?)\b", r"(\d{1,3}) ?(?:degrees?|degs?|°)"
+_LEVEL = r"(?:fl ?(?P<{0}l>\d{{2,3}})\b|(?P<{0}f>\d{{1,3}}(?:,?\d{{3}})) ?(?:ft|feet)?\b|(?P<{0}k>\d{{1,2}}) ?k\b)"
+_DOWN = re.compile(r"\b(?:top of descent|tod|start (?:my |the )?(?:descent|descending|down)|begin (?:my |the )?(?:descent|descending)|come down|descend(?:ing)?|descent)\b", re.I)
+
+
+def asked_in_words(text: str) -> str:
+    """The answer to an everyday flying sum, worked out from the way somebody asked it: "crosswind for 30 degrees off at 20 knots", "top of descent from FL360 to 3000". '' if it isn't one.
+    The online model calls the calculator for itself. The home model says that she'll use trigonometry, and then doesn't."""
+    try:
+        if re.search(r"\b(?:cross|head|tail) ?winds?\b", text, re.I):
+            if (blowing := re.search(r"\b(\d{3}) ?(?:°|degrees?|deg)? ?(?:/|at|@) ?(\d{1,3})\b", text)) and (runway := re.search(r"\b(?:runway|rwy|rw|landing) ?(\d{1,2})[lrc]?\b", text, re.I)):
+                return wind(blowing[1], blowing[2], int(runway[1]) * 10)
+            if (off := re.search(_DEGREES, text, re.I)) and (speed := re.search(_KNOTS, text, re.I)) and int(off[1]) <= 180 and re.search(r"\boff\b|\bangle\b|\bfrom the (?:left|right|side)\b|\bto the runway\b", text, re.I):
+                angle, blow = math.radians(int(off[1])), int(speed[1])
+                along = blow * math.cos(angle)
+                return f"{blow} kt from {off[1]} degrees off the nose is {blow * math.sin(angle):.0f} kt of crosswind and {abs(along):.0f} kt of {'headwind' if along >= -0.5 else 'tailwind'}."
+        if _DOWN.search(text) and (levels := [m for m in re.finditer(_LEVEL.format("a"), text, re.I)]):
+            height = lambda m: int(m["al"]) * 100 if m["al"] else int(m["ak"]) * 1000 if m["ak"] else int(m["af"].replace(",", ""))
+            heights = [h for m in levels if (h := height(m)) >= 1000][:2]
+            if heights and max(heights) >= 5000:
+                top, bottom = max(heights), min(heights) if len(heights) > 1 else 0
+                miles = (top - bottom) / 1000 * 3
+                return (f"Three miles for every thousand feet, so {top:,} ft down to {bottom:,} ft is about {miles:.0f} nautical miles, plus about 10 to slow down. That's the usual three degrees." if bottom
+                        else f"Three miles for every thousand feet you've got to lose, so {top:,} ft is about {miles:.0f} nautical miles out, plus about 10 to slow down, and less if the airport's high up. That's the usual three degrees.")
+    except BadInput:
+        pass
+    return ""
 
 
 def _pressure_at(altitude_m: float) -> float:

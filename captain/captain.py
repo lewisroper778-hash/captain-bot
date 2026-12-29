@@ -15,7 +15,7 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, doing, family, human, jobs, languages, learned, names, plans, quality, reading, routing, screenshots, social, thinking
+from . import aero, diagnose, doing, family, flying, human, jobs, languages, learned, names, plans, quality, reading, routing, screenshots, social, thinking
 from .library import Library
 from .index import EPISODE, FACT, words
 from .people import SENSITIVE, Manners, Memory
@@ -489,9 +489,11 @@ class Captain:
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names else ""
         recalling = chatter and request.memory_question and not hard           # what they've told him has to be right as well, so it's asked for the same plain way
         working = working or recalling
+        if (sum_ := aero.asked_in_words(request.text)) and (routing.is_question(request.text) or request.wants >= 0.5):
+            request.note = " ".join(p for p in (request.note, f"The program has worked this out, and it's right, so give them the answer from it: {sum_}") if p)
         join = lambda notes, chatty: (" " if chatty else "]\n[").join(note if not chatty or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
         brief = join([request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text)),
-                      "" if chatter else self._diagnosis(request), f"What you know about {request.speaker}, if it helps: {'; '.join([*request.basics, *request.memories])}" if not chatter and (request.basics or request.memories) else ""], True)
+                      "" if chatter else self._diagnosis(request), self._flying(request), f"What you know about {request.speaker}, if it helps: {'; '.join([*request.basics, *request.memories])}" if not chatter and (request.basics or request.memories) else ""], True)
         whole = brief if working else join(self._manner(request, mood, kin, chatter, hard, effort), chatter)
         if chatter:
             # Home first. Online only if home can't answer something that deserves one, and only while there's plenty of the allowance left for real work.
@@ -612,6 +614,15 @@ class Captain:
         if any(not line.mine and line.speaker == who for line in request.history):
             return f"If the answer is in the chat above, tell {who}. If it isn't, {who} has never told you, so say so, and don't guess."
         return "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess."
+
+    @staticmethod
+    def _flying(request: Request) -> str:
+        """What the flying words in it mean, for the home model. Without it she got 8 of 24 flying basics right, and one of the wrong ones was what to do about a stall. She's only told that it's about flying when it is, because told every time she said that she was a captain and not a chef."""
+        text = " ".join(CALLED.sub("", unmark(t)) for t in (request.redo.job.asked if request.redo else "", request.text) if t)
+        known = flying.look(text)
+        if known:
+            return "From the flying dictionary, and it's right, so go by it and not by what you think: " + " ".join(known)
+        return "It's about flying, so take the words the way a pilot would" if routing.about_flying(text) else ""
 
     @staticmethod
     def _still_on_about(request: Request) -> str:
