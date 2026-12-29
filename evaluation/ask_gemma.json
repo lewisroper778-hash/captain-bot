@@ -1,39 +1,61 @@
 {
  "jobs": [
   {
-   "name": "tr nothing",
-   "how": "nothing",
-   "with": "translate",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
-  },
-  {
-   "name": "tr named",
-   "how": "named",
-   "with": "translate",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
-  },
-  {
-   "name": "tr dictionary",
-   "how": "dictionary",
-   "with": "translate",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
-  },
-  {
-   "name": "tr dictionary-careful",
-   "how": "dictionary-careful",
-   "with": "translate",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
-  },
-  {
-   "name": "tr named-careful",
-   "how": "named-careful",
-   "with": "translate",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
+   "name": "words",
+   "most": 400000,
+   "fetch": [
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Ich%20hab%20kein%20Bock%20mehr%20auf%20den%20Schei%C3%9F%7Cich%20hab%20kein%20bock%20mehr%20auf%20den%20schei%C3%9F%7CIch%7Chab%7Ckein%7CBock%7Cmehr%7Cauf%7Cden%7CSchei%C3%9F%7Cich%7Cbock%7Cschei%C3%9F",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Ich%20hab%20kein%20Bock%20mehr%20auf%20den%20Schei%C3%9F",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Da%20kannst%20du%20Gift%20drauf%20nehmen%7Cda%20kannst%20du%20gift%20drauf%20nehmen%7Ckannst%7CGift%7Cdrauf%7Cnehmen%7Cgift",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Da%20kannst%20du%20Gift%20drauf%20nehmen",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Er%20hat%20nicht%20alle%20Tassen%20im%20Schrank%7Cer%20hat%20nicht%20alle%20tassen%20im%20schrank%7Chat%7Cnicht%7Calle%7CTassen%7CSchrank%7Ctassen%7Cschrank",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Er%20hat%20nicht%20alle%20Tassen%20im%20Schrank",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Me%20cago%20en%20la%20leche%7Cme%20cago%20en%20la%20leche%7Ccago%7Cleche",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Me%20cago%20en%20la%20leche",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Hay%20moros%20en%20la%20costa%7Chay%20moros%20en%20la%20costa%7CHay%7Cmoros%7Ccosta%7Chay",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Hay%20moros%20en%20la%20costa",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Jag%20%C3%A4r%20skitbakis%7Cjag%20%C3%A4r%20skitbakis%7CJag%7Cskitbakis%7Cjag",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Jag%20%C3%A4r%20skitbakis",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Ingen%20ko%20p%C3%A5%20isen%7Cingen%20ko%20p%C3%A5%20isen%7CIngen%7Cisen%7Cingen",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Ingen%20ko%20p%C3%A5%20isen",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Jeg%20er%20pissetr%C3%A6t%7Cjeg%20er%20pissetr%C3%A6t%7CJeg%7Cpissetr%C3%A6t%7Cjeg",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Jeg%20er%20pissetr%C3%A6t",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Det%20rager%20mig%20en%20h%C3%B8stblomst%7Cdet%20rager%20mig%20en%20h%C3%B8stblomst%7CDet%7Crager%7Cmig%7Ch%C3%B8stblomst%7Cdet",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Det%20rager%20mig%20en%20h%C3%B8stblomst",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Minulla%20on%20krapula%7Cminulla%20on%20krapula%7CMinulla%7Ckrapula%7Cminulla",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Minulla%20on%20krapula",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Ale%20jaja%7Cale%20jaja%7CAle%7Cjaja%7Cale",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Ale%20jaja",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Spierdalaj%20st%C4%85d%7Cspierdalaj%20st%C4%85d%7CSpierdalaj%7Cst%C4%85d%7Cspierdalaj",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Spierdalaj%20st%C4%85d",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Tele%20van%20a%20t%C3%B6k%C3%B6m%7Ctele%20van%20a%20t%C3%B6k%C3%B6m%7CTele%7Cvan%7Ct%C3%B6k%C3%B6m%7Ctele",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Tele%20van%20a%20t%C3%B6k%C3%B6m",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Nincs%20kedvem%20dolgozni%7Cnincs%20kedvem%20dolgozni%7CNincs%7Ckedvem%7Cdolgozni%7Cnincs",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Nincs%20kedvem%20dolgozni",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Mi%20se%20rupe%20de%20tine%7Cmi%20se%20rupe%20de%20tine%7Crupe%7Ctine",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Mi%20se%20rupe%20de%20tine",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Mi-e%20foame%20de%20mor%7Cmi-e%20foame%20de%20mor%7Cfoame%7Cmor",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Mi-e%20foame%20de%20mor",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Dw%20i%20wedi%20blino%27n%20l%C3%A2n%7Cdw%20i%20wedi%20blino%27n%20l%C3%A2n%7Cwedi%7Cblino%27n%7Cl%C3%A2n",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Dw%20i%20wedi%20blino%27n%20l%C3%A2n",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Mae%20hi%27n%20bwrw%20hen%20wragedd%20a%20ffyn%7Cmae%20hi%27n%20bwrw%20hen%20wragedd%20a%20ffyn%7CMae%7Chi%27n%7Cbwrw%7Chen%7Cwragedd%7Cffyn%7Cmae",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Mae%20hi%27n%20bwrw%20hen%20wragedd%20a%20ffyn",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=T%C3%A1%20tart%20orm%7Ct%C3%A1%20tart%20orm%7Ctart%7Corm",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=T%C3%A1%20tart%20orm",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=P%C3%B3g%20mo%20th%C3%B3in%7Cp%C3%B3g%20mo%20th%C3%B3in%7CP%C3%B3g%7Cth%C3%B3in%7Cp%C3%B3g",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=P%C3%B3g%20mo%20th%C3%B3in",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%CE%92%CE%B1%CF%81%CE%B9%CE%AD%CE%BC%CE%B1%CE%B9%20%CF%84%CE%B7%20%CE%B6%CF%89%CE%AE%20%CE%BC%CE%BF%CF%85%7C%CE%B2%CE%B1%CF%81%CE%B9%CE%AD%CE%BC%CE%B1%CE%B9%20%CF%84%CE%B7%20%CE%B6%CF%89%CE%AE%20%CE%BC%CE%BF%CF%85%7C%CE%92%CE%B1%CF%81%CE%B9%CE%AD%CE%BC%CE%B1%CE%B9%7C%CE%B6%CF%89%CE%AE%7C%CE%BC%CE%BF%CF%85%7C%CE%B2%CE%B1%CF%81%CE%B9%CE%AD%CE%BC%CE%B1%CE%B9",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=%CE%92%CE%B1%CF%81%CE%B9%CE%AD%CE%BC%CE%B1%CE%B9%20%CF%84%CE%B7%20%CE%B6%CF%89%CE%AE%20%CE%BC%CE%BF%CF%85",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Boli%20me%20kurac%7Cboli%20me%20kurac%7CBoli%7Ckurac%7Cboli",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Boli%20me%20kurac",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Sijui%7Csijui",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Sijui",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Hva%C3%B0%20%C3%AD%20fjandanum%20ertu%20a%C3%B0%20gera%7Chva%C3%B0%20%C3%AD%20fjandanum%20ertu%20a%C3%B0%20gera%7CHva%C3%B0%7Cfjandanum%7Certu%7Cgera%7Chva%C3%B0",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Hva%C3%B0%20%C3%AD%20fjandanum%20ertu%20a%C3%B0%20gera",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Lekker%20belangrijk%7Clekker%20belangrijk%7CLekker%7Cbelangrijk%7Clekker",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&generator=search&gsrlimit=4&gsrnamespace=0&gsrsearch=Lekker%20belangrijk",
+    "https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=typpi%7Cgaman%7Cfinna%7C%C3%BEykja%7CM%C3%A9r%7Clapin%7Cposer%20un%20lapin%7Cschei%C3%9F%7CSchei%C3%9F"
+   ]
   }
  ]
 }

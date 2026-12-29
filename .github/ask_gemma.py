@@ -7,10 +7,12 @@ import sys
 job = json.loads(os.environ["JOB"])
 if job.get("fetch"):                      # whether a public page can be reached, and what comes back
     import urllib.request
+    import time
     for url in job["fetch"]:
+        time.sleep(1)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CaptainDiscordBot/dev (private flight simulation group)"}), timeout=20) as page:
-                print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": page.status, "text": page.read(6000).decode("utf-8", "replace")}))
+                print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": page.status, "text": page.read(job.get("most", 6000)).decode("utf-8", "replace")}))
         except Exception as error:
             print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": str(error)}))
     sys.exit()
