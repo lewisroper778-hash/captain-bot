@@ -342,7 +342,7 @@ async def test_a_problem_or_a_wrong_fact_gets_a_proper_answer(meaning, text, pla
 
 @pytest.mark.parametrize("text,has", [
     ("what's the crosswind if it's 30 degrees off at 20 knots", "10 kt of crosswind"), ("wind's 240/15, how much crosswind on runway 27", "crosswind 7.5 kt from the left"), ("where's my top of descent from FL360", "108 nautical miles"),
-    ("when should I start descending from 34,000 to 3000", "93 nautical miles"), ("what's the crosswind limit on an A320", ""), ("we came down from 5000 feet lol", ""), ("is 25 knots a lot", ""), ("crosswind landing at 20 knots, nailed it", "")])
+    ("when should I start descending from 34,000 to 3000", "93 nautical miles"), ("how far out do I start coming down from 31000", "93 nautical miles"), ("what's the crosswind limit on an A320", ""), ("we came down from 5000 feet lol", ""), ("is 25 knots a lot", ""), ("crosswind landing at 20 knots, nailed it", "")])
 def test_flying_sums_are_done_by_the_program(text, has):
     """The home model said that she'd use trigonometry, and then didn't."""
     from captain import aero

@@ -70,7 +70,7 @@ def descent(from_altitude=None, to_altitude=None, groundspeed=None, angle=None) 
 
 _KNOTS, _DEGREES = r"(\d{1,3}) ?(?:kts?|knots?)\b", r"(\d{1,3}) ?(?:degrees?|degs?|°)"
 _LEVEL = r"(?:fl ?(?P<{0}l>\d{{2,3}})\b|(?P<{0}f>\d{{1,3}}(?:,?\d{{3}})) ?(?:ft|feet)?\b|(?P<{0}k>\d{{1,2}}) ?k\b)"
-_DOWN = re.compile(r"\b(?:top of descent|tod|start (?:my |the )?(?:descent|descending|down)|begin (?:my |the )?(?:descent|descending)|come down|descend(?:ing)?|descent)\b", re.I)
+_DOWN = re.compile(r"\b(?:top of descent|tod|start (?:my |the )?(?:descent|descending|down|(?:going|coming|heading) down)|begin (?:my |the )?(?:descent|descending)|come down|descend(?:ing)?|descent)\b", re.I)
 
 
 def asked_in_words(text: str) -> str:

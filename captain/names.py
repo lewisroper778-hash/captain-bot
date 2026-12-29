@@ -60,6 +60,7 @@ _HE_DOES = frozenset("is was has had said says thinks thought reckons reckoned d
                      "keeps kept told made makes sounds sounded looked looks seems seemed never always and or of from probably definitely might must smells stinks drives flies talks lives works plays goes comes came gets gives gave takes took eats ate drinks cooks sleeps snores owes sucks rocks left won lost broke "
                      "asked answered replied started stopped fell bought sold called rang messaged posted just only still also already".split())
 _TURNS_ROUND = frozenset("is was has had did does will would can could can't cant won't wont isn't isnt doesn't doesnt didn't didnt wouldn't wouldnt couldn't couldnt".split())
+_MIGHT = frozenset("can could will would should might must can't cant couldn't couldnt won't wont wouldn't wouldnt shouldn't shouldnt".split())
 # Before his name, these make him the one it's done to: "I told Dave", "with Dave".
 _TO_HIM = frozenset("about with to for from of by than like at vs versus and or & the a an my our his her their another uncle called named love loves loved hate hates hated know knows knew met meet meeting see saw seen seeing ask asks asked asking tell tells told telling blame blames blamed thank thanked let made make "
                     "text texted invite invited trust trusts trusted believe believed miss missed remember remembered reckon reckons think thinks thought heard hear watch watched fancy fancies get gets got help helped is was be it's its that's thats he's not say says said call calls old big little poor "
@@ -105,6 +106,8 @@ def _role(before: str, after: str, title: bool, tagged: bool, whole: str) -> str
     if turned and (a in ("can", "could", "will", "would", "should") or a in ("does", "did", "do") and turned[2] not in ("a", "an", "the", "his", "her", "proud", "justice", "some", "and", "better", "best", "well", "badly", "for", "in", "over", "with", "on")
                    or a in ("has", "had", "have") and turned[2] in ("got", "been", "gone", "had", "ever", "seen", "done", "said", "told", "left", "bought", "made", "finished", "thrown", "forgiven")
                    or a == "is" and (re.search(r"(?:ing|ed)$|^(?:on|still|a|the|about|around|coming|better|worse|ok|alright|any|your|yours|our)$", turned[2]) or whole.rstrip().endswith("?"))):
+        asks_him = True
+    if a in _MIGHT and re.fullmatch(r"an?|the|my|your|our|his|her|their|this|that|these|those|some|any|all|\d+", a2):         # "Dave can a 737 land itself". Nobody can a 737, so it isn't about him
         asks_him = True
     if title and (a in _OTHER_CAPTAINS or b in ("brilliant", "great", "good", "nice", "new", "terrible", "bad") and not comma and not ends or not comma and (b in _A_TITLE or re.search(r"\b(?:a|an|the|my|our|your|his|her) (?:\w+ )?(?:good|great|new|best|worst|real|proper|bad|terrible|decent|brilliant|young|retired|female|training|airline|team|whole)$", clause, re.I))):
         return ""

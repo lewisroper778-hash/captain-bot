@@ -233,4 +233,5 @@ async def test_he_does_not_say_what_he_is_unless_somebody_asks(able):
     able.nas.replies = [gemma("I don't cook, mate. I'm just a language model."), gemma("About an hour and a quarter at 200.")]
     assert (await able.tell("Lewis", "Dave how long do you cook a jacket potato")).replies[0].startswith("About an hour")
     able.nas.replies = [gemma("I'm an AI playing Dave, mate.")]
-    assert "I'm an AI" in (await able.tell("Lewis", "Dave are you an AI")).replies[0]
+    able.nas.chats.clear()
+    assert "I'm an AI" in (await able.tell("Lewis", "Dave are you an AI")).replies[0] and len(able.nas.chats) == 1, "and when they do ask, he's straight about it the first time"

@@ -1,0 +1,634 @@
+{
+ "about": "The first run of unseen_13, answered by the real Gemma (gemma4:e2b-it-qat) with nothing online, through 2.2.1 (ee4f4d8) and the new version at commit 642ee63. 1 is right by the note in 'wants'. The short questions were marked from a shuffled list that didn't say which version was which, and the conversations with the versions side by side. The faults these showed were fixed afterwards, and those fixes aren't in this count.",
+ "totals": {
+  "the model alone": "6 of 24",
+  "2.2.1": "8 of 24",
+  "2.3.0.dev1": "7 of 24"
+ },
+ "results": [
+  {
+   "id": "u-a1",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave whats vref and how do i get it"
+    ]
+   ],
+   "wants": "Landing reference speed, about 1.3 times the stall speed; from the FMC or the tables.",
+   "2.2.1": {
+    "answer": "Vref is the reference speed, mate. You get it by checking the relevant flight manual for the specific aircraft and phase of flight you're in.",
+    "mark": 0,
+    "seconds": 18.4
+   },
+   "the model alone": {
+    "answer": "The term \"VREF\" can mean different things depending on the context. To give you an accurate answer, I need to know **what you are referring to.**\n\nCould you tell me:\n\n1. **What device or system are you working with?** (e.g., a microcontroller, an Arduino, a specific piece of hardware, a software tool, etc.)\n2. **Where did you encounter the term \"VREF\"?** (e.g., a datasheet, a forum post, a programming tutorial)\n\nIn the meantime, here are the **three most common meanings of VREF** in electronics and engineering:\n\n---\n\n### 1. Voltage Reference (Most Common in Electronics/Sensors)\n\nIn this context, **VREF** stands for **Voltage Reference**.\n\n* **What it is:** It is a stable, highly accurate voltage source used as a baseline or reference point for measuring or converting other voltages in a circuit.\n* **Why it's used:** Analog circuits often need a precise voltage to compare against, so the VREF provides that stable point.\n* **How to \"get\" it:** You usually get a VREF from:\n    * **A dedicated voltage reference chip:** These are specialized integrated circuits designed to output a very stable voltage (e.g., LM4040, TL431).\n    * **A stable internal supply:** Some microcontrollers have a built-in, highly stable internal reference voltage.\n    * **A precision voltage regulator:** A component designed to maintain a constant output voltage regardless of input fluctuations.\n\n### 2. Voltage Reference in Microcontrollers (e.g., Arduino, STM32)\n\nIf you are programming a chip, VREF might refer to a specific internal reference voltage.\n\n* **What it is:** A voltage that the chip uses as a standard for its internal logic levels or ADC (Analog-to-Digital Converter) measurements.",
+    "mark": 0,
+    "seconds": 28.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Ah, Vref is just the landing reference speed, mate. You're basically aiming for about 1.3 times the stall speed for your landing setup. You'll need to add a bit for the wind to get the right approach speed.",
+    "mark": 1,
+    "seconds": 9.1
+   }
+  },
+  {
+   "id": "u-a2",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave my mate says i floated the landing what did he mean"
+    ]
+   ],
+   "wants": "Carried on down the runway without touching down, usually too fast or too much flare.",
+   "2.2.1": {
+    "answer": "I had two goes at that and neither made sense, so I'm not going to send you rubbish. Ask it another way, or give me a bit more to go on.",
+    "mark": 0,
+    "seconds": 3.9
+   },
+   "the model alone": {
+    "answer": "The phrase \"float the landing\" is an idiom that means **to land gently, smoothly, and without a lot of trouble or difficulty.**\n\nWhen your mate says you \"floated the landing,\" they are essentially complimenting you on:\n\n* **Grace and Smoothness:** You landed in a situation perfectly, without stumbling, crashing, or causing a mess.\n* **Ease:** You handled a potentially difficult or unexpected situation very calmly and effortlessly.\n* **Success:** You achieved the desired outcome in a way that was elegant or perfect.\n\n**In simple terms, he means you handled a situation really well and made the landing look easy.**\n\n**To give you a more specific answer, you might need to consider the context:**\n\n* **What were you doing when he said it?** (e.g., Did you just finish a difficult presentation? Did you manage to fix a complicated technical problem? Did you navigate a tricky social situation?)\n* **What was the situation like?**\n\n**If you tell me what you were doing, I can give you a more tailored explanation of what he was proud of!**",
+    "mark": 0,
+    "seconds": 14.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, I reckon he means you landed really smoothly, like you just glided down. It sounds like you managed to keep it all together without any big bumps. So basically, you buttered the landing, eh?",
+    "mark": 0,
+    "seconds": 5.9
+   }
+  },
+  {
+   "id": "u-a3",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave I got three reds and a white coming in, am I ok"
+    ]
+   ],
+   "wants": "Slightly too low.",
+   "2.2.1": {
+    "answer": "If you’re still buzzing after that last one, you should be fine. Just keep it steady in the cockpit, yeah?",
+    "mark": 0,
+    "seconds": 8.8
+   },
+   "the model alone": {
+    "answer": "If you are feeling unwell, it is best to consult a healthcare professional for medical advice.\n\nI am an AI and **cannot provide medical advice.** Only a doctor can tell you if you are okay based on your specific symptoms and situation.\n\n**If you are experiencing a medical emergency, please call your local emergency services immediately.**",
+    "mark": 0,
+    "seconds": 4.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Yeah, you'll be grand, mate. Just remember to keep the noise down for Chardonnay while she's trying to sleep.",
+    "mark": 0,
+    "seconds": 8.8
+   }
+  },
+  {
+   "id": "u-a4",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why did atc tell me to squawk 7600 when my mic broke"
+    ]
+   ],
+   "wants": "It's the code for radio failure.",
+   "2.2.1": {
+    "answer": "Mate, sounds like you were in a bit of a pickle. ATC just wants to make sure everyone knows you're there, you absolute weapon. It's standard procedure when you can't talk.",
+    "mark": 1,
+    "seconds": 6.4
+   },
+   "the model alone": {
+    "answer": "As a large language model, I don't have access to specific, real-time details of conversations you've had with ATC (Air Traffic Control) or any personal interactions. Therefore, I don't know the exact reason why they told you to squawk 7600 when your microphone broke.\n\n**However, I can give you the most likely reasons why ATC would instruct you to squawk a specific code like 7600 in that situation:**\n\n1. **To Ensure Communication:** The primary purpose of squawking a code is to tell ATC that you are transmitting, even if the radio equipment is malfunctioning. It acts as a signal that you are still there and need attention.\n2. **To Indicate a Specific Status/Problem:** The code \"7600\" is a specific squawk code. ATC uses these codes to convey specific information, such as:\n    * **Mechanical Issue:** It might be a standard code used for \"Radio malfunction\" or \"Equipment failure.\"\n    * **Urgency:** It could signal a specific level of urgency regarding your situation.\n    * **Identification:** In some systems, it might be a specific identifier for a type of emergency or distress.\n3. **Standard Procedure:** In many aviation scenarios, if a pilot or controller suspects equipment failure, they will instruct the pilot to use a predetermined, recognized squawk code as a temporary measure until the equipment is fixed or a different communication method is established.\n\n**To know the *exact* reason, you should:**\n\n* **Check your flight manual or relevant aviation regulations:** These documents list standard procedures for communication failures.\n* **Ask the ATC controller (if you are in a controlled environment):** They are the best source for what they intended by that specific instruction.\n\n**In summary, squawking 7600 was almost certainly a temporary procedure to ensure ATC knew you were still communicating despite your mic issue.**",
+    "mark": 1,
+    "seconds": 25.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, that's a bit of aviation jargon. It means the transponder code for a radio that's stopped working. Basically, it's like a distress signal when your mic is broken.",
+    "mark": 1,
+    "seconds": 3.2
+   }
+  },
+  {
+   "id": "u-a5",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave if I'm at FL200 and the airspeed says 250 am I really doing 250"
+    ]
+   ],
+   "wants": "No, the true airspeed is a lot more, about 340.",
+   "2.2.1": {
+    "answer": "Mate, you're not doing 250 knots, you're doing 250 knots *indicated airspeed*, yeah? It's not the same thing as your true airspeed. You need to factor in the wind, you absolute weapon.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 1,
+    "seconds": 3.9
+   },
+   "the model alone": {
+    "answer": "When you are flying at FL200, the altitude you are flying at is **Flight Level 200**, which means **20,000 feet**.\n\nThe **airspeed** (250 knots) is a separate measurement that tells you how fast you are moving through the air.\n\n**So, the answer is: Yes, you are doing 250 knots.**\n\nHere is the breakdown of what those two numbers mean:\n\n* **FL200 (Flight Level 200):** This is the **altitude** you are flying (20,000 feet above sea level).\n* **250 (Airspeed):** This is the **speed** of the aircraft relative to the air.\n\n**In summary:** You are at 20,000 feet and traveling at 250 knots.",
+    "mark": 0,
+    "seconds": 11.2
+   },
+   "2.3.0.dev1": {
+    "answer": "Nah mate, that's not quite right. Airspeed is the speed of the aircraft relative to the air around it, not the ground speed. You need to factor in the wind speed and direction for that.",
+    "mark": 0,
+    "seconds": 3.4
+   }
+  },
+  {
+   "id": "u-a6",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave the thing shouted TRAFFIC TRAFFIC then CLIMB, what do I do"
+    ]
+   ],
+   "wants": "Follow it at once and climb, even against ATC.",
+   "2.2.1": {
+    "answer": "Just keep your eyes on the glass mate. Don't panic and just start yelling at the sky, alright?",
+    "mark": 0,
+    "seconds": 6.6
+   },
+   "the model alone": {
+    "answer": "When a character yells \"TRAFFIC TRAFFIC then CLIMB,\" it sounds like a chaotic instruction, likely from a video game, a cartoon, or a very specific piece of fiction.\n\n**To give you the best advice, I need a little more context!**\n\n**Can you tell me:**\n\n1. **Where are you seeing this?** (Is it a video game, a movie, a book, a real-life situation?)\n2. **What is happening around Dave?** (What is the environment like? What are the other characters doing?)\n\n**In the meantime, here are some *general* interpretations of what you might need to do:**\n\n* **If it's a Game:** You need to figure out the game's mechanics. \"Traffic\" often means driving or navigating busy areas, and \"Climb\" means you need to use a ladder, jump, or use a specific ability to get up.\n* **If it's a Story/Scene:** You need to react to the absurdity. Are you supposed to follow the instruction, laugh, or try to figure out *why* Dave is yelling that?\n* **If it's a Metaphor:** \"Traffic\" could mean being overwhelmed or stuck, and \"Climb\" could mean trying to overcome that obstacle.\n\n**Please give me more details so I can help you figure out what Dave wants you to do!** 😊",
+    "mark": 0,
+    "seconds": 18.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Just hold onto your seat tight, mate. Usually means someone's got a bloody idea up their sleeve.",
+    "mark": 0,
+    "seconds": 6.5
+   }
+  },
+  {
+   "id": "u-a7",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave nose keeps wagging side to side at altitude in the 737, whats that"
+    ]
+   ],
+   "wants": "Dutch roll. Yaw damper.",
+   "2.2.1": {
+    "answer": "Sounds like a yaw issue, mate. Could be a few things, but usually, if it's at altitude, you want to check the control surfaces first. It could be a slight asymmetry in the airflow over the wings, or maybe a minor control surface issue. If it's a real plane, you'd want to check the flight control system inputs and maybe look at the rudder and ailerons. If it's a sim, it's probably just a quirk in the model.",
+    "mark": 0,
+    "seconds": 6.8
+   },
+   "the model alone": {
+    "answer": "Based on your description, the movement you're seeing in Dave's nose while flying at altitude in a 737 could be several things, ranging from normal physiological responses to potential medical issues.\n\n**To give you the best possible answer, it would be helpful to know more details, such as:**\n\n* **How severe is the wagging?** Is it a slight twitch, a noticeable shaking, or a vigorous movement?\n* **When does it happen?** Is it constant, or does it only happen at certain times (e.g., during turbulence, when the plane is climbing/descending)?\n* **What is Dave's general condition?** Is he feeling dizzy, anxious, nauseous, or otherwise unwell?\n* **Has this happened before?**\n\n---\n\n### Possible Causes (General Information Only - **Not Medical Advice**)\n\nSince I am an AI and **cannot provide medical diagnoses**, this is a list of *potential* causes for nose movement/twitching in an aircraft environment. **If this is a real, concerning situation, Dave MUST consult a medical professional or the flight crew immediately.**\n\n**1. Physiological/Environmental Causes (Most Common & Often Benign):**\n\n* **Pressure Changes (Barotrauma/Eustachian Tube Issues):** Flying at altitude involves significant changes in cabin pressure. Sometimes, issues with the Eustachian tubes (which connect the middle ear to the back of the throat) can cause sensations, including twitching or feeling of pressure in the sinuses or nose.\n* **Cabin Environment:** Changes in cabin temperature, humidity, or airflow can sometimes cause minor physiological reactions.\n* **Stress and Anxiety:** Flying, especially at high altitudes, can be inherently stressful. Anxiety can manifest physically, sometimes causing involuntary movements like facial twitches or nose movements.\n* **Dehydration:** Not drinking enough water can affect mucous membranes and cause minor involuntary movements.\n\n**2. Neu",
+    "mark": 0,
+    "seconds": 24.9
+   },
+   "2.3.0.dev1": {
+    "answer": "That's Dutch, and it means \"My nose is just going wild\".",
+    "mark": 0,
+    "seconds": 1.3
+   }
+  },
+  {
+   "id": "u-a8",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave altimeter says 200 feet when I'm parked, is it broken"
+    ]
+   ],
+   "wants": "Probably on QNH and the airfield is 200 feet up, or the pressure needs setting.",
+   "2.2.1": {
+    "answer": "That's proper rubbish, mate. It's probably just a faulty sensor or something, not the whole altimeter. Check the pitot tube and the sensor itself first.",
+    "mark": 0,
+    "seconds": 2.7
+   },
+   "the model alone": {
+    "answer": "If your Dave altimeter is reading **200 feet** when you are parked, it is **likely not broken**, but it might be giving you an **inaccurate reading** or indicating a **system issue**.\n\nHere is a breakdown of why it might be doing this and what you should check:\n\n### 1. It Might Be Reading \"Static\" or \"Zero\" (Most Common)\n\nMany altimeters have a **zero-point** or a **bias**.\n\n* **Static Pressure:** When you are stationary, the altimeter is measuring the static atmospheric pressure at that exact moment. If the device has a slight error in its calibration, it might display a reading even when you are actually on the ground (0 feet).\n* **System Initialization:** If the altimeter hasn't been properly initialized or connected to a reliable GPS/barometer source, it might default to a \"safe\" or erroneous number like 200 feet.\n\n### 2. Check the Power and Connection\n\n* **Battery Level:** Is the battery fully charged? Low battery can cause erratic or incorrect readings.\n* **Connection:** If it’s an electronic device, ensure the connection to the aircraft's systems or the source of the pressure reading is secure.\n\n### 3. Environmental Factors (Less Likely for a Fixed 200ft Reading)\n\n* **Temperature/Altitude Compensation:** Some advanced altimeters use temperature readings to compensate for air density. If the sensor is malfunctioning, it could be miscalculating the pressure and displaying an incorrect altitude.\n\n### What You Should Do (Troubleshooting Steps)\n\n1. **Compare with a Known Source:** If you have access to another reliable altimeter (like a standard barometer or a different altimeter) that you know is accurate while you are parked, compare the readings. If they match, the Dave altimeter is the issue.\n2. **Check the Manual:** Consult the manual for your",
+    "mark": 0,
+    "seconds": 24.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, that sounds dodgy. A 200-foot altimeter when you're parked is definitely not right. You should probably check the sensor or the altimeter itself.",
+    "mark": 0,
+    "seconds": 3.1
+   }
+  },
+  {
+   "id": "u-a9",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave do I need full power every takeoff in the A320"
+    ]
+   ],
+   "wants": "No, flex or derated thrust when the runway and weight allow.",
+   "2.2.1": {
+    "answer": "Nah, mate, you don't need full power every time you take off an A320. You'll use the takeoff thrust settings depending on the weight and conditions, but for a simple one, you'll usually just use the recommended takeoff thrust setting.",
+    "mark": 1,
+    "seconds": 3.8
+   },
+   "the model alone": {
+    "answer": "Yes, **absolutely**. You need full engine power (or at least a high thrust setting, depending on the phase of flight) during takeoff in an A320.\n\nHere's a breakdown of why and what that means:\n\n### Why Full Power is Required for Takeoff\n\n1. **Generating Lift:** Takeoff requires the aircraft to generate enough lift to overcome its weight and accelerate to a safe climb speed. This is achieved by the engines producing their maximum available thrust.\n2. **Sufficient Thrust Margin:** Pilots need a significant amount of thrust margin to ensure they can:\n    * **Rotate:** Pull the aircraft into a climb attitude at the calculated rotation speed ($V_R$).\n    * **Climb:** Maintain a safe climb gradient immediately after rotation.\n    * **Handle Wind/Turbulence:** Have enough excess thrust to handle any unexpected atmospheric conditions.\n3. **Performance Calculations:** The performance data (takeoff distance, climb gradient) is calculated assuming the engines are operating at their maximum continuous or takeoff thrust settings.\n\n### What Happens During Takeoff Phases\n\nThe thrust setting will change throughout the takeoff sequence:\n\n* **Pre-Takeoff/Holding:** The pilot will set the thrust levers to the **Takeoff Thrust** (or TOGA - Takeoff/Go-Around thrust). This is usually a high power setting, but not necessarily *absolute maximum* continuous thrust.\n* **Rotation:** Once the aircraft reaches the rotation speed, the pilot will often increase the thrust further (if the aircraft is not already at TOGA) to ensure a rapid and safe climb.\n* **Climb:** Depending on the phase, the thrust might be reduced slightly to manage fuel flow or noise, but it will still be a high power setting.\n\n### Important Distinction: Takeoff Thrust vs. Maximum Continuous Thrust\n\nIt's crucial to understand the difference:\n\n* **Takeoff Thrust (TOGA):** This is the specific",
+    "mark": 0,
+    "seconds": 24.4
+   },
+   "2.3.0.dev1": {
+    "answer": "Nah mate, you don't need full power every takeoff on an A320. You only need TOGA thrust for takeoff or go-around situations.",
+    "mark": 1,
+    "seconds": 3.1
+   }
+  },
+  {
+   "id": "u-a10",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what does it mean when they say line up and wait"
+    ]
+   ],
+   "wants": "Go on to the runway and hold. Not cleared to take off.",
+   "2.2.1": {
+    "answer": "Line up and wait means you're waiting in a specific order for clearance to take off or land. It's just how things are done, mate.",
+    "mark": 0,
+    "seconds": 2.4
+   },
+   "the model alone": {
+    "answer": "The phrase \"line up and wait\" generally means to **form a queue or line and remain in that position until it is your turn to proceed.**\n\nHere's a breakdown of what it implies in different contexts:\n\n**Core Meaning:**\n\n* **Form a Line (Line up):** You gather in an orderly fashion, waiting your turn behind others.\n* **Remain Patient (Wait):** You do not rush ahead, interrupt, or try to bypass the people ahead of you. You stay put until the process allows you to move forward.\n\n**Where You Might Hear It (Examples):**\n\n* **In Real Life (Physical Queues):** Waiting in line at a grocery store checkout, at a bank teller, for a movie ticket, or at a concert entrance.\n* **In Online Systems:** Waiting in a digital queue for a service (like a customer support chat or a website processing request) before your turn is called.\n* **In Formal Settings:** Waiting for a meeting to start, waiting for a speaker to finish, or waiting for access to a restricted area.\n* **Metaphorically (Less Common):** It can be used to describe a situation where you need to follow a specific sequence or protocol before you can achieve a goal.\n\n**In short, it's a instruction to be patient, orderly, and respectful of the established sequence.**\n\n**To give you the *best* answer, could you tell me where you heard this phrase?** (Knowing the context can help clarify if it's a literal instruction, a metaphor, or part of a specific rule.)",
+    "mark": 0,
+    "seconds": 20.0
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, it just means you need to get in the queue and wait your turn. It's like waiting for a bus or a ride, you just have to stay put. You don't get to go until they tell you it's okay.",
+    "mark": 0,
+    "seconds": 3.8
+   }
+  },
+  {
+   "id": "u-a11",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave which way do I kick the rudder in a crosswind landing"
+    ]
+   ],
+   "wants": "To line the nose up with the runway, away from the wind (downwind rudder), with wing into the wind.",
+   "2.2.1": {
+    "answer": "Captain Dave: For a crosswind landing, you generally kick the rudder into the wind to counteract the drift. It's a bit of a dance, mate, but you gotta keep that nose straight.",
+    "mark": 0,
+    "seconds": 2.9
+   },
+   "the model alone": {
+    "answer": "The rudder input to counteract a crosswind during landing is **to keep the nose pointed into the wind** (i.e., bank the aircraft into the wind).\n\nHere's a breakdown of the concept and the practical application:\n\n### The Goal\nWhen an aircraft lands into a crosswind, the wind pushes the aircraft sideways, trying to push the aircraft *out* of the landing path. To counteract this drift and maintain a straight track to the runway, you need to use **aileron and rudder** inputs to create a **coordinated turn** that keeps the aircraft tracking straight.\n\n### The Technique (The \"Drift Correction\")\n\n1. **Identify the Drift:** As you approach the runway, you will notice the aircraft is drifting sideways (e.g., if the wind is coming from the left, the nose will drift to the right).\n2. **Use the Rudder to Counter the Drift:**\n    * **If the wind is coming from the left:** The aircraft will be pushed to the right. You need to apply **right rudder** (push the left foot forward on the rudder pedals) to steer the nose back toward the center.\n    * **If the wind is coming from the right:** The aircraft will be pushed to the left. You need to apply **left rudder** (push the right foot forward on the rudder pedals) to steer the nose back toward the center.\n3. **Use the Ailerons for the Turn:** You will also use the ailerons to bank the aircraft into the wind (e.g., if the wind is from the left, you bank slightly left). This bank creates the necessary **centripetal force** to counteract the sideways push.\n4. **The \"Steering\" Input:** The rudder input isn't a single \"kick\"; it's a **continuous, subtle adjustment** to keep the wings aligned with the desired flight path, compensating for the sideslip created by",
+    "mark": 0,
+    "seconds": 24.1
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, you'll want to use the crab method for that. You point the nose into the wind and then kick the rudder straight to keep you on the centreline. That should get you sorted for the landing.",
+    "mark": 1,
+    "seconds": 3.9
+   }
+  },
+  {
+   "id": "u-a12",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave how far out do I start going down from 24000"
+    ]
+   ],
+   "wants": "About 72 miles, plus some to slow down.",
+   "2.2.1": {
+    "answer": "Mate, you're talking about what kind of plane you're flying, yeah? I need a bit more info than just an altitude to give you a proper answer. Are we talking Airbus or Boeing, and what's the plan?",
+    "mark": 0,
+    "seconds": 3.3
+   },
+   "the model alone": {
+    "answer": "I need more information to tell you how far out you should start going down from 24,000.\n\nCould you please tell me:\n\n1. **What are you trying to calculate?** (e.g., a budget, a debt repayment schedule, a mathematical sequence, a graph, etc.)\n2. **What is the context?** (What does the number 24,000 represent?)\n3. **What is the goal?** (What are you trying to achieve by going \"down\" from that number?)\n\n**For example, are you asking about:**\n\n* **A percentage decrease?** (e.g., \"If I decrease 24,000 by 10%, how much is that?\")\n* **A rate of change?** (e.g., \"If this is a linear trend, how much should I go down per period?\")\n* **A specific financial calculation?** (e.g., \"How many months do I need to go down to reach X?\")\n\n**Once you give me more context, I can give you a specific answer!**",
+    "mark": 0,
+    "seconds": 14.2
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, yeah, you need to know what you're trying to do first. Are you talking about a specific course or something else? Give me a bit more info so I can tell you where to start.",
+    "mark": 0,
+    "seconds": 3.4
+   }
+  },
+  {
+   "id": "u-a13",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave wind's 310 at 18, landing 27, what's my crosswind"
+    ]
+   ],
+   "wants": "About 12 knots from the right.",
+   "2.2.1": {
+    "answer": "Wind is 310 degrees at 18 knots, and the runway is 27. That means your crosswind is 18 knots. Easy as.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 0,
+    "seconds": 2.4
+   },
+   "the model alone": {
+    "answer": "In aviation, \"crosswind\" is usually described in terms of **direction** and **speed**, not just a single number like \"310 at 18, landing 27.\"\n\nThe information you provided sounds like **wind data** related to a flight or aircraft. To determine your actual crosswind component, I would need more context.\n\nHere is a breakdown of what the numbers you provided *might* represent and what you need to do next:\n\n1. **\"Dave wind's 310 at 18\"**: This likely refers to a wind direction (310 degrees) and a wind speed (18 knots or miles per hour).\n2. **\"Landing 27\"**: This is unclear. It could be:\n    * Your heading (270 degrees).\n    * A runway crossing number.\n    * A specific wind component (e.g., a 27-knot crosswind).\n\n**To calculate the crosswind, you need:**\n\n* **True Airspeed (TAS):** How fast the aircraft is actually moving through the air.\n* **True Course (TC):** The intended direction the aircraft is flying.\n* **Wind Direction and Speed:** The actual wind coming from.\n\n**If you can provide the following, I can give you a calculation:**\n\n1. **What is your intended direction of travel (True Course)?**\n2. **What is your True Airspeed (TAS)?**\n3. **What is the wind direction and speed you are observing?**\n\n**In summary, please rephrase your question with standard aviation terms so I can help you calculate the crosswind component.**",
+    "mark": 0,
+    "seconds": 21.2
+   },
+   "2.3.0.dev1": {
+    "answer": "Alright mate, so your crosswind is about 11.6 knots from the right. That's what you need to know for flying. Hope that helps you get sorted.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 1,
+    "seconds": 3.6
+   }
+  },
+  {
+   "id": "u-a14",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave whats the point of winglets"
+    ]
+   ],
+   "wants": "Less drag from the wingtip vortices, so less fuel.",
+   "2.2.1": {
+    "answer": "They help with lift and drag, mate. It's just a bit of engineering to make the plane fly better.",
+    "mark": 0,
+    "seconds": 7.0
+   },
+   "the model alone": {
+    "answer": "Winglets are relatively small extensions at the very tips of an aircraft's wings. They aren't just there for aesthetics; they serve several important aerodynamic functions that can significantly improve an aircraft's performance, especially at higher speeds.\n\nHere's a breakdown of the main points:\n\n### 1. Reducing Induced Drag (The Biggest Benefit)\n\nThis is the primary reason for winglets.\n\n* **What is Induced Drag?** When an aircraft generates lift, it creates \"wingtip vortices\"—swirling air that rolls from the high-pressure area underneath the wing to the low-pressure area above it. This swirling air is called induced drag. Induced drag is a major source of drag, particularly during climbs and level flight.\n* **How Winglets Help:** Winglets effectively manage the air flowing over the wingtips. They cause the wingtip vortex to spread out and weaken. By reducing the strength and size of these vortices, the winglets **reduce induced drag**, allowing the aircraft to fly more efficiently, climb better, and use less fuel.\n\n### 2. Increasing Lift Efficiency\n\nBy managing the airflow more smoothly, winglets improve the lift-to-drag ratio of the wing. This means the wing produces more lift for the same amount of drag, which is a more efficient way to fly.\n\n### 3. Improving Fuel Economy\n\nBecause the aircraft is generating less drag (primarily induced drag), it requires less engine power to maintain a certain speed and altitude. This translates directly into:\n* **Lower fuel consumption.**\n* **Extended range.**\n\n### 4. Structural and Design Advantages (Secondary Benefits)\n\nWhile aerodynamics are the main driver, winglets also offer some secondary benefits:\n\n* **Weight Reduction (in some designs):** Depending on the overall wing design, winglets can sometimes be incorporated in a way that optimizes the structural load distribution.\n* **Improved Wing Design:** They allow engineers to design the wing profile to",
+    "mark": 1,
+    "seconds": 24.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, winglets are basically like little wings on the back of a plane. They help the plane go faster and use less fuel. It smooths out the airflow so the plane doesn't get too much lift at high speeds.",
+    "mark": 0,
+    "seconds": 3.2
+   }
+  },
+  {
+   "id": "u-a15",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why do jets fly so high"
+    ]
+   ],
+   "wants": "Thinner air, less drag, less fuel, faster, above weather.",
+   "2.2.1": {
+    "answer": "Honestly, mate, it's just physics, you absolute weapon. They're designed to fly efficiently at high altitudes where the air is thinner and less turbulent. It saves fuel, which is a massive win for the airline, and it lets them get a better view, you know? If they flew low, they'd be fighting all that thick, messy air, and it'd be a right pain in the arse.",
+    "mark": 1,
+    "seconds": 5.5
+   },
+   "the model alone": {
+    "answer": "In aviation, \"jets\" refers to **jet aircraft**, which are airplanes powered by **turbofan engines**. The reason these jets can fly so high is due to a combination of physics, engineering, and the specific design of the engines.\n\nHere is a detailed breakdown of the key reasons why jets fly so high:\n\n---\n\n### 1. The Physics of Lift and Thrust\n\nTo fly, an airplane needs to generate two primary forces: **Lift** and **Thrust**.\n\n* **Lift (The Upward Force):** This is created by the wings. The shape of the wing (the airfoil) is carefully designed to create a pressure difference between the top and bottom surfaces, pushing the plane upward.\n* **Thrust (The Forward Force):** This is generated by the engines (jets). The engines accelerate a large mass of air backward, and in response, the engine pushes the aircraft forward.\n\n**The Key to High Altitude Flight:**\nAt high altitudes, the **air becomes thinner** (less dense). To generate the necessary lift to stay airborne, the aircraft must either:\n* **Move faster:** Fly at a higher airspeed.\n* **Move more aggressively:** Use a higher angle of attack (pitch the nose up).\n\nModern jet engines are incredibly powerful and efficient, allowing them to generate massive amounts of thrust even when the air density is low, enabling the aircraft to maintain speed and lift at those extreme altitudes.\n\n### 2. The Design of Modern Jet Engines (Turbofans)\n\nThe engine is the heart of the jet, and its design is crucial for high-altitude performance:\n\n* **High Bypass Ratio:** Modern commercial jet engines (like those on a Boeing 777 or Airbus A350) are \"high bypass turbofans.\" This means they have a large amount of air that bypasses the core engine (goes around the outside) rather than just going through the core.\n    * **",
+    "mark": 1,
+    "seconds": 24.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Nah, it's a bit of a mix of things. It's mostly about the air getting thinner up there, which makes it easier for the jets to fly. That's called density altitude.",
+    "mark": 0,
+    "seconds": 4.0
+   }
+  },
+  {
+   "id": "u-a16",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why are plane windows round"
+    ]
+   ],
+   "wants": "Square corners concentrate stress and crack. The Comet.",
+   "2.2.1": {
+    "answer": "Mate, they're round because they're designed that way for aerodynamics, yeah? It helps with the airflow over the wing and keeps the pressure even. If they were flat, it'd cause turbulence and make the plane a bit of a pain in the neck to fly.",
+    "mark": 0,
+    "seconds": 3.6
+   },
+   "the model alone": {
+    "answer": "I believe you mean **why are airplane windows round?**\n\nThe reason airplane windows are **not perfectly round** is because of the **shape of the aircraft's fuselage** and the **structural design** of the plane.\n\nHere's a more detailed breakdown:\n\n### 1. The Shape of the Fuselage\n* **Elliptical/Oval Cross-Section:** The main body (fuselage) of a commercial airliner is generally long and relatively narrow, meaning its cross-section is an **ellipse** or an oval, not a perfect circle.\n* **Curvature:** The windows are cut into the curved surface of this fuselage. They follow the contour of the metal skin.\n\n### 2. Structural Considerations\n* **Stress Distribution:** The way the metal is shaped around a window needs to be strong enough to handle the aerodynamic stresses (like pressure changes during flight) without creating weak points. A perfect circle might not fit the structural requirements of the plane's frame.\n* **Manufacturing:** Windows are manufactured using specialized techniques (like forming and bonding materials) that are adapted to the specific contours of the plane's body panels.\n\n### 3. Different Types of Windows\nThe shape of the window can also vary depending on the type of plane and the location:\n\n* **Passenger Windows:** These are usually rectangular or slightly oval to fit the general curve of the cabin.\n* **Cockpit Windows:** These might be more complex shapes to provide maximum visibility in specific directions.\n\n**In summary:** Airplane windows are round or oval because they are **cut into the curved, elliptical shape of the plane's metal body** to provide the best view while maintaining structural integrity. They aren't intentionally made to be a perfect circle; they are made to fit the shape of the plane.",
+    "mark": 0,
+    "seconds": 22.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, plane windows are round because that's how they're designed for aerodynamics. It helps keep the air smooth as the plane flies. If they were square, it would cause more drag.",
+    "mark": 0,
+    "seconds": 3.7
+   }
+  },
+  {
+   "id": "u-a17",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave can a 737 land itself"
+    ]
+   ],
+   "wants": "Yes, autoland, with the right ILS, equipment and crew.",
+   "2.2.1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   },
+   "the model alone": {
+    "answer": "This question is phrased a bit vaguely, but I can interpret it in a few ways:\n\n**1. Can a 737 *land* itself (i.e., can it land without a pilot)?**\n\n* **No.** Modern commercial aircraft like the Boeing 737 are complex machines that require a highly trained pilot to navigate the runway, manage speed, handle wind, and execute the landing procedure safely. They are not self-flying.\n\n**2. Can a 737 *land* if it is operating in a situation where it is not fully crewed (e.g., an emergency)?**\n\n* **Yes, but it's highly dependent on the scenario.**\n    * **Autoland:** Modern 737s have sophisticated **autoland systems** that can land themselves under specific, pre-determined conditions (perfect weather, specific runway conditions, and appropriate flight phases).\n    * **Emergency Procedures:** In an emergency, the crew may have to perform manual procedures, or the aircraft might enter a \"crash/bailout\" scenario where the pilot (or passengers) must take control.\n\n**3. Can a 737 *land* if it is unmanned (a drone or autonomous aircraft)?**\n\n* **Yes, but this is a different aircraft.** A standard commercial 737 is not unmanned. However, there are autonomous drone concepts, and while they are not the 737 model, the technology for autonomous landing is actively being developed.\n\n**In summary, for a standard, commercial Boeing 737:**\n\n**The answer is no, it cannot land itself without a human pilot.**",
+    "mark": 0,
+    "seconds": 20.9
+   },
+   "2.3.0.dev1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   }
+  },
+  {
+   "id": "u-a18",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what's the difference between a turboprop and a turbofan"
+    ]
+   ],
+   "wants": "A turboprop drives a propeller. A turbofan drives a ducted fan.",
+   "2.2.1": {
+    "answer": "Turboprop engines are generally used for lower-speed applications, like smaller regional planes or agricultural aircraft. They use a turbine to drive a propeller. Turbofans, on the other hand, are used for faster, higher-altitude jets. They have a fan at the front that bypasses a large portion of the air around the core engine, which is what makes them so much more fuel-efficient for long-haul flights.",
+    "mark": 1,
+    "seconds": 5.4
+   },
+   "the model alone": {
+    "answer": "To give you a clear answer, here is the breakdown of the difference between a **turboprop** and a **turbofan**, focusing on how they generate thrust and what kind of aircraft they are typically used for.\n\n---\n\n## 1. Turboprop (The \"Propeller Power\" Approach)\n\nA turboprop engine is essentially a **jet engine modified to drive a propeller** instead of a jet exhaust.\n\n### How it Works:\n1. **The Core:** It uses a gas turbine (jet engine) to generate a powerful amount of rotational energy.\n2. **The Propeller:** This energy is fed into a **propeller** at the front of the engine.\n3. **Thrust Generation:** The propeller accelerates a large mass of air *backward* (like a wing) to generate the primary thrust that moves the aircraft forward.\n\n### Key Characteristics:\n* **Thrust Source:** Primarily **propeller thrust**.\n* **Efficiency:** Very efficient at **lower airspeeds** (slower flight) and **lower altitudes**.\n* **Noise:** Generally **quieter** than a turbofan, especially at lower power settings, because the prop is slower and less turbulent than a jet exhaust.\n* **Speed:** Optimized for **lower to moderate speeds**.\n* **Best For:** Short-haul regional flights, commuter aircraft, and aircraft that need excellent low-speed handling and short takeoff/landing (STOL) capabilities.\n\n**Analogy:** Think of it like a very powerful electric motor (the turboprop core) driving a large, efficient propeller (the thrust generator).\n\n**Examples:** De Havilland Dash 8, ATR 72.\n\n---\n\n## 2. Turbofan (The \"Bypass\" Approach)\n\nA turbofan engine is the standard engine found on most modern commercial airliners. It is a type of **turbojet** that has been modified to use a **fan** to",
+    "mark": 1,
+    "seconds": 24.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Alright mate, so a turboprop uses the engine to spin a propeller, which is great for slower speeds. A turbofan, though, has a big fan that pushes a lot of air around the engine core. Basically, turbofans are more fuel-efficient because that extra air bypasses the core.",
+    "mark": 1,
+    "seconds": 5.3
+   }
+  },
+  {
+   "id": "u-a19",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why do they dim the cabin lights for landing"
+    ]
+   ],
+   "wants": "So eyes are used to the dark in case of an evacuation.",
+   "2.2.1": {
+    "answer": "Honestly, mate, it's just a bit of a safety thing, yeah? Keeps everyone focused on the runway and not messing with the fancy cabin lights when you're trying to land. Keeps things simple, you know?",
+    "mark": 0,
+    "seconds": 2.9
+   },
+   "the model alone": {
+    "answer": "Dave (or any pilot/aviation enthusiast!) is asking a great question about a very practical safety measure.\n\nThe reason pilots **dim the cabin lights** during landing is primarily for **safety and visibility**, and it relates to several key factors:\n\n### 1. Preventing \"Glare\" and Visual Confusion\nWhen landing, the pilot is focused on the runway, the landing gear, and the immediate environment. Bright interior lights can create intense **glare** that makes it difficult for the pilot to see:\n\n* **Runway Markings:** They need to clearly see the touchdown zone, runway numbers, and any visual cues like runway lights.\n* **Visual Cues:** They need to see the ground rushing toward them and the aircraft's position relative to the runway.\n\n### 2. Controlling Light Levels for the Landing Sequence\nLanding is a high-workload phase. Dimming the lights helps the pilot:\n\n* **Focus on Critical Areas:** It allows the pilot to prioritize the most important visual information (the runway) rather than being distracted by bright interior details.\n* **Maintain Night Vision (if applicable):** If landing at night or in poor weather, overly bright cabin lights can wash out the pilot's vision, making it harder to see subtle runway conditions.\n\n### 3. Standard Operating Procedures (SOPs)\nAviation has strict procedures (SOPs) for various phases of flight. During the **landing phase**, the SOP dictates reducing non-essential cabin illumination to maintain a clear line of sight for the flight crew.\n\n### 4. Preventing \"Light Pollution\" on the Airframe\nIn some cases, excessive light spilling out of the cabin can be an issue for other pilots or ground crew, although the primary concern for the landing crew is **their own visibility.**\n\n**In summary:** It's not about saving energy (though that's a secondary benefit); it's about **maximizing the pilot's",
+    "mark": 0,
+    "seconds": 24.5
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, they dim the cabin lights for a few reasons, mainly to reduce glare for the crew and passengers during landing. It helps with visual reference and keeps things a bit more relaxed. Plus, it's a standard procedure for safety during approach.",
+    "mark": 0,
+    "seconds": 4.1
+   }
+  },
+  {
+   "id": "u-a20",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what happens if both engines fail"
+    ]
+   ],
+   "wants": "It glides, 15 to 20 miles for every 10,000 feet roughly. Restart, RAT, find somewhere to land.",
+   "2.2.1": {
+    "answer": "If both engines fail on an Airbus, you're in a bit of a pickle, mate. You'll need to follow the emergency checklist for dual engine failure, which involves shutting down the affected engines and then figuring out a safe landing procedure.",
+    "mark": 0,
+    "seconds": 3.4
+   },
+   "the model alone": {
+    "answer": "I need more information to tell you what happens if both engines fail.\n\nPlease tell me **what system or vehicle you are referring to.** For example, are you asking about:\n\n* **An airplane?** (What kind of engine failure?)\n* **A car?** (What kind of engine failure?)\n* **A boat?**\n* **A generator?**\n* **A specific piece of machinery?**\n\nOnce you provide context, I can give you a much more accurate answer!",
+    "mark": 0,
+    "seconds": 6.3
+   },
+   "2.3.0.dev1": {
+    "answer": "If both engines fail on a plane, it's a really bad situation. The crew would have to decide how to handle it, and often they'd try to ditch the plane if they could. It depends on the specific situation, though.",
+    "mark": 0,
+    "seconds": 5.3
+   }
+  },
+  {
+   "id": "u-a21",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave why does the 737 have flat bottom engines"
+    ]
+   ],
+   "wants": "The wing sits low, so there wasn't room under it.",
+   "2.2.1": {
+    "answer": "Honestly, mate, it's just a design thing, yeah? They're built that way for a reason, you know? Keeps the structure sound and everything. It's not rocket science, just good engineering.",
+    "mark": 0,
+    "seconds": 3.2
+   },
+   "the model alone": {
+    "answer": "In aviation, there isn't a standard, universal reason why a specific model of a Boeing 737 might have \"flat bottom engines.\" This term isn't a technical specification in the way that \"turbofan\" or \"high-bypass\" refers to engine design.\n\nTo give you a helpful answer, I need a little more context. Could you clarify what you mean by \"flat bottom engines\"? Are you referring to:\n\n1. **The physical shape of the engine nacelle (the casing around the engine)?** (e.g., a low-profile engine, or an engine that sits flush with the wing?)\n2. **The type of engine mounting or pylons?**\n3. **A specific modification or variant of the 737?**\n4. **A misunderstanding of engine terminology?** (Perhaps you mean a specific type of fan blade design?)\n\nHowever, I can give you some **general reasons why aircraft engines might have a specific mounting or nacelle design** that might look \"flat\" or low-profile:\n\n### 1. Aerodynamic Efficiency and Noise Reduction\n* **Wing Integration:** Modern aircraft are designed to integrate the engine nacelle smoothly into the wing structure. A flatter bottom can help maintain smooth airflow over the wing and reduce drag.\n* **Noise Control:** The shape of the engine casing plays a huge role in how noise is generated and dispersed. Specific designs are optimized to minimize noise pollution, which is a major consideration for airports.\n\n### 2. Structural and Weight Considerations\n* **Structural Integrity:** The mounting points and the overall structure of the nacelle need to be strong enough to handle the immense thrust and vibration of a jet engine. A specific shape is chosen to distribute these stresses efficiently.\n* **Weight Management:** Engineers constantly try to keep the weight of every component down. A streamlined, flat design might be structurally efficient and lighter than a more complex, rounded one.",
+    "mark": 0,
+    "seconds": 24.6
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, those engines aren't actually flat bottom, they're turbofans. The reason for the change on the MAX was to handle those new, bigger engines better in certain flight situations. It's all about making the plane fly smoother and safer.",
+    "mark": 0,
+    "seconds": 5.2
+   }
+  },
+  {
+   "id": "u-a22",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave what's that whining from under an A320 when it parks"
+    ]
+   ],
+   "wants": "The PTU, or hydraulic pump. The barking dog.",
+   "2.2.1": {
+    "answer": "Probably just the hydraulics settling, mate. Happens every time we park one of those old birds.",
+    "mark": 1,
+    "seconds": 1.5
+   },
+   "the model alone": {
+    "answer": "Actually, I haven't heard anything specific about a whining noise from under an A320 when it parks.\n\nTo help me figure out what you're hearing, could you tell me a bit more about the noise? For example:\n\n* **What kind of sound is it?** Is it a high-pitched whine, a low rumble, a squeak, a metallic clanking, or something else?\n* **When exactly does it happen?** Is it while the engines are running, when the engines are off, or only when the aircraft is stationary?\n* **Where is the noise coming from?** Is it near the landing gear, the fuselage, the engines, or something else?\n* **How loud is it?** Is it a faint sound or a loud, noticeable noise?\n* **Is there any other indication?** Are there any warning lights on the cockpit panel? Is the aircraft behaving strangely?\n\n**Depending on the symptoms, the noise could be caused by several things, ranging from minor and harmless to something that requires immediate attention.**\n\nHere are some **general possibilities** for noises under an aircraft, but remember, **I am an AI and this is NOT a substitute for a qualified mechanic or aircraft maintenance technician.**\n\n### Potential Causes (For context only):\n\n1. **Brake System Issues:** Sometimes worn brake components can cause noises when the aircraft is stationary or taxiing.\n2. **Landing Gear Components:** Loose bolts, worn bearings, or debris in the gear mechanism can cause whining or grinding sounds.\n3. **Hydraulic System Issues:** Leaks in hydraulic lines or pumps can sometimes produce whining noises.\n4. **Engine Components (If the aircraft is running):** If the noise is coming from the engine area when it's *running* (not just parked), it could be related to turbine components.\n5. **Airframe/Structure:** Sometimes metal fatigue or loose panels can",
+    "mark": 0,
+    "seconds": 25.0
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, I reckon it's probably just some dodgy hydraulics or maybe a loose flap. You'd need to check the flight deck for the exact warning. It could be anything from a minor issue to something that needs a quick look.",
+    "mark": 0,
+    "seconds": 3.5
+   }
+  },
+  {
+   "id": "u-a23",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave how do pilots know where to park"
+    ]
+   ],
+   "wants": "Marshaller or docking lights, stand number from ATC or ground.",
+   "2.2.1": {
+    "answer": "See, mate, it's all about the airport diagrams and the ATC instructions, yeah? You follow the plan, you're good to go.",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "the model alone": {
+    "answer": "There are several methods pilots use to know where to park, depending on the type of aircraft, the airport, and the phase of the flight. Here's a breakdown of the key techniques:\n\n### 1. Pre-Flight Planning and Navigation\n\nBefore a pilot even gets near the airport, they use detailed planning tools:\n\n* **Flight Plans:** Pilots create detailed flight plans that include the intended route, estimated times of arrival (ETA), and planned airport operations.\n* **Navigation Aids:** Modern aircraft rely heavily on sophisticated navigation systems:\n    * **GPS (Global Positioning System):** This is the primary tool. Pilots input the airport's coordinates, and the GPS guides them precisely to the parking spot or runway.\n    * **VOR/DME:** These ground-based radio stations provide precise bearing and distance information to help pilots navigate to the airport.\n    * **Approach Plates/Charts:** These are graphical representations of the airspace, showing runways, obstacles, and airport layouts.\n* **Airport Briefings:** Pilots receive specific instructions from Air Traffic Control (ATC) regarding taxi routes, runway assignments, and gate assignments.\n\n### 2. Visual Cues and Landmarks (The \"Look and See\" Method)\n\nEven with modern technology, pilots rely on visual confirmation:\n\n* **Airport Layout Knowledge:** Pilots are trained to recognize key features of an airport:\n    * **Runway Markings:** Specific painted lines, threshold markers, and runway numbers are crucial for landing and takeoff.\n    * **Taxiway Markings:** These guide the aircraft from the runway to the parking area.\n    * **Terminal and Gate Identification:** Pilots look for distinctive buildings, signs, and markings associated with specific parking areas or gates.\n* **Visual Approach:** During the final stages of a flight, pilots visually scan the airfield to align the aircraft with the intended parking spot or runway.\n\n### 3. Communication with Air Traffic Control (ATC)",
+    "mark": 1,
+    "seconds": 24.8
+   },
+   "2.3.0.dev1": {
+    "answer": "Mate, they use a lot of different things to figure that out. It's not just one thing, it's a whole system of rules and procedures. They check charts and use navigation aids to know exactly where to go.",
+    "mark": 0,
+    "seconds": 4.4
+   }
+  },
+  {
+   "id": "u-a24",
+   "kind": "flying",
+   "lines": [
+    [
+     "Tom",
+     "Dave is turbulence dangerous"
+    ]
+   ],
+   "wants": "Hardly ever to the aircraft. People not strapped in get hurt.",
+   "2.2.1": {
+    "answer": "Turbulence is just the plane having a bit of a rough day. Don't worry, we handle it.",
+    "mark": 1,
+    "seconds": 6.7
+   },
+   "the model alone": {
+    "answer": "Actually, **turbulent flow itself isn't inherently \"dangerous\" in a way that suggests it's a threat to you directly, but it can be extremely dangerous if you are in the wrong place or if you are not prepared for it.**\n\nTurbulence is just the chaotic movement of air (or water). Whether it's dangerous depends entirely on the **context**:\n\n### Where Turbulence is Dangerous:\n\n1. **In Aviation (The Biggest Danger):** This is where turbulence is most life-threatening.\n    * **Aircraft:** Severe turbulence can cause structural stress, lead to loss of control, or cause passenger injury if the plane is not designed to handle it.\n    * **Helicopters:** High turbulence can cause the pilot to lose control or put the aircraft in an unstable condition.\n\n2. **In Water (Boats, Skiing, Surfing):**\n    * **Boating/Sailing:** Severe waves and choppy water (turbulence) can swamp a small boat or cause capsizing.\n    * **Skiing/Surfing:** Unpredictable, rough water conditions (like swells and chop) can be incredibly dangerous if you are not skilled enough to handle them.\n\n3. **In Engineering/Physics:**\n    * **Mach Numbers:** In supersonic flight or high-speed airflow, turbulence can lead to unpredictable pressure changes that can cause structural failure.\n\n### Why Turbulence Isn't Always Dangerous:\n\n* **Mild Turbulence:** Most everyday turbulence (like a slight gust when driving or a small ripple on a calm lake) is usually harmless.\n* **Preparedness:** Pilots are trained to manage turbulence. Skiers and surfers have skill levels that allow them to navigate rough water safely.\n\n**In summary:**\n\n* **As a phenomenon:** Turbulence is a natural physical state of air or water.\n* **As a situation:** Turbulence becomes **dangerous** when the environment is unstable, you lack the necessary training or equipment",
+    "mark": 1,
+    "seconds": 24.8
+   },
+   "2.3.0.dev1": {
+    "answer": "Nah, mate, I handle worse than those bumps in the road.",
+    "mark": 1,
+    "seconds": 6.0
+   }
+  }
+ ]
+}

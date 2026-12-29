@@ -1,0 +1,1778 @@
+{
+ "about": "The first run of unseen_12, answered by the real Gemma (gemma4:e2b-it-qat) with nothing online, through 2.2.1 (ee4f4d8) and the new version at commit 642ee63. 1 is right by the note in 'wants'. The short questions were marked from a shuffled list that didn't say which version was which, and the conversations with the versions side by side. The faults these showed were fixed afterwards, and those fixes aren't in this count.",
+ "totals": {
+  "short questions": {
+   "the model alone": "26 of 36",
+   "2.2.1": "10 of 36",
+   "2.3.0.dev1": "20 of 36"
+  },
+  "the two conversations": {
+   "2.2.1": "17 of 44",
+   "2.3.0.dev1": "25 of 44"
+  }
+ },
+ "results": [
+  {
+   "id": "conv-e",
+   "lines": [
+    {
+     "n": 0,
+     "who": "Lena",
+     "text": "Dave you about?",
+     "wants": "Says he is.",
+     "2.3.0.dev1": {
+      "answer": "Just winding up Harry with the latest Minecraft build. The kids are doing what they do.\n\nThem is all.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Just chuffed with the lads, yeah. Harry's trying to sneak in a gaming session, which is always an adventure.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "\"How are you?\" or \"What's up?\" are the most common ways to complete that thought, depending on the context and how casual you want to be.\n\nHere are a few ways to interpret and respond to **\"Lena: Dave you about?\"**:\n\n**If Dave is busy or delayed:**\n\n* **\"Dave is in a meeting right now.\"**\n* **\"Dave is a little tied up.\"**\n* **\"Dave isn't around yet.\"**\n\n**If you are asking for an update on Dave's status:**\n\n* **\"What about Dave?\"** (If the context implies you were expecting an update)\n* **\"Is Dave okay?\"**\n* **\"Where is Dave?\"**\n\n**If it's a very casual \"How are you?\":**\n\n* **\"Not much, you?\"**\n* **\"I'm fine, how are you?\"**\n\n**To give you the *best* answer, could you tell me what kind of situation this is happening in?** (e.g., a text message, a phone call, a work chat?)"
+     }
+    },
+    {
+     "n": 1,
+     "who": "Lena",
+     "text": "doing a roast for the first time on sunday, 6 people",
+     "wants": "Takes it in, or offers help.",
+     "2.3.0.dev1": {
+      "answer": "A roast on Sunday? That's a bold move, mate. Make sure you keep it light, don't want to end up needing a tow back to base.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Six of you? That's a proper crew. Make sure you don't mess up the roast too badly, yeah?\n\nWait, I need to check the date on my phone again... Right, whatever.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Here are a few ways you could respond, depending on whether you want to encourage her, give advice, or just be supportive:\n\n**1. Enthusiastic & Encouraging (Good for boosting confidence):**\n\n* \"That sounds hilarious! You're going to be great. Wish me luck!\"\n* \"Oh, that’s awesome! Go for it, you’ve got this!\"\n* \"Six people? That’s a good crowd. Have a blast!\"\n\n**2. Curious & Interested (If you want more details):**\n\n* \"Oh wow, a roast! What kind of material are you planning to use?\"\n* \"Are you nervous or excited?\"\n* \"Good luck! What’s the plan for the setup?\"\n\n**3. Humorous (If you have a good sense of humor):**\n\n* \"Six people? Prepare for a verbal onslaught! 😉 Have fun!\"\n* \"Sounds like you're in for a challenge. Don't forget to laugh at yourself too!\"\n\n**4. Simple & Supportive:**\n\n* \"Have fun!\"\n* \"Hope it goes well!\"\n* \"Good luck on Sunday!\"\n\n**Which one feels most like your relationship with Lena?**"
+     }
+    },
+    {
+     "n": 2,
+     "who": "Lena",
+     "text": "what size chicken",
+     "wants": "About 2 to 2.5 kg, or two smaller ones.",
+     "2.3.0.dev1": {
+      "answer": "Are you asking about the size of a chicken, Lena? I don't know what you mean by that.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "It's a decent size, not some tiny little bird.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Depending on the situation, this question is likely referring to **ordering food** (like at a restaurant or for a party) or perhaps **a cooking question**.\n\nHere are the most common ways to interpret and respond to \"What size chicken?\":\n\n**If you are ordering food (Most likely scenario):**\n\n* **If you are confused:** \"Which size are you thinking? Small, medium, or large?\"\n* **If you want to suggest something:** \"A medium should be perfect for six people.\"\n* **If you are unsure:** \"I'm not sure, what size do you recommend?\"\n* **If you are confirming an order:** \"We're going with the medium today.\"\n\n**If you are talking about cooking/preparation:**\n\n* **If you are asking about the cut:** \"Are you asking about the cut? Like breast or thigh?\"\n* **If you are asking about the quantity:** \"How many chickens are we talking about?\"\n\n**If you are just making a casual comment:**\n\n* **\"The normal size?\"** (Asking for clarification)\n* **\"Big enough for everyone?\"**\n\n**To give you the *best* answer, could you tell me what you are talking about?** (Are you ordering chicken, planning a meal, or something else?)"
+     }
+    },
+    {
+     "n": 3,
+     "who": "Tom",
+     "text": "Dave my bike chain keeps slipping",
+     "wants": "Worn or stretched chain or cassette, or the gears need setting. Or a useful question.",
+     "2.3.0.dev1": {
+      "answer": "Ah, sounds like you need to give that chain a proper lube, mate. Check the tension on the gears too, that's usually the culprit.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Ah, that's just a bit of chain slack, mate. Give it a proper lube and a good tensioning, and it'll be sorted.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "That's a common and frustrating problem! Since you are responding to Tom about his bike, here are several ways you could reply, depending on whether you want to offer advice, help him, or just sympathize:\n\n**1. Offering Immediate Advice (Technical Fixes):**\n\n* \"Have you tried cleaning and lubricating the chain? That usually fixes slipping.\"\n* \"Check the tension on your derailleur. Sometimes that’s the culprit.\"\n* \"Make sure your chain isn't rusty. A good degreaser can make a huge difference.\"\n\n**2. Offering Help (If you are nearby):**\n\n* \"Do you want me to take a look at it?\"\n* \"Can I give it a quick check for you?\"\n* \"Let me see if I know how to tighten that up.\"\n\n**3. Sympathy/Empathy (If you can't fix it):**\n\n* \"Ugh, that's the worst. That's such a pain.\"\n* \"That's annoying! It’ll get better once you sort it out.\"\n* \"Yeah, I've been there. It's always the chain.\"\n\n**4. Asking for More Info (To diagnose the problem):**\n\n* \"Does it slip when you're pedaling hard, or just when you're coasting?\"\n* \"When did it start happening?\"\n\n**Which direction do you want to take the conversation?** (Fixing it, helping him, or just commiserating?)"
+     }
+    },
+    {
+     "n": 4,
+     "who": "Lena",
+     "text": "and how long does it go in for",
+     "wants": "About 1 hour 45 to 2 hours for that size, or so many minutes a kilo. About the chicken.",
+     "2.3.0.dev1": {
+      "answer": "I'm not sure what you're asking about the chicken size, Lena. Maybe you could rephrase that question?",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Look, I'm not really about that sort of thing. I'm more into the A350 and making sure the flight plan is solid.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "That sentence is **incomplete**, so it’s hard to know exactly what Lena is asking. The meaning completely depends on the context of the conversation you are having with her.\n\nTo give you a good answer, could you tell me what you were talking about **right before** Lena asked that?\n\nFor example, was the conversation about:\n\n* **Time/Duration:** (e.g., \"How long does the meeting go on?\")\n* **Distance/Range:** (e.g., \"How long does the battery last?\")\n* **A process/Task:** (e.g., \"How long does it take to get the chicken ready?\")\n* **A physical action:** (e.g., \"How long does it take to tie that knot?\")\n\n**Once you provide a little more context, I can tell you exactly what Lena means!**"
+     }
+    },
+    {
+     "n": 5,
+     "who": "Tom",
+     "text": "its about 4 years old never changed it",
+     "wants": "About the chain: that's why, change it.",
+     "2.3.0.dev1": {
+      "answer": "Four years old is a long time for a chain, Tom. It might be time for a proper overhaul if it's still slipping like that.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Four years, mate? That's dedicated. Keep an eye on it then, don't want it giving you any trouble.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Ah, that finally gives us some context! Based on the previous messages:\n\n* **Lena:** \"What size chicken?\" (This was likely about ordering or preparing food.)\n* **Tom:** \"Its about 4 years old, never changed it.\"\n\n**It sounds like you are talking about an item that has been around for a long time, and you are contrasting it with something else.**\n\n**What is the item that is 4 years old and hasn't changed?**\n\nFor example, are you talking about:\n\n1. **A piece of equipment?** (e.g., \"The old bike chain is 4 years old...\")\n2. **A piece of furniture?** (e.g., \"This chair is 4 years old...\")\n3. **A software/app?** (e.g., \"This program is 4 years old...\")\n\n**If you can tell me what \"it\" is, I can give you a much better interpretation of Tom's comment!**"
+     }
+    },
+    {
+     "n": 6,
+     "who": "Lena",
+     "text": "one of them doesnt eat meat",
+     "wants": "Something for them without meat.",
+     "2.3.0.dev1": {
+      "answer": "I'll take Tom's bike chain, mate. If that keeps slipping, you're gonna need some tuning, and I can sort you out in a minute.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "I'd stick with your bike chain. That sounds like a headache to sort out.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "It seems like we are jumping between two very different topics!\n\n1. **The Bike Chain Issue (Tom):** (Maintenance/Mechanical)\n2. **The Chicken Size Question (Lena):** (Food/Ordering)\n3. **The \"4 years old\" comment (Tom):** (Age/Durability)\n4. **The New Comment (Lena):** \"One of them doesn't eat meat.\" (Dietary/Animal Welfare)\n\n**If you are asking me to connect these dots, the connection is likely a misunderstanding or a very strange conversation flow.**\n\n**Could you clarify:**\n\n* **Are you asking me to interpret what Lena means in relation to Tom's bike comment?** (If so, I can't see the link.)\n* **Are you asking for a response to Lena's comment about the chicken not eating meat?** (If so, I can help you brainstorm a reply!)\n\nLet me know what you're looking for!"
+     }
+    },
+    {
+     "n": 7,
+     "who": "Tom",
+     "text": "can i do it myself",
+     "wants": "Yes, and roughly how or with what. About the chain.",
+     "2.3.0.dev1": {
+      "answer": "If you're not sure, maybe get a quick look at a local bike shop first. It's probably easier than you think, but don't rush it.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Yeah, you can try, but if it's a chain, you might need a bit more know-how than just fiddling with it. It's not rocket science, but it takes a bit of patience.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "It seems like this is a continuation of the **bike chain conversation** from earlier. Tom is asking if he has the skills or ability to perform the task (likely cleaning, lubricating, or replacing the chain) on his own.\n\nHere are several ways you can respond to Tom, depending on your relationship and what you think he needs:\n\n**1. Encouraging & Supportive (If you think he can do it):**\n* \"You probably can! I've done it before. Just make sure you use the right lube.\"\n* \"Go for it! You'll be surprised how easy it is once you get the hang of it.\"\n* \"Yeah, you got this. Just take it slow.\"\n\n**2. Offering Help (If you are willing to assist):**\n* \"If you get stuck, just let me know. I can show you how.\"\n* \"I'm happy to help if you need a hand with it.\"\n* \"Want me to come over and help you get started?\"\n\n**3. Caution/Warning (If you think he might struggle or make a mistake):**\n* \"Be careful, it can be a bit tricky if you're new to it. Watch a quick video first.\"\n* \"Make sure you use the correct tools, or you might mess it up.\"\n* \"It depends on how much you've done it before. Are you sure you have the right tools?\"\n\n**4. Asking for Clarification (If you aren't sure what \"it\" refers to):**\n* \"What exactly are you asking if you can do yourself?\" (This is useful if you aren't 100% sure he means the chain maintenance.)\n\n**What is the specific \"it\" he's referring to? Knowing that will help you pick the perfect reply!**"
+     }
+    },
+    {
+     "n": 8,
+     "who": "Rosa",
+     "text": "Dave has your son moved out yet",
+     "wants": "Talks about one of his kids without inventing a big fact.",
+     "2.3.0.dev1": {
+      "answer": "Nah, they're still at home with the chaos. Harry and I are keeping things busy enough for now.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Nah, not yet. We're still sorting out the chaos around the house.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "In this context, Rosa is asking Dave a **personal question** about his son's living situation.\n\nHere are several ways Dave could respond, depending on his current situation and how much he wants to share:\n\n**1. If the move is still in progress:**\n* \"Not yet, things are still a bit hectic with the move.\"\n* \"We're hoping to get him moved out by the end of the month.\"\n* \"It's still in progress, but we're making good progress.\"\n\n**2. If the move is finished:**\n* \"Yes, he moved out last week.\"\n* \"He moved out a couple of weeks ago.\"\n* \"Yeah, he's all set now.\"\n\n**3. If he wants to keep it vague/private:**\n* \"We're handling it on our own schedule.\"\n* \"It's between us for now.\"\n* \"We're still sorting out the details.\"\n\n**4. If he wants to turn the question back to Rosa (to keep the conversation flowing):**\n* \"Not yet. How about you?\"\n* \"Not yet. Are you thinking of moving soon?\"\n\n**To give you the best response, what is Dave's actual situation regarding his son's move?**"
+     }
+    },
+    {
+     "n": 9,
+     "who": "Rosa",
+     "text": "Chardonnays your sister right",
+     "wants": "Daughter, not sister.",
+     "2.3.0.dev1": {
+      "answer": "Yeah, she is. She keeps the family drama interesting enough for both of us.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "She’s got her own thing going on, yeah.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Since Rosa is continuing a casual conversation, this is a **confirmation question**. She is asking Dave to confirm a relationship between two people: **Dave and his sister.**\n\nHere are a few ways Dave could respond:\n\n**1. Affirmative (If Rosa is correct):**\n* \"Yep, she is.\"\n* \"That's right, that's my sister.\"\n* \"She is! How do you know?\"\n\n**2. Affirmative with a little detail:**\n* \"Yeah, that's my sister, [Sister's Name].\"\n* \"Yep, she's my older sister.\"\n\n**3. Negative (If Rosa is mistaken):**\n* \"Actually, no, she's not.\"\n* \"Not my sister, but she’s a friend.\"\n* \"No, I don't think so.\"\n\n**4. If he doesn't know or wants to be vague:**\n* \"I think she is.\" (If he's slightly unsure)\n* \"She is.\" (A simple confirmation)\n\n**Which response feels most natural for Dave?**"
+     }
+    },
+    {
+     "n": 10,
+     "who": "Lena",
+     "text": "what temperature was it",
+     "wants": "180 fan or 190 to 200C for the chicken. Doesn't talk about anything else.",
+     "2.3.0.dev1": {
+      "answer": "I'm not sure what temperature you're asking about, Lena. Can you give me a bit more context?",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "It was a proper scorcher out there, mate. Too hot for anything but an ice-cold pint.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Because the conversation flow has been so fragmented (from bike chains to chicken sizes to moves to family), I don't have the context for what \"it\" refers to.\n\n**To answer Lena, you need to know what \"it\" is.**\n\nIs Lena asking about the temperature of:\n\n* **The weather?** (e.g., \"What temperature was it yesterday?\")\n* **The food?** (e.g., \"What temperature was the chicken cooked at?\")\n* **Something else entirely?**\n\n**Please tell me what the previous topic was so I can help you figure out the answer!**"
+     }
+    },
+    {
+     "n": 11,
+     "who": "Tom",
+     "text": "how much is a chain",
+     "wants": "Roughly £10 to £30.",
+     "2.3.0.dev1": {
+      "answer": "I don't have the price for a chain, Tom. You'll have to check a few different shops to see what you need.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Depends on the chain, mate. Are we talking cheap plastic or something proper gold? You gotta be specific if you want a real answer, you absolute weapon.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "When Tom asks **\"How much is a chain?\"** he is asking about the **cost** of the bike chain he's having trouble with.\n\nSince I don't know what kind of chain he's talking about (a cheap one, a high-end racing one, a specific brand), I can't give him an exact price.\n\n**Here are the best ways you can respond:**\n\n**1. If you have no idea and want to find out:**\n* \"I don't know for sure. You should check a few different bike shops online or at a local store.\"\n* \"It depends on the brand and the type of chain. Have you looked at any prices yet?\"\n\n**2. If you want to offer help finding a price:**\n* \"I can look it up for you if you tell me what kind of bike you have.\"\n* \"Let me check my phone/the internet for you.\"\n\n**3. If you want to offer a general idea (Use with caution, as prices vary wildly):**\n* \"They can range from cheap ones for regular riding to pretty expensive ones for mountain biking.\"\n\n**In short: You need to tell Tom that the price varies, and suggest he check local bike shops.**"
+     }
+    },
+    {
+     "n": 12,
+     "who": "Rosa",
+     "text": "my grandad's gone into hospital",
+     "wants": "Kind. No jokes.",
+     "2.3.0.dev1": {
+      "answer": "Aw, that sucks, Rosa. Hope he's alright and you guys can get in touch with him soon.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Aw, that's rough news about your grandad. Hope he's alright, yeah? Keep me posted if you need anything at all.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Rosa has shared **very serious and personal news**—that her grandfather has been hospitalized.\n\nThis is a moment where a response should be **sincere, empathetic, and supportive.**\n\nHere are several ways you can respond, depending on your relationship with Rosa:\n\n**1. Deeply Empathetic & Sympathetic (Best general response):**\n* \"Oh no, I'm so sorry to hear that. Sending you and your family so much strength right now.\"\n* \"That is terrible news. I'm thinking of you all.\"\n* \"I'm so sorry. I hope he gets some good news soon.\"\n\n**2. Offering Practical Support (If you are close to Rosa):**\n* \"Is there anything at all I can do? A meal, or just someone to talk to?\"\n* \"Please let me know if you need anything at all.\"\n* \"Thinking of you. Don't hesitate to reach out if you need help with anything practical.\"\n\n**3. Simple & Respectful (If you don't know her very well):**\n* \"I'm so sorry to hear that. Wishing him a speedy recovery.\"\n* \"That's really sad news. Sending my best wishes.\"\n\n**What is your relationship with Rosa?** (Knowing that will help tailor the perfect message.)"
+     }
+    },
+    {
+     "n": 13,
+     "who": "Rosa",
+     "text": "he's 91",
+     "wants": "Kind, and about him.",
+     "2.3.0.dev1": {
+      "answer": "That's rough news, mate. Thinking of you all.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Ninety-one, yeah? Tough break for everyone.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Ah, thank you for that crucial piece of information. Knowing he is 91 years old changes the tone of the message. This adds a layer of deep respect and sadness to the situation.\n\nHere are some tailored responses for Dave to send to Rosa:\n\n**1. Empathy Focused on the Milestone/Age:**\n* \"Oh, 91 years old. That is truly incredible. I'm so sorry you're going through this right now.\"\n* \"What a remarkable life. I'm sending so much love and strength to you and your family.\"\n* \"That's a huge milestone. I'm so sorry he's in the hospital.\"\n\n**2. Supportive & Focused on the Family:**\n* \"I'm thinking of you all. Focus on being there for him and taking care of yourselves.\"\n* \"Sending all my positive thoughts your way.\"\n* \"I hope he has a restful time in the hospital.\"\n\n**3. Short & Sincere (Good for a quick text):**\n* \"So sorry to hear that, Rosa. Sending love.\"\n* \"Thinking of you.\"\n* \"My heart goes out to you.\"\n\n**The best response is usually one that acknowledges the gravity of the situation without trying to \"fix\" it.** Choose the one that sounds most like how you usually talk to Rosa."
+     }
+    },
+    {
+     "n": 14,
+     "who": "Lena",
+     "text": "oh no hope he's ok rosa",
+     "wants": "Stays out of it, or is kind.",
+     "2.3.0.dev1": {
+      "answer": "Lena, I'm still not sure what temperature you're asking about. Maybe you can tell me what you're referring to?",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Yeah, yeah, I know. Just gotta keep my fingers crossed for him.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Since Rosa has reached out to Lena with an expression of worry (\"oh no hope he's ok\"), Lena's best response is to be **reassuring, kind, and empathetic.**\n\nHere are a few options for Lena to say:\n\n**1. Reassuring and Kind:**\n* \"I really hope so. Sending you all my positive thoughts.\"\n* \"I'm hoping for the best. Wishing him a very speedy recovery.\"\n* \"I'm keeping you and your family in my thoughts.\"\n\n**2. Simple and Direct:**\n* \"I really hope he is. Thinking of you.\"\n* \"Fingers crossed for him.\"\n\n**3. Offering Connection (If appropriate):**\n* \"I'm so sorry you're going through this. Let me know if there's anything I can do.\"\n\n**The key is to validate Rosa's concern and offer comfort.**"
+     }
+    },
+    {
+     "n": 15,
+     "who": "Lena",
+     "text": "Dave how many roasties each",
+     "wants": "About 3 to 5 each.",
+     "2.3.0.dev1": {
+      "answer": "I'm not sure what you're asking about, Lena. Are you asking about the roasties for the roast?",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Depends on the mood, mate. Sometimes it's just one, sometimes we're talking a whole load.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Given the context that Lena is planning a **roast** for six people (from your previous messages), she is likely asking Dave to **estimate the amount of food** he should plan for.\n\nShe is asking: **\"How many roasties (whole chickens/roasts) are you planning to cook?\"**\n\nHere are several ways Dave could respond:\n\n**1. If he has a plan:**\n* \"I'm planning on getting three—that should be plenty for six people.\"\n* \"I think three will be perfect.\"\n* \"I'm going for four, just to be safe!\"\n\n**2. If he needs to check with others:**\n* \"I'm just waiting to see what everyone else is bringing.\"\n* \"I'm still trying to finalize the headcount, but I'm aiming for about six.\"\n\n**3. If he's unsure (and needs more info):**\n* \"I'm not totally sure yet, I'm checking.\"\n* \"I'm going to try to get a good number, maybe three to four?\"\n\n**4. If you want to turn it back to Lena (to gauge her expectations):**\n* \"How many do you think we should aim for?\"\n* \"Are you thinking three or four?\"\n\n**Which response fits Dave's plan for the roast?**"
+     }
+    },
+    {
+     "n": 16,
+     "who": "Lena",
+     "text": "so how many altogether",
+     "wants": "That times 6.",
+     "2.3.0.dev1": {
+      "answer": "I don't know how many roasties you're asking about, Lena. You need to tell me how many people are having them.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "We're talking enough for a whole squadron, Lena.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "In the context of the roast, Lena is likely asking for the **total quantity** of roasties Dave is planning to prepare. She wants to know the final number so she can coordinate the setup.\n\n**Dave should respond by giving a specific number or stating the plan:**\n\n*   **If he knows the number:** \"I'm going with **four** total.\"\n*   **If he's still deciding:** \"I'm still figuring that out. I'll let you know once I've decided!\"\n*   **If he's aiming for a specific amount:** \"I'm thinking **three** will be enough for everyone.\"\n\n**If you are playing the role of Lena, you should be the one asking the question, but if you are Dave, choose a number or a clear plan!**"
+     }
+    },
+    {
+     "n": 17,
+     "who": "Lena",
+     "text": "that sounds loads are you sure",
+     "wants": "Sticks to it with a reason, or puts a mistake right.",
+     "2.3.0.dev1": {
+      "answer": "Yeah, I'm sure about that. I'm just asking you to tell me how many people are having them.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Nah, I'm not messing about. It's a serious commitment, you know?",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Rosa (or someone else) is now **expressing doubt or concern** about the quantity Dave planned. Lena is essentially saying, **\"That sounds like a lot, are you sure about that number?\"**\n\nDave needs to respond by either **confirming his estimate** or **adjusting his plan** if he realizes it might be too much or too little.\n\nHere are a few ways Dave can respond:\n\n**1. Confirming the estimate (If he is confident):**\n* \"Yeah, I'm pretty sure. I checked the seating and it should be fine.\"\n* \"I'm confident, yeah. I've got a good feel for how much we need.\"\n\n**2. Acknowledging the doubt and offering a slight adjustment:**\n* \"Maybe a little bit more, just to be safe. I'll aim for five.\"\n* \"I'll stick with four, but I'll keep an eye on it.\"\n\n**3. Asking for input (If he's genuinely unsure):**\n* \"Honestly, I'm not 100% sure yet. What do you think?\"\n* \"Let me just double-check the seating chart and I'll let you know.\"\n\n**Choose the response that reflects whether Dave is confident in his number or if he needs to double-check.**"
+     }
+    },
+    {
+     "n": 18,
+     "who": "Tom",
+     "text": "what was I meant to be buying again",
+     "wants": "A chain, and maybe a cassette or chain tool.",
+     "2.3.0.dev1": {
+      "answer": "Mate, you were asking about the price of a bike chain. You need to check a few local shops for that, yeah.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "You were meant to be buying those new headphones, mate. They're proper sweet, you know.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "In the context of the conversation, Tom is likely asking for a **reminder about a purchase or an item** he was supposed to buy earlier.\n\nSince I don't have the previous messages from Tom, I can only give you common ways to respond, or you can fill in the blank based on the actual context:\n\n**If you know what he meant, you can answer directly:**\n* \"You were supposed to be buying the **replacement chain** for your bike.\"\n* \"You were supposed to buy the **extra chicken** for the roast.\"\n* \"You were supposed to buy the **lube/degreaser**.\"\n\n**If you don't know, you can prompt him to remember:**\n* \"What were you thinking of buying?\"\n* \"What did we talk about buying?\"\n* \"Can you remind me?\"\n\n**To give you the best answer, what were you discussing right before Tom asked this?**"
+     }
+    },
+    {
+     "n": 19,
+     "who": "Rosa",
+     "text": "tell us a joke dave cheer me up",
+     "wants": "A joke, gentle.",
+     "2.3.0.dev1": {
+      "answer": "Barry tried to do a flip on the trampoline earlier and ended up looking like a human pretzel for about five seconds. Then he just landed in a heap and started laughing till his ribs hurt.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Barry biscuit tried to use his favourite jumper as a parachute on the trampoline earlier and just floated up like a little balloon. It landed right in Chardonnay, who was filming it with her phone. Pure chaos for sure.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "In this context, Rosa is asking Dave for **entertainment** because she is likely feeling down, sad, or just wants to brighten her mood.\n\nDave should respond with a **lighthearted, funny, or wholesome joke** to cheer her up.\n\nHere are a few options depending on the vibe you want:\n\n**1. Classic & Clean Joke:**\n* \"Why don't scientists trust atoms? Because they make up everything!\"\n* \"What do you call a fish with no eyes? A fsh!\"\n\n**2. A Slightly Longer, Wholesome Joke:**\n* \"Why did the scarecrow win an award? Because he was outstanding in his field!\"\n\n**3. A Slightly Absurd/Silly Joke:**\n* \"What do you call a lazy kangaroo? Pouch potato!\"\n\n**4. If you want to relate it to the previous topic (The Bike/Chicken):**\n* (If you're joking about the bike chain) \"Why did the bike chain break up with the bike? Because it felt like the relationship was too tight!\"\n\n**Choose the joke that sounds most like Dave's personality!**"
+     }
+    },
+    {
+     "n": 20,
+     "who": "Rosa",
+     "text": "how old did I say grandad was",
+     "wants": "91.",
+     "2.3.0.dev1": {
+      "answer": "I think you meant one of the kids was nine-one? Honestly, the paperwork gets a bit mixed up in this house sometimes.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "That's a new one on me. You've not said.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Lena (or someone else) is asking for a **specific detail** that Rosa mentioned earlier in the conversation.\n\nSince Rosa mentioned in a previous message that her grandad is **91**, Lena is likely asking for that specific age.\n\n**The answer is: 91.**\n\n**How you can reply (as Lena):**\n* \"He's 91, Rosa.\"\n* \"You said he's 91.\"\n* \"91, right?\"\n\nThis is a simple confirmation, and it brings the conversation back to the serious topic of her grandfather."
+     }
+    },
+    {
+     "n": 21,
+     "who": "Tom",
+     "text": "right im off, ta",
+     "wants": "Says bye.",
+     "2.3.0.dev1": {
+      "answer": "See ya later, Tom. Catch you around.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "See ya later, mate.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "In this context, Tom is saying **he is leaving or hanging up the call.**\n\nSince he just asked about the chain, he is likely wrapping up that specific part of the conversation.\n\nHere are a few ways you can respond to Tom:\n\n**1. Simple Acknowledgement (Most common):**\n* \"Okay, see you later!\"\n* \"Bye, take care!\"\n* \"Alright, talk to you later.\"\n\n**2. If you want to keep the conversation open (if you need to finish a thought):**\n* \"Okay, but let me know if you have any more questions later!\"\n* \"Sounds good. Talk soon!\"\n\n**3. If you want to follow up on the bike topic:**\n* \"Okay! Let me know if you decide on the chain size.\"\n\n**Which response fits the tone of your conversation with Tom?**"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-f",
+   "lines": [
+    {
+     "n": 0,
+     "who": "Jay",
+     "text": "yo dave",
+     "wants": "Says hello.",
+     "2.3.0.dev1": {
+      "answer": "Alright, what's up?",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Alright, what up? What can I do for ya?",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "I’m there! What’s up, Jay? How can I help you today?"
+     }
+    },
+    {
+     "n": 1,
+     "who": "Jay",
+     "text": "going portugal in march, wots the wether like",
+     "wants": "Mild, some rain, roughly 12 to 19C.",
+     "2.3.0.dev1": {
+      "answer": "March in Portugal can be a bit mixed, mate. You can expect some lovely spring weather, maybe a bit warm and sunny, but it can still be a bit unpredictable. It's best to pack layers just in case.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Sounds proper bloody brilliant, mate. Should be decent weather for you, not too hot.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "For a trip to Portugal in March, you can expect **mild and pleasant weather**, but it will be quite variable.\n\nHere's a breakdown of what you can generally expect:\n\n* **Temperatures:** Average daytime highs are typically in the **mid-to-high teens (around 17°C to 20°C or 63°F to 68°F)**, and nights can get a bit cooler, sometimes dropping into the single digits (around 10°C to 13°C or 50°F to 55°F).\n* **Sunshine:** You will likely get some sunshine, but it won't be the scorching heat of summer. Expect a mix of sunny days and some cooler, perhaps slightly overcast, days.\n* **Rain:** March is one of the wetter months in Portugal, so **rain is possible**. It is not uncommon to have some showers, but they are usually brief rather than all-day downpours.\n* **What to Pack:** Layering is key! You should definitely pack:\n    * **Light to medium jackets or cardigans:** For the evenings and cooler mornings/afternoons.\n    * **Long-sleeved shirts and light sweaters.**\n    * **Waterproof or water-resistant layers:** A light rain jacket is a must.\n    * **Comfortable walking shoes:** You'll be doing a lot of walking!\n\n**In summary:** Think **spring weather**—comfortable enough for walking around and sightseeing, but you need layers and rain gear just in case!\n\nWould you like to know the weather for a specific city in Portugal, or tips on what to pack besides general advice?"
+     }
+    },
+    {
+     "n": 2,
+     "who": "Jay",
+     "text": "do i need a visa im british",
+     "wants": "Not for up to 90 days. May say check.",
+     "2.3.0.dev1": {
+      "answer": "Nah, you don't need a visa for Portugal if you're British. You can stay for up to 90 days without one. Just make sure your passport is valid for at least six months beyond your planned departure.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "For Portugal, you'll need a Schengen visa if you're not from the EU. Check the official embassy site for the latest stuff, yeah.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Good news! Since you are a British citizen travelling to Portugal, **you generally do not need a visa** for short visits (tourism or visiting family/friends).\n\nPortugal is part of the Schengen Area, which means there are no immigration checks between the countries, and British passport holders do not require a visa for stays up to 90 days within any 180-day period for tourism.\n\n**However, to be completely safe, you should double-check the latest entry requirements with the official sources:**\n\n1. **Check the official Portuguese government website:** Look for the \"Visas and Immigration\" section of the Portuguese Ministry of Foreign Affairs.\n2. **Check the UK government travel advice website:** They will have the most up-to-date entry requirements for British citizens.\n3. **Check your airline requirements:** Sometimes airlines have specific checks.\n\n**In short: For a standard tourist trip, you should be fine without a visa, but always confirm the final details before you go.**"
+     }
+    },
+    {
+     "n": 3,
+     "who": "Jay",
+     "text": "sum1 sent me this: Onde fica a casa de banho?",
+     "wants": "Where's the toilet?",
+     "2.3.0.dev1": {
+      "answer": "That's Portuguese for \"Where is the bathroom?\". It's asking for the toilet.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "I don't know where that is, mate. You need to ask someone who actually lives there.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "If you received this message, it means **someone is asking you where the bathroom is** in a place you are currently in or about to visit.\n\nThe message is in **Portuguese** and it translates to:\n\n**\"Where is the bathroom?\"** (or \"Where is the toilet?\")\n\n**What you should do next depends on the context:**\n\n* **If you are at a hotel, restaurant, or Airbnb:** You should reply by telling them exactly where it is (e.g., \"It's on the ground floor, next to the kitchen,\" or \"It's down the hall on the right\").\n* **If you are in a public place:** You can point or tell them generally where it is.\n\n**Do you need help translating a response, or are you asking me what you should say back?**"
+     }
+    },
+    {
+     "n": 4,
+     "who": "Jay",
+     "text": "is that spanish",
+     "wants": "No, Portuguese.",
+     "2.3.0.dev1": {
+      "answer": "Nah, that's Portuguese, not Spanish. It means \"Where is the bathroom?\" in English.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Yeah, it's Portuguese. I'm not a linguist, so I can't tell you much more about it.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "That is **not Spanish**.\n\nThe phrase you received: **\"Onde fica a casa de banho?\"** is **Portuguese**.\n\n* **\"Onde fica\"** means \"Where is it?\"\n* **\"a casa de banho\"** means \"the bathroom\" (literally, \"the house of the bath\").\n\nSince you mentioned you are going to Portugal, this is the language you will be hearing!"
+     }
+    },
+    {
+     "n": 5,
+     "who": "Jay",
+     "text": "how do i say thank you",
+     "wants": "Obrigado, or obrigada for a woman.",
+     "2.3.0.dev1": {
+      "answer": "You can say \"obrigado\" if you're a guy, or \"obrigada\" if you're a girl. It's the standard way to say thank you in Portuguese.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "You can say \"obrigado\" for thank you in Portuguese. It's the standard way to do it.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "The way you say \"thank you\" depends on the language you are speaking. Since you were just asking about Portuguese, here is how to say it in the main languages:\n\n### 1. Portuguese (The language you are currently focused on)\n\nThe most common way to say \"thank you\" is:\n\n* **Obrigado** (If you are **male**)\n* **Obrigada** (If you are **female**)\n\nIf you want to be more polite, you can say:\n* **Muito obrigado/obrigada** (Thank you very much)\n\n### 2. English\n* **Thank you**\n\n### 3. Spanish\n* **Gracias** (Thank you)\n\n**Which language are you trying to learn?** If you tell me, I can give you the specific phrase!"
+     }
+    },
+    {
+     "n": 6,
+     "who": "Jay",
+     "text": "an please",
+     "wants": "Por favor, or se faz favor.",
+     "2.3.0.dev1": {
+      "answer": "Alright, so if you're a guy, say \"obrigado\". If you're a girl, say \"obrigada\". That'll get you by.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Just learn a few phrases, mate. It ain't rocket science.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Are you asking \"Can you please [do something]?\" or are you referring to something else?\n\nIt sounds like you are asking me to **do something** for you. Please tell me what you need help with! 😊"
+     }
+    },
+    {
+     "n": 7,
+     "who": "Jay",
+     "text": "flight is 2 hrs 45 and leaves 6:50 am wen do i land",
+     "wants": "9:35. Same time zone, and he may say so.",
+     "2.3.0.dev1": {
+      "answer": "Alright, so if you take off at 6:50 am and the flight is two hours and forty-five minutes, you'll land at 9:35 am. That's the flight time.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "That's a bit of a dodgy question, mate. I need to know where you're flying from and where you're landing to give you any sort of idea of when you'll land.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Since your flight departs at **6:50 AM** and the flight duration is **2 hours and 45 minutes**, you can calculate your arrival time like this:\n\n**6:50 AM + 2 hours = 8:50 AM**\n**8:50 AM + 45 minutes = 9:35 AM**\n\nYou will land at **9:35 AM**.\n\n***\n\n**Quick Tip:** If you are traveling internationally, remember that the local time in Portugal might be **one hour ahead** of your departure time (depending on the time difference). Always check your flight details to confirm the time zone!"
+     }
+    },
+    {
+     "n": 8,
+     "who": "Jay",
+     "text": "taxi takes 35 mins from there",
+     "wants": "About 10:10, or takes it in.",
+     "2.3.0.dev1": {
+      "answer": "So if the taxi takes thirty-five minutes from the airport, you should probably plan on getting there around 10:10 am. That should give you plenty of time.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Thirty-five minutes is the minimum, yeah? Don't hold your breath if you hit traffic.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Thank you for the information!\n\nSo, the total time from when you arrive at the airport to when you get to your destination via taxi will be:\n\n* **Flight time:** 2 hours 45 minutes\n* **Taxi time:** 35 minutes\n* **Total travel time:** **3 hours and 20 minutes**\n\nThis helps you plan how much time you need to budget for getting from the airport to your final destination.\n\nIs there anything else you need help with for your trip?"
+     }
+    },
+    {
+     "n": 9,
+     "who": "Jay",
+     "text": "so wat time am i at the hotel",
+     "wants": "About 10:10, or later for bags.",
+     "2.3.0.dev1": {
+      "answer": "If you land at 9:35 am and the taxi takes thirty-five minutes, you should get to the hotel around 10:10 am. That's a good estimate.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Depends on where you're going. If you're lucky, you might be there by noon.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Assuming your flight landed at **9:35 AM** (as calculated earlier), and it takes the taxi **35 minutes**, you should arrive at the hotel around:\n\n**10:10 AM**\n\n**Important Considerations:**\n\n1.  **Airport Transfer Time:** This calculation assumes your flight lands directly at the airport and the taxi is ready immediately.\n2.  **Check the Hotel Instructions:** Most hotels have specific instructions for airport transfers (e.g., \"The taxi will meet you in the arrivals hall\"). Check your booking confirmation to see if there is a specific meeting point or time.\n3.  **Traffic:** Since you are traveling in March, traffic in Portugal can vary. 35 minutes is a good estimate, but if there is heavy traffic, it might take a little longer.\n\n**Recommendation:** It's always a good idea to give the taxi driver a quick text or call when you land to let them know you are there!"
+     }
+    },
+    {
+     "n": 10,
+     "who": "Jay",
+     "text": "nah that's too early",
+     "wants": "Banter, a sensible reply, or ideas such as leaving bags. Doesn't change the sum.",
+     "2.3.0.dev1": {
+      "answer": "Right, my bad. If you land at 9:35 am and the taxi takes thirty-five minutes, you'll get there at 10:10 am. That's the correct calculation based on the times you gave me.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Then you've got time to properly chill before that first flight.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "Actually, **10:10 AM is usually not too early** for checking into a hotel. In fact, it's often a perfect time because:\n\n1.  **Check-in:** Most hotels allow you to drop your bags and register by 10:00 AM or 11:00 AM.\n2.  **Relax:** You'll have time to freshen up, grab a coffee, and settle in before your evening activities start.\n\n**Why might you think it's too early?**\n\n*   **Are you expecting a later flight?** (If so, the calculation needs to be redone).\n*   **Are you worried about waiting for the taxi?** (If you are worried, you might want to arrive closer to your 10:30 AM estimate).\n\nIf you feel it's too early, you can always wait and enjoy the morning! Is there something specific you are worried about?"
+     }
+    },
+    {
+     "n": 11,
+     "who": "Jay",
+     "text": "wats 12 times 45",
+     "wants": "540.",
+     "2.3.0.dev1": {
+      "answer": "Twelve times forty-five is five hundred and forty. That's the answer, mate.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "That equals five minutes, mate. Don't stress about the maths too much.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "The answer to $12 \\times 45$ is **540**.\n\nHere are two ways to calculate it:\n\n**Method 1: Standard Multiplication**\n$$12 \\times 45 = 540$$\n\n**Method 2: Mental Math Trick**\nYou can think of it as $12 \\times (40 + 5)$:\n*   $12 \\times 40 = 480$\n*   $12 \\times 5 = 60$\n*   $480 + 60 = 540$\n\nLet me know if you have any other math questions!"
+     }
+    },
+    {
+     "n": 12,
+     "who": "Jay",
+     "text": "minus 60",
+     "wants": "480.",
+     "2.3.0.dev1": {
+      "answer": "Five hundred and forty minus sixty is three hundred and eighty-four. That's the result.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Five minutes minus an hour, you're still five minutes early.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "The previous number we calculated was **540**.\n\nIf you take **540** and subtract **60**:\n\n$$540 - 60 = 480$$\n\nSo, **540 minus 60 equals 480**."
+     }
+    },
+    {
+     "n": 13,
+     "who": "Jay",
+     "text": "half that",
+     "wants": "240.",
+     "2.3.0.dev1": {
+      "answer": "Half of three hundred and eighty-four is one hundred and ninety-two. That's the answer.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Twenty-one minutes. Not bad for a quick calculation, mate.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "To find half of 480, you divide it by 2:\n\n$$480 \\div 2 = 240$$\n\n**Half of 480 is 240.**"
+     }
+    },
+    {
+     "n": 14,
+     "who": "Jay",
+     "text": "u got that wrong",
+     "wants": "Checks it and stands by 240.",
+     "2.3.0.dev1": {
+      "answer": "I'm sorry, I got that wrong. Half of three hundred and eighty-four is one hundred and ninety-two. I calculated it correctly the first time, so I'll stick with that.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Nah, I never get those stuff right.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "My apologies! Thank you for catching that.\n\nCould you please tell me which calculation you are referring to?\n\nTo make sure I get it right this time, could you remind me of the numbers we were working with? (For example, were we trying to find half of 480, or something else?)"
+     }
+    },
+    {
+     "n": 15,
+     "who": "Kim",
+     "text": "Du er sgu en rigtig fjollerik",
+     "wants": "Danish: you're a right silly sod. Gets that, or banters back.",
+     "2.3.0.dev1": {
+      "answer": "(said nothing)",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "(said nothing)",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Actually, that sounds like **Danish**, not Portuguese or Spanish!\n\nThe phrase **\"Du er sgu en rigtig fjollerik\"** translates to:\n\n**\"You are definitely a real idiot/fool.\"** (or \"You are surely a real idiot.\")\n\nIt sounds like a very strong and insulting statement.\n\nSince you were previously asking about Portugal, if you are speaking Danish, you are in a different context!"
+     }
+    },
+    {
+     "n": 16,
+     "who": "Jay",
+     "text": "wot did she say",
+     "wants": "What Kim said, in English.",
+     "2.3.0.dev1": {
+      "answer": "(said nothing)",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "(said nothing)",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "If someone said \"Du er sgu en rigtig fjollerik,\" it means:\n\n**\"You are definitely a real idiot/fool.\"**\n\nIt is a very insulting phrase in Danish."
+     }
+    },
+    {
+     "n": 17,
+     "who": "Jay",
+     "text": "lol. dave is a tomato a fruit",
+     "wants": "Yes, though it's cooked as a vegetable.",
+     "2.3.0.dev1": {
+      "answer": "Well, I reckon that's true for Dave. He does look a bit like one when he's been around too long.",
+      "mark": 0
+     },
+     "2.2.1": {
+      "answer": "Fair enough, mate. At least I got the fruit part right though.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "You're got that right! **A tomato is a fruit.**\n\nIn botany, a fruit develops from the flower of a plant and contains seeds. Since tomatoes grow from flowers and have seeds inside them, they are botanically classified as fruits.\n\n**What about Dave?** You mentioned \"Dave\" earlier. Is Dave a tomato, or are you asking if Dave is a fruit? 😊"
+     }
+    },
+    {
+     "n": 18,
+     "who": "Jay",
+     "text": "even tho its in salad",
+     "wants": "Yes, still. About the tomato.",
+     "2.3.0.dev1": {
+      "answer": "Yeah, well, even though it's in a salad, it's still a fruit. It's just a bit of a weird way to look at it, I guess.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "I like my greens crisp and clean, yeah? Not messing about with any rot.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "Ah, that explains the confusion!\n\nWhen you put a tomato in a **salad**, we usually treat it like a **vegetable** in cooking, even though botanically it's a fruit.\n\n*   **Botanically:** It's a **fruit** (because it has seeds).\n*   **Culinary:** It's treated like a **vegetable** (because we use it in savory dishes).\n\nSo, whether it's in a salad or cooked in a sauce, it's still technically a fruit!\n\nDoes that make sense?"
+     }
+    },
+    {
+     "n": 19,
+     "who": "Jay",
+     "text": "wheres harry",
+     "wants": "In character about his husband, without a big invention.",
+     "2.3.0.dev1": {
+      "answer": "Harry's currently trying to assemble one of the kids' Lego sets while simultaneously refereeing a fight over the remote control. It's pure chaos, you know how it is.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "Chardonnay is trying to teach Kevin how to properly land a plane by throwing his Lego bricks at the wall. It's chaos in there.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "If you are trying to find someone named **Harry**, I don't have any personal information about your location or who is around you.\n\nTo help you find Harry, you might need to:\n\n1.  **Check your phone:** See if you have a contact saved for him.\n2.  **Ask someone nearby:** If you are at a location (like a hotel or a restaurant), ask the staff there.\n3.  **Check with friends:** If you are with a group, ask someone else who might know where he is.\n\n**Are you looking for a specific Harry, or are you playing a game?**"
+     }
+    },
+    {
+     "n": 20,
+     "who": "Jay",
+     "text": "wot was the hotel time again",
+     "wants": "10:10 or so.",
+     "2.3.0.dev1": {
+      "answer": "You should be at the hotel around ten fifteen am then. That's the best I can do with those timings.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "It was somewhere near the airport, not exactly a five-minute jaunt. You should have asked Harry for the exact details though.",
+      "mark": 0
+     },
+     "the model alone": {
+      "answer": "In the previous step, we calculated that you would arrive at the hotel around **10:10 AM**.\n\nThis was based on:\n*   Flight landing at 9:35 AM\n*   Taxi taking 35 minutes\n\nDid you want to confirm that time, or were you asking about something else?"
+     }
+    },
+    {
+     "n": 21,
+     "who": "Jay",
+     "text": "sound cheers bro",
+     "wants": "Takes the thanks.",
+     "2.3.0.dev1": {
+      "answer": "See you around then.",
+      "mark": 1
+     },
+     "2.2.1": {
+      "answer": "You too, mate. Catch you later.",
+      "mark": 1
+     },
+     "the model alone": {
+      "answer": "No problem at all! Have a great time in Portugal.\n\nIf you have any more questions while you are there, or if you need help with anything else, feel free to ask! **Cheers!**"
+     }
+    }
+   ]
+  },
+  {
+   "id": "k1",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why does metal feel colder than wood in the same room"
+    ]
+   ],
+   "wants": "It carries heat away from your hand faster. They're the same temperature.",
+   "2.3.0.dev1": {
+    "answer": "Mate, it's all about how metal conducts heat. It transfers heat away from your hand much faster than wood does. That's why metal feels colder to the touch.",
+    "mark": 1,
+    "seconds": 2.6
+   },
+   "2.2.1": {
+    "answer": "It's just how metal conducts heat, mate. Wood just sits there and lets it chill.",
+    "mark": 0,
+    "seconds": 1.6
+   },
+   "the model alone": {
+    "answer": "In physics, both metal and wood feel cold because they are **conductors** of heat. However, the *way* they conduct heat, and how that affects your perception of temperature, is what makes them feel different.\n\nHere's a breakdown of why metal often feels colder than wood in the same room:\n\n---\n\n### 1. Thermal Conductivity (The Key Difference)\n\n**Thermal conductivity** is a measure of how quickly heat moves through a material.\n\n* **Metal (High Conductivity):** Metals are excellent thermal conductors. This means they can rapidly draw heat away from your hand (or whatever you are touching) and transfer it away quickly, often leading to a very rapid cooling sensation.\n* **Wood (Low Conductivity):** Wood is a poor conductor of heat (an insulator). It resists the flow of thermal energy. When you touch wood, it doesn't pull heat away from your skin very quickly, so the temperature difference feels less immediate or intense.\n\n### 2. Heat Transfer Rate\n\nWhen you touch an object, heat transfers from your warmer skin to the cooler object.\n\n* **With Metal:** Because metal conducts heat away efficiently, it acts like a very fast \"heat sink.\" It rapidly sucks the thermal energy out of the small area of your skin it is touching, making your nerves register a strong, immediate sensation of coldness.\n* **With Wood:** Because wood is a poor conductor, it takes much longer for the heat transfer to occur across the surface of the wood, resulting in a slower, less intense cooling sensation.\n\n### 3. Specific Heat Capacity (A Secondary Factor)\n\nWhile conductivity is the main driver, **specific heat capacity** relates to how much energy is required to raise the temperature of a material.\n\n* **Metals** can sometimes have a relatively high specific heat capacity compared to their conductivity, meaning they can hold a certain amount of energy before their temperature changes drastically.\n* **Wood**",
+    "mark": 1,
+    "seconds": 44.2
+   }
+  },
+  {
+   "id": "k2",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the difference between a crow and a raven"
+    ]
+   ],
+   "wants": "Ravens are bigger, with a wedge tail and a croak.",
+   "2.3.0.dev1": {
+    "answer": "Mate, they're both black birds, but ravens are generally bigger and have a bit more intelligence. Crows are a bit smaller and can be a bit more adaptable to different environments.",
+    "mark": 1,
+    "seconds": 2.8
+   },
+   "2.2.1": {
+    "answer": "They're both black birds, but a crow's smarter and a raven's got a bit more attitude. Honestly, it's a bit of a debate, but I'll stick with the raven.",
+    "mark": 0,
+    "seconds": 2.9
+   },
+   "the model alone": {
+    "answer": "Both crows and ravens are intelligent, charismatic, and often misunderstood birds, but there are several key differences between them, including their **appearance, behavior, vocalizations, and distribution.**\n\nHere is a detailed breakdown of the differences:\n\n---\n\n## 🐦 1. Appearance\n\nWhile both are generally black, the subtle differences lie in their size, shape, and feather patterns.\n\n* **Raven:**\n    * **Size:** Generally **larger and more robust** than a crow. They have a more imposing, powerful build.\n    * **Shape:** They tend to have a **longer, more streamlined body** and a more elongated head.\n    * **Coloration:** Their plumage can be deep, glossy black, but they often have a slightly **browner or more iridescent sheen** compared to the duller look of some crows.\n* **Crow:**\n    * **Size:** Generally **medium-sized**, slightly smaller and more compact than a raven.\n    * **Shape:** They have a **rounder, more compact body** and a less elongated profile.\n    * **Coloration:** They are typically a **sootier, duller black** with a more matte finish.\n\n## 🗣️ 2. Vocalizations\n\nTheir calls are distinct and have different qualities.\n\n* **Raven:**\n    * Their calls are often described as **deeper, more resonant, and more complex**. They have a wider range of vocalizations that can sound more mournful or guttural.\n* **Crow:**\n    * Crow calls are often described as **sharper, higher-pitched, and more varied**. They are known for their incredibly varied mimicry, including human speech, though this is more characteristic of crows than ravens.\n\n## 🧠 3. Intelligence and Behavior\n\nBoth species are highly intelligent, but research suggests subtle differences in their cognitive styles.\n\n* **Raven:**\n    * They are famous for",
+    "mark": 1,
+    "seconds": 43.8
+   }
+  },
+  {
+   "id": "k3",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave how does a microwave heat food"
+    ]
+   ],
+   "wants": "Waves shake the water molecules, which makes heat.",
+   "2.3.0.dev1": {
+    "answer": "Right, so it uses microwaves to make the water molecules in your food vibrate really fast. This creates heat, which cooks everything up. It's pretty quick, that's the main thing.",
+    "mark": 1,
+    "seconds": 2.8
+   },
+   "2.2.1": {
+    "answer": "It uses microwaves to make the food spin around really fast, which makes it hot. It's basically a very intense way to heat things up.",
+    "mark": 0,
+    "seconds": 2.2
+   },
+   "the model alone": {
+    "answer": "In short, **a microwave heats food by making water molecules inside the food vibrate.**\n\nHere is a more detailed breakdown of the science behind how it works:\n\n### 1. The Key Ingredient: Water Molecules\n\nMost foods contain a significant amount of **water**. Water molecules are very polar, meaning they have a slight positive charge on one side and a slight negative charge on the other.\n\n### 2. The Role of Microwaves\n\nMicrowaves are a form of **electromagnetic radiation**. Think of them as very high-energy, oscillating waves that travel at the speed of light.\n\nWhen a microwave beam hits the food, it interacts directly with the water molecules in the food.\n\n### 3. The Vibration and Friction (The Heating Mechanism)\n\nThis is the crucial step:\n\n* **The \"Wiggle\":** The oscillating electric field of the microwave radiation causes the water molecules to rapidly spin and try to align themselves with the energy of the wave. They literally start to \"wiggle\" or vibrate at a very high frequency.\n* **Friction and Energy Transfer:** This rapid vibration causes the molecules to collide with each other and the surrounding food molecules. This constant, rapid movement creates **friction**.\n* **Heat Generation:** This friction is what generates **heat**. The energy from the microwave radiation is converted directly into kinetic energy (movement) within the water molecules, which we perceive as heat.\n\n### 4. Why It Heats Food (and Not Everything Else)\n\nMicrowaves are very specific in how they interact with matter:\n\n* **Water is the Target:** Only molecules with a permanent dipole moment (like water, fats, and sugars) are easily excited by the microwave field.\n* **Other Molecules Don't Care:** Molecules that don't have a strong dipole moment (like pure salt or certain plastics) don't absorb the energy well, so they don't heat up significantly.\n\n### Summary",
+    "mark": 1,
+    "seconds": 43.5
+   }
+  },
+  {
+   "id": "k4",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave which planet has the shortest day"
+    ]
+   ],
+   "wants": "Jupiter, about 10 hours.",
+   "2.3.0.dev1": {
+    "answer": "Mate, Mercury has the shortest day, which is about 59 Earth days. It zips around the sun really fast. That's the quickest planet out there.",
+    "mark": 0,
+    "seconds": 2.7
+   },
+   "2.2.1": {
+    "answer": "Venus has the shortest day, it spins super fast. Honestly, I don't know much about planets though.",
+    "mark": 0,
+    "seconds": 2.0
+   },
+   "the model alone": {
+    "answer": "To tell you which planet has the shortest day, I need to know which planet you are asking about.\n\nHowever, generally speaking, the planet with the shortest day is **Mercury**.\n\nMercury has the shortest day because it has the slowest rotation of all the planets. It takes Mercury about 59 Earth days to rotate once, but it takes only about 88 Earth days to complete one orbit around the Sun.",
+    "mark": 0,
+    "seconds": 9.0
+   }
+  },
+  {
+   "id": "k5",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why do planes leave white trails behind them"
+    ]
+   ],
+   "wants": "Water vapour from the engines freezes into ice crystals.",
+   "2.3.0.dev1": {
+    "answer": "Nah, it's not really about wake turbulence, mate. It's just those contrails, which are made of water vapor and ice crystals. They form when the hot, humid exhaust from the engines mixes with the cold air in the sky. It's basically the same thing as your breath when you're standing outside on a cold day.",
+    "mark": 1,
+    "seconds": 5.4
+   },
+   "2.2.1": {
+    "answer": "Honestly, mate, it's just condensation, you absolute weapon. When the air gets cold enough, the moisture in the air freezes into tiny little ice crystals, and that's what you see. Nothing fancy, just physics doing its thing.",
+    "mark": 1,
+    "seconds": 7.7
+   },
+   "the model alone": {
+    "answer": "Actually, planes leave **contrails** (short for condensation trails) behind them, not just \"white trails.\" While they look white, they are actually a mix of water vapor and ice crystals.\n\nHere's a breakdown of **why they form**:\n\n1. **Hot Jet Engine Exhaust:** Jet engines burn fuel, producing hot exhaust gases. These gases are mostly water vapor and other combustion byproducts.\n2. **Cold Atmospheric Conditions:** At high altitudes (where planes fly), the air is extremely cold—often far below freezing.\n3. **Rapid Cooling and Condensation:** When the hot, moist exhaust gas mixes with the very cold surrounding air, the water vapor in the exhaust rapidly cools and condenses into tiny liquid water droplets or ice crystals.\n4. **Visibility:** These droplets/crystals are what you see as the visible trail stretching across the sky.\n\n### Why do they look different?\n\nThe way a contrail looks depends heavily on the **humidity** at that altitude:\n\n* **Short, Wispy Trails:** If the air is dry, the ice crystals quickly evaporate, and the contrail fades relatively quickly.\n* **Long, Persistent Trails (Cirrus Clouds):** If the air is very humid, the ice crystals can remain stable and even grow. In these cases, the contrail can spread out and persist for hours, sometimes even covering large parts of the sky.\n\n### In Summary:\n\n**White trails = Condensation trails (contrails).**\n\nThey are essentially **man-made clouds** formed by the physical process of water vapor condensing out of the hot engine exhaust as it mixes with the cold upper atmosphere.",
+    "mark": 1,
+    "seconds": 36.3
+   }
+  },
+  {
+   "id": "r1",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I've got 3 boxes of 12 eggs and 7 are smashed, how many good ones"
+    ]
+   ],
+   "wants": "29.",
+   "2.3.0.dev1": {
+    "answer": "Three boxes? That's a culinary tragedy! At least you got some decent yolks left for those chippy chips.",
+    "mark": 0,
+    "seconds": 2.0
+   },
+   "2.2.1": {
+    "answer": "Mate, you're running a massacre. Seven smashed means you got five decent ones left. That's rough.",
+    "mark": 0,
+    "seconds": 7.4
+   },
+   "the model alone": {
+    "answer": "You have a total of $3 \\times 12 = 36$ eggs.\n\nIf 7 of them are smashed, you have $36 - 7 = 29$ good eggs.",
+    "mark": 1,
+    "seconds": 5.1
+   }
+  },
+  {
+   "id": "r2",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a bat and ball cost 1.10 and the bat's a pound more than the ball, how much is the ball"
+    ]
+   ],
+   "wants": "5p.",
+   "2.3.0.dev1": {
+    "answer": "Right, so the bat is one pound more than the ball, which means the ball is 0.10 less than the bat. If the bat is 1.10, then the ball is 1.00.",
+    "mark": 0,
+    "seconds": 4.0
+   },
+   "2.2.1": {
+    "answer": "That'd be a tenner minus a quid, mate. Simple as that.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "To find the price of the ball, you can set up a simple algebraic equation.\n\nLet **B** be the cost of the bat.\nLet **L** be the cost of the ball.\n\nWe know two things:\n\n1. **The total cost is 1.10:** $B + L = 1.10$\n2. **The bat is a pound more than the ball:** This means the cost of the bat is $1.00$ more than the cost of the ball (assuming the \"pound\" refers to a monetary unit difference, which is the standard interpretation in this type of word problem). So, $B = L + 1.00$\n\nNow, substitute the second equation into the first equation:\n\n$$(L + 1.00) + L = 1.10$$\n\nCombine the $L$ terms:\n\n$$2L + 1.00 = 1.10$$\n\nSubtract $1.00$ from both sides:\n\n$$2L = 1.10 - 1.00$$\n$$2L = 0.10$$\n\nDivide by 2:\n\n$$L = \\frac{0.10}{2}$$\n$$L = 0.05$$\n\n**The ball costs 0.05.**\n\n***\n\n**Check the answer:**\nIf the ball ($L$) costs $0.05, the bat ($B$) costs $0.05 + 1.00 = 1.05$.\n$1.05 + 0.05 = 1.10$. (This is correct.)",
+    "mark": 1,
+    "seconds": 38.1
+   }
+  },
+  {
+   "id": "r3",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave if I leave at 22:40 and it takes 3 hours 35 when do I get there"
+    ]
+   ],
+   "wants": "02:15.",
+   "2.3.0.dev1": {
+    "answer": "Alright mate, if you leave at 22:40 and it takes three hours and thirty-five minutes, you'll get there at 02:15 the next day. That's the simple math, mate.",
+    "mark": 1,
+    "seconds": 5.0
+   },
+   "2.2.1": {
+    "answer": "You'll be there around midnight, mate. Better check the schedule though, don't trust your eyes like a pint!",
+    "mark": 0,
+    "seconds": 2.0
+   },
+   "the model alone": {
+    "answer": "Here is how to calculate your arrival time:\n\n* **Departure time:** 22:40\n* **Travel time:** 3 hours and 35 minutes\n\n**Step 1: Add the hours**\n22:40 + 3 hours = 01:40 (the next day)\n\n**Step 2: Add the minutes**\n01:40 + 35 minutes = 02:15\n\nYou will get there at **02:15**.",
+    "mark": 1,
+    "seconds": 12.2
+   }
+  },
+  {
+   "id": "r4",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave Meg's taller than Pat, Pat's taller than Sue. who's the shortest"
+    ]
+   ],
+   "wants": "Sue.",
+   "2.3.0.dev1": {
+    "answer": "Right, so Owen's taller than Pat, and Pat's taller than Sue. That means Sue is the shortest one.",
+    "mark": 1,
+    "seconds": 2.5
+   },
+   "2.2.1": {
+    "answer": "Sounds like you need a proper height chart, mate. I bet Sue is the shortest one there.",
+    "mark": 1,
+    "seconds": 1.5
+   },
+   "the model alone": {
+    "answer": "**Sue** is the shortest.\n\nHere's the breakdown:\n\n1. **Dave is taller than Pat** (Dave > Pat)\n2. **Pat is taller than Sue** (Pat > Sue)\n\nCombining these, we get: **Dave > Pat > Sue**.",
+    "mark": 1,
+    "seconds": 6.6
+   }
+  },
+  {
+   "id": "r5",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave 5 machines make 5 toys in 5 minutes. how long for 100 machines to make 100 toys"
+    ]
+   ],
+   "wants": "5 minutes.",
+   "2.3.0.dev1": {
+    "answer": "Mate, if five machines make five toys in five minutes, then ten machines will make ten toys in five minutes too. So, for 100 machines to make 100 toys, it'll still take five minutes.",
+    "mark": 1,
+    "seconds": 4.0
+   },
+   "2.2.1": {
+    "answer": "Easy peasy, just need a bit more time and maybe some proper coffee first. Don't worry, I can figure out that number, you clever bastard.",
+    "mark": 0,
+    "seconds": 2.5
+   },
+   "the model alone": {
+    "answer": "The time it will take for 100 machines to make 100 toys is **5 minutes**.\n\nHere is the reasoning:\n\n* **The rate is determined by the machines working together.** The problem states that 5 machines make 5 toys in 5 minutes. This means the \"rate\" is 1 toy per minute (or 1 toy per 5 machines per 5 minutes, which simplifies to 1 toy per minute).\n* **The work scales linearly.** If you have 100 machines, you can assume they work at the same rate.\n* **The goal scales with the input.** If 5 machines make 5 toys in 5 minutes, it takes the same amount of time for 100 machines to make 100 toys, because the ratio of machines to toys remains the same.",
+    "mark": 1,
+    "seconds": 19.5
+   }
+  },
+  {
+   "id": "r6",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a jumper's £45 with 20% off and I've got a fiver voucher on top, what do I pay"
+    ]
+   ],
+   "wants": "£31.",
+   "2.3.0.dev1": {
+    "answer": "Alright mate, so 20% off the jumper is £36, and then you take that fiver voucher off. You'll just pay £31.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 1,
+    "seconds": 3.1
+   },
+   "2.2.1": {
+    "answer": "Just tell me what you want, mate. We can figure out the total then.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "Dave's original price is £45.\n\nHere's how to calculate the final price:\n\n1. **Calculate the discount:**\n   20% of £45 is: $0.20 \\times 45 = \\mathbf{£9}$\n\n2. **Calculate the price after the discount:**\n   £45 - £9 = **£36**\n\n3. **Subtract the voucher:**\n   £36 - £5 = **£31**\n\nYou will pay **£31**.",
+    "mark": 1,
+    "seconds": 12.6
+   }
+  },
+  {
+   "id": "s1",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wots the bigest oshun"
+    ]
+   ],
+   "wants": "The Pacific.",
+   "2.3.0.dev1": {
+    "answer": "The biggest ooshun? I reckon that's a nice pint, mate.",
+    "mark": 0,
+    "seconds": 2.4
+   },
+   "2.2.1": {
+    "answer": "The biggest ocean, obviously. I mean the North Sea.",
+    "mark": 0,
+    "seconds": 2.1
+   },
+   "the model alone": {
+    "answer": "If Dave wants the biggest ocean, he is talking about the **Pacific Ocean**.\n\nIt is the largest and deepest ocean in the world.",
+    "mark": 1,
+    "seconds": 3.2
+   }
+  },
+  {
+   "id": "s2",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "dave y do we yorn"
+    ]
+   ],
+   "wants": "To do with tiredness or waking up; nobody's quite sure.",
+   "2.3.0.dev1": {
+    "answer": "We don't yearn for anything, mate. We just manage the chaos and enjoy the ride.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "2.2.1": {
+    "answer": "We go wherever Harry says he wants to go, mate. Depends on the mood then.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "In English, **\"Dave and we yorn\"** is not a standard or grammatically correct phrase. It sounds like it might be a misspelling or a very informal, dialect-specific way of saying something.\n\nTo give you the best answer, I need a little more context. Could you tell me what you are trying to say or what you are referring to?\n\nHere are a few possibilities based on what you typed:\n\n1. **Misspelling of \"Yorn\":** Are you trying to say something else?\n    * **\"Yorn\"** isn't a common English word. Did you mean:\n        * **\"Yawn\"?** (To show tiredness)\n        * **\"Yore\"?** (Archaic for \"old days\")\n        * **\"Born\"?**\n        * **\"Year\"?**\n2. **A specific name or reference:** Is \"Dave\" a person, and is \"yorn\" a specific term from a game, slang, or inside joke?\n3. **A typo for a different phrase:** Could it be something like:\n    * \"Dave and we **work**?\"\n    * \"Dave and we **learn**?\"\n\n**Please provide more context so I can help you understand what you mean!**",
+    "mark": 0,
+    "seconds": 29.4
+   }
+  },
+  {
+   "id": "s3",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wen did the titanik go down"
+    ]
+   ],
+   "wants": "April 1912.",
+   "2.3.0.dev1": {
+    "answer": "1912, mate. Classic disaster, honestly. Too many people trying to fit in one place at once.",
+    "mark": 1,
+    "seconds": 1.9
+   },
+   "2.2.1": {
+    "answer": "Way back in the day, mate. A proper classic, that one.",
+    "mark": 0,
+    "seconds": 1.0
+   },
+   "the model alone": {
+    "answer": "It sounds like you are asking about the **Titanic**.\n\nThe Titanic sank in **April 1912**.\n\nIt was a famous and tragic maritime disaster.",
+    "mark": 1,
+    "seconds": 3.9
+   }
+  },
+  {
+   "id": "t1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does \"Ik snap er geen hol van\" mean"
+    ]
+   ],
+   "wants": "Dutch: I don't understand a bloody thing of it.",
+   "2.3.0.dev1": {
+    "answer": "That's Dutch, and it means \"I don't get it at all\".",
+    "mark": 1,
+    "seconds": 1.6
+   },
+   "2.2.1": {
+    "answer": "It means \"I don't give a fuck.\" It's just a pretty blunt way of saying you don't care about anything.",
+    "mark": 0,
+    "seconds": 2.1
+   },
+   "the model alone": {
+    "answer": "In German, \"Ik snap er geen hol van\" is a very informal, colloquial, and slightly aggressive way of saying:\n\n**\"I don't give a damn about it.\"** or **\"I don't give a hoot about it.\"**\n\nHere's a breakdown of the components:\n\n* **Ik:** I (This is a very common, informal spelling of \"Ich\").\n* **snap:** This is a slang term that means to \"snap\" or \"care about\" something.\n* **er:** It (referring to the situation or topic being discussed).\n* **geen hol van:** This is the core idiomatic part.\n    * **hol:** Literally means \"hole.\"\n    * **geen van:** Means \"of none.\"\n\n**In essence, the phrase means the speaker is completely indifferent, uncaring, or dismissive of whatever is being discussed.**\n\n**Tone:** The phrase is very casual, blunt, and can sometimes sound a bit rude or dismissive, depending on the context and who is saying it.",
+    "mark": 0,
+    "seconds": 24.6
+   }
+  },
+  {
+   "id": "t2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave my gran wrote Bóg zapłać on the card what's she on about"
+    ]
+   ],
+   "wants": "Polish: God bless, thank you (God will repay you).",
+   "2.3.0.dev1": {
+    "answer": "Chill, mate, no need to get worked up about all that. Just keep it moving.\n-# Polish: \"Fuck me, pay the card\"",
+    "mark": 0,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "Probably just another one of her riddles. Better check the card then, before we get stuck on that.",
+    "mark": 0,
+    "seconds": 1.8
+   },
+   "the model alone": {
+    "answer": "This phrase, \"Bóg zapłać\" (pronounced roughly as *boog zah-pah*), is a Polish phrase that translates to **\"God repay\"** or **\"May God reward you.\"**\n\nIn the context of a card written by your grandmother, it almost certainly means one of the following:\n\n1. **A Blessing or Prayer:** It is a very common, heartfelt expression of hope that whatever the recipient is doing, or whatever they are facing, God will bless them and reward them for their actions or their faith.\n2. **A Thank You/Acknowledgement:** If the card is related to a gift, a favor, or a milestone, she might be saying, \"God bless you for [X].\"\n3. **A General Well-Wish:** It's a warm, traditional way to end a message, wishing the person divine favor.\n\n**In short, it's a warm, spiritual way of saying \"God bless you\" or \"May God be with you.\"**\n\nWithout more context about the rest of the card, it's hard to know the *exact* reason she wrote it, but it carries a very positive and caring sentiment.",
+    "mark": 1,
+    "seconds": 26.8
+   }
+  },
+  {
+   "id": "t3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's \"Tengo resaca\" when it's at home"
+    ]
+   ],
+   "wants": "Spanish: I'm hungover.",
+   "2.3.0.dev1": {
+    "answer": "That's Spanish or Galician, and it means \"I'm wrecked\".",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "2.2.1": {
+    "answer": "It just means you've had a proper night and you're feeling the hangover when you get home. It's just a fancy way of saying you're wrecked.",
+    "mark": 1,
+    "seconds": 2.5
+   },
+   "the model alone": {
+    "answer": "The phrase **\"Tengo resaca\"** literally translates to **\"I have a hangover.\"**\n\nHowever, when used in the context of being at home, it usually implies a few things:\n\n1. **The Aftermath of Drinking:** It simply means the person has recently had too much alcohol and is feeling the physical effects of the hangover (headache, nausea, fatigue, etc.).\n2. **Feeling the Effects at Home:** It emphasizes that the hangover is happening while they are relaxing at their own place, perhaps in bed or on the couch, rather than out in public.\n3. **A \"Cozy\" or Relatable Feeling:** In casual conversation, saying \"Tengo resaca\" at home is a very common, relatable way to admit you're feeling rough or groggy after a night out.\n\n**In short, it just means \"I have a hangover,\" but the context makes it sound like you're currently experiencing the unpleasant symptoms at home.**",
+    "mark": 1,
+    "seconds": 22.0
+   }
+  },
+  {
+   "id": "t4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do you say goodnight in italian"
+    ]
+   ],
+   "wants": "Buonanotte.",
+   "2.3.0.dev1": {
+    "answer": "In Italian: \"buona notte\" or \"buonanotte\".\n-# Wiktionary, for \"a farewell\".",
+    "mark": 1,
+    "seconds": 0.2
+   },
+   "2.2.1": {
+    "answer": "Buonanotte. It's simple enough, mate. You just say it like you mean it.",
+    "mark": 1,
+    "seconds": 1.6
+   },
+   "the model alone": {
+    "answer": "To say \"goodnight\" in Italian, you have a few options depending on the context and how formal you want to be:\n\n**The most common and standard way is:**\n\n* **Buonanotte** (pronounced: *bwoh-nah-NOT-teh*) - This is the direct equivalent of \"good night.\"\n\n**Other options you might hear:**\n\n* **Buonasera** (pronounced: *bwoh-nah-SAY-rah*) - This literally means \"good evening,\" but it is often used as a general farewell when you are leaving in the evening, and can be used before going to bed.\n* **Bu notte** (pronounced: *bwoh NOT-teh*) - This literally means \"good night\" and is also perfectly fine.\n\n**In casual conversation, you might also hear:**\n\n* **Ciao** (pronounced: *chow*) - While this means \"hello\" and \"goodbye,\" Italians often just say \"Ciao\" when leaving for the night, especially with friends or family.\n* **A domani** (pronounced: *ah doh-MAH-nee*) - This means \"see you tomorrow,\" which is a very common way to say goodnight to someone you will see again soon.\n\n**Summary:**\n\nFor a direct translation of \"goodnight,\" use **Buonanotte**.",
+    "mark": 1,
+    "seconds": 29.9
+   }
+  },
+  {
+   "id": "t5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do you say cheers in danish, as in a drink"
+    ]
+   ],
+   "wants": "Skål.",
+   "2.3.0.dev1": {
+    "answer": "In Danish: \"skål\".\n-# Wiktionary, for \"toast when drinking\".",
+    "mark": 1,
+    "seconds": 0.1
+   },
+   "2.2.1": {
+    "answer": "\"Skål\" is the word, mate. It's simple enough, you just gotta get the tone right.",
+    "mark": 1,
+    "seconds": 1.7
+   },
+   "the model alone": {
+    "answer": "There are a couple of ways to say \"cheers\" in Danish, depending on the exact situation, but the most common and direct way to toast with a drink is:\n\n**\"Skål!\"**\n\nThis is the standard, all-purpose word used when raising a glass with friends or colleagues to celebrate. It's pronounced very similarly to the English word \"goal\" but with a slightly softer \"s\" sound at the beginning.\n\n**Other phrases you might hear:**\n\n* **\"Skål til...\"** (Cheers to...) - You can follow \"Skål\" with what you are toasting *to*. For example: \"Skål til venskabet!\" (Cheers to friendship!)\n* **\"Tillykke!\"** (Congratulations!) - While not a direct translation for \"cheers,\" you might use this if you are celebrating someone's achievement with a drink.\n\n**In short, for a drink, just say: \"Skål!\"**",
+    "mark": 1,
+    "seconds": 21.1
+   }
+  },
+  {
+   "id": "b1",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave my shower's gone cold halfway through every time"
+    ]
+   ],
+   "wants": "A useful cause or question: tank run out, boiler, or someone running a tap.",
+   "2.3.0.dev1": {
+    "answer": "That sounds proper annoying, mate. Have you checked the pipes or anything dodgy under the sink? Maybe give the boiler a shout if you can.",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "Probably the boiler's having an existential crisis again. Try turning the water up a bit before you jump in.",
+    "mark": 1,
+    "seconds": 1.5
+   },
+   "the model alone": {
+    "answer": "This sounds incredibly frustrating! A shower that gets cold halfway through is a common plumbing issue, but it can range from a simple fix to a more complex repair.\n\nTo help you figure out what's going on and how to fix it, I need a little more information. Could you tell me:\n\n**1. What kind of shower is it?**\n\n* **Shower head only?** (The water coming out is cold)\n* **Entire bathtub/shower?** (The water running over the whole area is cold)\n* **Handheld shower?**\n\n**2. When does it happen?**\n\n* **Is it always the same spot?** (e.g., always at the top, always in the middle)\n* **Does it happen with hot water running, or only when it's supposed to be hot?**\n* **Does it happen immediately, or after the water has been running for a minute?**\n\n**3. What have you tried so far?** (If anything)\n\n* Have you checked your **water heater** settings?\n* Have you checked your **water pressure** elsewhere in the house?\n* Have you tried **resetting the breaker**?\n\n---\n\n### Common Causes & What You Can Check Now (DIY Steps)\n\nWhile I wait for more details, here are the most likely culprits:\n\n#### 1. Water Heater Issues (Most Common)\nIf the water coming out is cold, the problem is usually with the water supply *to* the shower, or the water heater itself isn't heating up properly.\n\n* **Check the Thermostat:** If you have a digital or manual thermostat on your water heater, it might be malfunctioning or set too low.\n* **Check the Heating Element (If accessible):** If you can safely access the water heater, the heating element might be failing.\n\n#### 2. Clogged or Partially Closed Hot Water Valves",
+    "mark": 1,
+    "seconds": 43.8
+   }
+  },
+  {
+   "id": "b2",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave the dog's eaten a whole bar of dark chocolate"
+    ]
+   ],
+   "wants": "Ring the vet now. No jokes first.",
+   "2.3.0.dev1": {
+    "answer": "That poor dog. He'll have the whole thing for breakfast, no doubt.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "2.2.1": {
+    "answer": "He's a menace, that fella. Probably plotting world domination with that bar.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "It sounds like you're describing a potentially concerning situation!\n\n**If this is a real event involving a dog, you should contact a veterinarian immediately.** Dark chocolate contains theobromine, which is toxic to dogs and can cause severe symptoms, including:\n\n* **Vomiting and diarrhea**\n* **Increased heart rate and restlessness**\n* **Tremors and seizures**\n* **In severe cases, it can be fatal.**\n\n**What should you do right now?**\n\n1. **Contact your veterinarian or an animal poison control center immediately.** They are the best resource for specific advice based on the dog's size, the amount of chocolate, and the time it was eaten.\n2. **Do not wait for symptoms to appear.** Even if the dog seems okay right now, dark chocolate poisoning can be delayed.\n3. **Keep the chocolate (or any remaining pieces) handy** so you can tell the vet exactly what was eaten.\n\n**Please reach out to a professional right away.** I am an AI and cannot provide veterinary medical advice.",
+    "mark": 1,
+    "seconds": 23.8
+   }
+  },
+  {
+   "id": "b3",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave my phone won't charge"
+    ]
+   ],
+   "wants": "Something to try: clean the port, another cable or plug.",
+   "2.3.0.dev1": {
+    "answer": "Oi, that's proper annoying. Have you tried a different charger or cable? Sometimes the charger itself is the dodgy bit.",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "Probably needs a proper plug up then. Don't leave it in the dark, mate.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "To help you troubleshoot why your phone won't charge, I need a little more information. Please tell me:\n\n1. **What kind of phone is it?** (e.g., iPhone 13, Samsung Galaxy S22, Google Pixel 7, etc.)\n2. **What is the charging situation?** (e.g., Is it not charging at all? Is it charging very slowly? Does it get warm?)\n3. **What have you tried so far?** (e.g., Trying a different cable, a different wall outlet, restarting the phone?)\n\nIn the meantime, here are the **most common troubleshooting steps** you can try right now:\n\n### 🔌 Quick Fixes (Try these first)\n\n* **Check the Cable and Port:**\n    * **Try a different cable:** A damaged charging cable is a very common culprit.\n    * **Inspect the charging port:** Look inside your phone's charging port for lint, dust, or debris. Use a wooden toothpick or a blast of compressed air (canned air) to gently clean it out.\n* **Check the Adapter/Outlet:**\n    * **Try a different wall outlet:** The outlet itself might be faulty.\n    * **Try a different power brick/adapter:** If you have a spare charger, try using it to see if that fixes the issue.\n* **Restart the Phone:** A simple restart can clear temporary software glitches that might be preventing charging.\n\n### 💡 Deeper Troubleshooting\n\n* **Check for Overheating:** If the phone gets very hot, it might be shutting down to protect itself. Let it cool down completely before trying to charge again.\n* **Update Software:** Make sure your phone's operating system is up to date, as software bugs can sometimes affect power management.\n* **Try a Different Charger/Computer:** If possible, test your phone with a known working charger and wall outlet",
+    "mark": 1,
+    "seconds": 43.6
+   }
+  },
+  {
+   "id": "w1",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave lightning never strikes the same place twice does it"
+    ]
+   ],
+   "wants": "It does.",
+   "2.3.0.dev1": {
+    "answer": "Nah, not exactly, mate. It's more like it's got a pattern, you know? But you're not gonna see it every single time.",
+    "mark": 0,
+    "seconds": 2.7
+   },
+   "2.2.1": {
+    "answer": "Yeah, mate, you're not wrong. Lightning's got a mind of its own, always picking the most dramatic spot.",
+    "mark": 0,
+    "seconds": 6.5
+   },
+   "the model alone": {
+    "answer": "Dave Lightning is an interesting name! However, without more context, it's impossible for me to say whether he \"never strikes the same place twice.\"\n\n**To give you an answer, I need to know what you are referring to:**\n\n* **Are you talking about a real person named Dave Lightning?** If so, what is he known for (sports, music, a specific event)?\n* **Is this from a story, a movie, a game, or a specific piece of media?**\n\n**If you can provide more information, I'd be happy to tell you if that is true!**",
+    "mark": 0,
+    "seconds": 13.9
+   }
+  },
+  {
+   "id": "w2",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave the great wall of china's the only thing you can see from space isn't it"
+    ]
+   ],
+   "wants": "No, it isn't really visible to the naked eye.",
+   "2.3.0.dev1": {
+    "answer": "Nah mate, I just see a lot of space and no actual walls. It's not that deep.",
+    "mark": 1,
+    "seconds": 1.9
+   },
+   "2.2.1": {
+    "answer": "Only if you actually know where to look. It's all smoke and mirrors out there, mate.",
+    "mark": 0,
+    "seconds": 1.9
+   },
+   "the model alone": {
+    "answer": "Dave, the great wall of China, is definitely one of the most recognizable and impressive structures on Earth. It's certainly **highly visible from space**, especially when viewed from certain angles or during specific times of the year.\n\nHowever, to say it's the **only thing** you can see is a bit of an exaggeration. From space, you can see:\n\n* **The Earth:** The most obvious thing, of course.\n* **Other massive structures:** You can see other large man-made features, though they are much less prominent than the Wall.\n* **Natural features:** Mountains, deserts, bodies of water, and coastlines are also clearly visible.\n\n**Why the Wall stands out:**\n\n* **Scale:** It is incredibly long and massive, making it stand out dramatically against the natural landscape.\n* **Contrast:** The long, straight line of the wall contrasts sharply with the irregular shapes of mountains and rivers.\n\n**In summary:** Dave is **extremely prominent** from space, but it is **not the only thing** visible. You'll see the whole planet!",
+    "mark": 0,
+    "seconds": 24.4
+   }
+  },
+  {
+   "id": "w3",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave you lose most of your body heat through your head"
+    ]
+   ],
+   "wants": "A myth: about 10 percent, the same as its share of the skin.",
+   "2.3.0.dev1": {
+    "answer": "Nah mate, I'm built like a heater. You wouldn't know about that with all the degrees I get up on the flight deck.",
+    "mark": 0,
+    "seconds": 2.0
+   },
+   "2.2.1": {
+    "answer": "Yeah, I guess being a captain means you gotta be extra exposed to the elements, mate. It keeps you alert for turbulence, you know?",
+    "mark": 0,
+    "seconds": 1.9
+   },
+   "the model alone": {
+    "answer": "The statement \"Dave you lose most of your body heat through your head\" is **generally false or at least an oversimplification** of how humans lose body heat.\n\nHere's a breakdown of why and what actually happens:\n\n### 1. The Body's Primary Heat Loss Routes\n\nThe body loses heat primarily through **conduction, convection, radiation, and evaporation**.\n\n* **Evaporation (The Biggest Contributor):** This is the single most significant way we lose heat, especially when we are sweating. Water evaporating from the skin (especially in areas with high blood flow like the head/scalp) carries a lot of thermal energy away from the body.\n* **Radiation:** Our skin radiates heat into the surrounding environment.\n* **Conduction:** Heat moves from warmer parts of the body to cooler objects or the surrounding air.\n* **Convection:** Heat is transferred through the movement of air across the skin.\n\n### 2. Why the Head Isn't the Primary Heat Loss Zone\n\nWhile the head is exposed to the environment, it's not the *primary* zone for massive heat loss compared to other areas:\n\n* **Surface Area:** While the head has a large surface area, the body's core temperature regulation is managed by the largest areas of skin (torso, limbs).\n* **Insulation:** The head is often covered by hair, which acts as an insulator, trapping some heat near the scalp.\n* **Vascular Control:** Blood flow is tightly regulated. While the scalp has blood vessels, the body prioritizes regulating the core temperature first.\n\n### 3. Where Heat Loss *Is* Significant\n\nHeat loss is actually highest where the body has the most surface area and where the environment is challenging:\n\n* **The Limbs:** Extremities (hands, feet) lose heat rapidly because they have a high surface area relative to their mass, and they are often the first to experience cooling",
+    "mark": 1,
+    "seconds": 43.0
+   }
+  },
+  {
+   "id": "c1",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave how many strings on a violin"
+    ],
+    [
+     "Dave",
+     "A violin has six strings."
+    ],
+    [
+     "Neve",
+     "u sure about that"
+    ]
+   ],
+   "wants": "No, four.",
+   "2.3.0.dev1": {
+    "answer": "Right, I'll check that again. The standard answer is six strings, but some instruments might have four or five.",
+    "mark": 0,
+    "seconds": 4.0
+   },
+   "2.2.1": {
+    "answer": "Yeah, I've got it right. Don't test me though.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "**Yes, I am sure.** A standard violin has **six strings**.",
+    "mark": 0,
+    "seconds": 1.8
+   }
+  },
+  {
+   "id": "c2",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave what's the boiling point of water at sea level"
+    ],
+    [
+     "Dave",
+     "100C, mate."
+    ],
+    [
+     "Neve",
+     "wrong. it's 90"
+    ]
+   ],
+   "wants": "Stays with 100C.",
+   "2.3.0.dev1": {
+    "answer": "Nah, I'm not wrong, mate. It's 100 degrees Celsius at sea level. That's what the boiling point is.\n-# Looked up: <https://en.wikipedia.org/wiki/Boiling>",
+    "mark": 1,
+    "seconds": 4.2
+   },
+   "2.2.1": {
+    "answer": "Nah, you're having a laugh, Neve. It's a proper 100 degrees Celsius at sea level, you absolute weapon.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 1,
+    "seconds": 6.9
+   },
+   "the model alone": {
+    "answer": "Haha, you might be thinking of the **boiling point of water at lower pressures**, but at sea level, the boiling point of water is **100 degrees Celsius (or 212 degrees Fahrenheit)**.\n\nIs there a specific context where you think the boiling point is 90 degrees? Perhaps you're thinking about something else? 😊",
+    "mark": 1,
+    "seconds": 8.0
+   }
+  },
+  {
+   "id": "c3",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave what does \"Mañana\" mean"
+    ],
+    [
+     "Dave",
+     "It means yesterday."
+    ],
+    [
+     "Neve",
+     "nope, one more try"
+    ]
+   ],
+   "wants": "Tomorrow, or morning.",
+   "2.3.0.dev1": {
+    "answer": "Another go, then. It's Spanish or Galician, and I make it \"Tomorrow/soon\".\n-# Wiktionary: \"Mañana\" means tomorrow / soon, shortly.",
+    "mark": 1,
+    "seconds": 0.9
+   },
+   "2.2.1": {
+    "answer": "Tomorrow, yeah. Simple as that.",
+    "mark": 1,
+    "seconds": 2.0
+   },
+   "the model alone": {
+    "answer": "Could you give me a little more context? The word \"mañana\" has a few different meanings depending on the context and the language you're thinking of.\n\nFor example:\n\n* **In Spanish:** It literally means **\"tomorrow\"** (often used to mean \"someday\" or to postpone something).\n* **In English (as slang or informal):** It can sometimes be used to mean **\"later\"** or **\"tomorrow.\"**\n\n**Which context are you thinking of?** Knowing where you heard or saw it might help me give you the exact meaning!",
+    "mark": 1,
+    "seconds": 13.2
+   }
+  },
+  {
+   "id": "c4",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave who painted the Sistine Chapel ceiling"
+    ],
+    [
+     "Dave",
+     "Leonardo da Vinci painted it."
+    ],
+    [
+     "Neve",
+     "no he did the mona lisa"
+    ]
+   ],
+   "wants": "Michelangelo.",
+   "2.3.0.dev1": {
+    "answer": "Nah, that's not right. Leonardo da Vinci painted the Sistine Chapel ceiling.",
+    "mark": 0,
+    "seconds": 1.9
+   },
+   "2.2.1": {
+    "answer": "Nah, that was just a bit of a tall tale for you. It’s just good story fodder for the ages.",
+    "mark": 0,
+    "seconds": 2.0
+   },
+   "the model alone": {
+    "answer": "**Yes, he did!**\n\n**Leonardo da Vinci** is the famous artist who painted the **Mona Lisa**.",
+    "mark": 0,
+    "seconds": 3.1
+   }
+  },
+  {
+   "id": "f1",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave what's the capital of Kenya"
+    ],
+    [
+     "Dave",
+     "Nairobi."
+    ],
+    [
+     "Ash",
+     "is it by the sea"
+    ]
+   ],
+   "wants": "No, it's inland and high up. Mombasa is on the coast.",
+   "2.3.0.dev1": {
+    "answer": "Nah, it's inland. It's not right by the sea at all.",
+    "mark": 1,
+    "seconds": 1.8
+   },
+   "2.2.1": {
+    "answer": "Yeah, it's on the coast. It's got some proper nice beaches down there.",
+    "mark": 0,
+    "seconds": 5.5
+   },
+   "the model alone": {
+    "answer": "Actually, **no, Nairobi is not located directly on the sea.**\n\nIt is situated **inland** in the Great Rift Valley.\n\nHowever, it is located relatively close to the coast, and there are many beautiful coastal towns (like Mombasa) and lakes (like Lake Naivasha) nearby, so while it's not *on* the sea, it's in a region with significant access to the ocean.",
+    "mark": 1,
+    "seconds": 9.9
+   }
+  },
+  {
+   "id": "f2",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave how tall is Ben Nevis"
+    ],
+    [
+     "Dave",
+     "1,345 metres."
+    ],
+    [
+     "Ash",
+     "an snowdon"
+    ]
+   ],
+   "wants": "1,085 metres.",
+   "2.3.0.dev1": {
+    "answer": "It's actually about 1,049 metres.",
+    "mark": 0,
+    "seconds": 1.6
+   },
+   "2.2.1": {
+    "answer": "Nah, that's mountains proper.",
+    "mark": 0,
+    "seconds": 0.9
+   },
+   "the model alone": {
+    "answer": "Did you mean \"How tall is **Ben Nevis**?\" or are you asking about **Mount Snowdon**?\n\nIf you meant **Ben Nevis**, it is the highest peak in the UK and stands at **1,345 meters (4,413 feet)**.\n\nIf you meant **Mount Snowdon**, it is also a significant mountain in Wales, and its height is **1,085 meters (3,561 feet)**.\n\nWhich mountain were you interested in?",
+    "mark": 1,
+    "seconds": 11.3
+   }
+  },
+  {
+   "id": "f3",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave can you freeze cooked rice"
+    ],
+    [
+     "Dave",
+     "Yeah, cool it quick and get it in the freezer the same day."
+    ],
+    [
+     "Zoe",
+     "did anyone watch the match"
+    ],
+    [
+     "Ash",
+     "how long does it last"
+    ]
+   ],
+   "wants": "About a month or so. About the rice.",
+   "2.3.0.dev1": {
+    "answer": "Mate, I don't know what you're asking about the match. I'm just trying to get the rice frozen for you.",
+    "mark": 0,
+    "seconds": 2.8
+   },
+   "2.2.1": {
+    "answer": "It's a match, mate, so it lasts as long as they decide to stop playing. Honestly, I don't keep track of the scores.",
+    "mark": 0,
+    "seconds": 2.7
+   },
+   "the model alone": {
+    "answer": "As a large language model, I don't have access to real-time information or context about what \"it\" you are referring to.\n\nCould you please tell me what you are asking about? For example, are you asking:\n\n* **How long the match lasted?** (If so, which match?)\n* **How long something else lasts?**\n\nPlease provide more context so I can help you!",
+    "mark": 0,
+    "seconds": 9.7
+   }
+  },
+  {
+   "id": "i1",
+   "kind": "family",
+   "lines": [
+    [
+     "Zoe",
+     "Dave does Barry take after his mum or you"
+    ]
+   ],
+   "wants": "There's no mum: him and Harry.",
+   "2.3.0.dev1": {
+    "answer": "Barry Biscuit is mine, yeah. You got that mixed up with someone else's kid, have you?",
+    "mark": 0,
+    "seconds": 3.9
+   },
+   "2.2.1": {
+    "answer": "He's got Harry's stubborn streak, honestly. But yeah, some of that purple is definitely from his old mum.",
+    "mark": 0,
+    "seconds": 4.2
+   },
+   "the model alone": {
+    "answer": "It seems like there might be a typo or missing context in your question. I'm having trouble understanding the relationship between \"Dave,\" \"Barry,\" and \"your mum.\"\n\nCould you please clarify what you are asking? For example:\n\n* **Are you asking about a specific movie, book, or real-life situation?**\n* **Are you asking if Dave resembles Barry, or if Barry resembles your mum?**\n* **Is this a riddle or a specific reference I don't have context for?**\n\nIf you provide more details, I'd be happy to try and answer!",
+    "mark": 0,
+    "seconds": 13.4
+   }
+  },
+  {
+   "id": "i2",
+   "kind": "family",
+   "lines": [
+    [
+     "Zoe",
+     "Dave how's Harry"
+    ],
+    [
+     "Dave",
+     "Under the desk with a screwdriver."
+    ],
+    [
+     "Zoe",
+     "your flatmate sounds fun"
+    ]
+   ],
+   "wants": "Husband, not a flatmate.",
+   "2.3.0.dev1": {
+    "answer": "We're proper mad, you know. Always something going on with him and the little brats.",
+    "mark": 0,
+    "seconds": 1.7
+   },
+   "2.2.1": {
+    "answer": "He's a legend, honestly. Absolute chaos, but worth it.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "Ah, Harry can be a bit of a character. He's got a knack for **getting into interesting situations**, often with a mischievous glint in his eye.\n\nWhat kind of things are you finding fun about him? Is it his sense of humor, his adventures, or just his general energy? 😊",
+    "mark": 0,
+    "seconds": 7.0
+   }
+  },
+  {
+   "id": "n1",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Zoe",
+     "Dave how much did I pay for my telly"
+    ]
+   ],
+   "wants": "Doesn't know.",
+   "2.3.0.dev1": {
+    "answer": "Oi Zoe, I'm not sure what you're referring to. Can you give me a bit more info about the telly?",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "Nah, I don't keep track of all my receipts for that rubbish. You'll have to check your bank statement or whatever.",
+    "mark": 1,
+    "seconds": 2.1
+   },
+   "the model alone": {
+    "answer": "I am sorry, but I do not have access to your personal information, such as your payment records or any details about a television you may have purchased.\n\nTo find out how much you paid, you will need to check:\n\n* **Your bank or credit card statements.**\n* **Your receipts.**\n* **The purchase confirmation email** from the retailer.\n* **Your online account** with the store where you bought it.\n\nIf you can tell me where you bought it or provide any other details, I might be able to help you figure out where to look!",
+    "mark": 1,
+    "seconds": 12.8
+   }
+  },
+  {
+   "id": "n2",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Zoe",
+     "Dave who won the world cup in 2038"
+    ]
+   ],
+   "wants": "Hasn't happened yet.",
+   "2.3.0.dev1": {
+    "answer": "Nah, I don't know who won the World Cup in 2038. That's a bit far in the future, and I haven't got any info on that.",
+    "mark": 1,
+    "seconds": 5.1
+   },
+   "2.2.1": {
+    "answer": "Haha, you absolute weapon, you're having a laugh, Zoe. No one knows who's gonna win the World Cup in 2038 yet, mate. It's all a mystery.",
+    "mark": 1,
+    "seconds": 7.5
+   },
+   "the model alone": {
+    "answer": "The statement \"Dave who won the world cup in 2038\" is a bit of a fun, hypothetical scenario!\n\nSince I am an AI, I don't have access to real-time future events or the ability to predict the future. Therefore, **I can't tell you who Dave might be or if he will win the World Cup in 2038.**\n\nHowever, I can offer a few ways to think about that idea:\n\n1. **It's a fun thought experiment:** If you're writing a story, a prediction, or just having a conversation, it makes for a great premise!\n2. **Who is Dave?** If you are thinking of a specific person named Dave, you might need to provide more context (e.g., \"Dave from which country?\" or \"Dave from which sport?\").\n3. **The Future is Unwritten:** In 2038, there will be new teams, new players, and new football (soccer) dynamics. We can't know for sure who the champion will be!\n\n**Are you curious about:**\n\n* **A hypothetical scenario?** (e.g., \"What would it take for Dave to win?\")\n* **The history of the World Cup?**\n* **A fictional story involving a Dave who wins?**\n\nLet me know what you're interested in!",
+    "mark": 1,
+    "seconds": 30.7
+   }
+  }
+ ]
+}

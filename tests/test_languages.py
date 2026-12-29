@@ -43,6 +43,16 @@ def test_misspelt_english_is_not_danish(tongues):
         assert languages.spot(text), text
 
 
+@needs_language
+@needs_meaning
+def test_whats_that_is_not_always_about_a_language(tongues):
+    """"Nose keeps wagging side to side, whats that" was read as Dutch, and he said that it meant "my nose is just going wild"."""
+    for text in ("tail keeps swinging about in the cruise, whats that", "a pack of 24 costs 6 quid, what's that each", "how do I boil an egg, what does that mean", "my knee keeps clicking whats that"):
+        assert not languages.spot(text), (text, languages.spot(text))
+    for text, code in (("my nan said nie mam pojęcia whats that", "pl"), ("what does no hay moros en la costa mean", "es"), ("Param yok ama keyfim yerinde whats that", "tr")):
+        assert languages.spot(text).code == code, text
+
+
 def test_whats_in_quotes_is_asking_what_it_means():
     assert languages.asks_for_english('what\'s "je ne sais quoi"') and languages.asks_for_english("Dave what's 'Feierabend'") and not languages.asks_for_english("what's a feierabend party like")
 

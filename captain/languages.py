@@ -132,6 +132,21 @@ def _badly_spelt(words: list[str]) -> bool:
     return bool(words) and sum(right) >= 0.5 * len(words) and bool(_ENGLISH_BONES.search(" ".join(words))) and all(ok or _nearly_english(w) for ok, w in zip(right, words))
 
 
+_ENDINGS = re.compile(r"(?:'s|s|es|ed|er|ers|ing|ings|ly|y)$")
+
+
+def _passes_for_english(found: Foreign, all_of_it: bool = False) -> bool:
+    """Whether this could just as well be a few words of the English round it. They've asked "what's that" about something else: "nose keeps wagging side to side, whats that" was read as Dutch, and translated."""
+    words, known = [w.lower().replace("’", "'") for w in _WORD.findall(found.text)], _english()
+    if not known or found.sure >= 0.9 or any(not c.isascii() for w in words for c in w if c not in "’'"):
+        return False
+    stem = lambda w: _ENDINGS.sub("", w)
+    right = [w in ("i", "a") or w.split("'")[0] in known or len(stem(w)) > 2 and any(s in known for s in (stem(w), stem(w) + "e", stem(w)[:-1])) for w in words]
+    if all_of_it or sum(right) < 0.5 * len(words):                 # when it's all they've asked about, it takes nothing but English words to say that it isn't foreign
+        return all(right)
+    return found.sure < 0.6 or all(ok or _nearly_english(w) or _nearly_english(stem(w)) for ok, w in zip(right, words))
+
+
 def look(text: str, asked: bool = False) -> Foreign | None:
     """This, if it's in another language. Mates spell English badly, so unless they've `asked` what something means, it takes more than a hint."""
     text = re.sub(r"https?://\S+|<[^>]*>|@\w+", " ", text).strip(" ,;:")
@@ -209,7 +224,7 @@ def spot(text: str) -> Foreign | None:
         first += 1
     while asked and last > first and plain[last - 1] in _ENDS:
         last -= 1
-    if (whole := look(text[words[first].start():words[last - 1].end()] if last > first else "", asked)) and (not asked or whole.sure >= 0.5 or last - first <= 4):
+    if (whole := look(text[words[first].start():words[last - 1].end()] if last > first else "", asked)) and (not asked or whole.sure >= 0.5 or last - first <= 4) and not (asked and _passes_for_english(whole, True)):
         return _trimmed(whole, asked) if asked else whole
     if not 3 <= len(words) <= 60:
         return None
@@ -220,6 +235,8 @@ def spot(text: str) -> Foreign | None:
             if plain[start] in _ENDS or plain[end - 1] in _ENDS or not (odd[start] or odd[end - 1]) or end - start > 30:
                 continue
             part = look(text[words[start].start():words[end - 1].end()], asked)
+            if part and asked and _passes_for_english(part, end - start >= 0.7 * (last - first)):
+                continue
             if part and (worth := part.sure * math.sqrt(end - start)) > most:
                 best, most = part, worth
     if best and not asked and len(best.text.split()) >= 0.5 * len(words):       # they've switched language, so it's all of it and not only the most telling half

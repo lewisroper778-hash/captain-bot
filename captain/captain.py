@@ -498,7 +498,7 @@ class Captain:
         working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
                                                                                  or bool(request.images) and not request.is_him and (routing.is_question(request.text) or request.wants >= routing.WANTS))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
-        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names and not flying.look(request.text) else ""
+        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names and not flying.enough(request.text) else ""
         recalling = chatter and request.memory_question and not hard           # what they've told him has to be right as well, so it's asked for the same plain way
         working = working or recalling
         if (sum_ := aero.asked_in_words(request.text)) and (routing.is_question(request.text) or request.wants >= 0.5):
@@ -534,7 +534,7 @@ class Captain:
             # Meant for the online model, and it couldn't. The home model does far better with the short brief than with the long one, and a good deal quicker. Only something with a file in it still needs the room.
             stepping_in = at_home and not chatter and not hard and not request.files
             request.note = brief if stepping_in else whole
-            if stepping_in and not reference and not request.images and not home_only and not request.redo and not sum_ and not flying.look(request.text):
+            if stepping_in and not reference and not request.images and not home_only and not request.redo and not sum_ and not flying.enough(request.text):
                 reference = await self._quick_fact(request, sources)      # the program does the looking up, since a small model is no good at deciding when to
             for size in range(4 if chatter or stepping_in else 1 if at_home else -1 if roomy else 0, 5 if chatter or stepping_in else 4):
                 messages = self._messages(name, request, reference, size, chatter or stepping_in, home=at_home, working=working or stepping_in)

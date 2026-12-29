@@ -61,6 +61,11 @@ async def nearest(text: str, meaning) -> list[str]:
     return [f"{entries[n]['names'][0]}: {entries[n]['what']}" for score, n in best if score >= CLOSE and score >= best[0][0] - ALIKE]
 
 
+def enough(text: str) -> bool:
+    """Whether the dictionary covers it, so there's no call for an encyclopaedia, whose first ILS is an Integrated Library System. "When was the first bird strike" isn't about what one is."""
+    return bool(look(text)) and not re.search(r"\b(?:when|who|whose|how (?:many|much|old)|first|invented|year|died|killed|cost|history)\b", text, re.I)
+
+
 def asks_meaning(text: str) -> bool:
     """Whether all they want is what one of these is, which the dictionary answers by itself."""
     plain = re.sub(r"^\W*(?:dave|captain|skipper)\W+|\W+(?:dave|captain|skipper|mate)\W*$", "", text, flags=re.I)

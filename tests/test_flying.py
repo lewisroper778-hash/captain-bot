@@ -90,10 +90,14 @@ def test_he_does_not_say_where_he_read_it():
 async def test_a_flying_word_is_never_looked_up_in_an_ordinary_encyclopaedia(able):
     """Wikipedia's first ILS is an Integrated Library System, and he told somebody that."""
     able.nas.parrot = lambda body: gemma("Two radio beams that bring you down to the runway.")
-    able.world.wiki = {"query": {"pages": [{"title": "ILS", "extract": "An Integrated Library System is software for managing a library.", "fullurl": "https://en.wikipedia.org/wiki/ILS", "index": 1}]}}
-    able.world.asked.clear()
-    await able.tell("Tom", "Dave what's an ILS")
-    assert "Library" not in str(able.nas.chats[-1]) and "two radio beams from the runway" in str(able.nas.chats[-1])
+    able.world.wiki = {"query": {"pages": [{"title": "ILS", "extract": "An ILS is what people call an Integrated Library System, or ILS, which is software for managing a library.", "fullurl": "https://en.wikipedia.org/wiki/ILS", "index": 1}]}}
+    looked = []
+    able.world.toolbox.quick_fact, kept = (lambda question: looked.append(question) or kept(question)), able.world.toolbox.quick_fact
+    for text in ("Dave what's an ILS", "Dave is it true contrails are just water"):              # one that would have gone online, and one that wouldn't
+        await able.tell("Tom", text)
+    await able.tell("Tom", "Dave when was the first bird strike")                            # what one is doesn't answer that
+    assert looked and all("bird strike" in question for question in looked)
+    assert "Library" not in str(able.nas.chats) and "two radio beams from the runway" in str(able.nas.chats)
 
 
 @needs_meaning
@@ -118,3 +122,5 @@ async def test_a_figure_that_was_worked_out_is_not_a_guess(able):
     able.world.script = [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 3
     able.nas.parrot = lambda body: gemma("About 108 miles out, and 10 more to slow down.")
     assert "108" in (await able.tell("Tom", "Dave what's my top of descent from 36000 feet")).replies[0]
+    able.nas.parrot = lambda body: gemma("About 7.5 knots from the left, with 13 on the nose.")
+    assert "13 on the nose" in (await able.tell("Tom", "Dave what's my max crosswind with the wind 240/15 on runway 27 in the A320")).replies[0]
