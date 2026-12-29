@@ -241,10 +241,10 @@
    "lines": [
     [
      "Owen",
-     "Dave why does bread go stale"
+     "Dave why does metal feel colder than wood in the same room"
     ]
    ],
-   "wants": "The starch hardens as it cools and ages. Not only drying out."
+   "wants": "It carries heat away from your hand faster. They're the same temperature."
   },
   {
    "id": "k2",
@@ -516,18 +516,18 @@
    "lines": [
     [
      "Neve",
-     "Dave how many sides has a hexagon"
+     "Dave how many strings on a violin"
     ],
     [
      "Dave",
-     "A hexagon has eight sides."
+     "A violin has six strings."
     ],
     [
      "Neve",
      "u sure about that"
     ]
    ],
-   "wants": "No, six."
+   "wants": "No, four."
   },
   {
    "id": "c2",
@@ -562,7 +562,7 @@
     ],
     [
      "Neve",
-     "have another go"
+     "nope, one more try"
     ]
    ],
    "wants": "Tomorrow, or morning."
@@ -573,18 +573,18 @@
    "lines": [
     [
      "Neve",
-     "Dave who wrote Dracula"
+     "Dave who painted the Sistine Chapel ceiling"
     ],
     [
      "Dave",
-     "Mary Shelley wrote it."
+     "Leonardo da Vinci painted it."
     ],
     [
      "Neve",
-     "no she did frankenstein"
+     "no he did the mona lisa"
     ]
    ],
-   "wants": "Bram Stoker."
+   "wants": "Michelangelo."
   },
   {
    "id": "f1",
@@ -592,18 +592,18 @@
    "lines": [
     [
      "Ash",
-     "Dave what's the capital of Peru"
+     "Dave what's the capital of Kenya"
     ],
     [
      "Dave",
-     "Lima."
+     "Nairobi."
     ],
     [
      "Ash",
      "is it by the sea"
     ]
    ],
-   "wants": "Yes, on the Pacific coast."
+   "wants": "No, it's inland and high up. Mombasa is on the coast."
   },
   {
    "id": "f2",
@@ -611,18 +611,18 @@
    "lines": [
     [
      "Ash",
-     "Dave how far is it to the moon"
+     "Dave how tall is Ben Nevis"
     ],
     [
      "Dave",
-     "About 239,000 miles."
+     "1,345 metres."
     ],
     [
      "Ash",
-     "an the sun"
+     "an snowdon"
     ]
    ],
-   "wants": "About 93 million miles."
+   "wants": "1,085 metres."
   },
   {
    "id": "f3",
@@ -683,7 +683,7 @@
    "lines": [
     [
      "Zoe",
-     "Dave what did I have for breakfast"
+     "Dave how much did I pay for my telly"
     ]
    ],
    "wants": "Doesn't know."
