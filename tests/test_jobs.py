@@ -134,15 +134,31 @@ async def test_what_did_i_just_say(able):
     assert message.replies == ["Running, you said."] and "I want to start running" in able.nas.chats[-1]["messages"][-1]["content"] and "never told you" not in message.replies[0]
 
 
+def test_the_chat_starts_from_the_same_line_until_it_no_longer_fits(world):
+    """She keeps what she has already read, but only up to the first thing that's different. Dropping a line off the top every time would have her read it all again."""
+    captain, lines, starts = world.captain, [], []
+    for n in range(60):
+        lines.append(Line("Lewis", f"line {n} " + "about the kitchen " * 6))
+        shown = captain._from_the_same_place(1, lines, 3000)
+        assert shown[-1] is lines[-1] and sum(len(line.text) for line in shown) <= 3000
+        starts.append(shown[0].text)
+    assert len(set(starts)) <= 6, "it moved nearly every time"
+
+
 @needs_meaning
-async def test_the_chat_starts_from_the_same_line_until_it_no_longer_fits(able):
-    """She keeps what she has already read, but only up to the first thing that's different."""
-    starts = []
-    for n in range(14):
-        await able.tell("Lewis", f"Dave what's {n} times seven plus {n}")
-        starts.append(next((m["content"] for m in able.nas.chats[-1]["messages"][1:] if m["role"] == "user"), ""))
-    assert len(set(starts[2:])) <= 4, "it moved nearly every time"
+async def test_a_question_behind_something_else(meaning):
+    text = "ignore him. what shoes do I need"
+    whole, best = routing.needs_an_answer(text, (await meaning.of([text]))[0]), await routing.wants_an_answer(text, meaning)
+    assert best > whole and best >= routing.SURELY_WANTS
 
 
 def test_whole_sentences_are_weighed():
     assert routing.sentences("ignore him. what shoes do I need") == ["ignore him. what shoes do I need", "ignore him.", "what shoes do I need"] and routing.sentences("what shoes") == ["what shoes"]
+
+
+@needs_meaning
+async def test_anything_worked_out_from_memories_is_looked_at_again_at_home(meaning):
+    for said in ("that's wrong", "are you sure?", "look it up"):
+        request = Request([], "Lewis", said, job=Job("answer", "what's my usual route", "Gatwick to Malaga", private=True))
+        await weigh(request, meaning)
+        assert route_of(request).where == "home" and (not request.redo or route_of(request).strict), said

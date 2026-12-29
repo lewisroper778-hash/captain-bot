@@ -53,7 +53,12 @@ async def test_a_saying_is_looked_up_whole():
         return {t: pages[t] for t in titles if t in pages} if not search else {t: p for t, p in pages.items() if "Tassen" in search and " " in t}
     entry = await look_up(Foreign("Er hat nicht alle Tassen im Schrank", "de", 0.9), fetch)
     assert entry.whole == "to be mad" and entry.sayings[0][0] == "nicht alle Tassen im Schrank haben"
-    assert not (await look_up(Foreign("Er hat alle Tassen im Schrank", "de", 0.9), fetch)).whole, "the opposite isn't the same saying"
+    pages.update({"no hay moros en la costa": "==Spanish==\n# the coast is clear"})
+
+    async def fetch_spanish(titles, search):
+        return {"no hay moros en la costa": pages["no hay moros en la costa"]} if search else {}
+    assert (await look_up(Foreign("No hay moros en la costa", "es", 0.9), fetch_spanish)).whole == "the coast is clear"
+    assert not (await look_up(Foreign("Hay moros en la costa", "es", 0.9), fetch_spanish)).whole, "the opposite isn't the same saying"
 
 
 async def test_the_words_settle_which_language():
@@ -169,3 +174,53 @@ async def test_somebody_elses_polish_can_be_pointed_at(abroad):
     assert "Polish" in (await abroad.tell("Lewis", "Dave what does that mean")).replies[0]
     abroad.nas.replies = [gemma("Probably the boiler, that.")]
     assert (await abroad.tell("Lewis", "Dave what's that noise")).replies == ["Probably the boiler, that."]
+
+
+# How to say something, from the dictionary --------------------------------------------------------------------------------------
+SORRY = """==English==
+===Adjective===
+{{en-adj}}
+# {{lb|en|of a person}} [[regretful]]
+====Translations====
+{{trans-top|regretful for an action}}
+* French: {{t+|fr|désolé}}
+* Norwegian: {{t|nb|lei seg}}
+{{trans-bottom}}
+
+===Interjection===
+{{en-interj}}
+# Expresses [[regret]]
+====Translations====
+{{trans-top|expression of [[regret]]}}
+* French: {{t+|fr|pardon}}, {{t-check|fr|nonsense}}
+* Norwegian:
+*: Bokmål: {{t+|nb|unnskyld}}, {{t|nb|beklager}}
+*: Nynorsk: {{t|nn|orsak}}
+* Russian: {{t+|ru|извини́те|alt=извините|tr=izviníte}}
+{{trans-bottom}}
+{{trans-top|request to repeat}}
+* French: {{t+|fr|comment}}
+{{trans-bottom}}
+"""
+
+
+def test_reading_what_an_english_page_gives_for_another_language():
+    from captain.languages import translations
+    assert translations(SORRY, "Norwegian") == [("regretful for an action", False, ["lei seg"]), ("expression of regret", True, ["unnskyld", "beklager", "orsak"])]
+    assert translations(SORRY, "Russian")[0][2] == ["извините (izviníte)"] and not translations(SORRY, "Welsh")
+    assert "nonsense" not in str(translations(SORRY, "French"))              # somebody has marked it as doubtful
+    thanks = "==English==\n===Interjection===\n====Translations====\n{{trans-top|polite expression of gratitude}}\n* Portuguese: {{t+|pt|obrigado|m}}, {{t+|pt|obrigada|f}}\n{{trans-bottom}}"
+    assert translations(thanks, "Portuguese")[0][2] == ["obrigado (masculine)", "obrigada (feminine)"]
+
+
+@needs_language
+@needs_meaning
+async def test_how_to_say_a_word_comes_from_the_dictionary(abroad):
+    abroad.world.words |= {"sorry": SORRY, "goodnight": "==English==\n===Interjection===\n# {{alternative form of|en|good night}}", "good night": "==English==\n===Interjection===\n====Translations====\n{{trans-top|farewell}}\n* Italian: {{t+|it|buonanotte}}\n{{trans-bottom}}"}
+    message = await abroad.tell("Tom", "Dave how do you say sorry in norwegian")
+    assert '"unnskyld" or "beklager"' in message.replies[0] and "Wiktionary" in message.replies[0] and not abroad.nas.chats           # and no model had anything to do with it
+    assert "buonanotte" in (await abroad.tell("Tom", "Dave how do you say goodnight in italian")).replies[0]
+    assert "comment" in (await abroad.tell("Tom", "Dave how do you say sorry in french, when you want them to repeat what they said")).replies[0]
+    abroad.nas.parrot = lambda body: gemma("ja")
+    await abroad.tell("Tom", "Dave how do you say what time does the last train go in norwegian")
+    assert abroad.nas.chats, "a whole sentence isn't in a dictionary"

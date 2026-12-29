@@ -463,6 +463,14 @@ class Toolbox:
             log.info("The dictionary didn't answer: %s", error or type(error).__name__)
             return languages.Entry(foreign)
 
+    async def how_to_say(self, words: str, language: str) -> list[tuple[str, bool, list[str]]]:
+        """A word or a set phrase in another language, from Wiktionary. Empty if it can't be reached or doesn't have it."""
+        try:
+            return await asyncio.wait_for(languages.look_up_in(words, language, self._wiktionary), 8)
+        except (LookupError, aiohttp.ClientError, asyncio.TimeoutError, ValueError, TypeError) as error:
+            log.info("The dictionary didn't answer: %s", error or type(error).__name__)
+            return []
+
     async def _wiktionary(self, titles: list[str], search: str) -> dict[str, str]:
         """{title: its page}, for these titles or for whatever a search finds."""
         what = {"generator": "search", "gsrlimit": "4", "gsrnamespace": "0", "gsrsearch": search} if search else {"titles": "|".join(titles)}

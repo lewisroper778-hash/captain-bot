@@ -559,7 +559,10 @@ def _change(data: bytes, steps: list[Step], limit: int, name: str) -> Done:
     extra = {k: v for k, v in extra.items() if v}
     small = next((s for s in steps if s.name == "lighter file"), None)
     if small:
-        limit, was = min(limit, small.how[0] if small.how else int(len(data) * 0.4)), len(data)
+        was = len(data)
+        if small.how and was <= small.how[0]:
+            raise CantDo(f"It's only {_weight(was)} as it is, so it's under {_weight(round(small.how[0] / 0.98))} already.")
+        limit = min(limit, small.how[0] if small.how else int(was * 0.4))
     data, kind = _within(image, kind, extra, limit, notes if not small else [])
     if small:
         did.append(f"got it down from {_weight(was)} to {_weight(len(data))}")

@@ -173,7 +173,7 @@ class Attention:
                 (question, 0.15, "a question"), (YOU.search(text) and not TO_ALL.search(text), 0.12, "says you"), (CARRIES_ON.match(text), 0.15, "carries on from something"),
                 (alike >= 0.4, 0.25, "about what he said"), (0.28 <= alike < 0.4, 0.12, "close to what he said"),
                 (talk.last.rstrip().endswith("?") and theirs and not question, 0.15, "he'd asked them something"),
-                (theirs and others and wanted >= ANSWERABLE, 0.3, "something he could answer")):          # Neil chipped in, and Gemma has gone back to asking him about shoes
+                (theirs and others and wanted >= ANSWERABLE, 0.35, "something he could answer")):          # Neil chipped in, and Gemma has gone back to asking him about shoes
             if right:
                 score += worth
                 found.append(name)

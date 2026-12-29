@@ -310,6 +310,7 @@ _MINE = (r"\b(?:what|which) (?:[\w-]+ ){0,2}(?:do|did|have) i (?:\w+ )?(?:fly|us
          r"\bwho(?:'?s| is) my\b|\bwhat(?:'?s| is| are) (?:my|our) [\w' -]{2,30}?(?: called| names?)\b|")
 ASKS_MINE = re.compile(r"\bwhat(?:'?s| is) my (?!problem|point|excuse|chance|best|next|move|options?)[\w-]+(?: \w+)?\W*$", re.I)          # unless it's technical, like "what's my ILS frequency"
 ASKS_MEMORY = re.compile(_MINE +
+    r"\b(?:did|have|had) i (?:just |already |ever )?(?:say|said|tell|told|mention\w*)\b|\b(?:did|have|do) you (?:save|saved|remember|note|noted|keep|kept|store|stored|write down|written down|make a note)\b|\bwhat (?:was|were) my\b.{2,40}\bcalled\b|\bwhat (?:was|is) my \w+(?: \w+)? (?:called|named)\b|"
     r"\bdo you (?:still )?remember\b|^\W*remember\b[^?]*\?\W*$|\bwhat happened (?:last time|before)\b|\bremember (?:when|what|that time|the (?:time|other))\b|\bwhat (?:do|did) i (?:usually |mainly |normally )?(?:fly|use|like|prefer|call|drive|play|run|have|want)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhat did i (?:say|tell|call|do with)\b|\bwhere did i (?:put|leave)\b|"
     r"\bwhat(?:'s| is| was) my (?:favou?rite|home|main|sim|aircraft|plane|pc|gpu|cpu|graphics|name|setup|rig|usual)\b|\bwhat did (?:we|you) (?:say|talk|decide|tell|agree|suggest|recommend)\b|"
     r"\bwhat (?:plane|aircraft|sim|simulator|pc|gpu|cpu|graphics card|yoke|stick|kit|setup|airline) (?:do|did|have) i (?:\w+ )?(?:fly|use|run|have|own|got|like|play)\W*(?:again|now|usually|these days|mate|dave)?\W*$|\bwhen did i last\b|"

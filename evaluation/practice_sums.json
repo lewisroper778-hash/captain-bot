@@ -1,0 +1,269 @@
+{
+ "about": "Practice. Sums and puzzles, for trying ways of working them out. Not a locked set.",
+ "scenes": [
+  {
+   "id": "q1",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a taxi's £3 plus £2 a mile, what's a 7 mile trip"
+    ]
+   ],
+   "wants": "£17"
+  },
+  {
+   "id": "q2",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave I've read 84 pages of a 210 page book, how many days to finish at 14 a day"
+    ]
+   ],
+   "wants": "9"
+  },
+  {
+   "id": "q3",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a tank's 60 litres and it's a quarter full, how much to fill it"
+    ]
+   ],
+   "wants": "45 litres"
+  },
+  {
+   "id": "q4",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave if I start a 95 minute film at 9:40 when does it finish"
+    ]
+   ],
+   "wants": "11:15"
+  },
+  {
+   "id": "q5",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave train left at 13:25 and got in at 16:10, how long was that"
+    ]
+   ],
+   "wants": "2 hours 45"
+  },
+  {
+   "id": "q6",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a shirt was £30, up 10% then down 10%, what is it now"
+    ]
+   ],
+   "wants": "£29.70"
+  },
+  {
+   "id": "q7",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave there's 5 people and everyone shakes hands once, how many handshakes"
+    ]
+   ],
+   "wants": "10"
+  },
+  {
+   "id": "q8",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a snail climbs 3 metres a day and slips back 2 every night, how many days to get out of a 10 metre well"
+    ]
+   ],
+   "wants": "8"
+  },
+  {
+   "id": "q9",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave Ivy is twice as old as Max and together they're 36, how old's Max"
+    ]
+   ],
+   "wants": "12"
+  },
+  {
+   "id": "q10",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave if 3 painters take 6 days how long do 2 take"
+    ]
+   ],
+   "wants": "9 days"
+  },
+  {
+   "id": "q11",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave Al's faster than Bo, Cy's slower than Bo, who came last"
+    ]
+   ],
+   "wants": "Cy"
+  },
+  {
+   "id": "q12",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a rope's cut into 4 equal bits, how many cuts"
+    ]
+   ],
+   "wants": "3"
+  },
+  {
+   "id": "q13",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave I bought 3 coffees at 2.80 and a cake for 3.50, change from twenty"
+    ]
+   ],
+   "wants": "£8.10"
+  },
+  {
+   "id": "q14",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave half my sweets went to Jo then I ate 3 and I've got 5 left, how many did I start with"
+    ]
+   ],
+   "wants": "16"
+  },
+  {
+   "id": "q15",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave if yesterday was wednesday what's the day after tomorrow"
+    ]
+   ],
+   "wants": "Saturday"
+  },
+  {
+   "id": "q16",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave 4 cats catch 4 mice in 4 minutes, how many cats to catch 100 mice in 100 minutes"
+    ]
+   ],
+   "wants": "4"
+  },
+  {
+   "id": "q17",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a car does 40 miles a gallon and petrol's 6 quid a gallon, what's 180 miles cost"
+    ]
+   ],
+   "wants": "£27"
+  },
+  {
+   "id": "q18",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave which is more, 3 for a fiver or 2 for 3.20 each time I buy 6"
+    ]
+   ],
+   "wants": "3 for a fiver: £10 for six, against £9.60 for the other, so the first costs more"
+  },
+  {
+   "id": "q19",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave Tom's dad has 4 kids: North, South and East. what's the fourth called"
+    ]
+   ],
+   "wants": "Tom"
+  },
+  {
+   "id": "q20",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a pack of 24 costs 6 quid, what's one cost"
+    ]
+   ],
+   "wants": "25p"
+  },
+  {
+   "id": "q21",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave I weigh 82 kilos and lose half a kilo a week, how long till I'm 76"
+    ]
+   ],
+   "wants": "12 weeks"
+  },
+  {
+   "id": "q22",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave the clock's 10 minutes fast and says 4:05, what time is it"
+    ]
+   ],
+   "wants": "3:55"
+  },
+  {
+   "id": "q23",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave I drove 30 miles at 30 and 30 miles at 60, how long did that take"
+    ]
+   ],
+   "wants": "1 hour 30"
+  },
+  {
+   "id": "q24",
+   "kind": "sum",
+   "lines": [
+    [
+     "Sam",
+     "Dave a dozen eggs is 2.40, what's 5 eggs"
+    ]
+   ],
+   "wants": "£1"
+  }
+ ]
+}

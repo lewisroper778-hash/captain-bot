@@ -97,6 +97,9 @@ def test_a_blue_sky_is_not_a_colour_cast_but_a_yellow_shirt_is():
     sky = scene()
     ImageDraw.Draw(sky).rectangle((0, 0, 400, 100), fill=(90, 150, 230))
     assert measure(sky).cast < 16
+    lamps = Image.new("RGB", (400, 240), (95, 112, 150))          # a blue evening with warm lights in it is how it looked, not a fault
+    ImageDraw.Draw(lamps).rectangle((0, 0, 60, 240), fill=(249, 236, 196))
+    assert measure(lamps).cast == 0
     yellow = scene().point([min(255, round(v * g)) for g in (1.1, 1.0, 0.68) for v in range(256)])
     assert measure(yellow).cast > 16
     done = change(saved(yellow), [Step("balance")])
@@ -233,6 +236,7 @@ async def test_carrying_on_with_a_picture_starts_from_the_original(able):
     assert light(less) < light(first)
     more = await able.tell("Lewis", "now make it black and white as well")
     assert more.posted and "black and white" in more.replies[0] and measure(Image.open(io.BytesIO(more.posted[0].data))).grey
+    assert light(more) > measure(scene(dark=True)).light + 5, "still brightened, too"
     back = await able.tell("Lewis", "undo that")
     assert pictures.difference(back.posted[0].data, saved(scene(dark=True))) < 1 and not able.nas.chats
     chat = await able.tell("Lewis", "Dave what's the capital of Peru")
@@ -263,7 +267,7 @@ async def test_he_cannot_set_an_alarm_either(able):
 
 
 @pytest.mark.parametrize("text,claims", [("There you go, I've enhanced it for you.", True), ("Here's your enhanced picture!", True), ("Done.", True), ("I'll remind you at five.", True), ("I've booked the table.", True), ("Give me a sec while I look. I'll upscale it now.", True),
-                                         ("I can't enhance that, but I could have a guess.", False), ("That's a lovely photo of an A320.", False), ("You could sharpen it in Photos.", False), ("I haven't set anything. Your phone can.", False), ("I'd make it brighter if I could.", False)])
+                                         ("I can't enhance that, but I could have a guess.", False), ("That's a lovely photo of an A320.", False), ("You could sharpen it in Photos.", False), ("I haven't set anything. Your phone can.", False), ("I'd make it brighter if I could.", False), ("If I could, it'd be a case of consider it done.", False)])
 def test_catching_him_pretending(text, claims):
     assert doing.pretends(text) is claims, text
 

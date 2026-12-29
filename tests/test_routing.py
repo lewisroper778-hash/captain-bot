@@ -173,7 +173,8 @@ async def test_the_record_shows_everything_but_what_was_said(home):  # noqa: F81
     assert [r[0] for r in rows] == ["program", "online", "home", "home"] and [r[7] for r in rows] == [0, 1, 0, 0]
     assert "Gemma at home 50%, no AI at all 25%, online 25%" in routing_share(home.bot) and "Online requests: 1" in report and "a technical fault to work out: 1 (1 requests)" in report
     stored = str(home.bot.people._all("SELECT * FROM routes"))
-    assert not [w for w in ("Quibbleton", "gaslighting", "packs", "Lewis", str(LEWIS) + ",") if w in stored.replace("technical", "")]
+    assert not [w for w in ("Quibbleton", "gaslighting", "packs", "Lewis") if w in stored.replace("technical", "")]
+    assert not any(LEWIS in row for row in home.bot.people._all("SELECT * FROM routes"))          # looked for as text, "10," turned up now and then in how long something took
     home.bot.people.db.execute("UPDATE routes SET created=created-40*86400")
     home.bot.people.forget_routes()
     assert not home.bot.people._all("SELECT * FROM routes")

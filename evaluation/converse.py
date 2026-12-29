@@ -58,7 +58,7 @@ async def alone(scene: dict, persona: str, how: dict = {}) -> list[dict]:
         if who == "Dave":
             messages.append({"role": "assistant", "content": text})
             continue
-        messages.append({"role": "user", "content": f"{who}: {text}" if several else text})
+        messages.append({"role": "user", "content": (f"{who}: {text}" if several else text) + (f"\n[{how['after']}]" if how.get("after") else "")})
         if scene.get("kind") != "conversation" and n < len(lines) - 1:
             continue
         started = real_clock()
@@ -242,14 +242,17 @@ async def whole(scene: dict, meaning) -> list[dict]:
     lines, latest = scene["lines"], None
     for n, (who, text, *more) in enumerate(lines):
         moved[0] += 25
+        to = None
+        if pointed := re.match(r"> (\d+) ", text):                                              # "> 0 ..." is a reply to the first message
+            to, text = channel.log[int(pointed[1])], text[pointed.end():]
         shown = [attached(scene_picture(n), f"IMG_{2000 + n}.jpg")] if more[:1] == ["pic"] else []
         more = [] if shown else more
         if who == "Dave" or scene.get("kind") != "conversation" and n < len(lines) - 1:
-            latest = say(who, text, latest if who == "Dave" else None, shown)
+            latest = say(who, text, latest if who == "Dave" else to, shown)
             if who == "Dave":
                 bot._public(latest)                                                            # as he'd have noted when he said it
             continue
-        message, before, asked, started = say(who, text, None, shown), len(wire.home), len(wire.online), real_clock()
+        message, before, asked, started = say(who, text, to, shown), len(wire.home), len(wire.online), real_clock()
         await bot.on_message(message)
         if getattr(bot, "_tend", None) and not message.replies and not message.nods:               # a question he waits a while over, in case somebody else answers
             moved[0] += 46

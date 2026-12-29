@@ -1,14 +1,62 @@
 {
  "jobs": [
   {
-   "name": "old u8",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/unseen_8.json"
+   "name": "mate sums 1",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_sums.json",
+   "how": "mate",
+   "go": "1"
   },
   {
-   "name": "new u8",
+   "name": "mate sums 2",
    "ref": "HEAD",
-   "scenes": "evaluation/unseen_8.json"
+   "scenes": "evaluation/practice_sums.json",
+   "how": "mate",
+   "go": "2"
+  },
+  {
+   "name": "steps sums 1",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_sums.json",
+   "how": "steps",
+   "go": "1"
+  },
+  {
+   "name": "steps sums 2",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_sums.json",
+   "how": "steps",
+   "go": "2"
+  },
+  {
+   "name": "steps_after sums 1",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_sums.json",
+   "how": "steps_after",
+   "go": "1"
+  },
+  {
+   "name": "steps_after sums 2",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_sums.json",
+   "how": "steps_after",
+   "go": "2"
+  },
+  {
+   "name": "pages",
+   "ref": "HEAD",
+   "scenes": "",
+   "fetch": [
+    "https://en.wiktionary.org/w/index.php?title=sorry&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=sorry/translations&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=thank_you&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=thank_you/translations&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=cheers&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=good_night&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=goodnight&action=raw",
+    "https://en.wiktionary.org/w/index.php?title=please&action=raw"
+   ],
+   "most": 400000
   }
  ]
 }

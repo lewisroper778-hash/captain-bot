@@ -118,6 +118,20 @@ def _spelt_english(words: list[str]) -> float:
     return sum(w.lower().replace("’", "'").split("'")[0] in known for w in words) / len(words) if known and words else 0.5
 
 
+@lru_cache(maxsize=4096)
+def _nearly_english(word: str) -> bool:
+    """Whether it's one letter out from a word that English has, like "shud", "wot" and "jumpa"."""
+    known, word = _english(), word.lower()
+    cuts = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    return any(a + b[1:] in known or a + c + b[1:] in known or a + c + b in known for a, b in cuts for c in ("", *"abcdefghijklmnopqrstuvwxyz"))
+
+
+def _badly_spelt(words: list[str]) -> bool:
+    """Whether it's English with the odd word spelt wrong. "What shud i pack" was taken for Danish, and he told somebody what it meant."""
+    right = [w.lower() in ("i", "a") or _spelt_english([w]) == 1 for w in words]
+    return bool(words) and sum(right) >= 0.5 * len(words) and bool(_ENGLISH_BONES.search(" ".join(words))) and all(ok or _nearly_english(w) for ok, w in zip(right, words))
+
+
 def look(text: str, asked: bool = False) -> Foreign | None:
     """This, if it's in another language. Mates spell English badly, so unless they've `asked` what something means, it takes more than a hint."""
     text = re.sub(r"https?://\S+|<[^>]*>|@\w+", " ", text).strip(" ,;:")
@@ -140,6 +154,8 @@ def look(text: str, asked: bool = False) -> Foreign | None:
         return None
     if asked:                                                       # they've said it's something that needs explaining, so the only question is which language
         return Foreign(text, best, likely[best], others) if kin(best) >= (0.6 if len(words) == 1 and not accents else 0.24) and (spelt < 1 or accents or kin(best) >= 0.6) else None
+    if not accents and _badly_spelt(words):
+        return None
     # Badly spelt English has English words round it. Three or four short words with none is something else.
     enough = 0.5 if accents and spelt < 0.5 else 0.35 if len(words) >= 3 and spelt <= 0.34 and english < 0.05 else 0.6
     if kin(best) < enough or english > 0.12 or not accents and (spelt > 0.75 or len(words) < 3 and kin(best) < 0.9 or len(words) < 6 and spelt >= 0.6 and kin(best) < 0.85):
@@ -147,8 +163,9 @@ def look(text: str, asked: bool = False) -> Foreign | None:
     return Foreign(text, best, likely[best], others)
 
 
+_ENGLISH_BONES = re.compile(r"\b(?:the|what|wot|how|my|you|this|where|when|who|why|its|it|does|can|to)\b|\b(?:\w*ud|should|could|would|do|did|am|if|have|than|shall) i\b|^i\b", re.I)         # not any old "i", which is "in" from Norway to Italy
 _CODE = re.compile(r"\w\(\w*[,)]|[{}=;]|\bdef \w|</|\w+\.\w+\(")
-_ASKS = re.compile(r"\btranslat\w*|\b(?:in|into|to) english\b|\bwhat(?:'?s| is| does| do| did| was)?\b(?:(?!\bi mean\b).){0,80}\b(?:mean(?:s|ing)?|say(?:ing)?|english)\b|\bwhat (?:language|lingo)\b|\bwhich language\b|\bwhat'?s that\b", re.I)
+_ASKS = re.compile(r"\btranslat\w*|\b(?:in|into|to) english\b|\bwhat(?:'?s| is| does| do| did| was)?\b(?:(?!\bi mean\b).){0,80}\b(?:mean(?:s|ing)?|say(?:ing)?|english)\b|\bwhat (?:language|lingo)\b|\bwhich language\b|\bwhat'?s that\b|^\W*(?:\w+\W+)?what(?:'?s| is)\s+[\"“'‘][^\"”’']{2,}[\"”’']", re.I)
 _QUOTED = re.compile(r"[\"“”„«»]([^\"“”„«»]{2,}?)[\"“”„«»]|(?<!\w)['‘]([^'‘’]{2,}(?:['’]\w[^'‘’]*)*)['’](?!\w)|\*\*?([^*]{3,})\*\*?|`([^`]{3,})`")
 # The English round the edges of "what does X mean mate". These come off both ends, but never out of the middle.
 _ENDS = frozenset("what whats what's does do did is it its it's that thats that's this the a an i my me to in into english mean means meaning say says said saying translate translated translation please pls mate dave captain skipper for of and or "
@@ -194,7 +211,7 @@ def spot(text: str) -> Foreign | None:
         last -= 1
     if (whole := look(text[words[first].start():words[last - 1].end()] if last > first else "", asked)) and (not asked or whole.sure >= 0.5 or last - first <= 4):
         return _trimmed(whole, asked) if asked else whole
-    if not 3 <= len(words) <= 60:
+    if not 3 <= len(words) <= 60 or not asked and _badly_spelt(_WORD.findall(text)):
         return None
     # The run of words that's least like English
     odd, best, most = [not _spelt_english(_WORD.findall(w[0]) or ["a"]) for w in words], None, 0.0
@@ -378,6 +395,52 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
     rest = [] if foreign.code in AT_HOME else sorted((w for w in told if w not in sayings and w.lower() not in covered and not _EMPTY.match(brief(w))
                                                       and (len(w) > 3 and count.get(w, 9) <= 3 or _RUDE.search(" ".join(told[w])))), key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:1 if sayings else 3]
     return Entry(foreign, "", "", tuple((said, brief(said)) for said in sayings), tuple((w, brief(w)) for w in words if w in rest))
+
+
+_WRITTEN_AS = {"Norwegian": ("nb", "no", "nn"), "Croatian": ("sh", "hr"), "Mandarin": ("cmn",), "Chinese": ("cmn",), "Latin": ("la",), "Gaelic": ("gd", "ga"), "Scottish Gaelic": ("gd",)}
+_GENDER = {"m": "masculine", "f": "feminine"}
+
+
+def translations(page: str, language: str) -> list[tuple[str, bool, list[str]]]:
+    """What an English page in the dictionary gives for a word in this language: (which meaning, whether it's something you'd say by itself, the words)."""
+    codes = _WRITTEN_AS.get(language) or tuple(code for code, name in NAMES.items() if name == language)
+    found, words, said_alone = [], None, False
+    for line in page.split("\n"):
+        if heading := re.match(r"^=+\s*([^=]+?)\s*=+\s*$", line):
+            said_alone = heading[1] in ("Interjection", "Phrase") if heading[1] not in ("Translations", "Synonyms", "Derived terms") else said_alone
+        elif top := re.match(r"\{\{trans-top(?:-also)?\|(.*?)\}\}\s*$", line):
+            about = [part for part in re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|\{\{[^{}]*\}\}", r"\1", top[1]).split("|") if not re.match(r"\w+=", part)]
+            words = []
+            found.append((about[-1].strip() if about else "", said_alone, words))
+        elif line.startswith(("{{trans-bottom", "{{checktrans-top")):
+            words = None
+        elif words is not None:
+            for given in re.finditer(r"\{\{tt?\+?\|((?:[^{}]|\{\{[^{}]*\}\})*)\}\}", line):
+                parts = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", given[1]).split("|")
+                named = dict(part.split("=", 1) for part in parts if re.match(r"\w+=", part))
+                plain = [part for part in parts if not re.match(r"\w+=", part)]
+                if len(plain) > 1 and plain[0] in codes and (word := named.get("alt") or plain[1]):
+                    words.append((word.strip(), named.get("tr", ""), plain[2] if len(plain) > 2 else ""))
+    tidy = []
+    for about, alone, given in found:
+        both = {gender for _, _, gender in given if gender in _GENDER} == {"m", "f"}
+        words = [word + (f" ({how})" if how and how != "-" else "") + (f" ({_GENDER[gender]})" if both and gender in _GENDER else "") for word, how, gender in given]
+        if words:
+            tidy.append((about, alone, list(dict.fromkeys(words))))
+    return tidy
+
+
+async def look_up_in(words: str, language: str, pages) -> list[tuple[str, bool, list[str]]]:
+    """How to say a word or a set phrase in another language, from its page in the dictionary. A small model is at its worst with these, because there's nothing round them to go by."""
+    said = words.strip(" .!?").lower()
+    for _ in range(2):
+        known = await pages([said, f"{said}/translations"], "")
+        if found := [entry for title in (said, f"{said}/translations") for entry in translations(known.get(title, ""), language)]:
+            return sorted(found, key=lambda entry: not entry[1])       # what you'd say comes before what you'd say it about
+        said = meanings(known.get(said, ""), "en")[1].lower()          # "goodnight" only says that it's another way to write "good night"
+        if not said:
+            break
+    return []
 
 
 _RUDE = re.compile(r"\((?:[^)]*\b)?(?:vulgar|slang|informal|colloquial|offensive|derogatory|idiomatic)\b")

@@ -33,6 +33,7 @@ MAX_ROUNDS = 5
 CLOSE, STRONG = 0.3, 0.45           # how close something that happened, or a plain fact, has to be before he's told to bring it up
 JUDGING = frozenset(("sides", "agree?", "disagrees", "serious", "telling", "corrected", "teasing", "low", "leaving", "roast", "funny", "laughing at", "mood", "glad", "moaning", "harry", "getting at", "family"))      # wants his view or his manners, not a fact
 FOR_REAL_WORK = 20                  # requests that an everyday question can't have, even when the home model is down
+SET_PHRASE = 3                                                      # words the dictionary could have a page for
 SHORT_TRANSLATION = 40              # words
 ORDINAL = ("", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "umpteenth")
 FREE_LIMIT, KEEP_BACK = 50, 5       # a second look is a luxury, so it stops when the free allowance is nearly gone
@@ -137,6 +138,8 @@ async def weigh(request: Request, meaning) -> None:
         technical, other = await meaning.of([routing.plainer(text), said])
         request.lean, request.wants = routing.leaning(text, technical), await routing.wants_an_answer(said, meaning)
         request.getting_at = reading.of(said, other)
+        if request.getting_at.joke and request.getting_at.plain < 0.15 and "?" not in text and not request.job:       # "relaxing holiday that, only got food poisoning twice" isn't asking for help with it
+            request.wants = min(request.wants, 0.5)
         if not request.job and len(text.split()) <= 14:
             await _from_the_chat(request, meaning)
         if request.job:
@@ -377,6 +380,10 @@ class Captain:
         if request.into[0]:
             words, language = request.into
             weak = not any(languages.NAMES[code] == language for code in languages.AT_HOME) and language not in ("Mandarin", "Latin")
+            if not home_only and len(words.split()) <= SET_PHRASE and (told := await self._from_the_dictionary(request, words, language, wrong)):
+                said, about = told
+                return Reply(f"In {language}: {said}.", f'-# Wiktionary{f", for {chr(34)}{about}{chr(34)}" if about else ""}.', trace=Trace("program", "straight from the dictionary"),
+                             job=jobs.Job("translation", words, said, "program", into=language, owner=request.speaker, tries=list(redo.job.tries) + [redo.job.answer] if redo else []))
             said, went, model = await self._put(OUT_OF_ENGLISH.format(language=language), "".join(f'Not "{t}", because that was wrong.\n' for t in wrong[-3:]) + words[:1800], words, home_only, can_ask and (weak or looked_up or len(words.split()) > SHORT_TRANSLATION), bool(wrong))
             if not said:
                 return None
@@ -418,6 +425,22 @@ class Captain:
         return Reply(text, f"-# {note}" if note else "", trace=Trace(went, "a translation", model, "" if not tally.failed else tally.failed[-1][:160], "they asked for another go" if redo else "", tally.seconds, tally.online),
                      job=jobs.Job("translation", asked, done, went, foreign=foreign, into=request.into[1], owner=request.speaker, tries=list(redo.job.tries) + [redo.job.answer] if redo else []))
 
+    async def _from_the_dictionary(self, request: Request, words: str, language: str, wrong: tuple[str, ...]) -> tuple[str, str] | None:
+        """(how to say it, which meaning of it that is). With more than one meaning, the one that's nearest to the rest of what they said: "cheers, as in a drink"."""
+        found = await self.toolbox.how_to_say(words, language)
+        found = [(about, alone, left) for about, alone, given in found if (left := [w for w in given if not any(w in t for t in wrong)])]
+        if not found:
+            return None
+        rest = re.sub(rf"{re.escape(words)}|\b{re.escape(language)}\b|\b(?:how|what|whats|do|would|can|you|u|i|we|say|ask|translate|in|into|to|is|the|word|for|please|mate|and|dave|captain)\b|[^\w\s']", " ", request.text, flags=re.I)
+        if len(found) > 1 and len(rest.split()) >= 2 and self.meaning:
+            about = await self.meaning.of([" ".join(rest.split()), *(entry[0] for entry in found)])
+            if all(about):
+                near = [sum(a * b for a, b in zip(about[0], one)) + 0.1 * entry[1] for one, entry in zip(about[1:], found)]
+                if max(near) >= 0.3:
+                    found.insert(0, found.pop(near.index(max(near))))
+        about, _, given = found[0]
+        return " or ".join(f'"{word}"' for word in given[:2]), about.replace('"', "'")[:80]
+
     async def _answer(self, name: str, request: Request) -> Reply:
         await self.understand(request)
         await weigh(request, self.meaning)
@@ -442,6 +465,8 @@ class Captain:
         home_only = route.strict
         if request.uninvited and route.where == ONLINE and not self._spare(tuple(m for m in self.settings.models if not m.local)):
             raise BrainUnavailable("the last of today's online requests are for people who ask him")
+        if request.want.kind in ("act", "cannot", "make") and request.want.sure >= 0.5 and route.where == ONLINE and any(m.local for m in self.settings.models) and "You can't" in request.note:       # there's nothing to look up
+            route = request.route = Route(HOME, "something he can't do")
         if request.images and not self.settings.vision_models:
             request.images = []
             request.text += "\n(A picture was attached, but you have no way to see pictures. Say so.)"
@@ -462,8 +487,10 @@ class Captain:
                                                                                  or bool(request.images) and not request.is_him and (routing.is_question(request.text) or request.wants >= routing.WANTS))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names else ""
+        recalling = chatter and request.memory_question and not hard           # what they've told him has to be right as well, so it's asked for the same plain way
+        working = working or recalling
         if working:
-            notes = [request.note, self._manners(request), kin, self._again(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
+            notes = [request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
         else:
             notes = self._manner(request, mood, kin, chatter, hard, effort)
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
@@ -570,6 +597,26 @@ class Captain:
         if chatter and not hard and "?" in request.text and request.history and not request.memory_question and not mood:
             notes.append("If the answer is in the chat above, give it first")
         return notes
+
+    @staticmethod
+    def _remembering(request: Request) -> str:
+        """What he knows, for somebody asking him to remember. Told it could say that it can't remember, Gemma said so with the answer in front of it. So the answer comes first, and what to do without one comes last."""
+        who, known = request.speaker, list(dict.fromkeys((*request.heard, *request.memories, *request.basics)))
+        if known:
+            return ("What you remember:\n" + "\n".join(f"- {m}" for m in known) + ("\nTell it in order, oldest first." if request.timeline else f"\nThat's true, so tell {who} the part that answers the question, straight off.")
+                    + f" It could be in the chat above, too. Only if it isn't in either, say {who} has never told you. Don't guess.")
+        if any(not line.mine and line.speaker == who for line in request.history):
+            return f"If the answer is in the chat above, tell {who}. If it isn't, {who} has never told you, so say so, and don't guess."
+        return "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess."
+
+    @staticmethod
+    def _still_on_about(request: Request) -> str:
+        """Which conversation this belongs to, when there are two going on at once: "it's about 6 years old" is about Callum's laptop, though Beth has been asking about songs."""
+        if not request.carrying or request.redo or not request.job:
+            return ""
+        since = next((i for i, line in enumerate(reversed(request.history)) if line.speaker == request.speaker and not line.mine), 0)
+        others = any(not line.mine and line.speaker != request.speaker for line in request.history[-max(since, 1) - 6:])
+        return f'{request.speaker} is still on about this: "{unmark(request.job.asked)[:200]}"' if others else ""
 
     @staticmethod
     def _again(request: Request) -> str:
@@ -723,6 +770,8 @@ class Captain:
             found.append(quality.Problem("mixed up whose family", f"{request.speaker} is talking about their own family, and {mixed[0]} is yours. Leave yours out of it", bad=False))
         if (request.want.chance("cannot", "make", "act", "change") >= 0.25 or request.images) and doing.pretends(text):          # nothing was done, or the program would have answered
             found.append(quality.Problem("pretended to do something", "you made out that you'd done it, or would, and you can't. Say plainly that you can't"))
+        elif doing.puts_off(text):
+            found.append(quality.Problem("said he'd come back to it", "you only get this one reply, so you can't go and look or come back later. Answer now, or say you don't know", bad=False))
         if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
             found.append(slip)
         if chatter and not without_inventions(text, self._known(request, home)):
@@ -756,9 +805,9 @@ class Captain:
         plain = lambda t: {re.sub(r"ies$", "y", w).rstrip("s") for w in words(t)} - words(who)
         if request.about_what_he_said and (his := plain(" ".join(unmark(line.text) for line in request.history if line.mine))):
             return None if plain(text) & his else quality.Problem("made up a memory", "you never said that. What you said is in the chat above")
-        if request.heard:                                           # it was said a minute ago, so what he has to get right is that, and not something he remembers from last month
-            need = plain(" ".join(re.sub(r'^.*?ago: ', "", unmark(h)) for h in request.heard)) - plain(request.text)
-            return None if not need or need & plain(text) else quality.Problem("forgot what he knows", f"{unmark(request.heard[-1])}. Say that")
+        said_here = plain(" ".join(unmark(line.text) for line in request.history if not line.mine and line.speaker == who)) - plain(request.text)
+        if plain(text) & said_here or set(re.findall(r"\d+", text)) & set(re.findall(r"\d+", " ".join(line.text for line in request.history if not line.mine))):          # it was said a minute ago, in this chat
+            return None
         best = request.recalled[0] if request.recalled else None
         fact = remembered[0] if best and best.kind != EPISODE and best.meaning >= STRONG else next((m for m in remembered if plain(m) & plain(request.text)), "") if not best or best.kind != EPISODE else ""
         need = plain(fact) - plain(request.text)
@@ -955,7 +1004,8 @@ class Captain:
             if reference:                                           # before the direction, for the same reason
                 text += "\n[From the encyclopaedia, looked up just now. Use it if it answers this, and ignore it if it doesn't.\n" + reference[:1400] + "]"
             if working:
-                text += f"\n[{request.note}]" if request.note else ""
+                told = " ".join(p for p in (self._remembering(request) if home and request.memory_question else "", request.note) if p)
+                text += f"\n[{told}]" if told else ""
             else:
                 text += "\n" + self._direction(request, home)      # after the message, since a small model follows whatever it read last
         else:
@@ -996,10 +1046,7 @@ class Captain:
         if home and request.loose_end:
             parts.append(f"You both know about this: {request.loose_end}")
         elif home and request.memory_question:
-            # Told it could say that it can't remember, Gemma said so with the answer in front of it. So the answer comes first, and what to do without one comes last.
-            parts.append("What you remember:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.heard, *request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else f"\nThat's true, so tell {who} the part that answers the question, straight off.")
-                         + f" Only if it isn't there, say {who} has never told you. Don't guess."
-                         if request.heard or request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess.")
+            parts.append(Captain._remembering(request))
         elif home and request.memories:
             lead, best = request.memories[0], request.recalled[0] if request.recalled else None
             sure = bool(best and best.meaning >= (STRONG if best.kind == FACT else CLOSE))

@@ -97,6 +97,9 @@ def steps(text: str, vector) -> tuple[Step, ...]:
     for one, other in _EITHER:                                      # it can't be both, so it's the likelier
         if one in kept and other in kept:
             kept.pop(one if likely.get(one, 0) < likely.get(other, 0) else other)
+    if {"turn", "flip"} & set(kept) and (said := re.search(r"\b(flip|mirror|reverse)|\b(rotat|turn|spin|sideways|upside)", text, re.I)):         # they've said which
+        kept.pop("turn" if said[1] else "flip", None)
+        kept.setdefault("flip" if said[1] else "turn", Step("flip" if said[1] else "turn", much, () if said[1] else angle or ()))
     if len(kept) > 1 and "enhance" in kept and not re.search(r"\benhanc\w*|\bimprov\w*|\bas well\b|\band\b", text, re.I):
         kept.pop("enhance")                                         # "make it better, it's too dark" is about the dark
     return tuple(kept.values())
@@ -158,7 +161,7 @@ def _shape(text: str) -> tuple:
 def _angle(text: str) -> tuple:
     if re.search(r"\bupside[- ]?down\b|\b180\b", text, re.I):
         return (180,)
-    back = re.search(r"\b(?:anti|counter)[- ]?clockwise\b|\b(?:to the )?left\b|\bother way\b", text, re.I)
+    back = re.search(r"\b(?:anti|counter)[- ]?clockwise\b|\b(?:to the )?left\b", text, re.I)
     found = re.search(r"\b(90|270)\b", text)
     return ((360 - int(found[1]) if back else int(found[1])) if found else 270,) if found or back else (90,) if re.search(r"\bclockwise\b|\bright\b(?! way)", text, re.I) else ()
 
@@ -237,8 +240,17 @@ _DID = (r"(?:set|sent|booked|ordered|enhanced|sharpened|upscaled|enlarged|resize
         r"updated|deleted|banned|kicked|muted|unmuted|pinned|saved|posted|created|generated|drawn|drew|made|designed|installed|restarted|rebooted|switched|turned|put|changed|fixed|sorted|cleaned|printed|paid|bought|invited|joined|started|played|recorded)")
 _CLAIMS = re.compile(rf"\b(?:i(?:'ve| have|'ve just| just)?(?: just| already| now| gone and| went and)? {_DID}\b(?! (?:off|out|my (?:mind|heart)|you should|to (?:be|have)))|(?:that'?s|it'?s|all) (?:been |all |now )?(?:done|sorted|enhanced|sharpened|upscaled|set|sent|booked|ordered|fixed)\b|"
                      rf"(?:here(?:'s| is)|there(?:'s| is)) (?:your|the|a|that) (?:\w+ ){{0,2}}(?:enhanced|sharpened|upscaled|edited|new|bigger|brighter|finished|picture|image|photo|version|drawing|logo)|(?:consider it|job'?s|all) done\b|^\W*done\b|"
+                     r"i(?:'ll| will) (?:have a (?:look|go)|see (?:if|what) i can|try (?:and|to) (?:sort|fix|get|make|tweak)|get (?:it|that|this) (?:\w+ed|\w+nk|done|sorted)|get back to you|let you know)\b|\b(?:give me|gimme|hang on) (?:a |one |two )?(?:sec|second|minute|min|mo|moment|tick)s?\b|\bbear with me\b|\blet me (?:have a (?:look|go)|get (?:it|that|on))\b|"
                      r"i(?:'ll| will|'m going to|'m gonna| am going to) (?:just |now |get )?(?:enhance|sharpen|upscale|edit|crop|remind|set|send|book|order|email|message|text|ring|wake|ban|kick|mute|delete|pin|play|join|draw|generate|create|turn|switch|restart|add|get (?:that|it|right on))\b)", re.I)
 _DENIES = re.compile(r"\b(?:can'?t|cannot|can not|couldn'?t|won'?t|not able|unable|no way (?:of|to)|don'?t (?:do|have)|haven'?t got|isn'?t something|not something|beyond me|not my (?:thing|department|job)|wish i could|if i could)\b", re.I)
+
+
+_LATER = re.compile(r"\bi(?:'ll| will) (?:get|come) back to you\b|\bi(?:'ll| will) (?:let you know|keep you posted|find out (?:and|for)|dig|do some (?:digging|research)|look into (?:it|that))\b|\b(?:give me|gimme) (?:a |one |two )?(?:sec|second|minute|min|mo|moment|tick)s?\b|\bbear with me\b", re.I)
+
+
+def puts_off(answer: str) -> bool:
+    """Whether he says he'll come back with it. He only gets the one reply, so he never does."""
+    return bool(_LATER.search(answer.replace("’", "'")))
 
 
 def pretends(answer: str) -> bool:

@@ -110,7 +110,7 @@ def leaning(text: str, vector) -> float:
 
 # Whether there's something to get right in it. A question mark, or a question word at the front, used to decide that, so "I've got 3 boxes with 8 eggs in each and drop 5, how many are left" was taken
 # for a natter and got a joke for an answer. This is learned from examples too.
-WANTS, SURELY_WANTS, HARDLY_WANTS = 0.6, 0.7, 0.3              # with the second, it doesn't matter that it has "you" or "or" in it: "how long do you cook a jacket potato" isn't about him
+WANTS, SURELY_WANTS, HARDLY_WANTS = 0.6, 0.7, 0.35             # with the second, it doesn't matter that it has "you" or "or" in it: "how long do you cook a jacket potato" isn't about him
 _ASKING = re.compile(r"\b(?:what|whats|wot|wots|wat|why|how|hw|hows|when|wen|whens|where|who|whos|which|wich|whose|any idea|does any ?one|tell me|explain|convert|work out|split|settle|quick question|random one)\b", re.I)
 _TAIL = re.compile(r"[,.;:]?\s*(?:so |and |but |then )?\b(?:what|whats|why|how|when|where|who|whos|which|is|are|do|does|can|should|will)\b[^,.;:]{3,70}$", re.I)
 _ANY_YOU = re.compile(r"\b(?:you|u|ya|your|ur|yours|harry|dave|we|us)\b", re.I)

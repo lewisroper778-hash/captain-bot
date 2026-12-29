@@ -295,3 +295,18 @@ def test_settings():
     a.heard(1, 11, "y", at=995.0)
     assert not a.alone(1, 10) and a.alone(2, 10)
     assert a.join_in(2, 10, "how are you?", 0.6, Setting(sensitivity="high"), True).speak and not a.join_in(2, 10, "how are you?", 0.6, Setting(), True).speak
+
+
+def test_somebody_chipping_in_does_not_end_it():
+    """Gemma's asking him about running, Neil makes a joke of it, and she goes back to asking. What gives it away is that it's a question he can answer, though it doesn't start with one."""
+    now = [100.0]
+    a = Attention(lambda: now[0])
+    a.heard(1, 10, "how many times a week")
+    a.answering(1, 10)
+    a.said(1, 10, "Three to start with.")
+    a.finished(1)
+    now[0] += 25
+    a.heard(1, 11, "she'll last a day", to=10)
+    now[0] += 25
+    line = a.heard(1, 10, "ignore him. what shoes do I need")
+    assert a.carrying_on(1, 10, line.text, 0.15, this=line, wanted=0.93)[0] >= 0.5 > a.carrying_on(1, 10, line.text, 0.15, this=line, wanted=0.1)[0]

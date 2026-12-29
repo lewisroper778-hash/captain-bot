@@ -163,7 +163,59 @@ what's 7 squared
 how do I work out a percentage
 what comes next 2 4 8 16
 if today's tuesday what day is it in 10 days
-how many minutes in a day""".split("\n")
+how many minutes in a day
+the wifi keeps dropping out
+my washing machine won't drain
+the boiler's showing an error and there's no heating
+kitchen sink's blocked
+my xbox keeps switching itself off
+fridge isn't getting cold any more
+the printer says it's offline but it's on
+there's a leak under the sink
+my back tyre keeps going flat
+car makes a grinding noise when I brake
+lawnmower won't start
+there's ants all over the kitchen
+my cakes keep sinking in the middle
+the cat's been sick twice today
+my headphones only work in one ear
+the telly's got no sound
+my tablet's really slow since the update
+can't get my email to load
+the bathroom light keeps flickering
+my jumper's shrunk in the wash
+got red wine on the carpet
+I've locked myself out
+my games keep stuttering
+the drill's stopped working halfway through a job
+bike brakes are squealing
+the dishwasher leaves everything gritty
+keep getting a blue screen
+it won't turn on
+it's making a funny clicking noise
+it only happens when it's raining
+it's gone up to 90 degrees and the fan's flat out
+spiders are insects aren't they
+the sun goes round the earth doesn't it
+australia's bigger than africa isn't it
+bats are blind aren't they
+the moon makes its own light doesn't it
+easter's always in april isn't it
+paris is in spain isn't it
+bulls hate the colour red don't they
+there's nine planets isn't there
+glasgow's the capital of scotland isn't it
+goldfish have a three second memory
+humans have four lungs
+the tudors were before the romans
+ice is heavier than water
+napoleon was tiny wasn't he
+any tips for a job interview
+any tips on keeping a toddler busy
+any advice for a first marathon
+is it normal for a car to use a bit of oil
+is it normal for a kitten to sleep all day
+is it ok to put trainers in the wash""".split("\n")
 
 JUST_TALK = """what are you like
 what time do you call this
@@ -334,4 +386,51 @@ kebab or curry
 pub or cinema
 beach or city
 tea or coffee
-xbox or playstation""".split("\n")
+xbox or playstation
+my boss is doing my head in
+the kids are doing my head in
+my car's a heap of junk
+broke a nail
+my team lost again
+dropped my toast butter side down
+I'm knackered
+my phone's older than me
+mother in law's coming to stay
+harry's well fit isn't he
+you're getting old aren't you
+it's boiling today isn't it
+you're a right laugh aren't you
+that was quick wasn't it
+she's lovely isn't she
+he's not wrong is he
+we're all going on holiday
+monday again
+the neighbours are at it again
+some people honestly
+traffic was a joke
+nobody ever replies to me in here
+I burnt the dinner and harry still ate it
+you've got a face like a slapped arse
+the match was dire
+nice one aren't you
+my nan's better at this than you
+that film was rubbish wasn't it
+I'm off to the pub
+cba with today
+great timing that, bus pulled off as I got there
+lovely day for a barbecue this, it's only hailing
+brilliant, parking ticket on my birthday
+what a bargain, forty quid for a sandwich
+fantastic night's sleep, all twenty minutes of it
+well that went smoothly, only one fire engine
+cracking hotel, only three cockroaches
+how big's your cockpit
+how long's yours
+how stiff's your gear stick
+I bought a boomerang and I can't throw the old one away
+got a dog who only barks at the vicar
+my cat's learnt to open the fridge
+I've got a goldfish that hates me
+he wants me to show him how to handle a big engine
+she wants private lessons and she can already drive
+ryanair's just a bus with wings isn't it""".split("\n")

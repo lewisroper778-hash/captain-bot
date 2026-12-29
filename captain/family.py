@@ -332,11 +332,14 @@ def _claims(text: str, me: str, you: str, focus: str) -> tuple[list[Claim], bool
         if alone["a"] is not None or you == ME:
             if (alone["how"] or "").lower() != "straight":
                 add("", "single", "", ME, bool(re.search(r"n't\b|\bnot\b", alone["gap"] or "", re.I)))
+    if re.search(r"\b(?:how'?s|enjoying|like(?:s)?|love|back to|living the|miss(?:ing)?|life as|being)\b.{0,12}\b(?:single|bachelor|unmarried)\b(?: life)?|\b(?:single|bachelor) life (?:treating|suits?|going)\b", text, re.I):          # "how's single life treating you"
+        if you == ME and re.search(r"\b(?:you|your|u|ya)\b|^\W*(?:how|enjoying|miss)", text, re.I) and not re.search(r"\bi'?m\b|\bmy\b", text, re.I):
+            add("", "single", "", ME)
     # How many kids, and how old
     if m := re.search(rf"\b(?P<n>\d{{1,2}}|{'|'.join(_NUMBERS)})(?: (?:of|other|more|of (?:your|my|the)|(?:little|lovely|gorgeous|young) ))* ?(?:(?:your|my|our|the) )?(?:{_ADJ}){_KIDS}\b", text, re.I):
         whose = you if you == ME and not re.search(r"\b(?:i|i've|my|we)\b", text[:m.start()], re.I) else me
         number = m["n"].lower()
-        if whose == ME and (you == ME or re.search(r"\b(?:i|i've|my|we|we've|our|got)\b", text[:m.end()], re.I)) and not re.search(r"\b(?:more|other|of the|one of)\b", m[0], re.I) and (you != ME or re.search(r"\b(?:you|your|u|ur)\b", text, re.I)):
+        if whose == ME and (you == ME or re.search(r"\b(?:i|i'?ve|my|we|we'?ve|our)\b[^,.;]{0,14}$", text[:m.start()], re.I) or re.match(r"(?:my|our)\b", m[0].split(" ", 1)[-1], re.I)) and not re.search(r"\b(?:more|other|of the|one of)\b", m[0], re.I) and (you != ME or re.search(r"\b(?:you|your|u|ur)\b", text, re.I)):
             add("", "kids", "", ME, figure=int(number) if number.isdigit() else _NUMBERS[number])
     if ME in (me, you) and re.search(rf"\b(?:not (?:having|got|got any|had)|haven'?t got(?: any)?|don'?t have(?: any)?|without(?: any)?|never had|hasn'?t got(?: any)?)(?: any)? {_KIDS}\b|\bchildless\b", text, re.I) and (you == ME and not re.search(r"\b(?:i|we|i've|i'm)\b", text, re.I) or me == ME and re.search(r"\bi\b", text, re.I)):
         add("", "kids", "", ME, figure=0)
@@ -351,10 +354,14 @@ def _claims(text: str, me: str, you: str, focus: str) -> tuple[list[Claim], bool
 _SENTENCE = re.compile(r"(?<=[.!?\n])\s+|\n+|\s+-\s+")
 
 
+_POINTS = re.compile(rf"\b(?:she|he|her|him|hers|his|they|them|that|yours|ours|{_REL})\b|^\W*(?:who|married|single|how old|which one)\W*$", re.I)       # "what's 13 squared" isn't about Harry, whoever was mentioned last
+
+
 def hear(text: str, before: Iterable[tuple[str, bool]] = ()) -> Heard:
     """What somebody has just said to him about his family, or seems to be asking. `before` is what the two of them just said, newest first."""
     text = _tidy(re.sub(r"(?m)^\s*>.*$", "", text))
     text = re.sub(r"^\W*(?:(?:hey|hi|oi|ok|so|right|alright)\W+)?(?:dave|captain dave|captain|skipper|cap)\b(?!'s)[\s,.!:-]*(?=\S)|,?\s+(?:dave|captain|skipper)(?=\W*$)", "", text, flags=re.I)
+    text = re.sub(rf"^\W*(?:so|ah+|oh+|right|wait|hang on|ok(?:ay)?|er+m?|um+|is that)\b[\s,.:]+(?=(?:your|ur|yer) (?:{_ADJ})?{_REL}\W*$)", "", text, flags=re.I)          # "so your nephew" is "your nephew?"
     names, heard = mentioned(text), Heard(asks="?" in text)
     owners_only = all(re.match(rf"'s (?:{_ADJ})?{_REL}\b", text[m.end():], re.I) for m in re.finditer(rf"\b{_OURS}\b", text, re.I))             # "Harry's wife?" doesn't say who
     points = owners_only and (len(text.split()) <= 7 or bool(re.search(r"\b(?:she|he|her|him|hers|his|that|they)\b", text, re.I)))
@@ -367,7 +374,7 @@ def hear(text: str, before: Iterable[tuple[str, bool]] = ()) -> Heard:
     if heard.theirs and not heard.claims:                    # "my brother Harry"
         names, focus = [], ""
     heard.short = bool(points and focus and heard.claims)
-    heard.names = list(dict.fromkeys([*([focus] if focus and (heard.claims or points and len(text.split()) <= 7) else []), *names, *(n for c in heard.claims for n in (c.who, c.whose) if n in FAMILY and n != ME)]))
+    heard.names = list(dict.fromkeys([*([focus] if focus and (heard.claims or points and len(text.split()) <= 7 and _POINTS.search(text)) else []), *names, *(n for c in heard.claims for n in (c.who, c.whose) if n in FAMILY and n != ME)]))
     return heard
 
 
