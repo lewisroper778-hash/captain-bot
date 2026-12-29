@@ -1,5 +1,7 @@
 # Where Dave stands against the roadmap
 
+**For 2.3.0.dev1, read [REVIEW-2.3.md](REVIEW-2.3.md) first.** It measures whether his answers are right, which this page doesn't.
+
 Checked against the code at 2.1.0, then updated for 2.2.0 and 2.2.1. The 2.2.0 results below are from 2.2.0.dev2, which is the same code. **Yes** means it's there and tested. **Partly** means some of it is. **No** means nothing does it yet.
 
 "Tested on the real model" means the public copy of the same Gemma file, with invented people. It isn't the live server.

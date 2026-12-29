@@ -34,7 +34,7 @@ Four faults found in live use of 2.2.1, a comparison of Dave with the bare model
 
 ### Getting it right
 - Fixed: anything without a question mark could be answered as banter, such as "I've got 12 sweets and give away 5, how many have I got", "my phone won't charge" or "whales are fish aren't they".
-- Questions with a right answer now go to the home model with a short brief, without his personality. It doubled how often he's right.
+- Questions with a right answer now go to the home model with a short brief, without his personality. On the last unseen set he went from 10 of 36 to 20.
 - Sums with several steps go to the online model while there's any allowance left.
 - A flying dictionary of 114 entries. Without it the home model said that you pull back when the stall warning goes off.
 - When the online model is out and the home one steps in, he says so. He won't guess an aircraft limit.
@@ -49,7 +49,7 @@ Four faults found in live use of 2.2.1, a comparison of Dave with the bare model
 
 ### Testing
 - Six new locked sets, 194 scenes in all, with every first answer and mark in `evaluation/results/`.
-- 1,275 tests. Each new part was broken on purpose to see that a test noticed.
+- 1,285 tests. Each new part was broken on purpose to see that a test noticed.
 
 ## 2.2.1 (28 December 2026)
 
