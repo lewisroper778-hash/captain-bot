@@ -7,28 +7,21 @@
    "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "new talk",
-   "how": "dave",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_talk.json"
-  },
-  {
    "name": "new banter",
    "how": "dave",
    "ref": "HEAD",
    "scenes": "evaluation/practice_banter.json"
   },
   {
-   "name": "new family",
-   "how": "dave",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_family.json"
-  },
-  {
    "name": "new doing",
    "how": "dave",
    "ref": "HEAD",
    "scenes": "evaluation/practice_doing.json"
+  },
+  {
+   "name": "new family",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_family.json"
   },
   {
    "name": "home only",
@@ -53,11 +46,18 @@
    "scenes": "evaluation/practice_talk.json"
   },
   {
-   "name": "home only abroad",
+   "name": "home only talk 2",
    "how": "dave",
+   "go": "2",
    "online": "none",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_abroad.json"
+   "scenes": "evaluation/practice_talk.json"
+  },
+  {
+   "name": "old banter",
+   "how": "dave",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_banter.json"
   }
  ]
 }

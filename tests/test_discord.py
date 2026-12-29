@@ -80,13 +80,15 @@ async def room(world, monkeypatch):
         m = NS(id=next(ids), author=people[who], content=text, clean_content=text, channel=channel, guild=guild, attachments=list(files),
                mentions=[people[x] for x in mentions], role_mentions=[], mention_everyone=False, type=discord.MessageType.default,
                reference=NS(resolved=reply_to) if reply_to else None, created_at=START + dt.timedelta(seconds=len(channel.log), minutes=minutes),
-               replies=[], reactions=[])
+               replies=[], reactions=[], posted=[])
         if reply_to:
             m.type = discord.MessageType.reply
 
-        async def reply(content, **_):
+        async def reply(content, **how):
             m.replies.append(content)
-            return message("me", content)
+            for file in how.get("files") or []:
+                m.posted.append(Picture(id=next(ids), filename=file.filename, content_type="image/jpeg", size=1000, data=file.fp.read()))
+            return message("me", content, files=m.posted)
 
         async def react(emoji):
             m.reactions.append(emoji)

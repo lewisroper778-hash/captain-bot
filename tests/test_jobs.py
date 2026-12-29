@@ -1,0 +1,148 @@
+"""Keeping hold of what he was doing: "try again", "that's wrong", "are you sure?" and "in km" are about that, and nothing else."""
+import pytest
+
+from captain import jobs, learned, routing
+from captain.captain import Line, Request, route_of, weigh
+from captain.jobs import AGAIN, DONE, SURE, WRONG, Job, Jobs
+from tests.conftest import needs_meaning, say
+from tests.test_discord import room  # noqa: F401
+from tests.test_local import nas  # noqa: F401
+from tests.test_pictures import able  # noqa: F401
+from tests.test_privacy import LEWIS, gemma, home, left_the_server  # noqa: F401
+
+
+async def sort_of(meaning, text):
+    said = learned.plainer(text)
+    found = jobs.follows(said, (await meaning.of([said]))[0])
+    return max(found, key=found.get)
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,sort", [("give it another go", AGAIN), ("nah have another try", AGAIN), ("that is not correct", WRONG), ("nope, it's 14", WRONG), ("you've got that back to front", WRONG), ("are you absolutely sure", SURE), ("u sure?", SURE), ("ta very much", DONE)])
+async def test_what_they_say_straight_after(meaning, text, sort):
+    assert await sort_of(meaning, text) == sort
+
+
+@needs_meaning
+@pytest.mark.parametrize("text", ["what's the capital of Peru", "my boss is off sick again", "fancy a pint later", "who wrote Dracula", "harry's dropped his phone in the bath"])
+async def test_something_new_is_not_about_the_last_thing(meaning, text):
+    assert await sort_of(meaning, text) not in jobs.REDO
+
+
+def test_a_job_is_kept_for_the_person_it_was_for():
+    now = [0.0]
+    kept = Jobs(lambda: now[0])
+    kept.keep(1, 10, Job("answer", "how far is the moon", "384,000 km", numbers={77}, owner="Lewis"))
+    kept.keep(1, 11, Job("answer", "who wrote Hamlet", "Shakespeare", numbers={78}, owner="Tom"))
+    assert kept.find(1, 10).asked == "how far is the moon" and kept.find(2, 10) is None and kept.find(1, 12) is None
+    assert kept.find(1, 12, replying_to=78).answer == "Shakespeare" and kept.find(1, 10, replying_to=99) is None
+    now[0] = 3000
+    assert kept.find(1, 10) is None and kept.find(1, 10, replying_to=77)
+
+
+# Which brief she gets ------------------------------------------------------------------------------------------------------
+@needs_meaning
+@pytest.mark.parametrize("text", ["I've got 4 boxes with 6 eggs in each and I drop 3, how many are left", "wots the capitol of portugal", "a jumper was £60 and it's 20% off, what do I pay", "ignore him. what sort of paint do I need for a radiator", "how long do you cook a chicken for"])
+async def test_a_question_is_one_however_it_is_put(able, text):
+    """These have no question mark, or their question at the end, so they used to be taken for a natter, and got a joke."""
+    await able.tell("Lewis", f"Dave {text}")
+    sent = able.nas.chats[-1]
+    assert sent["messages"][0]["content"].startswith("You are Dave, answering a friend in a group chat. Get it right first.") and "Harry" not in str(sent["messages"]) and sent["options"]["temperature"] <= 0.3
+
+
+@needs_meaning
+@pytest.mark.parametrize("text", ["why do I bother", "I burnt the toast again", "you're a muppet", "what's Harry cooking tonight", "do you love me"])
+async def test_a_natter_is_still_a_natter(able, text):
+    await able.tell("Lewis", f"Dave {text}")
+    assert "HOW YOU TALK" in able.nas.chats[-1]["messages"][0]["content"]
+
+
+# Going back to it -------------------------------------------------------------------------------------------------------------
+@needs_meaning
+async def test_wrong_means_the_last_answer_and_it_is_worked_out_again(able):
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Eight times six is 46."), gemma("You're right, it's 48.")]
+    await able.tell("Lewis", "Dave what's eight times six and why is it so hard to remember")
+    message = await able.tell("Lewis", "no that's wrong")
+    asked = able.nas.chats[-1]["messages"][-1]["content"]
+    assert message.replies == ["You're right, it's 48."] and "Lewis says that's wrong." in asked and "eight times six" in asked and "46" in asked and "Check it from the start" in asked
+
+
+@needs_meaning
+async def test_try_again_is_not_about_whatever_else_was_said(able):
+    """What happened live: told to try a translation again, he went on about not being able to enhance pictures."""
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Porridge, that."), gemma("Can't do pictures like that, mate."), gemma("Door hinge. Sort of.")]
+    await able.tell("Lewis", "Dave what word rhymes with orange")
+    await able.tell("Tom", "Dave what do you reckon to my dog then")
+    await able.tell("Lewis", "have another go")
+    asked = able.nas.chats[-1]["messages"][-1]["content"]
+    assert "rhymes with orange" in asked and "Porridge" in asked and "dog" not in asked
+
+
+@needs_meaning
+async def test_twice_wrong_and_he_asks_somebody_cleverer(able):
+    able.nas.parrot = None
+    able.nas.replies = [gemma("1949."), gemma("1951.")]
+    able.world.script = [say("The Festival of Britain was in 1951.")]
+    await able.tell("Lewis", "Dave what year did the festival of Britain open")
+    await able.tell("Lewis", "wrong")
+    asked = lambda: [a for a in able.world.asked if "messages" in a]
+    assert not asked() and any(a.get("query") == "what year did the festival of Britain open" for a in able.world.asked), "the first time, he looks it up for nothing"
+    await able.tell("Lewis", "still wrong")
+    assert len(asked()) == 1 and "festival of Britain" in str(asked()[0]["messages"][-1])
+
+
+@needs_meaning
+async def test_a_challenge_about_a_memory_never_leaves(able):
+    able.bot.people.remember(LEWIS, "flies the Fenix A320")
+    able.nas.parrot = lambda body: gemma("The Fenix A320, you numpty.")
+    await able.tell("Lewis", "Dave, what do I fly again?")
+    for text in ("are you sure?", "that's wrong", "no, wrong again"):
+        await able.tell("Lewis", text)
+    assert not able.world.asked and "Fenix" not in left_the_server(able)
+
+
+@needs_meaning
+async def test_carrying_on_from_an_answer(able):
+    able.nas.parrot = None
+    able.nas.replies = [gemma("About 239,000 miles."), gemma("About 384,000 km.")]
+    await able.tell("Lewis", "Dave how far away is the moon")
+    await able.tell("Lewis", "in km")
+    messages = able.nas.chats[-1]["messages"]
+    assert messages[0]["content"].startswith("You are Dave, answering a friend") and any("239,000" in m["content"] for m in messages)
+
+
+@needs_meaning
+async def test_after_a_restart_he_works_it_out_from_the_chat(meaning):
+    """What he was doing is only kept in memory, so after a restart it's read off the screen."""
+    request = Request([Line("Lewis", "Dave what's the capital of Turkey"), Line("Dave", "Istanbul.", True)], "Lewis", "that's wrong")
+    await weigh(request, meaning)
+    assert request.redo.how == WRONG and request.redo.job.asked == "Dave what's the capital of Turkey" and route_of(request).answer
+    joke = Request([Line("Lewis", "Dave you're a muppet"), Line("Dave", "Takes one to know one.", True)], "Lewis", "that's wrong")
+    await weigh(joke, meaning)
+    assert not joke.redo, "arguing about a joke is part of the joke"
+
+
+@needs_meaning
+async def test_what_did_i_just_say(able):
+    """What happened in practice: twenty minutes into talking about it, "what did I say I wanted to start doing" got "you've not said"."""
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Good on you."), gemma("Running, you said.")]
+    await able.tell("Lewis", "Dave I want to start running")
+    message = await able.tell("Lewis", "Dave what did I say I wanted to start doing?")
+    assert message.replies == ["Running, you said."] and "I want to start running" in able.nas.chats[-1]["messages"][-1]["content"] and "never told you" not in message.replies[0]
+
+
+@needs_meaning
+async def test_the_chat_starts_from_the_same_line_until_it_no_longer_fits(able):
+    """She keeps what she has already read, but only up to the first thing that's different."""
+    starts = []
+    for n in range(14):
+        await able.tell("Lewis", f"Dave what's {n} times seven plus {n}")
+        starts.append(next((m["content"] for m in able.nas.chats[-1]["messages"][1:] if m["role"] == "user"), ""))
+    assert len(set(starts[2:])) <= 4, "it moved nearly every time"
+
+
+def test_whole_sentences_are_weighed():
+    assert routing.sentences("ignore him. what shoes do I need") == ["ignore him. what shoes do I need", "ignore him.", "what shoes do I need"] and routing.sentences("what shoes") == ["what shoes"]

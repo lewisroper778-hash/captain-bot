@@ -120,7 +120,7 @@ def _spelt_english(words: list[str]) -> float:
 
 def look(text: str, asked: bool = False) -> Foreign | None:
     """This, if it's in another language. Mates spell English badly, so unless they've `asked` what something means, it takes more than a hint."""
-    text = re.sub(r"https?://\S+|<[^>]*>|@\w+", " ", text).strip()
+    text = re.sub(r"https?://\S+|<[^>]*>|@\w+", " ", text).strip(" ,;:")
     words = _WORD.findall(text)
     letters = sum(map(len, words))
     if letters < (2 if asked else 6) or _CODE.search(text):
@@ -155,6 +155,17 @@ _ENDS = frozenset("what whats what's does do did is it its it's that thats that'
                   "actually even like language which lingo tell us you know he she they at on keep keeps shouted shouting just was with word phrase sign reads can could how so hey oi alright from".split())
 
 
+def _trimmed(found: Foreign, asked: bool) -> Foreign:
+    """ "nan keeps saying nie mam pojęcia": the English comes off the front for as long as that makes it plainer which language it is."""
+    pieces = found.text.split()
+    while len(pieces) > 2:
+        part = look(" ".join(pieces[1:]), asked)
+        if not part or part.code != found.code or part.sure < found.sure + (-0.02 if _spelt_english(_WORD.findall(pieces[0]) or ["a"]) and pieces[0].isascii() and found.sure < 0.9 else 0.01):
+            break
+        found, pieces = part, pieces[1:]
+    return found
+
+
 def asks_for_english(text: str) -> bool:
     """Whether they want to know what something means, in whatever words."""
     return bool(_ASKS.search(text))
@@ -177,7 +188,7 @@ def spot(text: str) -> Foreign | None:
     while asked and last > first and plain[last - 1] in _ENDS:
         last -= 1
     if (whole := look(text[words[first].start():words[last - 1].end()] if last > first else "", asked)) and (not asked or whole.sure >= 0.5 or last - first <= 4):
-        return whole
+        return _trimmed(whole, asked) if asked else whole
     if not 3 <= len(words) <= 60:
         return None
     # The run of words that's least like English
@@ -189,7 +200,9 @@ def spot(text: str) -> Foreign | None:
             part = look(text[words[start].start():words[end - 1].end()], asked)
             if part and (worth := part.sure * math.sqrt(end - start)) > most:
                 best, most = part, worth
-    return best
+    if best and not asked and len(best.text.split()) >= 0.5 * len(words):       # they've switched language, so it's all of it and not only the most telling half
+        return replace(best, text=text.strip())
+    return _trimmed(best, asked) if best else None
 
 
 # The dictionary ----------------------------------------------------------------------------------------------------

@@ -135,7 +135,7 @@ async def weigh(request: Request, meaning) -> None:
     if request.route is None and not request.lean and meaning and request.text:
         text, said = CALLED.sub("", request.text), learned.plainer(names.read(request.text, ("Dave", "Captain")).rest or request.text)
         technical, other = await meaning.of([routing.plainer(text), said])
-        request.lean, request.wants = routing.leaning(text, technical), routing.needs_an_answer(said, other)
+        request.lean, request.wants = routing.leaning(text, technical), await routing.wants_an_answer(said, meaning)
         request.getting_at = reading.of(said, other)
         if not request.job and len(text.split()) <= 14:
             await _from_the_chat(request, meaning)
@@ -163,13 +163,15 @@ def _pick_up(request: Request, likely: dict[str, float], text: str) -> None:
     """Whether this is about the last thing he did for them: another go at it, or carrying on from it."""
     job, again = request.job, {how: likely.get(how, 0.0) for how in jobs.REDO}
     best = max(again, key=again.get)
+    if best == jobs.AGAIN and again[jobs.WRONG] >= 0.15:            # "that's wrong, try again"
+        best = jobs.WRONG
     if sum(again.values()) >= (0.4 if request.quoted and request.quoted.mine else 0.5):
         request.redo = jobs.Redo(best, job)
         online = job.went == ONLINE or bool(job.tries)              # once is worth another look at home. Twice, and it's worth asking somebody cleverer
         request.route = Route(HOME, "about their memories, which never leave the server", strict=True) if job.private else Route(ONLINE if online else HOME, "another look at his last answer", answer=True)
     elif routing.ASKED_FOR.search(text) and len(text.split()) <= 9 and not job.private:          # "look it up"
         request.redo, request.route = jobs.Redo(jobs.AGAIN, job), Route(ONLINE, "they asked him to look it up or check", answer=True)
-    elif job.kind == "answer" and request.still_on_it and likely.get(jobs.DONE, 0.0) < 0.5 and not request.getting_at.joke:
+    elif job.kind == "answer" and (request.still_on_it or request.just_now and request.wants >= 0.5) and likely.get(jobs.DONE, 0.0) < 0.5 and not request.getting_at.joke:
         request.carrying = True
 
 
@@ -223,6 +225,7 @@ class Request:
     route: Route | None = None                           # who should answer, and why
     uninvited: bool = False                              # nobody asked him, he's joining in
     job: jobs.Job | None = None                          # the last thing he did for them, if this could be about it
+    just_now: bool = False                               # and it was in the last few minutes
     still_on_it: bool = False                            # nothing else has been said between them since
     redo: jobs.Redo | None = None                        # they want him to look at that again
     carrying: bool = False                               # they're carrying on from it
@@ -394,9 +397,12 @@ class Captain:
                 return Reply(f"That's {foreign.name}, but I can't make out what it says, and I'm not going to guess.", trace=Trace("program", "a translation nobody could do", seconds=tally.seconds, requests=tally.online))
             text = f'That\'s {foreign.name}, and it means "{said.rstrip(".")}".'
             if redo:
-                before = {re.sub(r"\W+", " ", t).casefold().strip() for t in (*redo.job.tries, redo.job.answer)}
-                same = re.sub(r"\W+", " ", said).casefold().strip() in before
-                text = (f'I\'ve been over it again and I still get "{said.rstrip(".")}".' if same else f'Yeah, scrap that. It\'s {foreign.name}, and having looked again I make it "{said.rstrip(".")}".' if redo.how == jobs.WRONG
+                plain = lambda t: re.sub(r"\W+", " ", t).casefold().strip()
+                same = plain(said) in {plain(t) for t in (*redo.job.tries, redo.job.answer)}
+                if not same and redo.how == jobs.SURE and self.meaning:          # "I don't wanna" and "I don't want to" are the same answer
+                    was, now = await self.meaning.of([redo.job.answer.lower(), said.lower()])
+                    same = bool(was and now and sum(a * b for a, b in zip(was, now)) >= 0.75)
+                text = ((f'Yep. It\'s {foreign.name}, and I get "{said.rstrip(".")}" again.' if redo.how == jobs.SURE else f'I\'ve been over it again and I still get "{said.rstrip(".")}".') if same else f'Yeah, scrap that. It\'s {foreign.name}, and having looked again I make it "{said.rstrip(".")}".' if redo.how == jobs.WRONG
                         else f'Not as sure as I was. Looking again, I make it "{said.rstrip(".")}".' if redo.how == jobs.SURE else f'Another go, then. It\'s {foreign.name}, and I make it "{said.rstrip(".")}".')
             note = f"My {foreign.name} is shaky, so don't bet the house on that." if went == HOME and weak else ""
             if entry.line():
@@ -452,7 +458,7 @@ class Captain:
         working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
                                                                                  or bool(request.images) and not request.is_him and (routing.is_question(request.text) or request.wants >= routing.WANTS))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
-        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact and not request.family.names else ""
+        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names else ""
         if working:
             notes = [request.note, self._manners(request), kin, self._again(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
         else:
@@ -618,9 +624,15 @@ class Captain:
             "Sums, codes and live weather are done by ordinary code, not AI.", "You remember what people tell you, kept on that server.") if p)
         return made + " Answer as yourself, don't list it, and don't claim more than that"
 
+    @staticmethod
+    def _worth_checking(request: Request) -> bool:
+        """Told he's wrong, or asked whether he's sure, about something that could be looked up."""
+        asked = CALLED.sub("", request.redo.job.asked) if request.redo and not request.redo.job.private else ""
+        return bool(asked) and not thinking.sums(asked) and bool(routing.FACT.search(asked) or re.match(r"\W*(?:who|what|whats|what's|when|where|which|wots?)\b", asked, re.I)) and not re.search(r"\b(?:i|my|me|we|our)\b", asked, re.I)
+
     async def _quick_fact(self, request: Request, sources: Sources) -> str:
         """The few sentences that answer something with one right answer, since the home model is shaky on figures and dates. Uses no AI model online, and '' if nothing fits."""
-        question = CALLED.sub("", request.text)
+        question = CALLED.sub("", request.redo.job.asked if request.redo else request.text)
         try:
             pages = await asyncio.wait_for(self.toolbox.quick_fact(question), 8)
             lines = [(title, url, line.strip()) for title, url, text, _ in pages[:4] for line in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])|\n+", text) if 25 < len(line.strip()) < 420][:80]

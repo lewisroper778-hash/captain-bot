@@ -485,9 +485,10 @@ def _change(data: bytes, steps: list[Step], limit: int, name: str) -> Done:
                 raise CantDo(f"That's {across}x{down}, which is more than this server has room for. Send me a smaller copy and I'll do it.")
             image.draft("RGB", (across // 2, down // 2))
             notes.append(f"It was {across}x{down}, which is more than this server can hold, so it's come down in size.")
-        extra = {"icc_profile": image.info.get("icc_profile"), "exif": _tidy_details(image), "dpi": image.info.get("dpi")}
+        extra = {"icc_profile": image.info.get("icc_profile"), "dpi": image.info.get("dpi")}
         image.load()
-        image = ImageOps.exif_transpose(image)
+        image = ImageOps.exif_transpose(image)              # held sideways: turned for good now, before the note that says so goes
+        extra["exif"] = _tidy_details(image)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise CantDo("I can't open that picture. It might be damaged, or not really a picture.") from error
     before, grey, clear = image.size, image.mode in ("1", "L", "LA", "I", "I;16"), None

@@ -181,7 +181,11 @@ make it so you can see what's in it
 more light on it
 came out dark, can you help
 it was dead dark in there, do what you can
-lift it a bit, it's gloomy""",
+lift it a bit, it's gloomy
+it's come out dim
+too dim this
+it was so dim in there, sort it
+bit dim innit""",
     "darker": """make it darker
 too bright, tone it down
 darken this

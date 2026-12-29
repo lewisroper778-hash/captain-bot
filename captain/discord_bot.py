@@ -339,7 +339,7 @@ class CaptainBot(discord.Client):
         talk = self.attention.talks[place]
         meant, his = (await self.meaning.of([plainer(text), plainer(talk.last)[:300]]) if text and self.meaning else (None, None))
         alike = max(0.0, sum(a * b for a, b in zip(meant, his))) if meant and his and talk.last else 0.0
-        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, routing.needs_an_answer(plainer(text), meant))
+        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, await routing.wants_an_answer(plainer(text), self.meaning) if text and self.meaning else 0.0)
         if read_name(message.content, self._names(message.guild), self._others(message)).how == "about" and self.attention.in_touch(place):
             score, signs = score + 0.25, (*signs, "talks about him")
         if score >= NEEDED[setting.sensitivity]:
@@ -595,7 +595,7 @@ class CaptainBot(discord.Client):
         last = request.history[-1] if request.history else None
         if not job and not message.reference and last and last.mine:              # somebody else's question, and it's his answer they're arguing with
             job = self.doing.last_here(place)
-        request.job = job
+        request.job, request.just_now = job, bool(job and self.doing.recent(job) and job.owner == request.speaker)
         between_them = next((line for line in reversed(request.history) if line.mine and line.to in ("", request.speaker) or line.speaker == request.speaker and not line.mine), None)
         request.still_on_it = bool(job and self.doing.recent(job) and between_them and between_them.mine and between_them.number in job.numbers and (message.reference or job.owner == request.speaker))
 

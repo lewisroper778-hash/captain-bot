@@ -96,6 +96,9 @@ that's the wrong one
 still wrong
 still not right
 not convinced
+you've got that the wrong way round
+you've got it backwards
+it's the opposite
 isn't it the other one
 isn't it leeds
 I thought it was blue

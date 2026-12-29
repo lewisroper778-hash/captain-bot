@@ -110,7 +110,7 @@ def leaning(text: str, vector) -> float:
 
 # Whether there's something to get right in it. A question mark, or a question word at the front, used to decide that, so "I've got 3 boxes with 8 eggs in each and drop 5, how many are left" was taken
 # for a natter and got a joke for an answer. This is learned from examples too.
-WANTS, SURELY_WANTS, HARDLY_WANTS = 0.6, 0.75, 0.3              # with the second, it doesn't matter that it has "you" or "or" in it: "how long do you cook a jacket potato" isn't about him
+WANTS, SURELY_WANTS, HARDLY_WANTS = 0.6, 0.7, 0.3              # with the second, it doesn't matter that it has "you" or "or" in it: "how long do you cook a jacket potato" isn't about him
 _ASKING = re.compile(r"\b(?:what|whats|wot|wots|wat|why|how|hw|hows|when|wen|whens|where|who|whos|which|wich|whose|any idea|does any ?one|tell me|explain|convert|work out|split|settle|quick question|random one)\b", re.I)
 _TAIL = re.compile(r"[,.;:]?\s*(?:so |and |but |then )?\b(?:what|whats|why|how|when|where|who|whos|which|is|are|do|does|can|should|will)\b[^,.;:]{3,70}$", re.I)
 _ANY_YOU = re.compile(r"\b(?:you|u|ya|your|ur|yours|harry|dave|we|us)\b", re.I)
@@ -123,8 +123,20 @@ def wanting(text: str) -> list[float]:
                                              ANYBODY.search(text), OPINION.search(text), FACT.search(text), count <= 3, count > 12)]
 
 
+def sentences(text: str) -> list[str]:
+    """The message and, if there's more than one, its sentences: "ignore him. what shoes do I need" is a question with something else in front of it."""
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\n+", text) if len(p.split()) > 1]
+    return [text, *parts[-4:]] if len(parts) > 1 else [text]
+
+
 def needs_an_answer(text: str, vector) -> float:
     return learned.score("answering", vector, wanting(text))
+
+
+async def wants_an_answer(text: str, meaning) -> float:
+    """The most that any part of it reads like a question with a right answer."""
+    parts = sentences(text)
+    return max(needs_an_answer(part, vector) for part, vector in zip(parts, await meaning.of(parts)))
 
 
 def is_question(text: str) -> bool:
