@@ -59,7 +59,7 @@ def _strays(answer: str, known: str, house: frozenset[str]) -> list[str]:
     return [w for w, n in counts.items() if n > 1 and not words(w) & here and w.rstrip("s") not in EVERYDAY]
 
 
-EVERYDAY = frozenset("proper mate actually honestly really thing stuff bloody fucking absolute something nothing always never maybe probably sounds look right better good great think need want time today again back "
+EVERYDAY = frozenset("alright okay hello morning evening cheers sorry haha yeah aye right laugh laughing kidding joking love darling babe proper mate actually honestly really thing stuff bloody fucking absolute something nothing always never maybe probably sounds look right better good great think need want time today again back "
                      "keep make making going gonna people work working know feel little whole bit lads lad shit daft every bother sort sorted come still even just much more most last first might must there here".split())
 
 
@@ -81,7 +81,7 @@ def look(answer: str, *, said: str, speaker: str = "", others: Iterable[str] = (
         found.append(Problem("out of character", f'you\'re a captain, so you\'d never joke about flying "{drunk["state"]}"'))
     if examples:
         borrowed = (words(examples) - words(f"{said} {known} {house}") - {w[:6] for w in EVERYDAY}) & words(text)
-        if len(borrowed) >= 3:
+        if len(borrowed) >= 4:
             found.append(Problem("borrowed from an example", f"it was about something that happened to somebody else, not to {speaker or 'them'}"))
     if chat and speaker and (name := re.escape(speaker.split()[0])):
         # "Tell Lewis to..." said to Lewis, or his line written for him.

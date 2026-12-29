@@ -389,6 +389,10 @@ def slips(answer: str, asked: Heard | None = None, focus: str = "") -> list[Clai
             if claim.tie in ("other", "friend") or claim.either:
                 continue
             (wrong if true(claim) is False else right if true(claim) else []).append(claim)
+    if both := re.search(rf"\b(?i:my) (?P<a>(?i:{_REL}))(?:'s| is|'re| are) (?:\w+ )?my (?P<b>(?i:{_REL}))\b", text):          # "my dad is my husband"
+        a, b = _tie(both["a"].lower()), _tie(both["b"].lower())
+        if a[0] != b[0] and "other" not in (a[0], b[0]):
+            wrong = [Claim(HIM, *tie, ME) for tie in (a, b) if tie[0] != "couple"]
     if not wrong and asked.wrong:
         flat = re.sub(rf"^\W*(?:\w+\W+){{0,3}}?{_REL}\?\s*", "", text, flags=re.I)          # "Wife? Yeah, ..."
         yes = re.match(rf"\W*(?:(?:yeah|yes|yep|yup|aye|sure|course|of course|too right|correct|exactly|that'?s right)\W+)+(?:she|he|it|that|they|we|i)(?:'s| is| are|'re| am| was| do| have)\b(?! not\b|n't)|\W*(?:(?:yeah|yes|yep|aye)\W+)*your {_REL}\b", flat, re.I)

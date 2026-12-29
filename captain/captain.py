@@ -236,6 +236,7 @@ class Request:
     could_change: bool = False                           # they've posted a picture, and might want it changed and not just looked at
     want: doing.Want = field(default_factory=doing.Want)             # what they want done, if it's anything but an answer
     into: tuple[str, str] = ("", "")                     # what they want put into another language, and which
+    about_what_he_said: bool = False                     # "what did you say about shoes?"
     heard: list[str] = field(default_factory=list)       # what was said earlier in this chat, when that's what they're asking about
     family: family.Heard = field(default_factory=family.Heard)       # what they make out about his own family, which is never up for discussion
     slipped: bool = False                                # he has just got his family wrong himself
@@ -401,7 +402,8 @@ class Captain:
                 same = plain(said) in {plain(t) for t in (*redo.job.tries, redo.job.answer)}
                 if not same and redo.how == jobs.SURE and self.meaning:          # "I don't wanna" and "I don't want to" are the same answer
                     was, now = await self.meaning.of([redo.job.answer.lower(), said.lower()])
-                    same = bool(was and now and sum(a * b for a, b in zip(was, now)) >= 0.75)
+                    if was and now and sum(a * b for a, b in zip(was, now)) >= 0.75:
+                        same, said = True, redo.job.answer
                 text = ((f'Yep. It\'s {foreign.name}, and I get "{said.rstrip(".")}" again.' if redo.how == jobs.SURE else f'I\'ve been over it again and I still get "{said.rstrip(".")}".') if same else f'Yeah, scrap that. It\'s {foreign.name}, and having looked again I make it "{said.rstrip(".")}".' if redo.how == jobs.WRONG
                         else f'Not as sure as I was. Looking again, I make it "{said.rstrip(".")}".' if redo.how == jobs.SURE else f'Another go, then. It\'s {foreign.name}, and I make it "{said.rstrip(".")}".')
             note = f"My {foreign.name} is shaky, so don't bet the house on that." if went == HOME and weak else ""
@@ -530,7 +532,7 @@ class Captain:
 
     async def _from_this_chat(self, request: Request) -> list[str]:
         """The lines a few minutes back that answer "what did I say I was going to start doing?". He used to go straight to his memories, find nothing there yet, and say he'd never been told."""
-        about_him = bool(re.search(r"\b(?:you|u|dave)\b.{0,12}\b(?:say|said|tell|told|mention\w*|think|call\w*|suggest\w*|recommend\w*)\b", request.text, re.I)) and not re.search(r"\bi (?:say|said|tell|told|mention\w*)\b", request.text, re.I)
+        about_him = request.about_what_he_said = bool(re.search(r"\b(?:you|u|dave)\b.{0,12}\b(?:say|said|tell|told|mention\w*|think|call\w*|suggest\w*|recommend\w*)\b", request.text, re.I)) and not re.search(r"\bi (?:say|said|tell|told|mention\w*)\b", request.text, re.I)
         lines = [line for line in request.history if line.text and (line.mine if about_him else not line.mine and line.speaker == request.speaker) and (about_him or not line.text.rstrip().endswith("?"))][-30:]
         if not lines or not self.meaning:
             return []
@@ -539,7 +541,7 @@ class Captain:
             return []
         wanted = words(request.text) - {"say", "said", "tell", "told"}
         score = [sum(a * b for a, b in zip(asked, v)) + 0.15 * len(wanted & words(line.text)) if v else 0.0 for line, v in zip(lines, said)]
-        best = sorted((i for i in range(len(lines)) if score[i] >= 0.2), key=lambda i: -score[i])[:3]
+        best = sorted((i for i in range(len(lines)) if score[i] >= (0.1 if about_him else 0.2)), key=lambda i: -score[i])[:3]
         return [private(f"{'you' if about_him else request.speaker} said a few minutes ago: \"{unmark(lines[i].text)[:240]}\"") for i in sorted(best)]
 
     def _manner(self, request: Request, mood, kin: str, chatter: bool, hard: bool, effort) -> list[str]:
@@ -710,6 +712,8 @@ class Captain:
         banter = chatter and not working
         found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if banter else "", house=STORY, chat=banter,
                              earlier=[line.text for line in lines if line.mine][-3:], translating=bool(re.search(r"translat|\bin \w+(?:ese|ish|ian|ch|an)\b", request.text, re.I)))
+        if banter and (stranger := next((n for n in ("Ash", "Ben", "Jo", "Kit", "Rhys", "Olly", "Gus", "Ivor", "Sol", "Dev", "Remy", "Kai") if re.search(rf"\b{n}\b", text) and not re.search(rf"\b{n}\b", f"{request.text} {known}", re.I)), "")):
+            found.append(quality.Problem("borrowed from an example", f"nobody here is called {stranger}"))          # they're only in the examples she's shown
         if wrong := family.slips(text, request.family):
             found.append(quality.Problem("got his own family wrong", "you got your own family wrong. " + ". ".join(family.facts(family.Heard(claims=wrong)))))
         elif chatter and family.let_stand(text, request.family):
@@ -749,6 +753,8 @@ class Captain:
         if not remembered:
             return None if admits else quality.Problem("made up a memory", f"{who} has never told you that, so all you can do is say so")
         plain = lambda t: {re.sub(r"ies$", "y", w).rstrip("s") for w in words(t)} - words(who)
+        if request.about_what_he_said and (his := plain(" ".join(unmark(line.text) for line in request.history if line.mine))):
+            return None if plain(text) & his else quality.Problem("made up a memory", "you never said that. What you said is in the chat above")
         if request.heard:                                           # it was said a minute ago, so what he has to get right is that, and not something he remembers from last month
             need = plain(" ".join(re.sub(r'^.*?ago: ', "", unmark(h)) for h in request.heard)) - plain(request.text)
             return None if not need or need & plain(text) else quality.Problem("forgot what he knows", f"{unmark(request.heard[-1])}. Say that")
@@ -902,7 +908,7 @@ class Captain:
             messages = self.opening(name, not request.manners.clean, [request.speaker, *(line.speaker for line in request.history)])
         else:
             messages = [{"role": "system", "content": FULL_PROMPT.format(name=name, now=dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M"), swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="")}]
-        keep = (self.settings.history_messages, 6, 2, 0, 24, 40)[size]       # the last entry is for size -1
+        keep = (self.settings.history_messages, 6, 2, 0, 40, 40)[size]       # the last entry is for size -1
         budget = (5000, 2500, 800, 0, 2 * self.brain.chat_room(), 14000)[size]
         history = request.history if home else self._shareable(request)
         if request.images:                                          # what's in a picture has nothing to do with whatever was being talked about before it
@@ -969,9 +975,9 @@ class Captain:
         mark, start = self.started.get(place), 0
         if mark:
             start = next((i for i, line in enumerate(history) if (line.speaker, line.text) == mark), -1)
-        if start < 0 or size(history[start:]) > room or len(history) - start > 24:
+        if start < 0 or size(history[start:]) > room or len(history) - start > 40:
             start = len(history)
-            while start > 0 and size(history[start - 1:]) <= 0.55 * room and len(history) - start < 14:
+            while start > 0 and size(history[start - 1:]) <= 0.6 * room and len(history) - start < 26:
                 start -= 1
         if history[start:]:
             self.started[place] = (history[start].speaker, history[start].text)

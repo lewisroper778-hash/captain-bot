@@ -257,7 +257,7 @@ async def whole(scene: dict, meaning) -> list[dict]:
         home, online = wire.home[before:], wire.online[asked:]
         out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": "\n".join(message.replies) or ("(only a reaction: " + " ".join(message.nods) + ")" if message.nods else "(said nothing)"),
                     "seconds": round(real_clock() - started, 1), "read": sum(h["read"] for h in home), "went": "online" if online else "home" if home else "program", "calls": len(home) + len(online), "posted": message.posted, "saw": sum(bool(h["saw"]) for h in home), "want": getattr(getattr(bot, "last_want", None), "kind", ""),
-                    "told": home[0]["told"][-700:] if home else "", "tries": [h["said"][:300] for h in home[:-1]]})
+                    "told": home[0]["told"][-700:] if home else "", "tries": [h["said"][:300] for h in home[:-1]], "retried": (bot.people.routed() or [[""] * 5])[0][4] if home[1:] else ""})
         moved[0] += 5
     bot.people.db.close()
     return out

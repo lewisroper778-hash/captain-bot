@@ -128,3 +128,13 @@ def test_a_memory_with_his_family_wrong_is_spotted(text):
                                   "Tom's wife rang while he was talking to Dave", "is divorced", "Lewis told Dave that his wife is ill"])
 def test_ordinary_memories_are_left_alone(text):
     assert not false_about_him(text)
+
+
+def test_the_ones_that_got_through_on_the_real_model():
+    """Each of these is something the home model really said, or near enough."""
+    wife = family.hear("Wife?", [("She's the boss of the chaos, that one.", True), ("Who is Chardonnay?", False)])
+    for said in ("My wife thinks I land like a legend.", "Yeah, she is. Harry's my husband, by the way.", "Your wife, yeah.", "My dad is my husband, you muppet."):
+        assert family.slips(said, wife), said
+        assert "daughter" in family.mended(said, wife) or "husband" in family.mended(said, wife)
+    for said in ("If she was my wife I'd be in trouble. She's my daughter.", "Yeah right, she's my daughter.", "My husband's my best mate."):
+        assert not family.slips(said, wife), said
