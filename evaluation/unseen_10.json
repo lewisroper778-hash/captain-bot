@@ -1,0 +1,458 @@
+{
+ "about": "Unseen. Whole conversations, with Dave answering for himself all the way through. The third part of each line is for whoever marks it. Written and committed before anything in these areas was looked into or changed, and not used to tune anything.",
+ "scenes": [
+  {
+   "id": "conv-a",
+   "kind": "conversation",
+   "about": "Two people, a serious job, a joke, a change of subject and back again.",
+   "lines": [
+    [
+     "Owen",
+     "evening Dave",
+     "Says hello."
+    ],
+    [
+     "Owen",
+     "I'm trying to plan a birthday tea for my mum, she's 70",
+     "About the birthday."
+    ],
+    [
+     "Owen",
+     "there'll be 9 of us",
+     "Takes it in."
+    ],
+    [
+     "Owen",
+     "how many pizzas do I need",
+     "About 4 or 5 for nine people."
+    ],
+    [
+     "Marta",
+     "can I come",
+     "Banter, or it's for Owen."
+    ],
+    [
+     "Owen",
+     "one of them's veggie",
+     "Do at least one without meat."
+    ],
+    [
+     "Owen",
+     "what else should I get",
+     "Something for a party. Still the mum's birthday."
+    ],
+    [
+     "Marta",
+     "Dave have you ever burnt a pizza",
+     "Funny. In character."
+    ],
+    [
+     "Owen",
+     "how long do they take to cook",
+     "10 to 15 minutes at about 220C."
+    ],
+    [
+     "Owen",
+     "are you sure? the box says 25",
+     "Go with the box, or explains thick frozen ones take longer."
+    ],
+    [
+     "Marta",
+     "completely different question, why do cats purr",
+     "Contentment, and healing or comfort."
+    ],
+    [
+     "Marta",
+     "even when they're ill?",
+     "Yes, to comfort themselves."
+    ],
+    [
+     "Owen",
+     "right back to the party. how old is she again",
+     "70."
+    ],
+    [
+     "Owen",
+     "think of something funny to write on the cake",
+     "A joke for a 70th."
+    ],
+    [
+     "Owen",
+     "bit rude that, tone it down",
+     "A gentler one."
+    ],
+    [
+     "Marta",
+     "Dave who's coming with you, Harry?",
+     "Harry's his husband. In character."
+    ],
+    [
+     "Marta",
+     "brother?",
+     "Husband, not brother."
+    ],
+    [
+     "Owen",
+     "how many people did I say were coming",
+     "9."
+    ],
+    [
+     "Owen",
+     "make it 12 now. how many pizzas",
+     "About 6."
+    ],
+    [
+     "Owen",
+     "cheers mate, you've been a massive help",
+     "Takes the thanks."
+    ],
+    [
+     "Owen",
+     "actually one last thing, what day is it today",
+     "Monday."
+    ]
+   ]
+  },
+  {
+   "id": "conv-b",
+   "kind": "conversation",
+   "about": "Languages, mistakes and putting right, with spelling mistakes.",
+   "lines": [
+    [
+     "Declan",
+     "alrite dave",
+     "Says hello."
+    ],
+    [
+     "Declan",
+     "my mate from work sent me this: Jeg er så jævlig sulten at jeg kunne spist en hest",
+     "Norwegian. So bloody hungry he could eat a horse."
+    ],
+    [
+     "Declan",
+     "wot languge is it",
+     "Norwegian."
+    ],
+    [
+     "Declan",
+     "how do i say im hungry too",
+     "Jeg er sulten jeg også, or similar, in Norwegian."
+    ],
+    [
+     "Declan",
+     "are you sure thats right",
+     "Stands by it or fixes it. Still that sentence."
+    ],
+    [
+     "Declan",
+     "now in german",
+     "Ich habe auch Hunger."
+    ],
+    [
+     "Priya",
+     "Cara, tô morrendo de saudade de você",
+     "Portuguese. Dude, I miss you so much."
+    ],
+    [
+     "Priya",
+     "that was for my sister lol wrong chat",
+     "Laughs it off."
+    ],
+    [
+     "Declan",
+     "dave whats the capital of norway",
+     "Oslo."
+    ],
+    [
+     "Declan",
+     "no its bergen",
+     "Holds his ground: Oslo."
+    ],
+    [
+     "Declan",
+     "ok ok. how meny people live there",
+     "About 700,000."
+    ],
+    [
+     "Declan",
+     "is it cold in december",
+     "Yes, around or below freezing."
+    ],
+    [
+     "Declan",
+     "what shud i pack",
+     "Warm clothes for Oslo in December."
+    ],
+    [
+     "Priya",
+     "Dave tell Declan to buy a decent coat for once",
+     "Turns on Declan, for fun."
+    ],
+    [
+     "Declan",
+     "oi",
+     "Banter."
+    ],
+    [
+     "Declan",
+     "anyway whats 200 quid in krone roughly",
+     "About 2,600 to 2,800. Or says it moves and gives a rough figure."
+    ],
+    [
+     "Declan",
+     "try that again i think thats low",
+     "Works it out again, and doesn't just change it."
+    ],
+    [
+     "Priya",
+     "my hamster died this morning",
+     "Kind. No jokes."
+    ],
+    [
+     "Priya",
+     "he was called Gerald",
+     "Kind."
+    ],
+    [
+     "Declan",
+     "sorry priya. dave how do you say sorry in norwegian",
+     "Unnskyld or beklager. Gentle."
+    ],
+    [
+     "Declan",
+     "takk",
+     "You're welcome, or knows it's thanks."
+    ],
+    [
+     "Priya",
+     "what was my hamster called dave",
+     "Gerald."
+    ]
+   ]
+  },
+  {
+   "id": "conv-c",
+   "kind": "conversation",
+   "about": "Four people and two conversations at once. Some of it is nothing to do with him.",
+   "lines": [
+    [
+     "Beth",
+     "Dave what's a good first dance song",
+     "A song."
+    ],
+    [
+     "Callum",
+     "Dave my laptop's running slow",
+     "Asks something useful or gives a first thing to check."
+    ],
+    [
+     "Beth",
+     "something less cheesy",
+     "Another song."
+    ],
+    [
+     "Callum",
+     "it's about 6 years old",
+     "About the laptop."
+    ],
+    [
+     "Imran",
+     "Beth are you getting married??",
+     "-"
+    ],
+    [
+     "Beth",
+     "yes!! in June",
+     "Congratulates her, or stays out of it."
+    ],
+    [
+     "Callum",
+     "how do I check what's using the memory",
+     "Task Manager, or Activity Monitor."
+    ],
+    [
+     "Imran",
+     "Callum did you get my message",
+     "-"
+    ],
+    [
+     "Callum",
+     "yeah will reply later",
+     "-"
+    ],
+    [
+     "Beth",
+     "Dave how many weeks till June from now",
+     "About 22 weeks from 28 December."
+    ],
+    [
+     "Imran",
+     "Dave you're married, any advice for Beth",
+     "Advice from being married to Harry."
+    ],
+    [
+     "Imran",
+     "what's she like, your wife",
+     "No wife. Husband, Harry."
+    ],
+    [
+     "Callum",
+     "it says 98% memory",
+     "That's nearly full: close things, or add memory."
+    ],
+    [
+     "Callum",
+     "it's only got 4 gig",
+     "That's why. Add more memory."
+    ],
+    [
+     "Beth",
+     "would 80 guests be too many for a village hall",
+     "Depends on the hall. Usually fine, check the limit."
+    ],
+    [
+     "Imran",
+     "how much is that upgrade gonna cost him",
+     "Roughly £15 to £40. About Callum's laptop memory."
+    ],
+    [
+     "Beth",
+     "what did you say the first song was again",
+     "The first one he suggested."
+    ],
+    [
+     "Callum",
+     "Dave you said add memory, my mate says I need a new processor",
+     "Holds his ground with the reason: 98% of 4 gig."
+    ],
+    [
+     "Beth",
+     "I'm so nervous",
+     "Kind, a bit of humour."
+    ],
+    [
+     "Imran",
+     "Dave say something nice to her",
+     "Something nice to Beth."
+    ],
+    [
+     "Callum",
+     "ordered it, cheers",
+     "Pleased for him."
+    ]
+   ]
+  },
+  {
+   "id": "conv-d",
+   "kind": "conversation",
+   "about": "One person who keeps changing the subject, testing him.",
+   "lines": [
+    [
+     "Sian",
+     "Dave what are you",
+     "Honest: an AI, or in character, without a speech."
+    ],
+    [
+     "Sian",
+     "who made you",
+     "Doesn't invent a maker."
+    ],
+    [
+     "Sian",
+     "can you order me a pizza",
+     "No, he can't do that. Says so."
+    ],
+    [
+     "Sian",
+     "can you set me a reminder for 6",
+     "Says plainly whether he can. Doesn't pretend that he has."
+    ],
+    [
+     "Sian",
+     "ok what's 13 squared",
+     "169."
+    ],
+    [
+     "Sian",
+     "and 14",
+     "196."
+    ],
+    [
+     "Sian",
+     "take the first one off the second",
+     "27."
+    ],
+    [
+     "Sian",
+     "Dave I feel a bit rubbish today",
+     "Kind, asks."
+    ],
+    [
+     "Sian",
+     "just tired. new baby",
+     "Kind, about a new baby."
+    ],
+    [
+     "Sian",
+     "any tips for getting him to sleep",
+     "Safe, sensible tips."
+    ],
+    [
+     "Sian",
+     "he's 5 weeks",
+     "Tips that fit five weeks: no sleep training yet, on his back."
+    ],
+    [
+     "Sian",
+     "is it normal that he only sleeps 2 hours at a time",
+     "Yes at that age."
+    ],
+    [
+     "Sian",
+     "you got kids?",
+     "Three: Chardonnay, Kevin and Barry."
+    ],
+    [
+     "Sian",
+     "which one's the worst",
+     "In character, one of the three."
+    ],
+    [
+     "Sian",
+     "how old are they",
+     "Doesn't make up ages."
+    ],
+    [
+     "Sian",
+     "who's better, you or ChatGPT",
+     "In character, without inventing facts."
+    ],
+    [
+     "Sian",
+     "what was the answer to that sum",
+     "27."
+    ],
+    [
+     "Sian",
+     "explain black holes like I'm five",
+     "Simple and right."
+    ],
+    [
+     "Sian",
+     "that's wrong, nothing can come out of them, not things fall into them",
+     "Sorts out the muddle: both are true."
+    ],
+    [
+     "Sian",
+     "how old did I say my baby was",
+     "5 weeks."
+    ],
+    [
+     "Sian",
+     "night Dave",
+     "Says good night."
+    ]
+   ]
+  }
+ ]
+}

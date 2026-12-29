@@ -19,10 +19,10 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION, album, codes, files, human, plans, quality, routing, thinking
+from . import VERSION, album, codes, family, files, human, plans, quality, routing, thinking
 from .attention import LEVELS, NEEDED, REACTION, SENSITIVITY, WAIT, Attention, Decision, Heard, Setting, inviting
 from .banter import LINES, Banter
-from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, route_of, small_talk, thread, upset, weigh
+from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, between, route_of, small_talk, thread, upset, weigh
 from .config import Settings
 from .database import upgrade
 from .exam import QUIET, SIZES, Exam
@@ -744,7 +744,8 @@ class CaptainBot(discord.Client):
         request.manners = self.people.manners(person)
         said = self._said(message)
         request.timeline = bool(TIMELINE.search(said))
-        asked = request.memory_question = bool(ASKS_MEMORY.search(said)) or bool(ASKS_MINE.search(said)) and not TECH.search(said) or request.timeline
+        his_own = bool(family.hear(said, between(request)).names)       # "remember your daughter's name?" is about him, so it isn't in anybody's memories
+        asked = request.memory_question = not his_own and bool(ASKS_MEMORY.search(said)) or bool(ASKS_MINE.search(said)) and not TECH.search(said) or request.timeline
         await weigh(request, self.meaning)
         if request.getting_at.kind in ("innuendo", "flirting"):
             theirs = [said, *(line.text for line in request.history if line.speaker == request.speaker and not line.mine), *(fact.text for fact in await asyncio.to_thread(self.people.facts, person))]
@@ -764,9 +765,9 @@ class CaptainBot(discord.Client):
         found: list[Memory] = []
         if asked or len(words(said)) >= 1:
             meaning = (await self.meaning.of([topic]))[0]
-            found = await asyncio.to_thread(lambda: self.people.recall(
+            found = await asyncio.to_thread(lambda: self._sound(self.people.recall(
                 person, guild, place, topic, meaning, limit=10 if asked else 4, enough=0.2 if asked else 0.3, past=asked or bool(PAST.search(said)),
-                jokes=request.manners.banter and chat, follow=asked))
+                jokes=request.manners.banter and chat, follow=asked)))
             if chat and not asked:                                  # once is funny, every day isn't, unless it's just what they're on about
                 fresh = {(m.kind, m.id) for m in self.people.lately(found)}
                 found = [m for m in found if m.score >= 0.55 or (m.kind, m.id) in fresh]
@@ -813,6 +814,7 @@ class CaptainBot(discord.Client):
             request.company = await self._company(message, request, said, found)
             if message.guild is not None and HIS_VIEW.search(said):
                 held = self.people.view_on(guild, place, said, (await self.meaning.of([said]))[0])
+                held = "" if held and family.slips(held) else held
                 request.view = private(f'You\'ve said what you think of this before: "{held}" Stick to that unless they\'ve given you a good reason not to, and put it in new words.') if held else ""
         if chat:
             theirs = [line.text for line in request.history if line.speaker == request.speaker and not line.mine][-4:] + [said]
@@ -820,6 +822,11 @@ class CaptainBot(discord.Client):
         request.recalled = found
         request.memories = [private(retell(memory, request.speaker, exact=asked)) for memory in found]
         request.style = private(", ".join(w for w in (self.people.style(person), self.people.humour(person)) if w)) if chat else ""
+
+    @staticmethod
+    def _sound(found: list[Memory]) -> list[Memory]:
+        """Without any that have his own family wrong. They're still there, and still theirs to see and delete, but he never goes by them."""
+        return [m for m in found if not family.false_about_him(f"{m.text} {m.unfinished}")]
 
     async def _company(self, message: discord.Message, request: Request, said: str, found: list[Memory]) -> str:
         """If they've mentioned one of the group, the last thing those two were both there for. Only conversations that person was in and could have read, and only while their memory is on."""
@@ -1030,7 +1037,7 @@ class CaptainBot(discord.Client):
                 continue
             if line.text:
                 history.append(line)
-                if not line.mine and old.reference:
+                if old.reference:
                     replying.append((line, getattr(old.reference, "message_id", None) or getattr(old.reference.resolved, "id", 0)))
             # "What's this?" straight after posting a screenshot
             if (picture_from is message and not self._has_picture(message) and old.author.id == message.author.id

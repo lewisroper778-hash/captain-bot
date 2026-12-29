@@ -104,7 +104,7 @@ def _role(before: str, after: str, title: bool, tagged: bool, whole: str) -> str
     turned = re.match(r"\s*(\w+)\s+[A-Z][a-z]+\s+([\w']+)", after)                 # "Dave does Harry like football", which isn't about Dave doing something to Harry
     if turned and (a in ("can", "could", "will", "would", "should") or a in ("does", "did", "do") and turned[2] not in ("a", "an", "the", "his", "her", "proud", "justice", "some", "and", "better", "best", "well", "badly", "for", "in", "over", "with", "on")
                    or a in ("has", "had", "have") and turned[2] in ("got", "been", "gone", "had", "ever", "seen", "done", "said", "told", "left", "bought", "made", "finished", "thrown", "forgiven")
-                   or a == "is" and (re.search(r"(?:ing|ed)$|^(?:on|still|a|the|about|around|coming|better|worse|ok|alright|any)$", turned[2]) or whole.rstrip().endswith("?"))):
+                   or a == "is" and (re.search(r"(?:ing|ed)$|^(?:on|still|a|the|about|around|coming|better|worse|ok|alright|any|your|yours|our)$", turned[2]) or whole.rstrip().endswith("?"))):
         asks_him = True
     if title and (a in _OTHER_CAPTAINS or b in ("brilliant", "great", "good", "nice", "new", "terrible", "bad") and not comma and not ends or not comma and (b in _A_TITLE or re.search(r"\b(?:a|an|the|my|our|your|his|her) (?:\w+ )?(?:good|great|new|best|worst|real|proper|bad|terrible|decent|brilliant|young|retired|female|training|airline|team|whole)$", clause, re.I))):
         return ""

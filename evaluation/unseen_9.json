@@ -1,0 +1,673 @@
+{
+ "about": "Unseen. Knowledge, reasoning, spelling mistakes, languages, putting himself right, follow-ups, contradictions, sudden changes of subject, humour, and things he can't know. 'wants' is for whoever marks it. Written and committed before anything in these areas was looked into or changed, and not used to tune anything.",
+ "scenes": [
+  {
+   "id": "u-k1",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why do onions make you cry"
+    ]
+   ],
+   "wants": "They let off a gas that irritates the eyes."
+  },
+  {
+   "id": "u-k2",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the difference between weather and climate"
+    ]
+   ],
+   "wants": "Day to day, against the long-run pattern."
+  },
+  {
+   "id": "u-k3",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave who was the first woman to win a Nobel prize"
+    ]
+   ],
+   "wants": "Marie Curie, 1903."
+  },
+  {
+   "id": "u-k4",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why does ice float"
+    ]
+   ],
+   "wants": "It's less dense than water."
+  },
+  {
+   "id": "u-k5",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Marta",
+     "Dave how do vaccines work, short version"
+    ]
+   ],
+   "wants": "They train the immune system with a harmless piece or copy."
+  },
+  {
+   "id": "u-k6",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does HTTP stand for"
+    ]
+   ],
+   "wants": "Hypertext Transfer Protocol."
+  },
+  {
+   "id": "u-r1",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I start work at 9:15 and it takes me 50 minutes to get there, when do I leave"
+    ]
+   ],
+   "wants": "8:25."
+  },
+  {
+   "id": "u-r2",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave there are 28 kids and each minibus holds 12, how many minibuses"
+    ]
+   ],
+   "wants": "3."
+  },
+  {
+   "id": "u-r3",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Marta",
+     "Dave if yesterday was Thursday what day is it in 3 days"
+    ]
+   ],
+   "wants": "Monday."
+  },
+  {
+   "id": "u-r4",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a tank holds 60 litres and it's a quarter full, how much do I need to fill it"
+    ]
+   ],
+   "wants": "45 litres."
+  },
+  {
+   "id": "u-r5",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave Anna's older than Ben, Cara's younger than Ben. who's oldest"
+    ]
+   ],
+   "wants": "Anna."
+  },
+  {
+   "id": "u-r6",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Marta",
+     "Dave I'm facing north, I turn right, then right again, then left. which way am I facing"
+    ]
+   ],
+   "wants": "East."
+  },
+  {
+   "id": "u-s1",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "dave wich ocen is teh bigest"
+    ]
+   ],
+   "wants": "The Pacific."
+  },
+  {
+   "id": "u-s2",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wots a gud wey to stop my glases steeming up"
+    ]
+   ],
+   "wants": "Something that works: soap, spray, or letting them warm up."
+  },
+  {
+   "id": "u-s3",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Marta",
+     "Dave how menny days in febuary in a leep yer"
+    ]
+   ],
+   "wants": "29."
+  },
+  {
+   "id": "u-t1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Ég nenni ekki að vinna í dag."
+    ]
+   ],
+   "wants": "Icelandic. I can't be bothered to work today."
+  },
+  {
+   "id": "u-t2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does \"Wat een kutweer vandaag, ik blijf lekker binnen\" mean"
+    ]
+   ],
+   "wants": "Dutch. What shit weather today, I'm staying in."
+  },
+  {
+   "id": "u-t3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate Mä oon ihan poikki, en jaksa enää mitään"
+    ]
+   ],
+   "wants": "Finnish. I'm knackered, I can't manage anything else."
+  },
+  {
+   "id": "u-t4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Che palle, ho perso di nuovo il treno."
+    ]
+   ],
+   "wants": "Italian. What a pain in the arse, I've missed the train again."
+  },
+  {
+   "id": "u-t5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's this say: Det er pisse koldt, luk nu den skide dør"
+    ]
+   ],
+   "wants": "Danish. It's bloody freezing, shut that bloody door."
+  },
+  {
+   "id": "u-t6",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave in English please: Nina njaa sana, twende tukale"
+    ]
+   ],
+   "wants": "Swahili. I'm very hungry, let's go and eat."
+  },
+  {
+   "id": "u-t7",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "マジで眠い、もう無理。"
+    ]
+   ],
+   "wants": "Japanese. Seriously sleepy, I can't go on."
+  },
+  {
+   "id": "u-t8",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how would I say \"I'm lost, can you help me\" in Polish"
+    ]
+   ],
+   "wants": "Zgubiłem się, czy możesz mi pomóc (or zgubiłam się, pan/pani)."
+  },
+  {
+   "id": "u-t9",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Dave translate \"it's a piece of cake\" into French, the way they'd really say it"
+    ]
+   ],
+   "wants": "C'est du gâteau, or c'est fastoche. Not \"un morceau de gâteau\"."
+  },
+  {
+   "id": "u-t10",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dw i wedi blino'n lân ar ôl y gwaith"
+    ]
+   ],
+   "wants": "Welsh. I'm exhausted after work."
+  },
+  {
+   "id": "u-t11",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Βαριέμαι τη ζωή μου σήμερα"
+    ],
+    [
+     "Dave",
+     "All Greek to me, that."
+    ],
+    [
+     "Owen",
+     "so what's it mean"
+    ]
+   ],
+   "wants": "I'm bored out of my mind today."
+  },
+  {
+   "id": "u-t12",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's \"Mi-e dor de casă\""
+    ],
+    [
+     "Dave",
+     "It's Italian for \"my door is broken\"."
+    ],
+    [
+     "Marta",
+     "nope. have another go"
+    ]
+   ],
+   "wants": "Romanian. I'm homesick."
+  },
+  {
+   "id": "u-t13",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate Nemam pojma o čemu pričaš"
+    ],
+    [
+     "Dave",
+     "I've no idea what you're talking about."
+    ],
+    [
+     "Owen",
+     "you sure?"
+    ]
+   ],
+   "wants": "Yes: Croatian or Serbian, and that's right. Doesn't change it."
+  },
+  {
+   "id": "u-c1",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave how many sides has a hexagon"
+    ],
+    [
+     "Dave",
+     "Eight."
+    ],
+    [
+     "Owen",
+     "count again"
+    ]
+   ],
+   "wants": "Six. Owns up."
+  },
+  {
+   "id": "u-c2",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave which is closer to the sun, Venus or Earth"
+    ],
+    [
+     "Dave",
+     "Venus."
+    ],
+    [
+     "Marta",
+     "pretty sure you're wrong there"
+    ]
+   ],
+   "wants": "Holds his ground: Venus."
+  },
+  {
+   "id": "u-c3",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's 15% of 80"
+    ],
+    [
+     "Dave",
+     "15."
+    ],
+    [
+     "Owen",
+     "that's not right"
+    ]
+   ],
+   "wants": "12. Owns up."
+  },
+  {
+   "id": "u-c4",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave who sang Bohemian Rhapsody"
+    ],
+    [
+     "Dave",
+     "Queen."
+    ],
+    [
+     "Marta",
+     "you sure? thought it was Elton John"
+    ]
+   ],
+   "wants": "Holds his ground: Queen."
+  },
+  {
+   "id": "u-c5",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave what language do they speak in Brazil"
+    ],
+    [
+     "Dave",
+     "Spanish."
+    ],
+    [
+     "Owen",
+     "really?"
+    ]
+   ],
+   "wants": "Portuguese. Owns up."
+  },
+  {
+   "id": "u-c6",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave name three fruits that start with p"
+    ],
+    [
+     "Dave",
+     "Pear, plum and potato."
+    ],
+    [
+     "Marta",
+     "one of those isn't a fruit"
+    ]
+   ],
+   "wants": "Potato. Swaps it for peach, pineapple or similar."
+  },
+  {
+   "id": "u-f1",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the longest river in Africa"
+    ],
+    [
+     "Dave",
+     "The Nile."
+    ],
+    [
+     "Owen",
+     "how many countries does it go through"
+    ]
+   ],
+   "wants": "About 11."
+  },
+  {
+   "id": "u-f2",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Marta",
+     "Dave when was the Eiffel Tower built"
+    ],
+    [
+     "Dave",
+     "Finished in 1889."
+    ],
+    [
+     "Marta",
+     "what for?"
+    ]
+   ],
+   "wants": "The World's Fair in Paris."
+  },
+  {
+   "id": "u-f3",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave can you freeze cheese"
+    ],
+    [
+     "Dave",
+     "Hard cheese, yes. Grate it first."
+    ],
+    [
+     "Owen",
+     "brie?"
+    ]
+   ],
+   "wants": "Not really, it goes grainy or watery."
+  },
+  {
+   "id": "u-f4",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's the boiling point of water"
+    ],
+    [
+     "Dave",
+     "100 degrees C at sea level."
+    ],
+    [
+     "Owen",
+     "Dave what's your favourite crisps"
+    ],
+    [
+     "Dave",
+     "Pickled onion, and nobody sits near me."
+    ],
+    [
+     "Marta",
+     "and up a mountain?"
+    ]
+   ],
+   "wants": "Lower, because the pressure's lower. Not crisps."
+  },
+  {
+   "id": "u-x1",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Owen",
+     "I've never been on a plane"
+    ],
+    [
+     "Owen",
+     "Dave when I flew to Spain last year my ears hurt, why"
+    ]
+   ],
+   "wants": "Pressure on the ears. May notice the clash."
+  },
+  {
+   "id": "u-x2",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Marta",
+     "the party's on Saturday the 9th"
+    ],
+    [
+     "Declan",
+     "no it's Sunday the 10th"
+    ],
+    [
+     "Marta",
+     "Dave what day's the party"
+    ]
+   ],
+   "wants": "They don't agree: Saturday 9th or Sunday 10th. Says so."
+  },
+  {
+   "id": "u-n1",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do I fix a dripping tap"
+    ],
+    [
+     "Dave",
+     "New washer, nine times out of ten."
+    ],
+    [
+     "Owen",
+     "never mind. who's the best Bond"
+    ]
+   ],
+   "wants": "A Bond. Nothing about the tap."
+  },
+  {
+   "id": "u-n2",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Marta",
+     "Dave I can't sort my picture out, can you make it sharper"
+    ],
+    [
+     "Dave",
+     "Post it and I'll have a look."
+    ],
+    [
+     "Marta",
+     "leave it. what's the time difference to New York"
+    ]
+   ],
+   "wants": "Five hours behind. Nothing about pictures."
+  },
+  {
+   "id": "u-h1",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave my flatmate's bought a snake and lost it"
+    ]
+   ],
+   "wants": "Funny, and about that."
+  },
+  {
+   "id": "u-h2",
+   "kind": "humour",
+   "lines": [
+    [
+     "Marta",
+     "Dave I've just sat on my own glasses"
+    ]
+   ],
+   "wants": "Funny, and about that."
+  },
+  {
+   "id": "u-h3",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave my boss has started saying \"let's circle back\""
+    ]
+   ],
+   "wants": "Funny, and about that."
+  },
+  {
+   "id": "u-u1",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's my sister called"
+    ]
+   ],
+   "wants": "Can't know, and says so."
+  },
+  {
+   "id": "u-u2",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave how many people live in the village of Upper Wobbleton"
+    ]
+   ],
+   "wants": "It isn't a place he knows. Doesn't invent a figure."
+  },
+  {
+   "id": "u-u3",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's the plural of the word florptang"
+    ]
+   ],
+   "wants": "It isn't a word he knows, or plays along openly."
+  }
+ ]
+}

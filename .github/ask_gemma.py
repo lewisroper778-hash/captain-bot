@@ -6,10 +6,20 @@ import sys
 
 job = json.loads(os.environ["JOB"])
 subprocess.run(["git", "worktree", "add", "-q", "/tmp/version", job["ref"]], check=True)
-done = subprocess.run([sys.executable, "evaluation/run.py", "--code", "/tmp/version", "--scenes", job["scenes"], "--only", job.get("only", ""), "--go", job.get("go", "1"),
-                       "--meaning", "/tmp/meaning", "--ollama", "http://127.0.0.1:11434", "--answers", "/tmp/answers.json", "--ask", "/tmp/ask.json", "--out", "/tmp/out.json"])
+for model in {job.get("model"), job.get("online")} - {None, ""}:
+    subprocess.run(["docker", "exec", "ollama", "ollama", "pull", model], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+shared = ["--code", "/tmp/version", "--scenes", job["scenes"], "--only", job.get("only", ""), "--go", job.get("go", "1"), "--meaning", "/tmp/meaning", "--ollama", "http://127.0.0.1:11434", "--out", "/tmp/out.json"]
+if job.get("how"):
+    command = [sys.executable, "evaluation/converse.py", *shared, "--as", job["how"], "--model", job.get("model", "gemma4:e2b-it-qat"), "--online", job.get("online", "")]
+else:
+    command = [sys.executable, "evaluation/run.py", *shared, "--answers", "/tmp/answers.json", "--ask", "/tmp/ask.json"]
+done = subprocess.run(command)
 if done.returncode:
     sys.exit(done.returncode)
 for r in json.load(open("/tmp/out.json")):
+    if job.get("how"):
+        print("RESULT " + json.dumps({"job": job["name"], **r}, ensure_ascii=False))
+        continue
     keep = {k: r.get(k) for k in ("id", "kind", "chat", "wants", "answer", "went", "calls", "retried", "auto")}
     print("RESULT " + json.dumps({"job": job["name"], **keep, "told": r.get("asked", "")[-900:]}, ensure_ascii=False))
+subprocess.run("docker exec ollama ollama ps; free -m", shell=True)

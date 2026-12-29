@@ -1,0 +1,217 @@
+"""Puts the same questions, or whole conversations, to the home model alone, to the home model with only his personality, and to the whole of him.
+
+    python evaluation/converse.py --scenes evaluation/unseen_9.json --as raw --ollama http://127.0.0.1:11434 --out result.json
+
+`--as` is raw (no instructions at all), persona (who he is and how he talks, and nothing else) or dave (the bot's own code, from the folder in `--code`). `--model` tries a different home model.
+In a conversation he answers every line for himself, so what he says early on is there for the rest of it. In anything else only the last line is answered. The online model isn't reachable from
+here: where the bot would have used it, its place is taken by a line saying so, unless `--online` gives a home model to stand in for it.
+"""
+import argparse
+import asyncio
+import datetime as real_datetime
+import itertools
+import json
+import os
+import pathlib
+import random
+import re
+import sys
+import tempfile
+import time
+from types import SimpleNamespace as NS
+
+args = argparse.ArgumentParser()
+for name, default in (("--scenes", ""), ("--code", "."), ("--as", "dave"), ("--out", "result.json"), ("--ollama", "http://127.0.0.1:11434"), ("--meaning", ""), ("--only", ""), ("--model", "gemma4:e2b-it-qat"), ("--online", ""), ("--go", "1")):
+    args.add_argument(name, default=default, dest=name.strip("-").replace("as", "how") if name == "--as" else None)
+args = args.parse_args()
+sys.path.insert(0, args.code)
+UK = __import__("zoneinfo").ZoneInfo("Europe/London")
+TODAY = real_datetime.datetime(2026, 12, 28, 17, 30, tzinfo=UK).timestamp()
+real_time, real_clock, moved, waited = time.time, time.monotonic, [0.0], [0.0]
+time.time = lambda: TODAY + moved[0]
+time.monotonic = lambda: real_clock() + moved[0]
+
+
+class Clock(real_datetime.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fromtimestamp(time.time(), tz)
+
+
+Plain = real_datetime.datetime
+real_datetime.datetime = Clock
+import aiohttp                                                                              # noqa: E402
+ONLINE = "(the online model's answer)"
+
+
+async def ollama(payload: dict) -> dict:
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=900)) as session, session.post(f"{args.ollama}/api/chat", json=payload) as response:
+        return await response.json()
+
+
+async def alone(scene: dict, persona: str) -> list[dict]:
+    """The model by itself, or with only who he is."""
+    messages, out = [{"role": "system", "content": persona}] if persona else [], []
+    lines = scene["lines"]
+    several = len({line[0] for line in lines if line[0] != "Dave"}) > 1
+    for n, (who, text, *more) in enumerate(lines):
+        if who == "Dave":
+            messages.append({"role": "assistant", "content": text})
+            continue
+        messages.append({"role": "user", "content": f"{who}: {text}" if several else text})
+        if scene.get("kind") != "conversation" and n < len(lines) - 1:
+            continue
+        started = real_clock()
+        got = await ollama({"model": args.model, "messages": messages, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 400, "temperature": 0.7, "seed": int(args.go)}})
+        said = got["message"]["content"].strip()
+        messages.append({"role": "assistant", "content": said})
+        out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": said, "seconds": round(real_clock() - started, 1), "read": got.get("prompt_eval_count", 0), "went": "home", "calls": 1})
+    return out
+
+
+class Channel:
+    def __init__(self, ident, guild):
+        self.id, self.guild, self.parent_id, self.log = ident, guild, None, []
+
+    def permissions_for(self, _):
+        return NS(view_channel=True)
+
+    def typing(self):
+        class Quiet:
+            async def __aenter__(self): ...
+            async def __aexit__(self, *_): ...
+        return Quiet()
+
+    async def history(self, limit=100, before=None, after=None, oldest_first=False):
+        lines = [m for m in self.log if (not before or m.id < before.id) and (not after or m.id > after.id)]
+        for message in (lines if oldest_first else lines[::-1])[:limit]:
+            yield message
+
+
+class Wire:
+    """Stands where the internet would be. Only the home model is real."""
+
+    def __init__(self):
+        self.home, self.online = [], []
+
+    def post(self, url, json=None, **_):
+        return Answer(self, url, json)
+
+    def get(self, *_, **__):
+        raise aiohttp.ClientError("no internet in here")
+
+
+class Answer:
+    def __init__(self, wire, url, payload):
+        self.wire, self.url, self.payload, self.status, self.headers = wire, url, payload, 200, {}
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_):
+        return False
+
+    async def text(self):
+        return ""
+
+    async def json(self, content_type=None):
+        if "/api/chat" not in self.url:
+            self.wire.online.append(self.payload)
+            if args.online:
+                got = await ollama({"model": args.online, "messages": [{"role": m["role"] if m["role"] != "tool" else "user", "content": m["content"] if isinstance(m["content"], str) else m["content"][0].get("text", "")} for m in self.payload["messages"] if m.get("content")],
+                                    "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 500, "temperature": 0.3}})
+                return {"choices": [{"message": {"role": "assistant", "content": got["message"]["content"]}}]}
+            return {"choices": [{"message": {"role": "assistant", "content": ONLINE}}]}
+        if self.payload["options"]["num_predict"] == 1:
+            return {"message": {"content": "."}}
+        got = await ollama({**self.payload, "model": args.model, "stream": False})
+        self.wire.home.append({"told": self.payload["messages"][-1]["content"], "read": got.get("prompt_eval_count", 0), "wrote": got.get("eval_count", 0), "said": got["message"]["content"]})
+        return got
+
+
+async def whole(scene: dict, meaning) -> list[dict]:
+    """The bot's own code, from the message arriving to the reply."""
+    import discord
+    from captain import config
+    from captain.captain import UPSET, Captain
+    from captain.discord_bot import CaptainBot
+    from captain.keeper import Keeper
+    from captain.providers import Brain
+    from captain.residence import Residence
+    from captain.tools import Toolbox
+    moved[0], wire, out = 0.0, Wire(), []
+    random.seed(f"{scene['id']}{args.go}")
+    os.environ.update({"DISCORD_TOKEN": "x" * 60, "OLLAMA_URL": "http://home:11434", "OPENROUTER_API_KEY": "none", "AI_MODELS": "openrouter:nvidia/nemotron-3.5-super-vl:free,ollama:gemma4:e2b-it-qat",
+                       "AI_VISION_MODELS": "ollama:gemma4:e2b-it-qat", "DATA_DIR": tempfile.mkdtemp()})
+    settings = config.load()
+    discord.Message = REAL
+    bot = CaptainBot(settings)
+    discord.Message = NS
+    me, ids = NS(id=1, bot=True, display_name="Dave", name="dave"), itertools.count(1000)
+    type(bot).user = property(lambda self: me)
+    bot.brain = Brain(wire, local_context=settings.local_context, local_threads=settings.local_threads)
+    bot.residence, bot.toolbox = Residence(wire, settings, bot.brain), Toolbox(wire, settings, bot.library, bot.brain, bot.people)
+    bot.captain = Captain(settings, bot.brain, bot.toolbox, bot.library, bot.banter)
+    bot.meaning = bot.captain.meaning = meaning
+    bot.patience = 0
+    bot.keeper = Keeper(bot.people, bot.brain, meaning, next(m for m in settings.models if m.local), bot._conversation, lambda text: bool(UPSET.search(text)), clock=lambda: time.time())
+    guild = NS(id=9, me=me, members=[], default_role=None)
+    channel = Channel(1, guild)
+    bot.get_channel = lambda ident: channel if ident == 1 else None
+    people = {name: NS(id=10 + n, bot=False, display_name=name, name=name.lower(), guild_permissions=None) for n, name in enumerate(sorted({line[0] for line in scene["lines"]} - {"Dave"}))}
+    guild.members = [*people.values()]
+    for person in people.values():
+        bot.people.set_manners(person.id, told=True)
+    people["Dave"] = me
+
+    def say(who, text, to=None):
+        message = NS(id=next(ids), author=people[who], content=text, clean_content=text, channel=channel, guild=guild, attachments=[], mentions=[], role_mentions=[], mention_everyone=False, type=discord.MessageType.default,
+                     reference=NS(resolved=to, message_id=to.id) if to else None, created_at=Plain.fromtimestamp(time.time(), real_datetime.timezone.utc), replies=[], nods=[])
+
+        async def reply(text="", **_):
+            message.replies.append(text)
+            return say("Dave", text, message)
+
+        async def react(emoji):
+            message.nods.append(emoji)
+        message.reply, message.add_reaction = reply, react
+        channel.log.append(message)
+        return message
+    lines, latest = scene["lines"], None
+    for n, (who, text, *more) in enumerate(lines):
+        moved[0] += 25
+        if who == "Dave" or scene.get("kind") != "conversation" and n < len(lines) - 1:
+            latest = say(who, text, latest if who == "Dave" else None)
+            continue
+        message, before, asked, started = say(who, text), len(wire.home), len(wire.online), real_clock()
+        await bot.on_message(message)
+        if getattr(bot, "_tend", None) and not message.replies and not message.nods:               # a question he waits a while over, in case somebody else answers
+            moved[0] += 46
+            await bot._tend()
+        home, online = wire.home[before:], wire.online[asked:]
+        out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": "\n".join(message.replies) or ("(only a reaction: " + " ".join(message.nods) + ")" if message.nods else "(said nothing)"),
+                    "seconds": round(real_clock() - started, 1), "read": sum(h["read"] for h in home), "went": "online" if online else "home" if home else "program", "calls": len(home) + len(online),
+                    "told": home[0]["told"][-700:] if home else "", "tries": [h["said"][:300] for h in home[:-1]]})
+        moved[0] += 5
+    bot.people.db.close()
+    return out
+
+
+async def main():
+    global REAL
+    scenes = [s for s in json.load(open(args.scenes))["scenes"] if not args.only or re.search(args.only, s["id"])]
+    results = []
+    if args.how == "dave":
+        import discord
+        REAL = discord.Message
+        from captain.meaning import Meaning
+        meaning = Meaning.inside(pathlib.Path(args.meaning)) if args.meaning else Meaning.inside()
+    else:
+        from captain.persona import CHAT_PROMPT, SWEARING_ON
+        persona = CHAT_PROMPT.format(name="Dave", swearing=SWEARING_ON, fucking="") if args.how == "persona" else ""
+    for scene in scenes:
+        answers = await whole(scene, meaning) if args.how == "dave" else await alone(scene, persona)
+        results.append({"id": scene["id"], "kind": scene.get("kind", ""), "lines": scene["lines"], "answers": answers})
+    json.dump(results, open(args.out, "w"), indent=1, ensure_ascii=False)
+
+asyncio.run(main())

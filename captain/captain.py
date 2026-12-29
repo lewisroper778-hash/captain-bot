@@ -15,12 +15,12 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, human, learned, names, plans, quality, reading, routing, screenshots, social, thinking
+from . import diagnose, family, human, learned, names, plans, quality, reading, routing, screenshots, social, thinking
 from .library import Library
 from .index import EPISODE, FACT, words
 from .people import Manners, Memory
 from .persona import CHAT_PROMPT, EXAMPLE_TEXT, FULL_PROMPT, NO_SOURCE_NOTE, SWEARING_OFF, SWEARING_ON, SAD_NOTE, UPSET_NOTE, examples_for
-from .privacy import copied, marked, unmark
+from .privacy import copied, marked, private, unmark
 from .providers import TALLY, Brain, BrainUnavailable, HomeAsleep, Tally, TooLarge
 from .recall import REMEMBER, FORGET, without_inventions
 from .routing import AVIATION, COMPUTERS, HOME, MAYBE, ONLINE, TROUBLE, Route
@@ -31,7 +31,7 @@ log = logging.getLogger(__name__)
 
 MAX_ROUNDS = 5
 CLOSE, STRONG = 0.3, 0.45           # how close something that happened, or a plain fact, has to be before he's told to bring it up
-JUDGING = frozenset(("sides", "agree?", "disagrees", "serious", "telling", "corrected", "teasing", "low", "leaving", "roast", "funny", "laughing at", "mood", "glad", "moaning", "harry", "getting at"))      # wants his view or his manners, not a fact
+JUDGING = frozenset(("sides", "agree?", "disagrees", "serious", "telling", "corrected", "teasing", "low", "leaving", "roast", "funny", "laughing at", "mood", "glad", "moaning", "harry", "getting at", "family"))      # wants his view or his manners, not a fact
 FOR_REAL_WORK = 20                  # requests that an everyday question can't have, even when the home model is down
 SHORT_TRANSLATION = 40              # words
 ORDINAL = ("", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "umpteenth")
@@ -106,6 +106,17 @@ def thread(request: Request, home: bool = False) -> str:
 CALLED = re.compile(r"^\W*(?:(?:hey|hi|oi|ok|right|alright|so|morning|evening)\W+)?(?:dave|captain|skipper|cap)\b\W*|\W*,\s*(?:dave|captain|skipper|mate)\W*$", re.I)
 
 
+def between(request: Request) -> list[tuple[str, bool]]:
+    """What the two of them have just said to each other, newest first, as (text, whether it was his). If they've joined in on what he told somebody else, it's that."""
+    lines = [line for line in request.history[-14:]]
+    if request.quoted:
+        return [(unmark(request.quoted.text), request.quoted.mine), *((unmark(line.text), line.mine) for line in reversed(lines) if line.mine or line.speaker == request.speaker)][:4]
+    if lines and lines[-1].mine and lines[-1].to not in ("", request.speaker) and not any(line.speaker == request.speaker and not line.mine for line in lines[-6:]):
+        asked = next((line.speaker for line in reversed(lines) if not line.mine), "")
+        return [(unmark(line.text), line.mine) for line in reversed(lines) if line.mine or line.speaker == asked][:4]
+    return [(unmark(line.text), line.mine) for line in reversed(lines) if line.speaker == request.speaker or line.mine and line.to in ("", request.speaker)][:4]
+
+
 def route_of(request: Request) -> Route:
     """Who should answer this, and why. Worked out once for each message."""
     if request.route is None:
@@ -176,6 +187,8 @@ class Request:
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
     uninvited: bool = False                              # nobody asked him, he's joining in
+    family: family.Heard = field(default_factory=family.Heard)       # what they make out about his own family, which is never up for discussion
+    slipped: bool = False                                # he has just got his family wrong himself
     clean: bool = False                                  # nothing flirty or rude for this one, because they've said they're under 18
     getting_at: reading.Reading = field(default_factory=reading.Reading)          # what they seem to be getting at
     lean: float = 0.0                                    # how technical it reads, from 0 to 1
@@ -246,6 +259,7 @@ class Captain:
         sources.said = " ".join([request.text, *(line.text for line in (*request.history, *([request.quoted] if request.quoted else [])) if not line.private)])
         for number, file in enumerate(request.files):
             sources.keep(f"file{number}", f"{file.note}\n{file.text}")
+        self._who_is_who(request)
         await weigh(request, self.meaning)
         hard, route = upset(request), route_of(request)
         home_only = route.strict
@@ -260,10 +274,15 @@ class Captain:
         answering = chatter and route.answer and not request.memory_question
         # What they mean by it, which decides how it's answered. Somebody asking for his opinion wants one, not a lecture.
         mood = request.mood = social.read(request.text, request.speaker, [*request.history, *([request.quoted] if request.quoted else [])], request.getting_at if not answering or request.getting_at.joke else reading.Reading()) if chatter and not hard and not request.memory_question else None
-        factual = answering and not (mood and mood.name in JUDGING)
+        kin = self._about_family(request) if not hard else ""
+        if chatter and kin and request.family.claims:            # his own family comes before any other way of taking it: "how long have you and Chardonnay been married" isn't innuendo
+            mood = request.mood = social.Mood("family", kin, brief=True)
+        factual = answering and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
-        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact else ""
+        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact and not request.family.names else ""
         notes = [request.note, (SAD_NOTE if bad_news_only(request) else UPSET_NOTE) if hard else "", self._parts(request, chatter), self._manners(request)]
+        if kin and not (mood and mood.name == "family"):
+            notes.append(kin)
         if not chatter:
             notes += [thinking.plan(effort), self._diagnosis(request), human.steady(request.text)]
         if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
@@ -346,6 +365,36 @@ class Captain:
             return reply
         raise HomeAsleep(str(problem)) if chatter and local and not any(not m.local for m in models) else problem
 
+    @staticmethod
+    def _who_is_who(request: Request) -> None:
+        """What this message makes out about his family. Anything he got wrong about them earlier in the chat is taken out first, or he'd go on believing it."""
+        lines = [*request.history, *([request.quoted] if request.quoted else [])]
+        for line, left in zip(lines, family.look_back([(unmark(line.text), line.mine) for line in lines])):
+            if line.mine and left != unmark(line.text):
+                request.slipped = True
+                line.text = private(left) if line.private else left
+        request.history = [line for line in request.history if line.text]
+        if request.quoted and not request.quoted.text:
+            request.quoted = None
+        request.family = family.hear(request.text, between(request))
+
+    @staticmethod
+    def _about_family(request: Request) -> str:
+        """The facts about his family that this message needs, for every model alike. They come from his story, so there's nothing private in them."""
+        who, heard = request.speaker, request.family
+        if heard.theirs and not heard.claims:
+            return f"That's about {who}'s own family, not yours"
+        known = ". ".join(family.facts(heard))
+        if not known:
+            return ""
+        slipped = " You got that wrong yourself a minute ago, so own up to it in a few words" if request.slipped else ""
+        if heard.wrong:
+            asked = f'By "{request.text.strip()[:60]}" {who} means {heard.names[0]}. ' if heard.short and heard.names else ""
+            return f"{asked}{who} has that wrong. The truth is this: {known}. Tell {who} so straight off, then take the mick out of {who} for it.{slipped}"
+        if heard.right:
+            return f"{known}. {who} has that right, so say yes, your way.{slipped}"
+        return f"{known}.{slipped}"
+
     def _spare(self, cloud) -> bool:
         """Whether there's enough of the online allowance left to lend some to an everyday question."""
         return bool(cloud) and (not cloud[0].name.endswith(":free") or self.brain.used[cloud[0].label] < FREE_LIMIT - FOR_REAL_WORK)
@@ -417,6 +466,10 @@ class Captain:
         self.caught["put right"] += not still
         if better and (sum(p.bad for p in still), len(still)) <= (sum(p.bad for p in wrong), len(wrong)):
             text, wrong = better, still
+        if family.slips(text, request.family):                      # two goes, and he still doesn't know his own husband. What's wrong comes out and the truth goes in
+            self.caught["family put right"] += 1
+            text = family.mended(text, request.family)
+            wrong = [p for p in wrong if p.kind != "got his own family wrong"]
         if any(p.bad and p.kind != "contradicted himself" for p in wrong):
             self.caught["held back"] += 1
             if request.memory_question and not hard:                # he can't get it out right, so the program says it
@@ -432,6 +485,10 @@ class Captain:
         speaker = "" if mood and mood.name == "sides" else mood.to if mood and mood.to else request.speaker       # "Kit wins this one" is fine when Kit asked who wins
         found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if chatter else "", house=STORY, chat=chatter,
                              earlier=[line.text for line in lines if line.mine][-3:], translating=bool(re.search(r"translat|\bin \w+(?:ese|ish|ian|ch|an)\b", request.text, re.I)))
+        if wrong := family.slips(text, request.family):
+            found.append(quality.Problem("got his own family wrong", "you got your own family wrong. " + ". ".join(family.facts(family.Heard(claims=wrong)))))
+        elif chatter and family.let_stand(text, request.family):
+            found.append(quality.Problem("let it stand", f"{request.speaker} has your family wrong and you didn't say so. " + ". ".join(family.facts(request.family)), bad=False))
         if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
             found.append(slip)
         if chatter and not without_inventions(text, self._known(request, home)):

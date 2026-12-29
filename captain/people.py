@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .character import about_dave
+from .family import false_about_him, slips
 from .database import room, upgrade
 from .index import EPISODE, EVENT, FACT, JOKE, OLD, PLAN, Index, cosine, likeness, pack, words
 
@@ -290,7 +291,7 @@ class People:
             raise NotSaved("that looks private, so it wasn't saved")
         if SENSITIVE.search(text) and not asked:
             raise NotSaved("that's personal, so it's only saved if they ask for it to be remembered")
-        if about_dave(text):
+        if about_dave(text) or false_about_him(text):
             raise NotSaved("Dave's own story can't be changed from chat")
         if SENSITIVE.search(text) and SOMEONE_ELSE.match(text):
             raise NotSaved("I only keep that sort of thing when people tell me it about themselves")
@@ -486,6 +487,8 @@ class People:
         return text
 
     def add_episode(self, guild: int, place: int, open: bool, people: list[int], summary: str, unfinished: str = "", vector=None, when: float | None = None) -> int:
+        if false_about_him(f"{summary} {unfinished}"):              # "Dave said that Chardonnay is his wife" isn't something to remember
+            return 0
         with self.lock, self.db:
             ident = self.db.execute("INSERT INTO episodes(guild,place,open,created,summary,unfinished) VALUES(?,?,?,?,?,?)",
                                     (guild, place, int(open), when or time.time(), summary, unfinished)).lastrowid
@@ -510,6 +513,8 @@ class People:
         self._do("UPDATE episodes SET asked=1 WHERE id=?", episode)
 
     def add_joke(self, guild: int, place: int, open: bool, people: list[int], text: str, vector=None) -> None:
+        if false_about_him(text):
+            return
         with self.lock, self.db:
             if self.db.execute("SELECT 1 FROM jokes WHERE guild=? AND lower(text)=lower(?) AND (open=1 OR place=? AND ?=0)", (guild, text, place, int(open))).fetchone():
                 return
@@ -755,6 +760,8 @@ class People:
     # What he's said he thinks ---------------------------------------------------------
     def add_view(self, guild: int, place: int, open: bool, topic: str, text: str, vector=None) -> None:
         """His own opinion, kept apart from anything about anybody. A newer one on the same thing replaces it."""
+        if slips(text):
+            return
         with self.lock, self.db:
             self.db.execute("DELETE FROM views WHERE guild=? AND key=? AND (open=? AND (open=1 OR place=?))", (guild, plain(topic), int(open), place))
             self.db.execute("INSERT INTO views(guild,place,open,created,topic,key,text,vec) VALUES(?,?,?,?,?,?,?,?)", (guild, place, int(open), time.time(), topic[:160], plain(topic), text[:240], pack(vector) if vector else None))

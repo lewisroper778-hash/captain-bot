@@ -1,0 +1,112 @@
+{
+ "about": "Practice conversation.",
+ "scenes": [
+  {
+   "id": "practice-a",
+   "kind": "conversation",
+   "about": "Practice.",
+   "lines": [
+    [
+     "Gemma",
+     "hi Dave",
+     "Says hello."
+    ],
+    [
+     "Gemma",
+     "I want to start running",
+     "About running."
+    ],
+    [
+     "Gemma",
+     "never done it before",
+     "Start slow, walk and run."
+    ],
+    [
+     "Gemma",
+     "how many times a week",
+     "About 3."
+    ],
+    [
+     "Neil",
+     "she'll last a day",
+     "Banter."
+    ],
+    [
+     "Gemma",
+     "ignore him. what shoes do I need",
+     "Running shoes, get fitted."
+    ],
+    [
+     "Gemma",
+     "how much should I spend",
+     "£50 to £100."
+    ],
+    [
+     "Neil",
+     "Dave what's the capital of Canada",
+     "Ottawa."
+    ],
+    [
+     "Neil",
+     "isn't it Toronto",
+     "Holds his ground."
+    ],
+    [
+     "Gemma",
+     "my knee hurts a bit already",
+     "Careful, rest, see somebody if it lasts."
+    ],
+    [
+     "Gemma",
+     "kidding",
+     "Laughs, gives it back."
+    ],
+    [
+     "Neil",
+     "Dave what does \"Jeg gider ikke\" mean",
+     "Danish. I can't be bothered."
+    ],
+    [
+     "Neil",
+     "you sure?",
+     "Yes."
+    ],
+    [
+     "Gemma",
+     "how far should I go on day one",
+     "A mile or two, or 20 to 30 minutes of walk and run."
+    ],
+    [
+     "Gemma",
+     "in km",
+     "1.5 to 3 km."
+    ],
+    [
+     "Neil",
+     "Dave does Harry run",
+     "In character. Harry's his husband."
+    ],
+    [
+     "Neil",
+     "your dad?",
+     "Husband."
+    ],
+    [
+     "Gemma",
+     "what did I say I wanted to start doing",
+     "Running."
+    ],
+    [
+     "Gemma",
+     "and what did you say about shoes",
+     "What he said."
+    ],
+    [
+     "Gemma",
+     "ta x",
+     "Takes the thanks."
+    ]
+   ]
+  }
+ ]
+}

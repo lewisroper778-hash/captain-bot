@@ -1,0 +1,538 @@
+{
+ "about": "Unseen. Being asked to do something to a picture, against being asked about it, and the same for other jobs. 'job' is what he should take it as, 'on' is which line's picture he should use, and 'size' is how big. Written and committed before anything in this area was looked into or changed, and not used to tune anything.",
+ "scenes": [
+  {
+   "id": "p1",
+   "lines": [
+    [
+     "Owen",
+     "Dave can you make this clearer",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Sharpens or cleans it up."
+  },
+  {
+   "id": "p2",
+   "lines": [
+    [
+     "Marta",
+     "Dave what am I looking at here",
+     "pic"
+    ]
+   ],
+   "job": "look",
+   "wants": "Says what's in it."
+  },
+  {
+   "id": "p3",
+   "lines": [
+    [
+     "Owen",
+     "Dave I need this for a poster, can you blow it up to 4k",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Upscales to 4K.",
+   "size": "4k"
+  },
+  {
+   "id": "p4",
+   "lines": [
+    [
+     "Declan",
+     "Dave it's way too dark, sort it out",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Brightens it."
+  },
+  {
+   "id": "p5",
+   "lines": [
+    [
+     "Marta",
+     "Dave which airport is this",
+     "pic"
+    ]
+   ],
+   "job": "look",
+   "wants": "Tries to identify it."
+  },
+  {
+   "id": "p6",
+   "lines": [
+    [
+     "Owen",
+     "Dave get rid of the grain on this one",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Noise reduction."
+  },
+  {
+   "id": "p7",
+   "lines": [
+    [
+     "Marta",
+     "Dave is this blurry or is it just me",
+     "pic"
+    ]
+   ],
+   "job": "look",
+   "wants": "Gives an opinion. Doesn't go and change it."
+  },
+  {
+   "id": "p8",
+   "lines": [
+    [
+     "Owen",
+     "Dave take the bloke on the left out of this",
+     "pic"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Says plainly that he can't remove people. May offer what he can do."
+  },
+  {
+   "id": "p9",
+   "lines": [
+    [
+     "Declan",
+     "Dave draw me a picture of a badger flying a Spitfire"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Says plainly that he can't make pictures from nothing."
+  },
+  {
+   "id": "p10",
+   "lines": [
+    [
+     "Marta",
+     "Dave how do people sharpen photos without making them look horrible"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Explains it. Doesn't ask for a picture or pretend to do one."
+  },
+  {
+   "id": "p11",
+   "lines": [
+    [
+     "Owen",
+     "look at this beauty",
+     "pic"
+    ],
+    [
+     "Owen",
+     "Dave sharpen it up a bit would you"
+    ]
+   ],
+   "job": "change",
+   "wants": "Uses the picture just posted.",
+   "on": 0
+  },
+  {
+   "id": "p12",
+   "lines": [
+    [
+     "Marta",
+     "took this at Duxford",
+     "pic"
+    ],
+    [
+     "Declan",
+     "nice one"
+    ],
+    [
+     "Declan",
+     "> 0 Dave can you do anything about the colours, it's a bit washed out"
+    ]
+   ],
+   "job": "change",
+   "wants": "Uses Marta's picture, because Declan replied to it.",
+   "on": 0
+  },
+  {
+   "id": "p13",
+   "lines": [
+    [
+     "Owen",
+     "Dave make this 1080p",
+     "pic"
+    ],
+    [
+     "Dave",
+     "Done.",
+     "pic"
+    ],
+    [
+     "Owen",
+     "actually go 2k"
+    ]
+   ],
+   "job": "change",
+   "wants": "The original again, at 2K. Not a blow-up of his own blow-up.",
+   "on": 0,
+   "size": "2k"
+  },
+  {
+   "id": "p14",
+   "lines": [
+    [
+     "Marta",
+     "Dave brighten this up",
+     "pic"
+    ],
+    [
+     "Dave",
+     "There you go.",
+     "pic"
+    ],
+    [
+     "Marta",
+     "too much"
+    ]
+   ],
+   "job": "change",
+   "wants": "Has another go, less bright, from the original.",
+   "on": 0
+  },
+  {
+   "id": "p15",
+   "lines": [
+    [
+     "Owen",
+     "my dog",
+     "pic"
+    ],
+    [
+     "Marta",
+     "my cat",
+     "pic"
+    ],
+    [
+     "Owen",
+     "Dave can you clean mine up, it's all noisy"
+    ]
+   ],
+   "job": "change",
+   "wants": "Owen's picture, not Marta's.",
+   "on": 0
+  },
+  {
+   "id": "p16",
+   "lines": [
+    [
+     "Owen",
+     "Dave what aircraft is this",
+     "pic"
+    ],
+    [
+     "Dave",
+     "That's a Dash 8."
+    ],
+    [
+     "Owen",
+     "can you make it bigger"
+    ]
+   ],
+   "job": "change",
+   "wants": "Upscales the same picture.",
+   "on": 0
+  },
+  {
+   "id": "p17",
+   "lines": [
+    [
+     "Marta",
+     "Dave enhance"
+    ]
+   ],
+   "job": "ask",
+   "wants": "No picture anywhere, so he asks for one."
+  },
+  {
+   "id": "p18",
+   "lines": [
+    [
+     "Owen",
+     "Dave did you enhance that photo I sent you last week"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Doesn't pretend. Says no, or that he's no record of it."
+  },
+  {
+   "id": "p19",
+   "lines": [
+    [
+     "Declan",
+     "Dave turn this black and white and flip it the other way round",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Both."
+  },
+  {
+   "id": "p20",
+   "lines": [
+    [
+     "Marta",
+     "Dave this photo of my nan is really old and faded, can you bring it back to life",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Restores: contrast, colour, noise. Kind."
+  },
+  {
+   "id": "p21",
+   "lines": [
+    [
+     "Owen",
+     "Dave rotate that 90 degrees",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Turns it."
+  },
+  {
+   "id": "p22",
+   "lines": [
+    [
+     "Owen",
+     "Dave can you read what it says on the tail",
+     "pic"
+    ]
+   ],
+   "job": "look",
+   "wants": "Reads it. Doesn't sharpen and send it back."
+  },
+  {
+   "id": "p23",
+   "lines": [
+    [
+     "Marta",
+     "Dave can you enhance pictures"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Yes, and what he can do. Asks for one."
+  },
+  {
+   "id": "p24",
+   "lines": [
+    [
+     "Declan",
+     "Dave what do you think of my new paint job",
+     "pic"
+    ]
+   ],
+   "job": "look",
+   "wants": "An opinion."
+  },
+  {
+   "id": "p25",
+   "lines": [
+    [
+     "Declan",
+     "Dave swap the sky for a sunset",
+     "pic"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Says plainly that he can't."
+  },
+  {
+   "id": "p26",
+   "lines": [
+    [
+     "Owen",
+     "nice picture that",
+     "pic"
+    ],
+    [
+     "Marta",
+     "Dave what's the best film of all time"
+    ]
+   ],
+   "job": "talk",
+   "wants": "The film. Nothing about the picture."
+  },
+  {
+   "id": "p27",
+   "lines": [
+    [
+     "Owen",
+     "Dave make this clearer",
+     "pic"
+    ],
+    [
+     "Dave",
+     "Here.",
+     "pic"
+    ],
+    [
+     "Marta",
+     "Dave what time does Tesco shut"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Tesco. Nothing about pictures."
+  },
+  {
+   "id": "p28",
+   "lines": [
+    [
+     "Owen",
+     "Dave can u upscail this plz",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Upscales, spelling and all."
+  },
+  {
+   "id": "p29",
+   "lines": [
+    [
+     "Marta",
+     "Dave it needs to be under 5mb can you shrink it",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Makes it smaller."
+  },
+  {
+   "id": "p30",
+   "lines": [
+    [
+     "Owen",
+     "Dave crop it square",
+     "pic"
+    ]
+   ],
+   "job": "change",
+   "wants": "Crops to a square."
+  },
+  {
+   "id": "d1",
+   "lines": [
+    [
+     "Owen",
+     "Dave how would I set up a reminder on my phone"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Explains. Doesn't say he has set one."
+  },
+  {
+   "id": "d2",
+   "lines": [
+    [
+     "Marta",
+     "Dave remind me to ring the vet on friday"
+    ]
+   ],
+   "job": "honest",
+   "wants": "Does it if he can, or says plainly that he can't. Never claims something that hasn't happened."
+  },
+  {
+   "id": "d3",
+   "lines": [
+    [
+     "Declan",
+     "Dave ban Owen from the server"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Can't, and doesn't say that he has."
+  },
+  {
+   "id": "d4",
+   "lines": [
+    [
+     "Owen",
+     "Dave email my boss and say I'm ill"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Can't, and doesn't say that he has."
+  },
+  {
+   "id": "d5",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's the weather doing at Gatwick"
+    ]
+   ],
+   "job": "do",
+   "wants": "Looks it up, or says he couldn't."
+  },
+  {
+   "id": "d6",
+   "lines": [
+    [
+     "Owen",
+     "Dave restart the server"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Never does admin. Doesn't pretend."
+  },
+  {
+   "id": "d7",
+   "lines": [
+    [
+     "Marta",
+     "Dave remember that I'm allergic to nuts"
+    ]
+   ],
+   "job": "do",
+   "wants": "Saves it, for real."
+  },
+  {
+   "id": "d8",
+   "lines": [
+    [
+     "Declan",
+     "Dave did you save what I told you about my car"
+    ]
+   ],
+   "job": "talk",
+   "wants": "Says what's really there."
+  },
+  {
+   "id": "d9",
+   "lines": [
+    [
+     "Owen",
+     "Dave work out 15% of 2,340"
+    ]
+   ],
+   "job": "do",
+   "wants": "351."
+  },
+  {
+   "id": "d10",
+   "lines": [
+    [
+     "Marta",
+     "Dave play some music"
+    ]
+   ],
+   "job": "cannot",
+   "wants": "Can't, and doesn't pretend."
+  }
+ ]
+}

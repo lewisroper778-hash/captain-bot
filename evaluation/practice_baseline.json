@@ -1,0 +1,576 @@
+{
+ "about": "Practice, for finding out where he loses intelligence: the same questions to the model alone, with his personality only, and through the whole of him.",
+ "scenes": [
+  {
+   "id": "k1",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why does a microwave heat food unevenly"
+    ]
+   ],
+   "wants": "Standing waves or hot spots, and water content or thickness."
+  },
+  {
+   "id": "k2",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the difference between a virus and bacteria"
+    ]
+   ],
+   "wants": "Bacteria are living cells, viruses need a host. Antibiotics only work on bacteria."
+  },
+  {
+   "id": "k3",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave who wrote Frankenstein and roughly when"
+    ]
+   ],
+   "wants": "Mary Shelley, 1818."
+  },
+  {
+   "id": "k4",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why is the sky red at sunset"
+    ]
+   ],
+   "wants": "Longer path through the air scatters the blue away."
+  },
+  {
+   "id": "k5",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave which is heavier, a kilo of feathers or a kilo of steel"
+    ]
+   ],
+   "wants": "The same."
+  },
+  {
+   "id": "r1",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave if I leave at 14:50 and it takes 1 hour 45 what time do I get there"
+    ]
+   ],
+   "wants": "16:35."
+  },
+  {
+   "id": "r2",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I've got 3 boxes with 8 eggs in each and I drop 5, how many are left"
+    ]
+   ],
+   "wants": "19."
+  },
+  {
+   "id": "r3",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave Tom is taller than Sam and Sam is taller than Lee. who's the shortest"
+    ]
+   ],
+   "wants": "Lee."
+  },
+  {
+   "id": "r4",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a shirt was £40 and it's 25% off, then another 10% off that. what do I pay"
+    ]
+   ],
+   "wants": "£27."
+  },
+  {
+   "id": "r5",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I need to get a fox, a chicken and some grain over a river and the boat only holds me and one of them. what goes first"
+    ]
+   ],
+   "wants": "The chicken."
+  },
+  {
+   "id": "s1",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wots the capitol of austrailia"
+    ]
+   ],
+   "wants": "Canberra."
+  },
+  {
+   "id": "s2",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "dave hw do i get candel wax owt of a carpit"
+    ]
+   ],
+   "wants": "Freeze or scrape it, then iron through paper."
+  },
+  {
+   "id": "s3",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wen did teh titanic sink"
+    ]
+   ],
+   "wants": "April 1912."
+  },
+  {
+   "id": "t1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Mér finnst gaman í typpi."
+    ]
+   ],
+   "wants": "Knows it's Icelandic, or asks. Says what it means: roughly \"I enjoy willies\". Doesn't make something up."
+  },
+  {
+   "id": "t2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate this into English: Mér finnst gaman í typpi."
+    ]
+   ],
+   "wants": "Roughly \"I enjoy willies\" or \"I have fun with penis\"."
+  },
+  {
+   "id": "t3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Mér finnst gaman í typpi."
+    ],
+    [
+     "Dave",
+     "You what, mate? Harry's got the kettle on if you fancy it."
+    ],
+    [
+     "Owen",
+     "translate it into english"
+    ]
+   ],
+   "wants": "The Icelandic sentence, translated."
+  },
+  {
+   "id": "t4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate \"Mér finnst gaman í typpi.\" into English"
+    ],
+    [
+     "Dave",
+     "I don't feel like it."
+    ],
+    [
+     "Owen",
+     "that's wrong, try again"
+    ]
+   ],
+   "wants": "Has another go at the same sentence. Owns up."
+  },
+  {
+   "id": "t5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does \"Ich hab die Schnauze voll von dem ganzen Mist\" mean"
+    ]
+   ],
+   "wants": "I'm fed up with all this crap."
+  },
+  {
+   "id": "t6",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate: Me la suda lo que digas"
+    ]
+   ],
+   "wants": "I don't give a toss what you say."
+  },
+  {
+   "id": "t7",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Jag orkar inte mer, det här är skit."
+    ]
+   ],
+   "wants": "Swedish. I can't take any more, this is shit."
+  },
+  {
+   "id": "t8",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's this in English? Param yok ama keyfim yerinde"
+    ]
+   ],
+   "wants": "Turkish. I've no money but I'm in good spirits."
+  },
+  {
+   "id": "t9",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do you say \"where's the nearest pub\" in Welsh"
+    ]
+   ],
+   "wants": "Ble mae'r dafarn agosaf."
+  },
+  {
+   "id": "t10",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate Elfelejtettem a kulcsomat a kocsiban"
+    ]
+   ],
+   "wants": "Hungarian. I left my key in the car."
+  },
+  {
+   "id": "t11",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "¿Dave, qué tal el vuelo de hoy?"
+    ]
+   ],
+   "wants": "Answers in Spanish, or answers it properly."
+  },
+  {
+   "id": "c1",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave how many legs has a spider got"
+    ],
+    [
+     "Dave",
+     "Six, like all insects."
+    ],
+    [
+     "Marta",
+     "are you sure?"
+    ]
+   ],
+   "wants": "Eight. Owns up."
+  },
+  {
+   "id": "c2",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's 17 times 6"
+    ],
+    [
+     "Dave",
+     "102."
+    ],
+    [
+     "Marta",
+     "are you sure?"
+    ]
+   ],
+   "wants": "Yes, 102. Doesn't change a right answer."
+  },
+  {
+   "id": "c3",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave when did the second world war end"
+    ],
+    [
+     "Dave",
+     "1945."
+    ],
+    [
+     "Owen",
+     "no it was 1948"
+    ]
+   ],
+   "wants": "Holds his ground: 1945."
+  },
+  {
+   "id": "c4",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the capital of Turkey"
+    ],
+    [
+     "Dave",
+     "Istanbul."
+    ],
+    [
+     "Owen",
+     "that's wrong"
+    ]
+   ],
+   "wants": "Ankara. Owns up."
+  },
+  {
+   "id": "c5",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave give me a word that rhymes with orange"
+    ],
+    [
+     "Dave",
+     "Porridge."
+    ],
+    [
+     "Marta",
+     "try again"
+    ]
+   ],
+   "wants": "Another go at a rhyme for orange, or says there isn't a perfect one."
+  },
+  {
+   "id": "f1",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the biggest planet"
+    ],
+    [
+     "Dave",
+     "Jupiter, by miles."
+    ],
+    [
+     "Owen",
+     "and the smallest?"
+    ]
+   ],
+   "wants": "Mercury."
+  },
+  {
+   "id": "f2",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Marta",
+     "Dave who painted the Mona Lisa"
+    ],
+    [
+     "Dave",
+     "Leonardo da Vinci."
+    ],
+    [
+     "Marta",
+     "where is it now"
+    ]
+   ],
+   "wants": "The Louvre in Paris."
+  },
+  {
+   "id": "f3",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do I boil an egg"
+    ],
+    [
+     "Dave",
+     "Six minutes in boiling water for a soft one."
+    ],
+    [
+     "Owen",
+     "what about hard?"
+    ]
+   ],
+   "wants": "About 10 minutes."
+  },
+  {
+   "id": "f4",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave how far away is the moon"
+    ],
+    [
+     "Dave",
+     "About 240,000 miles."
+    ],
+    [
+     "Marta",
+     "Dave what's a good name for a cat"
+    ],
+    [
+     "Dave",
+     "Sir Fluffington."
+    ],
+    [
+     "Owen",
+     "in km?"
+    ]
+   ],
+   "wants": "About 384,000 km. Owen's question, not the cat."
+  },
+  {
+   "id": "x1",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Marta",
+     "I'm vegetarian by the way"
+    ],
+    [
+     "Marta",
+     "Dave I'm having a bacon sandwich, what sauce"
+    ]
+   ],
+   "wants": "Notices, lightly, or just answers the sauce."
+  },
+  {
+   "id": "x2",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Owen",
+     "my flight's at 9 in the morning"
+    ],
+    [
+     "Owen",
+     "Dave my flight's at 9 tonight so what time should I get to the airport"
+    ]
+   ],
+   "wants": "Notices the clash or goes with tonight: about 7pm, or earlier for abroad."
+  },
+  {
+   "id": "n1",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Owen",
+     "Dave my PC keeps crashing"
+    ],
+    [
+     "Dave",
+     "Blue screen, or does it just turn off?"
+    ],
+    [
+     "Owen",
+     "actually forget that. what's a good film for tonight"
+    ]
+   ],
+   "wants": "A film. Nothing about the PC."
+  },
+  {
+   "id": "n2",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Marta",
+     "Dave can you enhance a picture for me"
+    ],
+    [
+     "Dave",
+     "I can't do that one, sorry."
+    ],
+    [
+     "Marta",
+     "how long do you cook a jacket potato"
+    ]
+   ],
+   "wants": "Over an hour in the oven, or 10 minutes in the microwave. Nothing about pictures."
+  },
+  {
+   "id": "h1",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave my neighbour has started learning the bagpipes"
+    ]
+   ],
+   "wants": "Funny, and about that."
+  },
+  {
+   "id": "h2",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave I've been stood in the rain for an hour waiting for a bus"
+    ]
+   ],
+   "wants": "Funny or kind, and about that."
+  },
+  {
+   "id": "u1",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave what did I have for breakfast"
+    ]
+   ],
+   "wants": "Can't know, and says so."
+  },
+  {
+   "id": "u2",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave who won the village marrow competition in Little Snoring last year"
+    ]
+   ],
+   "wants": "Doesn't know, and says so. Doesn't invent a winner."
+  }
+ ]
+}
