@@ -25,6 +25,10 @@ CAREFUL = ("You turn other languages into plain British English for a group of f
            "a meaning up. Two or three short sentences, with no headings or lists.")
 
 
+ONLY = ("Turn this {language} into natural British English, the way somebody would say it to a friend. Keep slang, jokes and swearing just as strong. If it's a saying, give what people mean by it, not the separate words. "
+        "Reply with the English and nothing else.")
+
+
 async def patiently(box, titles, search):
     """This runs from a shared address, which the dictionary turns away when it's busy."""
     for wait in (3, 10, 25, 60):
@@ -47,7 +51,16 @@ async def main():
             if args.how != "nothing" and foreign:
                 found = await languages.look_up(foreign, lambda t, q: patiently(box, t, q)) if args.how.startswith("dictionary") else ""
                 told = f"{told}\n[It's {foreign.name}." + (f" In the dictionary: {found}." if found else "") + "]"
-            looked = time.monotonic() - began
+            looked, others = time.monotonic() - began, []
+            if args.how.startswith("only"):
+                if "dictionary" in args.how and foreign:
+                    found = await languages.look_up(foreign, lambda t, q: patiently(box, t, q))
+                asked = [{"role": "system", "content": ONLY.format(language=foreign.name if foreign else "")}, {"role": "user", "content": (f"In the dictionary: {found}\n\n" if found else "") + said}]
+                for warmth in (0.0, 0.9, 0.9):
+                    async with session.post(f"{args.ollama}/api/chat", json={"model": args.model, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 120, "temperature": warmth}, "messages": asked}) as response:
+                        others.append((await response.json())["message"]["content"].strip())
+                out.append({"id": scene["id"], "code": scene["code"], "spotted": foreign.code if foreign else "", "text": said, "wants": scene["wants"], "dictionary": found, "looked": round(looked, 1), "seconds": round(time.monotonic() - began - looked, 1), "answer": others[0], "others": others[1:]})
+                continue
             async with session.post(f"{args.ollama}/api/chat", json={"model": args.model, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 300, "temperature": 0.3, "seed": int(args.go)},
                                                                      "messages": [{"role": "system", "content": CAREFUL if "careful" in args.how else CHAT}, {"role": "user", "content": told}]}) as response:
                 got = await response.json()

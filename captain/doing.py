@@ -33,9 +33,23 @@ _THIS = re.compile(r"\b(?:this|that|it|these|my|the)\b", re.I)
 _OUT_THERE = re.compile(r"\b(?:remind|alarm|timer|wake me|order|book|email|e-mail|text (?!on|to|say)|ring|call|play|join|vc|voice|ban|kick|mute|unmute|delete|pin|channel|nickname|role|lights?|heating|restart|shut|install|download|buy|calendar|list|poll|invite|message|pay|print|record|stream|save this to|log in|start the)\b", re.I)
 
 
+# What a whole picture has. Anything else that somebody wants something done to, such as a lamp post or a hat, is in the picture, and would have to be painted.
+_WHOLE = frozenset("""picture pic photo photograph image screenshot selfie shot snap one thing lot whole colour color colours colors contrast brightness exposure saturation grain noise blur light lights lighting shadow shadows dark size
+    resolution res quality edges edge side sides left right top bottom middle centre half corner detail details tint temperature balance focus sharpness file format version caption text words word bit bits way same original old new yellow
+    orange blue green red speckles dots blotches artefacts compression haze highlights blacks whites white black crop square mirror wallpaper png jpg jpeg webp favour hand minute sec second go try touch lift boost look pop punch
+    glow makeover once over little tiny lot tad smidge fraction bigger smaller brighter darker better nicer lighter sharper clearer warmer cooler wash works telly tv monitor screen wall desktop phone discord instagram profile print poster
+    writing flash sun res pixels degrees clockwise fuzz fuzziness softness gloom murk sepia vintage monochrome greyscale grayscale bw hd uhd enhancer enhance enhancement treatment magic""".split())
+_AIMED = re.compile(r"\b(?:the|his|her|my|their|our|its|a|an|that|some|him|them|another)\s+((?:\w+\s+){0,2}?\w+)", re.I)
+_MADE_INTO = re.compile(r"\b(?:in)?to an? (?!square|png|jpe?g|webp|mirror|\d)\w+|\bas an? (?!png|jpe?g|webp|file)\w+|\blike an? (?!mirror|old|proper)\w+|\b(?:make|give|turn|get|put|do) (?:me|him|her|us|them|harry)\b", re.I)
+
+
+def _aims_at_a_thing(text: str) -> bool:
+    return any(not {w.lower() for w in found[1].split()} & _WHOLE for found in _AIMED.finditer(text))
+
+
 def signs(text: str) -> list[float]:
     """What the word lists make of it, as hints to go with what it means."""
-    return [float(bool(found)) for found in (PICTURE.search(text), any(h.search(text) for h in _HINTS.values()), _NEEDS_A_PAINTER.search(text), _FROM_NOTHING.search(text), _ASKS.search(text), _CAN_YOU.search(text), _THIS.search(text), _OUT_THERE.search(text), len(text.split()) <= 3)]
+    return [float(bool(found)) for found in (PICTURE.search(text), any(h.search(text) for h in _HINTS.values()), _NEEDS_A_PAINTER.search(text), _FROM_NOTHING.search(text), _ASKS.search(text), _CAN_YOU.search(text), _THIS.search(text), _OUT_THERE.search(text), len(text.split()) <= 3, _aims_at_a_thing(text), _MADE_INTO.search(text), _aims_at_a_thing(text) and not _ASKS.search(text) and not re.match(r"\W*(?:i|my|the|our|is|that|this|it|he|she|we|they)\b", text, re.I))]
 
 
 def hints(text: str) -> list[float]:
@@ -54,9 +68,9 @@ class Want:
         return sum(self.all.get(k, 0.0) for k in kinds)
 
 
-def read(text: str, vector) -> Want:
-    """`vector` is what the message means. The steps are only worked out when it's a picture they want changed."""
-    found = learned.scores("wanting", vector, signs(text))
+def read(text: str, vector, picture: bool = False) -> Want:
+    """`vector` is what the message means, and `picture` is whether there's one there that it could be about. The steps are only worked out when it's a picture they want changed."""
+    found = learned.scores("picture" if picture else "wanting", vector, signs(text))
     if not found:
         return Want()
     kind = max(found, key=found.get)

@@ -14,11 +14,12 @@ import numpy as np
 here = pathlib.Path(__file__).parent
 sys.path[:0] = [str(here), str(here.parent)]
 import who_answers                                                  # noqa: E402
+import how_they_follow                                              # noqa: E402
 import what_they_mean                                               # noqa: E402
 import what_they_want                                               # noqa: E402
 import who_invites                                                  # noqa: E402
 
-from captain import attention, doing, learned, reading, routing                     # noqa: E402
+from captain import attention, doing, jobs, learned, reading, routing                     # noqa: E402
 from captain.meaning import Reader                                  # noqa: E402
 from tests import everyday                                          # noqa: E402
 
@@ -59,10 +60,12 @@ def checked(X, y):
     return right
 
 
-def several(name, texts, kinds, signs, show_from=0.0):
+def several(name, texts, kinds, signs, scale=(1.0, 1.0)):
     """One of several things, checked in tenths. Prints what gets mixed up with what."""
     names = sorted(set(kinds))
     X, Y = rows(texts, signs), np.array([[float(k == n) for n in names] for k in kinds])
+    scales = np.array([scale[0]] * (X.shape[1] - len(signs(""))) + [scale[1]] * len(signs("")))       # how much the meaning counts for, against the hints
+    X = X * scales
     order, P = list(range(len(texts))), np.zeros(Y.shape)
     random.Random(1).shuffle(order)
     for fold in range(10):
@@ -81,6 +84,7 @@ def several(name, texts, kinds, signs, show_from=0.0):
             if not Y[i, best[i]]:
                 print(f"   {P[i].max():.2f} {names[best[i]]} (is {kinds[i]}): {texts[i]}")
     W, b = fit_kinds(X, Y)
+    W = W * scales[:, None]
     body = {"about": f"Made by evaluation/train.py from {len(texts)} example messages, for all-MiniLM-L6-v2", "kinds": {n: {"weights": [round(float(v), 2) for v in W[:, i]], "start": round(float(b[i]), 2)} for i, n in enumerate(names)}}
     (here.parent / "captain" / f"{name}.json").write_text(json.dumps(body))
 
@@ -89,7 +93,20 @@ def wants():
     """What sort of thing they want done. The everyday messages from the other sets are here too, as talk."""
     pairs = what_they_want.rows() + [(t, "talk") for t in (*who_invites.INVITING, *who_invites.NOT_HIS, *who_answers.ONLINE, *who_answers.HOME)]
     pairs = list({learned.plainer(t): k for t, k in reversed(pairs)}.items())
-    several("wanting", [t for t, _ in pairs], [k for _, k in pairs], doing.signs)
+    several("wanting", [t for t, _ in pairs], [k for _, k in pairs], doing.signs, (2.0, 0.5))
+
+
+def about_pictures():
+    """The same, when there's a picture there. Then anything that isn't asking for something is about what's in it."""
+    pairs = {learned.plainer(t): "look" if k in ("talk", "act") else k for t, k in what_they_want.rows() if k not in ("talk", "act") or t in what_they_want.TALK}
+    several("picture", list(pairs), list(pairs.values()), doing.signs, (2.0, 0.5))
+
+
+def following():
+    """What sort of thing somebody has said straight after an answer."""
+    pairs = {learned.plainer(t): "new" for t in (*what_they_want.TALK, *(t for k in ("look", "make", "act", "able", "discuss") for t in what_they_want.WANTS[k]), *who_invites.INVITING[::2], *who_answers.HOME[::3], *who_answers.ONLINE[::3])}
+    pairs.update({learned.plainer(t): k for k, ts in how_they_follow.FOLLOWS.items() for t in ts})
+    several("following", list(pairs), list(pairs.values()), jobs.signs, (2.0, 0.5))
 
 
 def step_by_step():
@@ -169,6 +186,6 @@ def meanings():
     (here.parent / "captain" / "reading.json").write_text(json.dumps(body))
 
 
-for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings), ("wanting", wants), ("steps", step_by_step)):
+for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings), ("wanting", wants), ("picture", about_pictures), ("following", following), ("steps", step_by_step)):
     if args.only in ("", name):
         job()

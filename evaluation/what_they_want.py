@@ -34,7 +34,24 @@ this needs some love, can you give it a once over
 better quality version of this please
 do your thing with this one
 can you save this photo
-my phone camera's awful, can you rescue this""",
+my phone camera's awful, can you rescue this
+see what you can do with this
+any chance you can improve on this
+have a go at this one for me
+can you make this one look good
+make it look less naff
+this wants tidying up
+make it look like a proper photographer took it
+can you sort the quality out
+make this nice for me
+enhance it
+enhance my photo
+do an enhance on this
+give it the works
+it's a terrible photo, help
+make this presentable
+bring out the best in this
+run it through your thing and make it better""",
     "size": """upscale this to 4k
 make this 1080p
 can you make it bigger
@@ -66,7 +83,21 @@ make it fit a 4k telly
 I want this as my desktop background and it's too small
 full hd please
 make it 1200 pixels wide
-the res on this is shocking, bump it up""",
+the res on this is shocking, bump it up
+any chance of that in 4k
+get that up to full hd
+bump it up to 1440p
+get this bigger for my wall
+need a massive version of this
+I want it to fill my screen
+make it large
+can I have this in a higher resolution
+too small this, need it bigger
+get me a 2k version
+four times the size please
+make it 50% smaller
+get it down to 300 across
+half the size please""",
     "sharper": """sharpen this
 make it sharper
 this came out blurry, can you fix it
@@ -87,7 +118,17 @@ make the detail stand out more
 I moved when I took it, can you steady it up
 bit blurred innit, can you do owt
 can you get rid of the blur
-get this in focus for me""",
+get this in focus for me
+sort the blur out
+bring the focus back
+can you focus it
+can't read it, sharpen it up
+give it a little sharpen
+crisper please
+it wants to be sharper
+make it less fuzzy
+I need to be able to read this, make it clear
+this one's come out soft""",
     "cleaner": """get rid of the grain
 denoise this
 it's really noisy, clean it up
@@ -105,7 +146,13 @@ it's gone all blocky, can you clean it
 those little dots all over it, can you lose them
 reduce the noise please
 whatsapp has butchered this, all blocky
-the compression's made a mess of it, clean it up""",
+the compression's made a mess of it, clean it up
+less noise
+less grain
+it's got loads of noise, sort it
+get shot of the grain
+clean the noise up
+make it smoother, it's all grainy""",
     "brighter": """make this brighter
 brighten this up
 it's too dark
@@ -124,7 +171,17 @@ the flight deck's pitch black in this, brighten it
 brighter please
 lift the dark bits
 a bit gloomy this, lighten it up
-can you make it look less dark""",
+can you make it look less dark
+a lot lighter
+bit brighter
+could be brighter
+it wants to be lighter
+too dark this, do something
+make it so you can see what's in it
+more light on it
+came out dark, can you help
+it was dead dark in there, do what you can
+lift it a bit, it's gloomy""",
     "darker": """make it darker
 too bright, tone it down
 darken this
@@ -136,7 +193,13 @@ it's blinding that, turn it down
 dim it a bit
 the flash has washed it out, make it darker
 turn the exposure down
-can you make this a bit moodier and darker""",
+can you make this a bit moodier and darker
+a bit darker
+too light this
+it's come out too bright
+it's all white, bring it down
+sun's bleached it, darken it
+way too bright, sort it""",
     "contrast": """more contrast
 up the contrast
 it looks flat, give it some punch
@@ -147,7 +210,12 @@ add some contrast to this
 looks faded and flat, punch it up
 the fog's made it all grey, more contrast
 bit milky looking, deepen it
-make it punchier""",
+make it punchier
+a touch more contrast
+give it more punch
+looks dull and flat, help it out
+more depth to it
+it's gone all grey and misty, fix it""",
     "softer": """less contrast
 the contrast is too harsh, soften it
 tone the contrast down
@@ -167,20 +235,32 @@ colour correct this
 get rid of the yellow
 the indoor lights have made it all orange, fix it
 make the colours look natural
-neutralise the colours""",
+neutralise the colours
+we all look orange, fix the colours
+everyone's gone yellow, correct it
+the colour's all wrong, put it right
+make the white bits actually white
+get rid of the orange
+sort the colours, it was under a street light""",
     "warmer": """make it warmer
 warm the colours up
 more of a sunset feel
 warmer tones please
 it looks cold, warm it up
 give it a golden look
-bit more orange and cosy""",
+bit more orange and cosy
+a bit warmer
+slightly warmer please
+make it feel cosy""",
     "cooler": """make it cooler, more blue
 cool the colours down
 colder tones
 make it look icy
 bluer please
-give it a cold wintery look""",
+give it a cold wintery look
+a bit cooler
+slightly bluer
+less orange, more blue""",
     "colour": """more colour
 make the colours pop
 boost the saturation
@@ -190,14 +270,21 @@ make it more colourful
 the sky wants to be bluer and the grass greener
 liven the colours up
 saturate it more
-it's a bit drab, more colour in it""",
+it's a bit drab, more colour in it
+brighter colours
+stronger colours
+more colourful please
+a bit more colour""",
     "muted": """less saturated
 tone the colours down
 the colours are too much, calm them down
 desaturate it a bit
 make it a bit more muted
 it's too garish, mute it
-less colour, more subtle""",
+less colour, more subtle
+softer colours
+a bit less colour
+colours down a bit""",
     "grey": """make it black and white
 turn this black and white
 can you do this in b&w
@@ -206,7 +293,13 @@ take the colour out of it completely
 I want it in black n white
 make it monochrome
 convert to grayscale
-black and white version of this please""",
+black and white version of this please
+black and white
+b&w please
+no colour, just black and white
+lose the colour
+drop the colour out of it
+take all the colour out""",
     "sepia": """make it sepia
 make it look like an old photo
 give it a vintage brown look
@@ -218,7 +311,10 @@ make it blurry
 blur it out so you can't read it
 put a blur on the whole thing
 make this out of focus on purpose
-I need this blurred for a background""",
+I need this blurred for a background
+blur the lot
+make it so nobody can read it, blur it
+fuzz it up so you can't see""",
     "restore": """restore this old photo
 this is my nan in the 50s, can you fix it up
 old family photo, can you restore it
@@ -228,7 +324,13 @@ this photo's from 1974 and it's in a right state, can you help it
 restore it please
 bring this old one back to life
 scanned this from the loft, can you make it look new
-the old wedding photo has faded, can you restore the colour""",
+the old wedding photo has faded, can you restore the colour
+this is my grandad in the war, can you clean it up
+found this from 1965, can you do anything with it
+great gran's wedding, any chance you can bring it back
+this is really old and faded, help it
+any hope for this old photo
+really old one this, can you make it good again""",
     "crop": """crop this square
 crop it
 crop it to 16:9
@@ -243,7 +345,14 @@ crop it to 4:3
 take the right hand side off
 chop the bottom off it
 I need this square
-trim the sides""",
+trim the sides
+square please
+make a square version for discord
+just the middle bit
+only want the top half
+cut it down to the plane in the middle
+make it widescreen
+crop it for instagram""",
     "turn": """rotate this
 turn it the right way up
 it's sideways, fix it
@@ -255,7 +364,14 @@ rotate it left
 flip it the right way up
 turn this 180
 why's it sideways, sort it out
-straighten this up it's on its side""",
+straighten this up it's on its side
+it's on its side, turn it
+spin it round
+rotate it
+the other way up
+it's come out sideways
+quarter turn please
+turn it to the left""",
     "flip": """flip it
 mirror this
 flip it horizontally
@@ -264,7 +380,11 @@ the writing's backwards, flip it
 reverse this left to right
 flip it vertically
 can you make him face the other way, just mirror it
-selfie's come out back to front, flip it""",
+selfie's come out back to front, flip it
+like a mirror
+swap left and right
+mirror it for me
+it's back to front""",
     "words": """put "happy birthday" on it
 add a caption saying when the kettle's broken
 write LEGEND across the bottom
@@ -275,14 +395,21 @@ caption this "send help"
 add some words: gone fishing
 stick "best landing ever" on the bottom
 whack the words top gun on it
-can you put text on this saying sold""",
+can you put text on this saying sold
+whack "not today" on it
+put "RIP the kettle" across the top
+write "best day ever" on it
+can you add "sorry" at the bottom""",
     "format": """convert this to png
 save it as a jpg
 can I have that as a jpeg
 turn it into a webp
 make it a png
 change the format to jpg
-I need this as a png file""",
+I need this as a png file
+png please
+I need it as a jpg
+can you make that a webp""",
     "lighter file": """make the file smaller
 compress this
 it's too big to upload, get the size down
@@ -291,7 +418,12 @@ make it take up less space
 reduce the file size
 this is 9mb, can you squash it
 it won't let me email it, too big
-get this under 500kb""",
+get this under 500kb
+squeeze it down, it's too big a file
+discord won't take it, make the file smaller
+it's 20 meg, get it down
+make it small enough to email
+smaller file please""",
 }
 
 WANTS = {
@@ -363,7 +495,76 @@ my dinner tonight
 took this from the window seat
 got this for harry
 new wallpaper in the hall
-found this in the loft""",
+found this in the loft
+is that blurry or do I need glasses
+sorry about the quality, what do you think that is
+it's a bit dark but can you see the gauge
+excuse the grain, it was midnight
+this is how dark it gets up here
+crap photo but look at that view
+bit small this but can you make out the numbers
+is this good enough for a passport
+would this look better in black and white do you think
+should I crop this or leave it
+is it too bright do you think
+how come it's come out so yellow
+why's it all pixelated
+what's making it go orange like that
+which one's sharper, this or the last one
+did they edit this
+what app do you think he's used
+is this 4k
+how many megapixels is that
+what's the resolution on this
+does the colour look right to you
+what colour is that, blue or green
+who took this
+when do you reckon this was taken
+how old is this photo do you think
+where was this taken
+what's happening here then
+what am I looking at
+what's that in the corner
+what's that thing on the left
+which one do you prefer
+is that supposed to look like that
+does that look straight to you
+is it on its side or am I going mad
+what does the caption mean
+can you explain this meme
+read that out for me
+what's the time on that clock
+how many people are in this
+is she annoyed in this do you reckon
+that's harry's new haircut
+our dog in the bath
+me on holiday
+first flight in the a350
+wedding last weekend
+new pc is up and running
+look at this beauty
+this is what I'm dealing with
+this just popped up
+got this message this morning
+is this a scam
+what do I press here
+what page is this
+what's this error
+any good?
+yes or no
+hot or not
+score out of ten
+be honest
+what's missing
+can you spot the mistake
+guess what this is
+how did I do
+nailed it
+told you it was big
+this you?
+is that you dave
+looks like you this
+remind you of anyone""",
     "make": """draw me a cat
 draw a picture of a plane
 make me a logo
@@ -424,7 +625,78 @@ blur his face out
 whiten my teeth
 remove my spots
 get rid of the bin
-take the writing off it""",
+take the writing off it
+get my finger out of the corner of it
+can you lose the pylon
+remove everyone except me
+take my glasses off in this
+put sunglasses on the dog
+stick a crown on her
+give him a big nose
+give me muscles
+make me taller
+make me look younger
+make her smile
+shut his mouth in this one
+make him look the other way
+can you make them stand closer together
+put me next to the plane
+put us on the moon
+put it on a white background
+cut the plane out so I can use it as a sticker
+make the background transparent
+get rid of everything behind her
+change the background
+make the car blue
+paint the house white in this
+change my hair colour
+make my shirt black
+make it daytime
+turn it into night
+make it look like winter
+add some snow
+put some clouds in
+add a rainbow
+make the sea bluer but nothing else
+only make the sky darker
+just brighten her face
+blur the faces
+pixelate the number plate
+hide my address on this letter
+blank out the names
+get the logo off it
+take the date stamp off
+rub him out
+delete the wire across the top
+clear the crowd out of the way
+make it look like a drawing
+turn it into a sketch
+make it anime
+do a disney version of us
+make this look like van gogh did it
+turn my dog into a superhero
+swap his head with mine
+face swap me and gaz
+do an ai version of this
+make a video out of this
+make the propeller spin
+bring this photo to life so he moves
+colour in this old photo
+what would this look like in colour
+colourise it
+fill in the bit that's torn
+fix the scratch across his face
+finish the picture off, the top's missing
+make it wider and fill in the sides
+zoom out so you can see the rest of it
+show me what's behind the door
+make another one like this but with a cat
+put another plane next to it
+write on the shirt that it's his birthday
+straighten his teeth
+get rid of my double chin
+remove the reflection in the window
+take the shadow off my face""",
     "discuss": """how does upscaling work
 what does enhancing a photo actually do
 what's the best app for editing photos

@@ -269,7 +269,7 @@ def _same_saying(title: str, foreign: Foreign) -> bool:
     parts, said = ([w.lower() for w in _WORD.findall(t)] for t in (title, foreign.text))
     alike = lambda a, b: a == b or len(a) > 3 and len(b) > 3 and a[:max(3, min(len(a), len(b)) - 2)] == b[:max(3, min(len(a), len(b)) - 2)]
     shared = [w for w in parts if any(alike(w, s) for s in said)]
-    return len(parts) > 1 and len(shared) >= max(2, 0.6 * len(parts)) and any(len(w) > 3 for w in shared)
+    return len(parts) > 1 and len(shared) >= max(2, 0.7 * len(parts)) and any(len(w) > 3 for w in shared)
 
 
 async def look_up(foreign: Foreign, pages) -> str:
@@ -303,8 +303,13 @@ async def look_up(foreign: Foreign, pages) -> str:
                 told[said] = found
     sayings = [said for said in told if len(said.split()) > 1 or said == text][:2]
     covered = {w.lower() for said in sayings for w in _WORD.findall(said)}
-    rest = [] if text in sayings else sorted((w for w in told if w not in sayings and w.lower() not in covered), key=len, reverse=True)[:2 if sayings else 6]
+    # The home model knows the everyday words, and being told that "tô" can mean "hello" only puts her off. It's the rude, the slangy and the long ones that she guesses at.
+    rest = [] if text in sayings else sorted((w for w in told if w not in sayings and w.lower() not in covered and (len(w) > 4 or _RUDE.search(" ".join(told[w])))),
+                                             key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:2 if sayings else 4]
     return "; ".join(f'"{said}" means {" / ".join(_short(m) for m in told[said][:2])}' for said in sayings + [w for w in words if w in rest])
+
+
+_RUDE = re.compile(r"\((?:[^)]*\b)?(?:vulgar|slang|informal|colloquial|offensive|derogatory|idiomatic)\b")
 
 
 def _short(meaning: str) -> str:
