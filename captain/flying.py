@@ -39,6 +39,28 @@ def look(text: str) -> list[str]:
     return found
 
 
+CLOSE, ALIKE = 0.48, 0.06                                           # how near the meaning has to be, and how far behind the best one the second may come
+_places: dict[int, list] = {}
+
+
+async def nearest(text: str, meaning) -> list[str]:
+    """What they're describing, when they don't know the word for it: "the nose keeps swinging about" has no "Dutch roll" in it. It's a guess, so she's told that it might be. The first time, it takes about half a second to learn where everything is."""
+    if not meaning or not _ABOUT.search(text):
+        return []
+    entries = json.loads((Path(__file__).parent / "flying.json").read_text("utf-8")) if id(meaning) not in _places else _places[id(meaning)][0]
+    if id(meaning) not in _places:
+        placed = await meaning.of([entry["what"] for entry in entries] + [f"{entry['names'][0]}: {entry['what']}" for entry in entries])
+        if not all(placed):
+            return []
+        _places[id(meaning)] = [entries, placed]
+    placed, asked = _places[id(meaning)][1], (await meaning.of([text]))[0]
+    if not asked:
+        return []
+    near = lambda n: max(sum(a * b for a, b in zip(asked, placed[n])), sum(a * b for a, b in zip(asked, placed[n + len(entries)])))
+    best = sorted(((near(n), n) for n in range(len(entries))), reverse=True)[:2]
+    return [f"{entries[n]['names'][0]}: {entries[n]['what']}" for score, n in best if score >= CLOSE and score >= best[0][0] - ALIKE]
+
+
 def asks_meaning(text: str) -> bool:
     """Whether all they want is what one of these is, which the dictionary answers by itself."""
     plain = re.sub(r"^\W*(?:dave|captain|skipper)\W+|\W+(?:dave|captain|skipper|mate)\W*$", "", text, flags=re.I)

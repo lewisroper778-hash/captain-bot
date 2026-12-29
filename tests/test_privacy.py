@@ -130,14 +130,15 @@ async def test_a_search_for_the_home_model_only_uses_what_was_said(home):
     home.bot.people.remember(LEWIS, "home airport is EGCC")
     home.bot.people.remember(LEWIS, "flies the Fenix A320")
     home.world.script = [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 3
-    home.world.tavily = {"results": [{"title": "Packs", "url": "https://example.com/p", "content": "Packs that won't start at an airport usually have no bleed air, so check the bleed."}]}
-    home.nas.replies = [gemma("Check the bleed.")]
-    message = await home.tell("Lewis", "Dave, why won't my packs start at my home airport?")
+    home.world.tavily = {"results": [{"title": "Pumps", "url": "https://example.com/p", "content": "A320 fuel pumps that won't start at an airport usually have no power, so check the buses."}]}
+    home.nas.replies = [gemma("Check the buses.")]
+    message = await home.tell("Lewis", "Dave, why won't my A320 fuel pumps start at my home airport?")
     sent = home.nas.chats[0]
-    assert message.replies[0].startswith("Check the bleed.") and "home airport is EGCC" in str(sent) and "no bleed air" in str(sent)
+    assert message.replies[0].startswith("Check the buses.") and "home airport is EGCC" in str(sent) and "usually have no power" in str(sent)
     assert not sent.get("tools"), "a small model is no good at deciding when to look something up"
+    assert "online brain's out for now" in message.replies[0], "he says when it's only the home model answering"
     searches = [r["query"] for r in home.world.asked if "query" in r]
-    assert searches == ["why won't my packs start at my home airport"] and not home.world.weather_hits
+    assert searches == ["why won't my A320 fuel pumps start at my home airport aviation"] and not home.world.weather_hits
     assert "home airport is EGCC" not in left_the_server(home) and "flies the Fenix" not in left_the_server(home)
 
 

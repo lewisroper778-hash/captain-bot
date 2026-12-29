@@ -1,7 +1,7 @@
 {
  "jobs": [
   {
-   "name": "dictionary flying 1",
+   "name": "new flying 1",
    "ref": "HEAD",
    "scenes": "evaluation/practice_flying.json",
    "how": "dave",
@@ -9,7 +9,7 @@
    "go": "1"
   },
   {
-   "name": "dictionary flying 2",
+   "name": "new flying 2",
    "ref": "HEAD",
    "scenes": "evaluation/practice_flying.json",
    "how": "dave",
@@ -17,7 +17,7 @@
    "go": "2"
   },
   {
-   "name": "dictionary hard 1",
+   "name": "new hard 1",
    "ref": "HEAD",
    "scenes": "evaluation/practice_hard.json",
    "how": "dave",
@@ -25,28 +25,12 @@
    "go": "1"
   },
   {
-   "name": "dictionary hard 2",
+   "name": "new base 1",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_hard.json",
-   "how": "dave",
-   "online": "none",
-   "go": "2"
-  },
-  {
-   "name": "long flying 1",
-   "ref": "5235f03",
-   "scenes": "evaluation/practice_flying.json",
+   "scenes": "evaluation/practice_baseline.json",
    "how": "dave",
    "online": "none",
    "go": "1"
-  },
-  {
-   "name": "long flying 2",
-   "ref": "5235f03",
-   "scenes": "evaluation/practice_flying.json",
-   "how": "dave",
-   "online": "none",
-   "go": "2"
   }
  ]
 }

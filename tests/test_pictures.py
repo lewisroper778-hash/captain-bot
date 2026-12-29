@@ -142,7 +142,13 @@ def test_making_a_file_lighter_never_makes_it_heavier():
 
 
 @needs_meaning
-@pytest.mark.parametrize("text,done", [("flip it the other way round", "flip"), ("mirror this for me", "flip"), ("turn it the other way up", "turn"), ("rotate it to the left", "turn")])
+@pytest.mark.parametrize("text,both", [("make it black and white and flip it", {"grey", "flip"}), ("mirror it and turn it black and white", {"grey", "flip"}), ("rotate it and crop it square", {"turn", "crop"}), ("turn it black and white", {"grey"})])
+async def test_two_things_in_one_breath(meaning, text, both):
+    assert {step.name for step in doing.steps(text, (await meaning.of([learned.plainer(text)]))[0])} == both
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,done", [("flip it the other way round", "flip"), ("turn this black and white and flip it the other way round", "flip"), ("mirror this for me", "flip"), ("turn it the other way up", "turn"), ("rotate it to the left", "turn")])
 async def test_flipping_is_not_turning(meaning, text, done):
     names = [step.name for step in doing.steps(text, (await meaning.of([learned.plainer(text)]))[0])]
     assert done in names and not {"flip", "turn"} - {done} & set(names), names

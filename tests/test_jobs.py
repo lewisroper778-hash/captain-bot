@@ -213,9 +213,9 @@ async def test_did_you_save_that_is_answered_from_what_is_there(able):
 @needs_meaning
 async def test_he_does_not_say_he_will_come_back_to_it(able):
     able.nas.parrot = None
-    able.nas.replies = [gemma("Good question. Give me a sec and I'll get back to you."), gemma("Because the sky scatters blue light most.")]
+    able.nas.replies = [gemma("Good question, that. I'll find out and let you know."), gemma("Because the sky scatters blue light most.")]
     message = await able.tell("Lewis", "Dave why's the sky blue")
-    assert message.replies[0].startswith("Because the sky") and len(able.nas.chats) == 2
+    assert message.replies[0].startswith("Because the sky") and len(able.nas.chats) == 2 and able.bot.captain.caught["said he'd come back to it"] == 1
 
 
 @needs_meaning

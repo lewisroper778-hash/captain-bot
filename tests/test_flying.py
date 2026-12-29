@@ -17,7 +17,7 @@ from tests.test_privacy import gemma, home  # noqa: F401
 
 @pytest.mark.parametrize("text,names", [
     ("what's v2", ["V2"]), ("whats a papi", ["PAPI"]), ("why do you flare", ["flare"]), ("what's a go around", ["go around"]), ("what's the difference between IAS and TAS", ["IAS", "TAS"]), ("what does squawking 7500 mean", ["squawking 7500"]),
-    ("what do you do when the stall warning goes off", ["stall warning"]), ("why do pilots say heavy on the radio", ["heavy"]), ("why won't my engines start with the packs on", ["packs"]), ("what's a SID", ["SID"])])
+    ("what do you do when the stall warning goes off", ["stall warning"]), ("the stall warning went off just after we took off in the 737, what now", ["stall warning"]), ("why do pilots say heavy on the radio", ["heavy"]), ("why won't my engines start with the packs on", ["packs"]), ("what's a SID", ["SID"])])
 def test_the_flying_words_are_found(text, names):
     assert [line.split(":")[0] for line in flying.look(text)] == names
 
@@ -64,3 +64,40 @@ async def test_she_is_given_the_meaning_and_not_left_to_guess(able):
 def test_it_carries_over_when_they_say_that_he_is_wrong():
     request = Request([Line("Tom", "what's V1"), Line("Dave", "Version one.", True)], "Tom", "no that's wrong", redo=Redo(WRONG, Job("answer", "what's V1", "Version one.")))
     assert "Decision speed" in Captain._flying(request)
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,name", [("why does it take so long for the engines to give me power", "spool up"), ("it's shouting pull up at me on landing", "GPWS"), ("the plane won't climb on a hot day from a high airport", "density altitude"), ("the levers don't move on the airbus but the power changes", "autothrottle")])
+async def test_what_they_describe_without_knowing_the_word(meaning, text, name):
+    assert not flying.look(text) and (await flying.nearest(text, meaning))[0].startswith(name)
+
+
+@needs_meaning
+@pytest.mark.parametrize("text", ["how much is a flight to spain", "harry's scared of flying", "my flight's delayed again", "the cabin crew were lovely", "how long do you cook a jacket potato"])
+async def test_talk_with_a_plane_in_it_is_not_a_question_about_flying(meaning, text):
+    assert not await flying.nearest(text, meaning)
+    assert not await flying.nearest(text, None)
+
+
+def test_he_does_not_say_where_he_read_it():
+    from captain import quality
+    for text in ("That's what the program says, mate, 108 miles.", "Sounds like the flying dictionary is spot on, mate."):
+        assert quality.look(text, said="what's my top of descent"), text
+    assert not quality.look("If you get a warning, use full power and follow the instructions on the screen.", said="what's wind shear"), "instructions are what pilots follow, and not only what he was given"
+
+
+@needs_meaning
+async def test_a_flying_word_is_never_looked_up_in_an_ordinary_encyclopaedia(able):
+    """Wikipedia's first ILS is an Integrated Library System, and he told somebody that."""
+    able.nas.parrot = lambda body: gemma("Two radio beams that bring you down to the runway.")
+    able.world.wiki = {"query": {"pages": [{"title": "ILS", "extract": "An Integrated Library System is software for managing a library.", "fullurl": "https://en.wikipedia.org/wiki/ILS", "index": 1}]}}
+    able.world.asked.clear()
+    await able.tell("Tom", "Dave what's an ILS")
+    assert "Library" not in str(able.nas.chats[-1]) and "two radio beams from the runway" in str(able.nas.chats[-1])
+
+
+@needs_meaning
+async def test_go_around_is_a_question_and_not_banter(able):
+    able.nas.parrot = lambda body: gemma("Giving up on the landing and climbing away.")
+    await able.tell("Tom", "Dave what's a go around")
+    assert able.nas.chats[-1]["messages"][0]["content"].startswith("You are Dave, answering a friend")

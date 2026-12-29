@@ -97,14 +97,21 @@ def steps(text: str, vector) -> tuple[Step, ...]:
     for one, other in _EITHER:                                      # it can't be both, so it's the likelier
         if one in kept and other in kept:
             kept.pop(one if likely.get(one, 0) < likely.get(other, 0) else other)
-    if {"turn", "flip"} & set(kept) and (said := re.search(r"\b(flip|mirror|reverse)|\b(rotat|turn|spin|sideways|upside)", text, re.I)):         # they've said which
-        kept.pop("turn" if said[1] else "flip", None)
-        kept.setdefault("flip" if said[1] else "turn", Step("flip" if said[1] else "turn", much, () if said[1] else angle or ()))
+    # Two things in one breath read like whichever is the stronger, so "make it grey and flip it" was only flipped. These can't mean anything else, so they always count.
+    plainly = {name for name, sign in _PLAINLY.items() if sign.search(text)}
+    if "flip" in plainly and "turn" not in plainly:
+        kept.pop("turn", None)
+    elif "turn" in plainly and "flip" not in plainly:
+        kept.pop("flip", None)
+    for name in plainly - set(kept):
+        kept[name] = Step(name, much, told.get(name) or ())
     if len(kept) > 1 and "enhance" in kept and not re.search(r"\benhanc\w*|\bimprov\w*|\bas well\b|\band\b", text, re.I):
         kept.pop("enhance")                                         # "make it better, it's too dark" is about the dark
     return tuple(kept.values())
 
 
+_PLAINLY = {"flip": re.compile(r"\b(?:flip|mirror(?!ed? (?:finish|selfie)))\b(?! phone)", re.I), "turn": re.compile(r"\brotat\w+|\bupside[- ]?down\b|\bsideways\b|\b(?:turn|spin) (?:it|this|that|the \w+) (?:round|around|left|right|clockwise|anti|90|180|to the|the (?:right|other) way)", re.I),
+            "grey": re.compile(r"\b(?:black ?(?:and|&|n|'n') ?white|b ?& ?w|gr[ea]y ?scale)\b", re.I), "crop": re.compile(r"\bcrop", re.I)}
 _EITHER = (("brighter", "darker"), ("contrast", "softer"), ("warmer", "cooler"), ("colour", "muted"), ("colour", "grey"), ("sharper", "blur"), ("size", "lighter file"), ("balance", "colour"), ("grey", "sepia"), ("turn", "flip"), ("restore", "sepia"), ("restore", "enhance"), ("cleaner", "enhance"), ("sharper", "enhance"), ("brighter", "enhance"))
 
 

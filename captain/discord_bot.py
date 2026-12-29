@@ -1119,7 +1119,7 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).replace(MARK, "").strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|Already tried|Careful|Not sure of that one|From memory, so|From the program|Straight from|Wiktionary|My [A-Z]\w+ is shaky|[A-Z]\w+(?: or [A-Z]\w+)?: \"|\d+x\d+).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|My online brain's|Already tried|Careful|Not sure of that one|From memory, so|From the program|Straight from|Wiktionary|My [A-Z]\w+ is shaky|[A-Z]\w+(?: or [A-Z]\w+)?: \"|\d+x\d+).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         else:
             if message.guild and message.guild.me:

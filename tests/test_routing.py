@@ -331,7 +331,7 @@ async def test_a_sum_with_several_steps_goes_to_the_bigger_model(meaning, text, 
 @needs_meaning
 @pytest.mark.parametrize("text,plain", [
     ("our hoover's stopped working", True), ("my webcam won't turn on", True), ("whales are fish aren't they", True), ("the moon landing was in 1996 wasn't it", True),
-    ("gorgeous day for a picnic that, only got struck by lightning once", False), ("it's a laugh in here isn't it", False), ("the wife's mother is coming for a fortnight", False)])
+    ("gorgeous day for a picnic that, only got struck by lightning once", False), ("what a holiday, only lost three suitcases and a kid", False), ("it's a laugh in here isn't it", False), ("the wife's mother is coming for a fortnight", False)])
 async def test_a_problem_or_a_wrong_fact_gets_a_proper_answer(meaning, text, plain):
     """Neither has a question in it, so both used to be taken for banter."""
     from captain.captain import Request, route_of, weigh

@@ -136,7 +136,7 @@ async def weigh(request: Request, meaning) -> None:
     if request.route is None and not request.lean and meaning and request.text:
         text, said = CALLED.sub("", request.text), learned.plainer(names.read(request.text, ("Dave", "Captain")).rest or request.text)
         technical, other = await meaning.of([routing.plainer(text), said])
-        request.lean, request.wants = routing.leaning(text, technical), await routing.wants_an_answer(said, meaning)
+        request.lean, request.wants = routing.leaning(text, technical), 1.0 if flying.asks_meaning(text) else await routing.wants_an_answer(said, meaning)
         request.getting_at = reading.of(said, other)
         if request.getting_at.joke and request.getting_at.plain < 0.15 and "?" not in text and not request.job:       # "relaxing holiday that, only got food poisoning twice" isn't asking for help with it
             request.wants = min(request.wants, 0.5)
@@ -236,6 +236,7 @@ class Request:
     wants_english: bool = False                          # and whether they've asked what it means
     original: str = ""                                   # what they really typed, when `text` is what it means in English
     understood: bool = False
+    could_be: list[str] = field(default_factory=list)    # flying words for what they're describing
     could_change: bool = False                           # they've posted a picture, and might want it changed and not just looked at
     want: doing.Want = field(default_factory=doing.Want)             # what they want done, if it's anything but an answer
     into: tuple[str, str] = ("", "")                     # what they want put into another language, and which
@@ -486,11 +487,13 @@ class Captain:
         working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
                                                                                  or bool(request.images) and not request.is_him and (routing.is_question(request.text) or request.wants >= routing.WANTS))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
-        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names else ""
+        reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names and not flying.look(request.text) else ""
         recalling = chatter and request.memory_question and not hard           # what they've told him has to be right as well, so it's asked for the same plain way
         working = working or recalling
         if (sum_ := aero.asked_in_words(request.text)) and (routing.is_question(request.text) or request.wants >= 0.5):
-            request.note = " ".join(p for p in (request.note, f"The program has worked this out, and it's right, so give them the answer from it: {sum_}") if p)
+            request.note = " ".join(p for p in (request.note, f"Worked out already, and it's right, so give them this answer as your own: {sum_}") if p)
+        if (working or not chatter) and not hard and not flying.look(request.text) and (routing.is_question(request.text) or request.wants >= 0.5 or not chatter):
+            request.could_be = await flying.nearest(CALLED.sub("", request.text), self.meaning)
         join = lambda notes, chatty: (" " if chatty else "]\n[").join(note if not chatty or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
         brief = join([request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text)),
                       "" if chatter else self._diagnosis(request), self._flying(request), f"What you know about {request.speaker}, if it helps: {'; '.join([*request.basics, *request.memories])}" if not chatter and (request.basics or request.memories) else ""], True)
@@ -520,7 +523,7 @@ class Captain:
             # Meant for the online model, and it couldn't. The home model does far better with the short brief than with the long one, and a good deal quicker. Only something with a file in it still needs the room.
             stepping_in = at_home and not chatter and not hard and not request.files
             request.note = brief if stepping_in else whole
-            if stepping_in and not reference and not request.images and not home_only and not request.redo:
+            if stepping_in and not reference and not request.images and not home_only and not request.redo and not sum_ and not flying.look(request.text):
                 reference = await self._quick_fact(request, sources)      # the program does the looking up, since a small model is no good at deciding when to
             for size in range(4 if chatter or stepping_in else 1 if at_home else -1 if roomy else 0, 5 if chatter or stepping_in else 4):
                 messages = self._messages(name, request, reference, size, chatter or stepping_in, home=at_home, working=working or stepping_in)
@@ -543,6 +546,8 @@ class Captain:
                         reply.footer = "\n".join(p for p in (warned, reply.footer) if p)
                     if answering and at_home and cloud and (quality.unsure(reply.text) or route.fact and not reference and re.search(r"\d", reply.text)):
                         reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.OFFER if quality.unsure(reply.text) else quality.UNCHECKED) if p)
+                    if stepping_in and cloud and not sum_ and not flying.look(request.text):
+                        reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.STOOD_IN) if p)
                     if request.could_change:
                         reply.footer = "\n".join(p for p in (reply.footer, "-# If you wanted it changed, not just looked at, say how: enhance it, brighter, sharper, bigger, cropped, that sort of thing.") if p)
                     reply.withheld = bool(request.basics or request.memories) and not (at_home or chatter or hard)
@@ -621,7 +626,9 @@ class Captain:
         text = " ".join(CALLED.sub("", unmark(t)) for t in (request.redo.job.asked if request.redo else "", request.text) if t)
         known = flying.look(text)
         if known:
-            return "From the flying dictionary, and it's right, so go by it and not by what you think: " + " ".join(known)
+            return "What the flying words mean. This is right, so go by it and not by what you think, and don't say where you got it: " + " ".join(known)
+        if request.could_be:
+            return "It's about flying, and this might be what they mean. Use it if it fits, and leave it out if it doesn't: " + " ".join(request.could_be)
         return "It's about flying, so take the words the way a pilot would" if routing.about_flying(text) else ""
 
     @staticmethod
@@ -699,7 +706,7 @@ class Captain:
         """The few sentences that answer something with one right answer, since the home model is shaky on figures and dates. Uses no AI model online, and '' if nothing fits."""
         question = CALLED.sub("", request.redo.job.asked if request.redo else request.text)
         try:
-            pages = await asyncio.wait_for(self.toolbox.quick_fact(question), 8)
+            pages = await asyncio.wait_for(self.toolbox.quick_fact(question.rstrip(" ?!.") + (" aviation" if routing.about_flying(question) else "")), 8)
             lines = [(title, url, line.strip()) for title, url, text, _ in pages[:4] for line in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])|\n+", text) if 25 < len(line.strip()) < 420][:80]
             if re.search(r"\b(?:how (?:many|much|far|long|old|tall|big|fast|deep|heavy|high|wide|hot|cold)|when|temperature|year|date|speed|height|distance|population)\b", question, re.I):
                 lines = [line for line in lines if re.search(r"\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|zero|hundred|thousand|million|billion)\b", line[2], re.I)]

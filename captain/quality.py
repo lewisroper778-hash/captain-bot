@@ -24,7 +24,7 @@ class Problem:
 
 FENCE = re.compile(r"```.*?```", re.S)
 BRIEF = re.compile(r"<\|?/?(?:start|end)_of_turn|<\|?(?:im_|channel|turn|think)|\b(?:two or three|one or two) short sentences\b|\bone short line is plenty\b|\bfrom your own life\b|\bstage direction|"
-                   r"\bwind \w+ up about it\b|\b(?:the|my|these) (?:brackets|instructions|system prompt)\b|\bas an ai (?:language )?model\b|\bhow (?:can|may) i (?:assist|help) you\b|"
+                   r"\bwind \w+ up about it\b|\b(?:the|my|these) (?:brackets|system prompt)\b|\b(?:my|these) instructions\b|\bthe instructions (?:say|said|i(?:'ve| have| was|'m)|you (?:gave|give))\b|\bflying dictionary\b|\bwhat the (?:program|dictionary) (?:says|said|worked)\b|\bas an ai (?:language )?model\b|\bhow (?:can|may) i (?:assist|help) you\b|"
                    r"\b(?:that's|that is|it's|probably|ain't|isn't) (?:just )?(?:probably )?sarcas(?:m|tic)\b|\breply to \w+[.:]|^\W*(?:(?:nah|no|yeah|aye|ah|oh)\W+)?(?:(?:it|that|this)? ?probably means|(?:he|she|they) means?|(?:it|that) means) (?:you|there|that|it|he|she|they)\b", re.I)
 THEM = r"(?:is|was|has|does|needs|wants|thinks|means|reckons|said|says|sounds|keeps|still)"
 SCRIPT = re.compile(r"[\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
@@ -154,6 +154,7 @@ LOST = ("My brain's just stalled on that one. Say it again?", "Nope, lost my thr
 NEVER_SAID = ("You've never told me that, so I'm not going to make one up.", "That's a new one on me. You've not said.", "You've kept that one quiet. Not a clue, and I'm not guessing.")
 HELPLINE = "If you're not safe right now, please ring 999. Samaritans are there any time, free, on 116 123."
 OFFER = '-# Not sure of that one. Say "look it up" and I\'ll ask the online brain.'
+STOOD_IN = "-# My online brain's out for now, so that's off the top of my head. Check it before you rely on it."
 UNCHECKED = '-# From memory, so not checked. Say "look it up" and I\'ll ask the online brain.'
 UNSURE = re.compile(r"\b(?:not (?:\w+ )?(?:sure|certain)|no idea|don'?t (?:actually |really )?know|dunno|couldn'?t tell you|haven'?t (?:a|the foggiest|got) (?:clue|idea)|ain'?t got|can'?t (?:remember|recall)|beats me|above my pay grade|off the top of my head)\b", re.I)
 

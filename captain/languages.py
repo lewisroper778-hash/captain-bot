@@ -154,8 +154,6 @@ def look(text: str, asked: bool = False) -> Foreign | None:
         return None
     if asked:                                                       # they've said it's something that needs explaining, so the only question is which language
         return Foreign(text, best, likely[best], others) if kin(best) >= (0.6 if len(words) == 1 and not accents else 0.24) and (spelt < 1 or accents or kin(best) >= 0.6) else None
-    if not accents and _badly_spelt(words):
-        return None
     # Badly spelt English has English words round it. Three or four short words with none is something else.
     enough = 0.5 if accents and spelt < 0.5 else 0.35 if len(words) >= 3 and spelt <= 0.34 and english < 0.05 else 0.6
     if kin(best) < enough or english > 0.12 or not accents and (spelt > 0.75 or len(words) < 3 and kin(best) < 0.9 or len(words) < 6 and spelt >= 0.6 and kin(best) < 0.85):
@@ -202,6 +200,8 @@ def spot(text: str) -> Foreign | None:
     for piece in re.split(r"\n+", text):
         if ":" in piece and asked and (part := look(piece.split(":", 1)[1], asked=True)):
             return part
+    if not asked and _badly_spelt(_WORD.findall(text)):
+        return None
     words = list(re.finditer(r"\S+", text))
     plain = [w[0].strip(".,!?:;()\"'’").lower().replace("’", "'") for w in words]
     first, last = 0, len(words)
@@ -211,7 +211,7 @@ def spot(text: str) -> Foreign | None:
         last -= 1
     if (whole := look(text[words[first].start():words[last - 1].end()] if last > first else "", asked)) and (not asked or whole.sure >= 0.5 or last - first <= 4):
         return _trimmed(whole, asked) if asked else whole
-    if not 3 <= len(words) <= 60 or not asked and _badly_spelt(_WORD.findall(text)):
+    if not 3 <= len(words) <= 60:
         return None
     # The run of words that's least like English
     odd, best, most = [not _spelt_english(_WORD.findall(w[0]) or ["a"]) for w in words], None, 0.0
