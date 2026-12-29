@@ -7,7 +7,7 @@ import logging
 import random
 import re
 from collections import Counter, defaultdict, deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import groupby
 
 from .album import Photo
@@ -15,11 +15,11 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, family, human, learned, names, plans, quality, reading, routing, screenshots, social, thinking
+from . import diagnose, family, human, jobs, languages, learned, names, plans, quality, reading, routing, screenshots, social, thinking
 from .library import Library
 from .index import EPISODE, FACT, words
-from .people import Manners, Memory
-from .persona import CHAT_PROMPT, EXAMPLE_TEXT, FULL_PROMPT, NO_SOURCE_NOTE, SWEARING_OFF, SWEARING_ON, SAD_NOTE, UPSET_NOTE, examples_for
+from .people import SENSITIVE, Manners, Memory
+from .persona import (ANSWER_PROMPT, CHAT_PROMPT, EXAMPLE_TEXT, FULL_PROMPT, INTO_ENGLISH, NO_SOURCE_NOTE, OUT_OF_ENGLISH, SWEARING_OFF, SWEARING_ON, SAD_NOTE, UPSET_NOTE, examples_for)
 from .privacy import copied, marked, private, unmark
 from .providers import TALLY, Brain, BrainUnavailable, HomeAsleep, Tally, TooLarge
 from .recall import REMEMBER, FORGET, without_inventions
@@ -137,6 +137,22 @@ async def weigh(request: Request, meaning) -> None:
         technical, other = await meaning.of([routing.plainer(text), said])
         request.lean = routing.leaning(text, technical)
         request.getting_at = reading.of(said, other)
+        if request.job:
+            _pick_up(request, jobs.follows(said, other), text)
+
+
+def _pick_up(request: Request, likely: dict[str, float], text: str) -> None:
+    """Whether this is about the last thing he did for them: another go at it, or carrying on from it."""
+    job, again = request.job, {how: likely.get(how, 0.0) for how in jobs.REDO}
+    best = max(again, key=again.get)
+    if sum(again.values()) >= (0.4 if request.quoted and request.quoted.mine else 0.5):
+        request.redo = jobs.Redo(best, job)
+        online = job.went == ONLINE or bool(job.tries)              # once is worth another look at home. Twice, and it's worth asking somebody cleverer
+        request.route = Route(HOME, "about their memories, which never leave the server", strict=True) if job.private else Route(ONLINE if online else HOME, "another look at his last answer", answer=True)
+    elif routing.ASKED_FOR.search(text) and len(text.split()) <= 9 and not job.private:          # "look it up"
+        request.redo, request.route = jobs.Redo(jobs.AGAIN, job), Route(ONLINE, "they asked him to look it up or check", answer=True)
+    elif job.kind == "answer" and request.still_on_it and likely.get(jobs.DONE, 0.0) < 0.5 and not request.getting_at.joke:
+        request.carrying = True
 
 
 def small_talk(request: Request) -> bool:
@@ -164,6 +180,7 @@ class Line:
     private: bool = False           # Dave may have said this from somebody's memories, so the online model never sees it
     went: str = ""                  # for his own lines, who wrote it: "home", "online" or "program", from the record
     to: str = ""                    # who it was said to, when it wasn't Dave and the program can tell
+    number: int = field(default=0, compare=False)            # Discord's number for it
 
 
 @dataclass
@@ -187,6 +204,16 @@ class Request:
     timeline: bool = False                               # they want it told in order
     route: Route | None = None                           # who should answer, and why
     uninvited: bool = False                              # nobody asked him, he's joining in
+    job: jobs.Job | None = None                          # the last thing he did for them, if this could be about it
+    still_on_it: bool = False                            # nothing else has been said between them since
+    redo: jobs.Redo | None = None                        # they want him to look at that again
+    carrying: bool = False                               # they're carrying on from it
+    foreign: languages.Foreign | None = None             # what's in another language, here or in what they're pointing at
+    wants_english: bool = False                          # and whether they've asked what it means
+    original: str = ""                                   # what they really typed, when `text` is what it means in English
+    understood: bool = False
+    into: tuple[str, str] = ("", "")                     # what they want put into another language, and which
+    heard: list[str] = field(default_factory=list)       # what was said earlier in this chat, when that's what they're asking about
     family: family.Heard = field(default_factory=family.Heard)       # what they make out about his own family, which is never up for discussion
     slipped: bool = False                                # he has just got his family wrong himself
     clean: bool = False                                  # nothing flirty or rude for this one, because they've said they're under 18
@@ -218,6 +245,8 @@ class Reply:
     private: bool = False           # there were memories in front of him, so this reply stays out of anything sent online
     withheld: bool = False          # the online model answered, and didn't know something about them that might have helped
     trace: Trace | None = None      # what it took to answer
+    job: jobs.Job | None = None     # what he did, so that "try again" has something to go back to
+    file: tuple[str, bytes] | None = None                # a picture he has changed, with its name
 
 
 @dataclass
@@ -239,6 +268,7 @@ class Captain:
         self.banter = banter or Banter(settings.swearing)
         self.meaning = None                                  # set by the bot once the home server is known
         self.caught: Counter[str] = Counter()               # answers that were stopped before anybody saw them, by what was wrong
+        self.started: dict[int, tuple[str, str]] = {}       # the first line of the chat that the home model was last shown in each channel. Only in memory
         self.lines: dict[int, deque[str]] = defaultdict(lambda: deque(maxlen=60))      # what he has said lately in each channel, so that he doesn't keep saying it. Only in memory
 
     async def answer(self, name: str, request: Request) -> Reply:
@@ -251,7 +281,121 @@ class Captain:
         finally:
             TALLY.reset(token)
 
+    # Other languages ------------------------------------------------------------------------------------------------
+    async def understand(self, request: Request) -> None:
+        """Finds anything in another language, before anything else looks at the words. Something said to him in Swedish is turned into English first, so that a cry for help in Swedish is still one."""
+        if request.understood:
+            return
+        request.understood = True
+        text, job = CALLED.sub("", request.text), request.job
+        if request.files or request.images:
+            return
+        request.into = human.put_into(text)
+        named = human.language_named(text) if job and job.kind == "translation" and len(text.split()) <= 6 else ""
+        if named and not request.into[0] and job.foreign is None and named != "English":           # "and in Spanish?"
+            request.into = (job.asked, named)
+        if request.into[0]:
+            return
+        asked = request.wants_english = languages.asks_for_english(text)
+        request.foreign = languages.spot(text)
+        if not request.foreign and asked and len(text.split()) <= 12:                # "translate that", and it's further up
+            lines = [*([request.quoted] if request.quoted else []), *reversed(request.history[-10:])]
+            request.foreign = next((found for line in lines if not line.mine and (found := languages.look(unmark(line.text)))), None)
+        if request.foreign and not asked:
+            request.original = request.text
+            english, _, _ = await self._english(request.foreign, languages.Entry(request.foreign), home_only=True)
+            aside = bool(UPSET.search(english) or SENSITIVE.search(english) or not english)
+            if not aside:                                           # looking words up tells a website which words, so not when it's something personal
+                entry = await self.toolbox.dictionary(replace(request.foreign, text=request.foreign.text), words_only=True)
+                if entry.words or entry.whole:
+                    english, request.foreign = (await self._english(entry.foreign, entry, home_only=True))[0] or english, entry.foreign
+            request.text = english or request.text
+            request.foreign = request.foreign if english else None
+
+    async def _english(self, foreign: languages.Foreign, entry: languages.Entry, home_only: bool = False, online: bool = False, wrong: tuple[str, ...] = ()) -> tuple[str, str, str]:
+        """(the English, who did it, which model). The dictionary's own words if it has the whole line, and nothing at all if nobody could make sense of it."""
+        if entry.whole and not wrong:
+            return entry.whole, "program", ""
+        told = f"In the dictionary: {entry.line()}\n\n" if entry.line() else ""
+        told += "".join(f'Not "{t}", because that was wrong.\n' for t in wrong[-3:]) + ("\n" if wrong else "")
+        return await self._put(INTO_ENGLISH.format(language=foreign.name), told + foreign.text[:1800], foreign.text, home_only, online, bool(wrong))
+
+    async def _put(self, how: str, what: str, original: str, home_only: bool, online: bool, again: bool = False) -> tuple[str, str, str]:
+        """One line in, one line out, with nothing about who he is and nothing from the chat."""
+        home, cloud = tuple(m for m in self.settings.models if m.local), () if home_only else tuple(m for m in self.settings.models if not m.local)
+        for models in (cloud, home) if online else (home, cloud):
+            if not models:
+                continue
+            for lively in (again, True):                            # a second go is only different if she's allowed to wander a bit
+                try:
+                    message, model = await self.brain.chat(models, [{"role": "system", "content": how}, {"role": "user", "content": what}], max_tokens=(60 + 3 * len(original.split())) if models[0].local else 3000, lively=lively)
+                except (BrainUnavailable, TooLarge):
+                    break
+                said = re.sub(r"</?text>", "", message["content"] or "").strip().split("\n\n")[0].strip()
+                said = re.sub(r"^(?:(?:the )?(?:english|translation|it means)\b[^:\n]{0,20}:\s*)", "", said, flags=re.I).strip()
+                said = said[1:-1].strip() if len(said) > 2 and said[0] in "\"“'" and said[-1] in "\"”'" else said
+                if said and said.casefold().strip(" .!?") != original.casefold().strip(" .!?") and len(said) < 60 + 4 * len(original):
+                    return said, HOME if models[0].local else ONLINE, getattr(model, "name", "") or models[0].name
+        return "", "", ""
+
+    async def _translated(self, request: Request) -> Reply | None:
+        """A translation, when that's what they want. The program asks for one, checks it's not the same words again, and says how sure it is. Nothing about who he is comes into it."""
+        redo = request.redo if request.redo and request.redo.job.kind == "translation" else None
+        if redo and not request.into[0] and not (request.wants_english and request.foreign):
+            request.foreign, request.into = redo.job.foreign, (redo.job.asked, redo.job.into) if redo.job.into else ("", "")
+        home_only, tally = route_of(request).strict, TALLY.get()
+        cloud = tuple(m for m in self.settings.models if not m.local)
+        can_ask = bool(cloud) and not home_only and self._spare(cloud)
+        wrong = tuple(redo.job.tries + [redo.job.answer]) if redo and redo.how != jobs.SURE else ()
+        looked_up = bool(redo) and route_of(request).where == ONLINE
+        if request.into[0]:
+            words, language = request.into
+            weak = not any(languages.NAMES[code] == language for code in languages.AT_HOME) and language not in ("Mandarin", "Latin")
+            said, went, model = await self._put(OUT_OF_ENGLISH.format(language=language), "".join(f'Not "{t}", because that was wrong.\n' for t in wrong[-3:]) + words[:1800], words, home_only, can_ask and (weak or looked_up or len(words.split()) > SHORT_TRANSLATION), bool(wrong))
+            if not said:
+                return None
+            sure = went == ONLINE
+            if went == HOME and self.meaning:                       # put it back into English and see whether it still says the same
+                back, _, _ = await self._put(INTO_ENGLISH.format(language=language), said, said, True, False)
+                meant = await self.meaning.of([words.lower(), back.lower()]) if back else [None, None]
+                sure = bool(all(meant) and sum(a * b for a, b in zip(*meant)) >= 0.6)
+            text, note, foreign = f'In {language}: "{said}"', "" if sure else f"My {language} is shaky, so check that before you say it to anybody.", None
+            asked, done = words, said
+        elif request.foreign and (request.wants_english or redo):
+            entry = languages.Entry(request.foreign) if home_only else await self.toolbox.dictionary(request.foreign)
+            foreign = entry.foreign
+            weak = foreign.code not in languages.AT_HOME
+            said, went, model = await self._english(foreign, entry, home_only, can_ask and (weak and not entry.whole or looked_up or len(foreign.text.split()) > SHORT_TRANSLATION), wrong)
+            if not said:
+                return Reply(f"That's {foreign.name}, but I can't make out what it says, and I'm not going to guess.", trace=Trace("program", "a translation nobody could do", seconds=tally.seconds, requests=tally.online))
+            text = f'That\'s {foreign.name}, and it means "{said.rstrip(".")}".'
+            if redo:
+                before = {re.sub(r"\W+", " ", t).casefold().strip() for t in (*redo.job.tries, redo.job.answer)}
+                same = re.sub(r"\W+", " ", said).casefold().strip() in before
+                text = (f'I\'ve been over it again and I still get "{said.rstrip(".")}".' if same else f'Yeah, scrap that. It\'s {foreign.name}, and having looked again I make it "{said.rstrip(".")}".' if redo.how == jobs.WRONG
+                        else f'Not as sure as I was. Looking again, I make it "{said.rstrip(".")}".' if redo.how == jobs.SURE else f'Another go, then. It\'s {foreign.name}, and I make it "{said.rstrip(".")}".')
+            note = f"My {foreign.name} is shaky, so don't bet the house on that." if went == HOME and weak else ""
+            if entry.line():
+                note = (note + "\n-# " if note else "") + f"Wiktionary: {entry.line()}."
+            asked, done = request.text, said
+        else:
+            return None
+        if note.startswith("My ") and can_ask:
+            note = note.replace("\n", ' Say "look it up" and I\'ll ask the online brain.\n', 1) if "\n" in note else note + ' Say "look it up" and I\'ll ask the online brain.'
+        return Reply(text, f"-# {note}" if note else "", trace=Trace(went, "a translation", model, "" if not tally.failed else tally.failed[-1][:160], "they asked for another go" if redo else "", tally.seconds, tally.online),
+                     job=jobs.Job("translation", asked, done, went, foreign=foreign, into=request.into[1], owner=request.speaker, tries=list(redo.job.tries) + [redo.job.answer] if redo else []))
+
     async def _answer(self, name: str, request: Request) -> Reply:
+        await self.understand(request)
+        await weigh(request, self.meaning)
+        if (request.into[0] or request.foreign or request.redo) and not request.memory_question and (told := await self._translated(request)):
+            return told
+        reply = await self._think(name, request)
+        if request.original:
+            reply.footer = "\n".join(p for p in (reply.footer, f'-# {request.foreign.name}: "{request.text.rstrip(".")}"' if request.foreign else "") if p)
+        return reply
+
+    async def _think(self, name: str, request: Request) -> Reply:
         sources = Sources(speaker=request.speaker_id, speaker_name=request.speaker, trusted=request.trusted, asked=request.asked, place=request.place, open=request.open)
         seen = [request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history)]
         sources.links = {link for text in seen if not marked(text) for link in LINK.findall(text)}
@@ -273,39 +417,23 @@ class Captain:
         chatter = route.where == HOME and bool(local or not route.answer)      # briefed for a chat, which is all a small model can take in quickly
         answering = chatter and route.answer and not request.memory_question
         # What they mean by it, which decides how it's answered. Somebody asking for his opinion wants one, not a lecture.
-        mood = request.mood = social.read(request.text, request.speaker, [*request.history, *([request.quoted] if request.quoted else [])], request.getting_at if not answering or request.getting_at.joke else reading.Reading()) if chatter and not hard and not request.memory_question else None
+        mood = request.mood = social.read(request.text, request.speaker, [*request.history, *([request.quoted] if request.quoted else [])], request.getting_at if not answering or request.getting_at.joke else reading.Reading()) if chatter and not hard and not request.memory_question and not request.redo else None
+        if request.memory_question:
+            request.heard = await self._from_this_chat(request)
         kin = self._about_family(request) if not hard else ""
         if chatter and kin and request.family.claims:            # his own family comes before any other way of taking it: "how long have you and Chardonnay been married" isn't innuendo
             mood = request.mood = social.Mood("family", kin, brief=True)
         factual = answering and not (mood and mood.name in JUDGING) and not (kin and request.family.names)
+        # Something to get right goes to her with a short brief and the conversation, and nothing about who he is. So does whatever follows on from it: "never done it before", "about 40 miles", "try again".
+        working = chatter and not hard and not request.memory_question and (factual or bool(request.redo) or request.carrying and not (mood and mood.name in JUDGING) and not (kin and request.family.names))
         effort = thinking.assess(request.text, len(request.files), len(parts_of(request.text)))
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if route.fact and not request.family.names else ""
-        notes = [request.note, (SAD_NOTE if bad_news_only(request) else UPSET_NOTE) if hard else "", self._parts(request, chatter), self._manners(request)]
-        if kin and not (mood and mood.name == "family"):
-            notes.append(kin)
-        if not chatter:
-            notes += [thinking.plan(effort), self._diagnosis(request), human.steady(request.text)]
-        if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
-            notes.append(("From your own life: " if chatter else "Your story, for reference: ") + story)
-        if chatter and not hard and reading.asks_after_home(request.text) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
-            notes.append("What's going on at home is yours to make up, so say one daft thing that's happening there. With three kids it's messy rooms, rows over the telly and toys everywhere")
-        if request.clean and chatter:
-            notes.append("Nothing flirty or rude for this one: turn it into something daft")
-        if human.about_his_mind(request.text):
-            notes.append(self._about_himself())
-        if factual:
-            notes.append(mood.note if mood and mood.name == "pointing" else "")
-            notes.append(human.translation(request.text) or f"{request.speaker} wants a real answer. Get it right first, in a sentence or two of plain words, then be yourself about it if there's room. If you're not sure, say so and don't guess")
-            notes.append(human.plainly(request.text))
-        elif chatter and not hard:
-            mine = [line.text for line in request.history if line.mine and not line.private]
-            notes += [mood.note if mood else "", reading.sayings(request.text), human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
-            notes.append(human.plainly(request.text))
-            notes.append(human.steady(CALLED.sub("", request.text)))
-        if chatter and not hard:
-            notes.append(plans.calendar(request.text) or human.today(CALLED.sub("", request.text)))
-        if chatter and not hard and "?" in request.text and request.history and not request.memory_question and not mood:
-            notes.append("If the answer is in the chat above, give it first")
+        if working:
+            notes = [request.note, self._manners(request), kin, self._again(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
+            if human.about_his_mind(request.text):
+                notes.append(self._about_himself())
+        else:
+            notes = self._manner(request, mood, kin, chatter, hard, effort)
         request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
         if chatter:
             # Home first. Online only if home can't answer something that deserves one, and only while there's plenty of the allowance left for real work.
@@ -326,20 +454,20 @@ class Captain:
             if tally.failed and not fallback:
                 fallback = tally.failed[-1][:160]
             sources.home = at_home
-            sources.secrets = [*request.basics, *request.memories, request.loose_end, request.company] if at_home else []
+            sources.secrets = [*request.heard, *request.basics, *request.memories, request.loose_end, request.company] if at_home else []
             # Online services that count requests, not words, may as well hear the whole conversation.
             roomy = not chatter and all(model.provider in ("openrouter", "openai") for model in chosen)
             for size in range(4 if chatter else 1 if at_home else -1 if roomy else 0, 4 if not chatter else 5):
-                messages = self._messages(name, request, reference, size, chatter, home=at_home)
-                lively = chatter and not factual and not hard and (not mood or mood.joking)
+                messages = self._messages(name, request, reference, size, chatter, home=at_home, working=working)
+                lively = chatter and not working and not hard and (not mood or mood.joking)
                 try:
                     text = await self._converse(chosen, messages, sources, size, tools=not chatter, chatter=chatter, room=effort.tokens, lively=lively)
                     doubts: list[Doubt] = []
                     if not chatter or reference:
                         text, doubts = await self._second_look(chosen, messages, text, sources, request)
                     text = self._honest(text, request, at_home)
-                    text = await self._quality(chosen, messages, text, request, sources, size, chatter, request.second_go, hard, lively)
-                    if chatter:
+                    text = await self._quality(chosen, messages, text, request, sources, size, chatter, request.second_go, hard, lively, working)
+                    if chatter and not working:
                         text = quality.fewer_tics(text, [line.text for line in request.history if line.mine][-4:])
                         self.lines[request.place].append(text)
                     reply = self._finish(name, text, sources, doubts)
@@ -351,6 +479,10 @@ class Captain:
                     if answering and at_home and cloud and (quality.unsure(reply.text) or route.fact and not reference and re.search(r"\d", reply.text)):
                         reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.OFFER if quality.unsure(reply.text) else quality.UNCHECKED) if p)
                     reply.withheld = bool(request.basics or request.memories) and not (at_home or chatter or hard)
+                    if route.answer and not home_only and not reply.private and not request.memory_question or working:          # something that can be tried again, or put right
+                        old = request.redo.job if request.redo else None
+                        asked = old.asked if old else request.text
+                        reply.job = jobs.Job("answer", asked, text, HOME if at_home else ONLINE, reply.private, owner=request.speaker, tries=[*old.tries, old.answer] if old else [])
                     reply.trace = Trace(HOME if at_home else ONLINE, route.why, tally.answered or chosen[0].name, fallback, request.retried, tally.seconds, tally.online, tally.searches)
                     return reply
                 except TooLarge:
@@ -364,6 +496,61 @@ class Captain:
             reply.trace = Trace("program", route.why, "", fallback or (tally.failed[-1][:160] if tally.failed else "no home model is set up"), "", tally.seconds, tally.online)
             return reply
         raise HomeAsleep(str(problem)) if chatter and local and not any(not m.local for m in models) else problem
+
+    async def _from_this_chat(self, request: Request) -> list[str]:
+        """The lines a few minutes back that answer "what did I say I was going to start doing?". He used to go straight to his memories, find nothing there yet, and say he'd never been told."""
+        about_him = bool(re.search(r"\b(?:you|u|dave)\b.{0,12}\b(?:say|said|tell|told|mention\w*|think|call\w*|suggest\w*|recommend\w*)\b", request.text, re.I)) and not re.search(r"\bi (?:say|said|tell|told|mention\w*)\b", request.text, re.I)
+        lines = [line for line in request.history if line.text and (line.mine if about_him else not line.mine and line.speaker == request.speaker) and (about_him or not line.text.rstrip().endswith("?"))][-30:]
+        if not lines or not self.meaning:
+            return []
+        asked, *said = await self.meaning.of([request.text, *(unmark(line.text) for line in lines)])
+        if not asked:
+            return []
+        wanted = words(request.text) - {"say", "said", "tell", "told"}
+        score = [sum(a * b for a, b in zip(asked, v)) + 0.15 * len(wanted & words(line.text)) if v else 0.0 for line, v in zip(lines, said)]
+        best = sorted((i for i in range(len(lines)) if score[i] >= 0.3), key=lambda i: -score[i])[:3]
+        return [private(f"{'you' if about_him else request.speaker} said a few minutes ago: \"{unmark(lines[i].text)[:240]}\"") for i in sorted(best)]
+
+    def _manner(self, request: Request, mood, kin: str, chatter: bool, hard: bool, effort) -> list[str]:
+        """What to tell whoever's answering, when it's a chat and not a question with a right answer, or when it's the online model."""
+        notes = [request.note, (SAD_NOTE if bad_news_only(request) else UPSET_NOTE) if hard else "", self._parts(request, chatter), self._manners(request)]
+        if kin and not (mood and mood.name == "family"):
+            notes.append(kin)
+        if not chatter:
+            notes += [self._again(request), thinking.plan(effort), self._diagnosis(request), human.steady(request.text)]
+        if not hard and (story := lore(request.text)) and not (chatter and human.steady(CALLED.sub("", request.text))) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
+            notes.append(("From your own life: " if chatter else "Your story, for reference: ") + story)
+        if chatter and not hard and reading.asks_after_home(request.text) and not (mood and mood.name in ("serious", "telling", "sides", "corrected")):
+            notes.append("What's going on at home is yours to make up, so say one daft thing that's happening there. With three kids it's messy rooms, rows over the telly and toys everywhere")
+        if request.clean and chatter:
+            notes.append("Nothing flirty or rude for this one: turn it into something daft")
+        if human.about_his_mind(request.text):
+            notes.append(self._about_himself())
+        if chatter and not hard:
+            mine = [line.text for line in request.history if line.mine and not line.private]
+            notes += [mood.note if mood else "", reading.sayings(request.text), human.clock(CALLED.sub("", request.text)), human.fresh_start(mine)]
+            notes.append(human.plainly(request.text))
+            notes.append(human.steady(CALLED.sub("", request.text)))
+        if chatter and not hard:
+            notes.append(plans.calendar(request.text) or human.today(CALLED.sub("", request.text)))
+        if chatter and not hard and "?" in request.text and request.history and not request.memory_question and not mood:
+            notes.append("If the answer is in the chat above, give it first")
+        return notes
+
+    @staticmethod
+    def _again(request: Request) -> str:
+        """What "try again" and "that's wrong" are about. Left to work it out, she took the nearest thing that fitted the words, which could be from another conversation."""
+        redo = request.redo
+        if not redo:
+            return ""
+        who, job = request.speaker, redo.job
+        about = f'They asked: "{unmark(job.asked)[:400]}" You answered: "{unmark(job.answer)[:500]}"'
+        if redo.how == jobs.WRONG:
+            return (f"{who} says that's wrong. {about} Work it out again from the start, as if you'd never answered. If it was wrong, own up in a few words and give the right answer. If it comes out the same, "
+                    "say you've checked and you're sticking with it, and why")
+        if redo.how == jobs.SURE:
+            return f"{who} is asking whether you're sure. {about} Work it out again from the start. If it comes out the same, say yes and why. If it doesn't, say so and give the right answer. If you can't be sure, say that"
+        return f"{who} wants another go at this. {about} Do it again from the start, better, and don't just say the same thing"
 
     @staticmethod
     def _who_is_who(request: Request) -> None:
@@ -439,10 +626,11 @@ class Captain:
             log.info("Painted over %s words in a picture", hidden)
         return request.clean_images
 
-    async def _quality(self, models, messages: list[dict], text: str, request: Request, sources: Sources, size: int, chatter: bool, tried: bool, hard: bool = False, lively: bool = False) -> str:
+    async def _quality(self, models, messages: list[dict], text: str, request: Request, sources: Sources, size: int, chatter: bool, tried: bool, hard: bool = False, lively: bool = False, working: bool = False) -> str:
         """Reads the answer before anybody else does. If it makes no sense he gets one more go, and never more than one: `tried` means that a check of his figures has already used it."""
         text = quality.tidy_end(text)
-        wrong = await self._wrong(text, request, sources, models[0].local, chatter)
+        banter = chatter and not working
+        wrong = await self._wrong(text, request, sources, models[0].local, chatter, working)
         if not wrong:
             return text
         self.caught.update(p.kind for p in wrong)
@@ -451,16 +639,16 @@ class Captain:
         log.info("That answer wasn't good enough: %s", "; ".join(p.kind for p in wrong))
         if not tried and not short:
             request.retried = request.retried or "; ".join(p.kind for p in wrong[:2])
-            advice = "Your last try was no good: " + "; ".join(p.why for p in wrong[:2]) + f". Say something simpler, about exactly what {request.speaker} said."
+            advice = "Your last try was no good: " + "; ".join(p.why for p in wrong[:2]) + (f". Say something simpler, about exactly what {request.speaker} said." if banter or not chatter else f". Answer exactly what {request.speaker} asked.")
             again = [dict(m) for m in messages if m["role"] in ("system", "user", "assistant") and not m.get("tool_calls")] if chatter else [*messages, {"role": "assistant", "content": text}]
-            if chatter and isinstance(again[-1]["content"], str) and again[-1]["content"].endswith(")"):
+            if banter and isinstance(again[-1]["content"], str) and again[-1]["content"].endswith(")"):
                 again[-1]["content"] = again[-1]["content"][:-1] + " " + advice + ")"
             else:
                 again.append({"role": "user", "content": f"({advice} Reply with the finished answer only, and don't mention this check.)"})
             try:
                 message, _ = await self.brain.chat(models, again, max_tokens=(320 if chatter else 2000) if model.local else 4000, lively=lively)
                 better = quality.tidy_end(self._honest(message["content"], request, model.local)) if message["content"] else ""
-                still = await self._wrong(better, request, sources, model.local, chatter) if better else wrong
+                still = await self._wrong(better, request, sources, model.local, chatter, working) if better else wrong
             except (BrainUnavailable, TooLarge):
                 pass
         self.caught["put right"] += not still
@@ -474,31 +662,34 @@ class Captain:
             self.caught["held back"] += 1
             if request.memory_question and not hard:                # he can't get it out right, so the program says it
                 return next((p.why.replace("you do know this:", "What I've got is that").removesuffix(" Say it") for p in wrong if p.kind == "forgot what he knows"), "") or random.choice(quality.NEVER_SAID)
-            return quality.LISTENING if hard else random.choice(quality.LOST) if chatter else quality.LOST_ANSWER
+            return quality.LISTENING if hard else random.choice(quality.LOST) if banter else quality.LOST_ANSWER
         return text
 
-    async def _wrong(self, text: str, request: Request, sources: Sources, home: bool, chatter: bool) -> list[quality.Problem]:
+    async def _wrong(self, text: str, request: Request, sources: Sources, home: bool, chatter: bool, working: bool = False) -> list[quality.Problem]:
         known = " ".join([request.quoted.text if request.quoted else "", request.note, *(line.text for line in request.history[-12:]), *(line.speaker for line in request.history[-12:]),
                           *([*request.basics, *request.memories, request.loose_end, request.company, request.view] if home else []), *sources.texts.values()])
         lines = self._shareable(request) if not home else request.history
         mood = request.mood
         speaker = "" if mood and mood.name == "sides" else mood.to if mood and mood.to else request.speaker       # "Kit wins this one" is fine when Kit asked who wins
-        found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if chatter else "", house=STORY, chat=chatter,
+        banter = chatter and not working
+        found = quality.look(text, said=request.text, speaker=speaker, known=unmark(known), examples=EXAMPLE_TEXT if banter else "", house=STORY, chat=banter,
                              earlier=[line.text for line in lines if line.mine][-3:], translating=bool(re.search(r"translat|\bin \w+(?:ese|ish|ian|ch|an)\b", request.text, re.I)))
         if wrong := family.slips(text, request.family):
             found.append(quality.Problem("got his own family wrong", "you got your own family wrong. " + ". ".join(family.facts(family.Heard(claims=wrong)))))
         elif chatter and family.let_stand(text, request.family):
             found.append(quality.Problem("let it stand", f"{request.speaker} has your family wrong and you didn't say so. " + ". ".join(family.facts(request.family)), bad=False))
+        if request.family.theirs and not request.family.names and (mixed := family.mentioned(text)) and not family.mentioned(unmark(" ".join([request.text, *(line.text for line in request.history[-4:])]))):
+            found.append(quality.Problem("mixed up whose family", f"{request.speaker} is talking about their own family, and {mixed[0]} is yours. Leave yours out of it", bad=False))
         if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
             found.append(slip)
         if chatter and not without_inventions(text, self._known(request, home)):
             found.append(quality.Problem("made up a memory", f"you made out that something had happened with {request.speaker} before, and it hadn't"))
-        if not found and chatter and not request.memory_question and (again := quality.same_old(text, self.lines[request.place], request.text)):
+        if not found and banter and not request.memory_question and (again := quality.same_old(text, self.lines[request.place], request.text)):
             found.append(quality.Problem("same old line", f'you keep saying "{again}", so put it another way', bad=False))
         if not found and self.meaning and not request.images and not request.files:
             about = unmark(f"{thread(request, home=True)} {' '.join(request.memories[:2]) if home else ''} {reading.sayings(request.text)}")          # "a right barney" is about an argument, and so was his answer
             asked, said = (await self.meaning.of([about, text[:600]]))[:2]
-            if asked and said and (stray := quality.off_subject(text, about, sum(a * b for a, b in zip(asked, said)), chatter)):
+            if asked and said and (stray := quality.off_subject(text, about, sum(a * b for a, b in zip(asked, said)), chatter)) and not request.redo and not request.carrying:
                 found.append(stray)
         return found
 
@@ -513,13 +704,16 @@ class Captain:
         who, known = request.speaker, self._known(request, True)
         if not re.search(r"\b(?:called|names?|who)\b", request.text, re.I):         # his own family can come up, but Harry isn't the name of anybody's wife
             known += " " + STORY
-        admits, remembered = bool(NEVER_TOLD.search(text.replace("’", "'"))), [unmark(m) for m in (*request.memories, *request.basics)]
+        admits, remembered = bool(NEVER_TOLD.search(text.replace("’", "'"))), [unmark(m) for m in (*request.heard, *request.memories, *request.basics)]
         names = {n for n in re.findall(r"(?<=[a-z,] )[A-Z][a-z]{2,}|(?<=^)[A-Z][a-z]{2,}(?=,? (?:is|was)\b)", text)} - {who}
         if made_up := next((n for n in sorted(names) if not re.search(rf"\b{n}\b", known, re.I)), ""):
             return quality.Problem("made up a memory", f"{who} has never mentioned {made_up}")
         if not remembered:
             return None if admits else quality.Problem("made up a memory", f"{who} has never told you that, so all you can do is say so")
         plain = lambda t: {re.sub(r"ies$", "y", w).rstrip("s") for w in words(t)} - words(who)
+        if request.heard:                                           # it was said a minute ago, so what he has to get right is that, and not something he remembers from last month
+            need = plain(" ".join(re.sub(r'^.*?ago: ', "", unmark(h)) for h in request.heard)) - plain(request.text)
+            return None if not need or need & plain(text) else quality.Problem("forgot what he knows", f"{unmark(request.heard[-1])}. Say that")
         best = request.recalled[0] if request.recalled else None
         fact = remembered[0] if best and best.kind != EPISODE and best.meaning >= STRONG else next((m for m in remembered if plain(m) & plain(request.text)), "") if not best or best.kind != EPISODE else ""
         need = plain(fact) - plain(request.text)
@@ -532,7 +726,7 @@ class Captain:
         """Everything he could honestly be remembering."""
         known = [request.text, request.quoted.text if request.quoted else "", *(line.text for line in request.history)]
         if home:
-            known += [*request.basics, *request.memories, request.loose_end, request.company, request.view]
+            known += [*request.heard, *request.basics, *request.memories, request.loose_end, request.company, request.view]
         return unmark(" ".join(known))
 
     def _honest(self, text: str, request: Request, home: bool) -> str:
@@ -662,18 +856,22 @@ class Captain:
             messages += [{"role": "user", "content": f"{said}\n({direction})"}, {"role": "assistant", "content": reply if swears else reply.replace("the piss", "the mick")}]
         return messages
 
-    def _messages(self, name: str, request: Request, reference: str, size: int, chatter: bool = False, home: bool = False) -> list[dict]:
-        """`size` -1 is everything, and 4 is plain chat. Each step up in between leaves more out, for services with small limits. Memories are only put in for `home`."""
-        if chatter:
+    def _messages(self, name: str, request: Request, reference: str, size: int, chatter: bool = False, home: bool = False, working: bool = False) -> list[dict]:
+        """`size` -1 is everything, and 4 is plain chat. Each step up in between leaves more out, for services with small limits. Memories are only put in for `home`. `working` is for something to get right."""
+        if working:
+            messages = [{"role": "system", "content": ANSWER_PROMPT.format(name=name)}]
+        elif chatter:
             messages = self.opening(name, not request.manners.clean, [request.speaker, *(line.speaker for line in request.history)])
         else:
             messages = [{"role": "system", "content": FULL_PROMPT.format(name=name, now=dt.datetime.now(dt.timezone.utc).strftime("%A %d %B %Y, %H:%M"), swearing=SWEARING_ON if self.settings.swearing else SWEARING_OFF, fucking="")}]
-        keep = (self.settings.history_messages, 6, 2, 0, 8, 40)[size]        # the last entry is for size -1
-        budget = (5000, 2500, 800, 0, self.brain.chat_room(), 14000)[size]
-        chosen: list[Line] = []
+        keep = (self.settings.history_messages, 6, 2, 0, 24, 40)[size]       # the last entry is for size -1
+        budget = (5000, 2500, 800, 0, 2 * self.brain.chat_room(), 14000)[size]
         history = request.history if home else self._shareable(request)
+        if size == 4:
+            history = self._from_the_same_place(request.place, history, budget)
+        chosen: list[Line] = []
         for line in reversed(history[-keep:] if keep else []):
-            text = line.text[:700 if size != 4 else 300]
+            text = line.text[:700 if size != 4 else 400]
             if budget - len(text) < 0:
                 break
             budget -= len(text)
@@ -704,7 +902,10 @@ class Captain:
         if chatter:
             if reference:                                           # before the direction, for the same reason
                 text += "\n[From the encyclopaedia, looked up just now. Use it if it answers this, and ignore it if it doesn't.\n" + reference[:1400] + "]"
-            text += "\n" + self._direction(request, home)          # after the message, since a small model follows whatever it read last
+            if working:
+                text += f"\n[{request.note}]" if request.note else ""
+            else:
+                text += "\n" + self._direction(request, home)      # after the message, since a small model follows whatever it read last
         else:
             known = f" About them: {'; '.join([*request.basics, *request.memories])}." if home and (request.basics or request.memories) else ""
             text = f"[You are answering {request.speaker}.{known}]\n{text}" + (f"\n[{request.note}]" if request.note else "")
@@ -721,6 +922,21 @@ class Captain:
         messages.append({"role": "user", "content": content})
         return messages
 
+    def _from_the_same_place(self, place: int, history: list[Line], room: int) -> list[Line]:
+        """The recent chat, starting from the same line as last time for as long as it fits. The home model keeps what it has already read, but only up to the first thing that's different, so dropping one
+        line off the top of every message would have it read the lot again."""
+        size = lambda lines: sum(min(len(line.text), 400) for line in lines)
+        mark, start = self.started.get(place), 0
+        if mark:
+            start = next((i for i, line in enumerate(history) if (line.speaker, line.text) == mark), -1)
+        if start < 0 or size(history[start:]) > room or len(history) - start > 24:
+            start = len(history)
+            while start > 0 and size(history[start - 1:]) <= 0.55 * room and len(history) - start < 14:
+                start -= 1
+        if history[start:]:
+            self.started[place] = (history[start].speaker, history[start].text)
+        return history[start:]
+
     @staticmethod
     def _direction(request: Request, home: bool) -> str:
         """The stage direction that goes after a message in a natter: what he remembers, the mood, and how they talk. Memories are for the home model's eyes only."""
@@ -729,9 +945,9 @@ class Captain:
             parts.append(f"You both know about this: {request.loose_end}")
         elif home and request.memory_question:
             # Told it could say that it can't remember, Gemma said so with the answer in front of it. So the answer comes first, and what to do without one comes last.
-            parts.append("What you remember:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else f"\nThat's true, so tell {who} the part that answers the question, straight off.")
+            parts.append("What you remember:\n" + "\n".join(f"- {m}" for m in dict.fromkeys((*request.heard, *request.memories, *request.basics))) + ("\nTell it in order, oldest first." if request.timeline else f"\nThat's true, so tell {who} the part that answers the question, straight off.")
                          + f" Only if it isn't there, say {who} has never told you. Don't guess."
-                         if request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess.")
+                         if request.heard or request.memories or request.basics else "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess.")
         elif home and request.memories:
             lead, best = request.memories[0], request.recalled[0] if request.recalled else None
             sure = bool(best and best.meaning >= (STRONG if best.kind == FACT else CLOSE))

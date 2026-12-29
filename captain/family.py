@@ -148,7 +148,7 @@ def fact(name: str, you: bool = True) -> str:
 
 
 def everyone(you: bool = True) -> str:
-    return f"{'You have' if you else 'I have'} {len(KIDS)} kids with {HIM}: {', '.join(KIDS[:-1])} and {KIDS[-1]}"
+    return f"{'You have' if you else 'I have'} {next((w for w, n in _NUMBERS.items() if n == len(KIDS)), len(KIDS))} kids with {HIM}: {', '.join(KIDS[:-1])} and {KIDS[-1]}"
 
 
 def _about(claim: Claim, you: bool) -> list[str]:
@@ -380,16 +380,19 @@ def slips(answer: str, asked: Heard | None = None, focus: str = "") -> list[Clai
         if names := mentioned(sentence):
             who, _ = _subject(sentence)
             about = who or about or names[0]
-        if sentence.rstrip().endswith("?") or _UNREAL.search(sentence):
+        if sentence.rstrip().endswith("?"):
             continue
+        if unreal := _UNREAL.search(sentence):                      # "if she was my wife" isn't a claim, but "my wife thinks I land like a legend" is one, and a what-if after it doesn't change that
+            sentence = sentence[:unreal.start()]
         claims, _ = _claims(sentence, ME, "~you", about)
         for claim in claims:
             if claim.tie in ("other", "friend") or claim.either:
                 continue
             (wrong if true(claim) is False else right if true(claim) else []).append(claim)
-    if not wrong and asked.wrong and not right:
+    if not wrong and asked.wrong:
         flat = re.sub(rf"^\W*(?:\w+\W+){{0,3}}?{_REL}\?\s*", "", text, flags=re.I)          # "Wife? Yeah, ..."
-        if _YES.search(flat) and not _NO.search(flat):
+        yes = re.match(rf"\W*(?:(?:yeah|yes|yep|yup|aye|sure|course|of course|too right|correct|exactly|that'?s right)\W+)+(?:she|he|it|that|they|we|i)(?:'s| is| are|'re| am| was| do| have)\b(?! not\b|n't)|\W*(?:(?:yeah|yes|yep|aye)\W+)*your {_REL}\b", flat, re.I)
+        if (yes or not right and _YES.search(flat)) and not _NO.search(flat[:yes.end() + 12] if yes else flat):         # "Yeah, she is. Harry's my husband, by the way" still said yes
             wrong = list(asked.wrong)
     if not wrong and asked.right and not asked.wrong and _NO.search(text) and not right and re.search(r"\b(?:isn'?t|not|ain'?t|never)\b", text, re.I):
         wrong = [replace(c, no=not c.no) for c in asked.right]

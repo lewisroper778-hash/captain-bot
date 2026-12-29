@@ -86,7 +86,7 @@ async def test_nor_does_it_come_before_bad_news(him, seems):
 async def test_a_real_question_still_gets_a_real_answer(him, seems):
     seems("no answer wanted", 0.5, 0.45)                                                 # nearly as likely to mean what it says
     await him.tell("Lewis", "Dave how many people fit in a minibus?")
-    assert "wants a real answer" in told(him)
+    assert him.nas.chats[-1]["messages"][0]["content"].startswith("You are Dave, answering a friend") and "tease" not in told(him)
     seems("no answer wanted", 0.8, 0.1)
     await him.tell("Lewis", "Dave how many times do I have to say it?")
     assert "wants a real answer" not in told(him) and "isn't a question" in told(him)

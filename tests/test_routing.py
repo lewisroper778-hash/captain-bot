@@ -77,7 +77,7 @@ async def test_everyday_messages_cost_nothing(home, text):  # noqa: F811
 async def test_a_second_go_stays_with_the_model_that_had_the_first(home):  # noqa: F811
     home.nas.replies = [gemma("no no no no no no no no no no no no no no")] * 2
     message = await home.tell("Lewis", "Dave, what does gaslighting mean?")
-    assert message.replies[0] in quality.LOST and len(home.nas.chats) == 2 and not home.world.asked
+    assert message.replies[0].startswith(quality.LOST_ANSWER) and len(home.nas.chats) == 2 and not home.world.asked
     assert home.bot.people.routed()[0][4] == "nonsense"
 
 
@@ -265,10 +265,9 @@ def test_the_words_to_translate_are_picked_out():
     from captain import human
     for text, words, language in (("Dave, how do you say where is the train station in Spanish?", "where is the train station", "Spanish"), ('translate "I\'d like two beers please" into german', "I'd like two beers please", "German"),
                                   ("what's cheese in french", "cheese", "French"), ("how would I say good luck in welsh?", "good luck", "Welsh")):
-        note = human.translation(text)
-        assert f'"{words}"' in note and language in note, (text, note)
+        assert human.put_into(text) == (words, language), text
     for text in ("how do you say that in french", "what is it in spanish", "is Spanish hard to learn?", "what's the best beach in Spain", "how do you say Worcester"):
-        assert not human.translation(text), text
+        assert not human.put_into(text)[0], text
 
 
 # ---------------------------------------------------------------- going by meaning as well as words

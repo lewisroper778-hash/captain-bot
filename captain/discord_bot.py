@@ -27,6 +27,7 @@ from .config import Settings
 from .database import upgrade
 from .exam import QUIET, SIZES, Exam
 from .index import EPISODE, EVENT, FACT, PLAN, words
+from .jobs import Jobs
 from .keeper import AT_ONCE, Keeper, Said
 from .learned import plainer
 from .library import SUFFIXES, Library
@@ -168,6 +169,7 @@ class CaptainBot(discord.Client):
         self.gentle: dict[int, float] = {}                              # channels where somebody has just been having a hard time, and since when
         self.jokes_told: dict[int, tuple[int, str, float, set[int], list[tuple[int, int]]]] = {}       # per channel: who his last line was for, what sort it was, when, its messages, and the memories in it
         self.jobs: set[asyncio.Task] = set()
+        self.doing = Jobs()                                             # the last thing he did for each person, so that "try again" means something. Only in memory
         self.synced = False
         add_commands(self)
 
@@ -333,7 +335,7 @@ class CaptainBot(discord.Client):
         talk = self.attention.talks[place]
         meant, his = (await self.meaning.of([plainer(text), plainer(talk.last)[:300]]) if text and self.meaning else (None, None))
         alike = max(0.0, sum(a * b for a, b in zip(meant, his))) if meant and his and talk.last else 0.0
-        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this)
+        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, inviting(text, meant))
         if read_name(message.content, self._names(message.guild), self._others(message)).how == "about" and self.attention.in_touch(place):
             score, signs = score + 0.25, (*signs, "talks about him")
         if score >= NEEDED[setting.sensitivity]:
@@ -497,10 +499,12 @@ class CaptainBot(discord.Client):
             async with message.channel.typing():
                 request = await self._gather(message)
                 request.uninvited = uninvited
+                self._last_job(message, request)
                 reply = self._about_routing(message)
                 meta = bool(reply)
                 reply = reply or await self._about_memory(message, request)
                 if not reply:
+                    await self.captain.understand(request)
                     await self._recollect(message, request)
                     reply = request.told or await self._live_weather(message) or self._without_ai(message, request, everyday=not self.home_up)
                     try:
@@ -535,6 +539,9 @@ class CaptainBot(discord.Client):
             return
         text, numbers = reply.text + (f"\n{reply.footer}" if reply.footer else ""), []
         self.attention.said(message.channel.id, message.author.id, reply.text)
+        if reply.job:
+            reply.job.numbers = set()
+            self.doing.keep(message.channel.id, message.author.id, reply.job)
         for index, part in enumerate(split_message(text)):
             sent = None
             try:
@@ -557,6 +564,8 @@ class CaptainBot(discord.Client):
                     return
             if sent is not None:
                 numbers.append(sent.id)
+                if reply.job:
+                    reply.job.numbers.add(sent.id)
             if not reply.private:
                 self._public(sent)
         trace, total = reply.trace or Trace("program", "worked out by the program, with no AI"), time.monotonic() - began
@@ -569,6 +578,17 @@ class CaptainBot(discord.Client):
             self.gentle[message.channel.id] = time.monotonic()
         elif trace.went == "home":
             self._told_joke(message, request, reply, set(numbers))
+
+    def _last_job(self, message: discord.Message, request: Request) -> None:
+        """What "try again" would mean, if they said it now: the thing they've replied to, or whatever he last did for them."""
+        place, person = message.channel.id, message.author.id
+        job = self.doing.find(place, person, getattr(message.reference, "message_id", None) or 0) if message.reference else self.doing.find(place, person)
+        last = request.history[-1] if request.history else None
+        if not job and not message.reference and last and last.mine:              # somebody else's question, and it's his answer they're arguing with
+            job = self.doing.last_here(place)
+        request.job = job
+        between_them = next((line for line in reversed(request.history) if line.mine and line.to in ("", request.speaker) or line.speaker == request.speaker and not line.mine), None)
+        request.still_on_it = bool(job and self.doing.recent(job) and between_them and between_them.mine and between_them.number in job.numbers and (message.reference or job.owner == request.speaker))
 
     def _told_joke(self, message: discord.Message, request: Request, reply: Reply, numbers: set[int]) -> None:
         """Notes what sort of thing he just said, to learn which sorts go down well with whom. Counts only."""
@@ -988,7 +1008,7 @@ class CaptainBot(discord.Client):
     def _clean(self, message: discord.Message) -> str:
         text = CUSTOM_EMOJI.sub(r"\1", message.clean_content).replace(MARK, "").strip()
         if message.author.id == self.user.id:
-            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|Already tried|Careful|Not sure of that one|From memory, so|From the program|Straight from).*\Z", "", text, flags=re.S)
+            text = re.sub(r"\n-# (?:Sources|Looked up|Figures|Remembered|Couldn't confirm|From memory|By the way|I know a bit|My online brain|Already tried|Careful|Not sure of that one|From memory, so|From the program|Straight from|Wiktionary|My [A-Z]\w+ is shaky|[A-Z]\w+(?: or [A-Z]\w+)?: \"|\d+x\d+).*\Z", "", text, flags=re.S)
             text = re.sub(r"\s?(?:\[\d\])+", "", text)
         else:
             if message.guild and message.guild.me:
@@ -1011,8 +1031,8 @@ class CaptainBot(discord.Client):
         text = self._clean(message)
         went = (self.people.route(message.id) or ("",))[0] if mine else ""
         if mine and not self.people.is_public(message.id):
-            return Line(speaker, private(text), True, True, went)
-        return Line(speaker, text, mine, went=went)
+            return Line(speaker, private(text), True, True, went, number=message.id)
+        return Line(speaker, text, mine, went=went, number=message.id)
 
     @staticmethod
     def _is_picture(attachment: discord.Attachment) -> bool:

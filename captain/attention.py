@@ -144,8 +144,8 @@ class Attention:
         found = found[::-1]
         return found[:next((i for i, line in enumerate(found) if line is this), len(found))]
 
-    def carrying_on(self, place: int, person: int, text: str, alike: float, sensitivity: str = "normal", this: Heard | None = None) -> tuple[float, tuple[str, ...]]:
-        """How likely it is that this is part of a conversation with him. `alike` is how close it is in meaning to what he last said, from 0 to 1."""
+    def carrying_on(self, place: int, person: int, text: str, alike: float, sensitivity: str = "normal", this: Heard | None = None, wanted: float = 0.0) -> tuple[float, tuple[str, ...]]:
+        """How likely it is that this is part of a conversation with him. `alike` is how close it is in meaning to what he last said, and `wanted` how much it wants an answer that he could give, both from 0 to 1."""
         talk, now, lasts = self.talks.get(place), self.clock(), LASTS[sensitivity]
         if not talk or not (talk.spoke or talk.busy):
             return 0.0, ()
@@ -171,7 +171,8 @@ class Attention:
         for right, worth, name in (
                 (question, 0.15, "a question"), (YOU.search(text) and not TO_ALL.search(text), 0.12, "says you"), (CARRIES_ON.match(text), 0.15, "carries on from something"),
                 (alike >= 0.4, 0.25, "about what he said"), (0.28 <= alike < 0.4, 0.12, "close to what he said"),
-                (talk.last.rstrip().endswith("?") and theirs and not question, 0.15, "he'd asked them something")):
+                (talk.last.rstrip().endswith("?") and theirs and not question, 0.15, "he'd asked them something"),
+                (theirs and others and question and wanted >= INVITING["normal"], 0.3, "something he could answer")):          # Neil chipped in, and Gemma has gone back to asking him about shoes
             if right:
                 score += worth
                 found.append(name)

@@ -80,7 +80,7 @@ def test_not_everything_points_at_his_family(text, before):
 
 def test_what_the_model_is_told_settles_it():
     assert facts(hear("Wife?", chat(*KID))) == ["Chardonnay is your daughter, yours and Harry's", "Harry is your husband"]
-    assert facts(hear("your two kids")) == ["You have 3 kids with Harry: Chardonnay, Kevin McNugget and Barry Biscuit"]
+    assert facts(hear("your two kids")) == ["You have three kids with Harry: Chardonnay, Kevin McNugget and Barry Biscuit"]
     assert any("never split up" in f for f in facts(hear("when did you divorce Harry"))) and facts(hear("you're 52 aren't you")) == ["You are 35"]
     assert family.plainly(hear("Wife?", chat(*KID))) == "Chardonnay is my daughter, mine and Harry's. Harry is my husband."
 

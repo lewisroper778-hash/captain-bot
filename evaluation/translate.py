@@ -49,12 +49,14 @@ async def main():
             foreign = languages.spot(scene.get("ask", "{}").format(said)) or languages.look(said, asked=True)
             told, found = scene.get("ask", 'Dave what does "{}" mean').format(said), ""
             if args.how != "nothing" and foreign:
-                found = await languages.look_up(foreign, lambda t, q: patiently(box, t, q)) if args.how.startswith("dictionary") else ""
+                entry = await languages.look_up(foreign, lambda t, q: patiently(box, t, q)) if args.how.startswith("dictionary") else languages.Entry(foreign)
+                found, foreign = entry.line(), entry.foreign
                 told = f"{told}\n[It's {foreign.name}." + (f" In the dictionary: {found}." if found else "") + "]"
             looked, others = time.monotonic() - began, []
             if args.how.startswith("only"):
                 if "dictionary" in args.how and foreign:
-                    found = await languages.look_up(foreign, lambda t, q: patiently(box, t, q))
+                    entry = await languages.look_up(foreign, lambda t, q: patiently(box, t, q))
+                    found, foreign = entry.line(), entry.foreign
                 asked = [{"role": "system", "content": ONLY.format(language=foreign.name if foreign else "")}, {"role": "user", "content": (f"In the dictionary: {found}\n\n" if found else "") + said}]
                 for warmth in (0.0, 0.9, 0.9):
                     async with session.post(f"{args.ollama}/api/chat", json={"model": args.model, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 120, "temperature": warmth}, "messages": asked}) as response:

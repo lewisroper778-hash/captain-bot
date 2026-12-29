@@ -454,13 +454,14 @@ class Toolbox:
         pages = sorted(((data.get("query") or {}).get("pages") or {}).values(), key=lambda p: p.get("index", 99))
         return [(f"{p.get('title')} (Wikipedia)", str(p["fullurl"]), str(p.get("extract") or "")[:longest], "") for p in pages if p.get("fullurl") and p.get("extract")]
 
-    async def dictionary(self, foreign: languages.Foreign) -> str:
-        """What the words in a line of another language mean, from Wiktionary. Free, with no key and no AI. '' if it can't be reached or doesn't know them."""
+    async def dictionary(self, foreign: languages.Foreign, words_only: bool = False) -> languages.Entry:
+        """What the words in a line of another language mean, from Wiktionary, and which language that makes it. Free, with no key and no AI. Empty if it can't be reached or doesn't know them.
+        With `words_only`, it's asked about the words one by one and never sees the line."""
         try:
-            return (await asyncio.wait_for(languages.look_up(foreign, self._wiktionary), 10))[:900]
+            return await asyncio.wait_for(languages.look_up(foreign, self._wiktionary, words_only), 10)
         except (LookupError, aiohttp.ClientError, asyncio.TimeoutError, ValueError, TypeError) as error:
             log.info("The dictionary didn't answer: %s", error or type(error).__name__)
-            return ""
+            return languages.Entry(foreign)
 
     async def _wiktionary(self, titles: list[str], search: str) -> dict[str, str]:
         """{title: its page}, for these titles or for whatever a search finds."""

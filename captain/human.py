@@ -61,13 +61,19 @@ _LANGUAGE = r"(?P<language>afrikaans|arabic|bulgarian|chinese|croatian|czech|dan
 _SAY_IT = re.compile(r"\b(?:how (?:do|would|can|could|should) (?:you|u|i|we|they) (?:say|ask|write|spell)|translate|what(?:'?s| is)|say)\s+(?P<words>.{1,250}?)\s+(?:in|into|to) " + _LANGUAGE + r"\b", re.I | re.S)
 
 
-def translation(text: str) -> str:
-    """The words to translate, picked out for a small model, which otherwise puts only part of them into the other language."""
+def put_into(text: str) -> tuple[str, str]:
+    """The words to put into another language, and which: "how do you say where's the pub in Welsh". Picked out here because a small model given the whole question puts only part of it into the other language."""
     found = _SAY_IT.search(text)
     words = found["words"].strip(" \"'“”‘’:?,") if found else ""
     if not words or re.fullmatch(r"(?:it|this|that|these|those|the (?:word|weather|time|capital)|(?:this|that) one)", words, re.I):
-        return ""
-    return f'Put all of these words into {found["language"].title()}, and give that first: "{words}". Then be yourself about it if there\'s room'
+        return "", ""
+    return words, found["language"].title()
+
+
+def language_named(text: str) -> str:
+    """The language somebody has named, as in "and in Spanish?"."""
+    found = re.search(rf"\b(?:{_LANGUAGE[len('(?P<language>'):-1]}|english)\b", text, re.I)
+    return found[0].title() if found else ""
 
 
 def steady(text: str) -> str:

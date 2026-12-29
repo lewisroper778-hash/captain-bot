@@ -1,11 +1,35 @@
 {
  "jobs": [
   {
-   "name": "tr only",
-   "how": "only",
-   "with": "translate",
+   "name": "new baseline",
+   "how": "dave",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "new talk",
+   "how": "dave",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_talk.json"
+  },
+  {
+   "name": "new banter",
+   "how": "dave",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_banter.json"
+  },
+  {
+   "name": "new family",
+   "how": "dave",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_family.json"
+  },
+  {
+   "name": "new baseline 2",
+   "how": "dave",
+   "go": "2",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_baseline.json"
   },
   {
    "name": "tr only-dictionary",
@@ -13,13 +37,6 @@
    "with": "translate",
    "ref": "HEAD",
    "scenes": "evaluation/practice_translate.json"
-  },
-  {
-   "name": "switching",
-   "how": "x",
-   "with": "switching",
-   "ref": "HEAD",
-   "scenes": "x"
   }
  ]
 }

@@ -101,8 +101,34 @@ class Wire:
     def post(self, url, json=None, **_):
         return Answer(self, url, json)
 
-    def get(self, *_, **__):
+    def get(self, url, **how):
+        if "wiktionary.org" in str(url) or "wikipedia.org" in str(url):                       # free, with no key, and the same for whichever version is being tried
+            return Page(url, how)
         raise aiohttp.ClientError("no internet in here")
+
+
+class Page:
+    def __init__(self, url, how):
+        self.url, self.how = url, how
+
+    async def __aenter__(self):
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+            for wait in (0, 3, 10, 30):                                                        # this runs from a shared address, which gets turned away when it's busy
+                await asyncio.sleep(wait)
+                async with session.get(self.url, params=self.how.get("params"), headers=self.how.get("headers")) as response:
+                    self.status, self.headers, self.body = response.status, response.headers, await response.read()
+                if self.status != 429:
+                    break
+        return self
+
+    async def __aexit__(self, *_):
+        return False
+
+    async def json(self, content_type=None):
+        return json.loads(self.body)
+
+    async def text(self):
+        return self.body.decode("utf-8", "replace")
 
 
 class Answer:

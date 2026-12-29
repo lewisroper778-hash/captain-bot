@@ -18,7 +18,7 @@ import re
 import sys
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,8 +32,10 @@ NAMES = dict(pair.split(":") for pair in (
     "tl:Filipino ja:Japanese ko:Korean zh:Chinese sw:Swahili cy:Welsh ga:Irish gd:Gaelic eu:Basque ca:Catalan gl:Galician mt:Maltese lb:Luxembourgish la:Latin").split())
 # Told apart by a word or two in a whole page, so a short line could be either. People call them by the first name.
 CLOSE_KIN = ({"no", "nn", "da"}, {"hr", "sr", "bs"}, {"id", "ms"}, {"cs", "sk"}, {"es", "gl"}, {"ru", "be"}, {"bg", "mk"})
-AT_HOME = frozenset(("de", "fr", "es", "it", "pt", "nl"))           # the ones Gemma turned into English reliably. See docs/ASSESSMENT.md
-_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+# The ones the home model mostly gets right by herself, from 60 everyday lines. The rest, such as Welsh, Irish, Hungarian, Romanian and Croatian, she makes up without a blink. See docs/ASSESSMENT.md
+AT_HOME = frozenset("de fr es it pt nl no nn pl cs tr ru uk ja ko zh ar hi vi tl id ms ca gl af".split())
+_LETTER = r"(?:[^\W\d_]|[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0981-\u0983\u09bc-\u09cd\u0a3c-\u0a4d\u0abc-\u0acd\u0b82-\u0bcd\u0c3e-\u0c56\u0d3e-\u0d4d\u0dca-\u0ddf\u0e31-\u0e3a\u0e47-\u0e4e\u17b4-\u17d3])"
+_WORD = re.compile(rf"{_LETTER}+(?:['’]{_LETTER}+)*")
 
 
 def build(folder: Path) -> None:
@@ -90,10 +92,14 @@ class Foreign:
     text: str
     code: str
     sure: float
+    others: tuple[str, ...] = ()            # what else it could be, likeliest first
 
     @property
     def name(self) -> str:
-        return NAMES[self.code]
+        """What to call it. A short line of Danish could as easily be Norwegian, so it's called both."""
+        kin = next((group for group in CLOSE_KIN if self.code in group), set())
+        other = next((code for code in self.others if code in kin and NAMES[code] != NAMES[self.code]), "")
+        return f"{NAMES[self.code]} or {NAMES[other]}" if other and self.sure < 0.55 else NAMES[self.code]
 
 
 @lru_cache(maxsize=1)
@@ -125,19 +131,20 @@ def look(text: str, asked: bool = False) -> Foreign | None:
     strange = sum(not c.isascii() and c.isalpha() and "LATIN" not in unicodedata.name(c, "LATIN") for c in text) / max(1, letters)
     kin = lambda code: sum(likely.get(k, 0.0) for k in next((group for group in CLOSE_KIN if code in group), {code}))
     best = max(likely, key=likely.get)
+    others = tuple(code for code in sorted(likely, key=likely.get, reverse=True)[:8] if code not in (best, "en") and likely[code] >= 0.015)
     if strange > 0.5:
-        return Foreign(text, best, likely[best]) if best != "en" else None
+        return Foreign(text, best, likely[best], others) if best != "en" else None
     english, spelt = likely.get("en", 0.0), _spelt_english(words)
     accents = any(not c.isascii() for word in words for c in word if c not in "’éè")
     if best == "en" or english > 0.3 or english > 0.5 * likely[best]:
         return None
     if asked:                                                       # they've said it's something that needs explaining, so the only question is which language
-        return Foreign(text, best, likely[best]) if kin(best) >= (0.6 if len(words) == 1 and not accents else 0.24) and (spelt < 1 or accents or kin(best) >= 0.6) else None
+        return Foreign(text, best, likely[best], others) if kin(best) >= (0.6 if len(words) == 1 and not accents else 0.24) and (spelt < 1 or accents or kin(best) >= 0.6) else None
     # Badly spelt English has English words round it. Three or four short words with none is something else.
     enough = 0.5 if accents and spelt < 0.5 else 0.35 if len(words) >= 3 and spelt <= 0.34 and english < 0.05 else 0.6
     if kin(best) < enough or english > 0.12 or not accents and (spelt > 0.75 or len(words) < 3 and kin(best) < 0.9 or len(words) < 6 and spelt >= 0.6 and kin(best) < 0.85):
         return None
-    return Foreign(text, best, likely[best])
+    return Foreign(text, best, likely[best], others)
 
 
 _CODE = re.compile(r"\w\(\w*[,)]|[{}=;]|\bdef \w|</|\w+\.\w+\(")
@@ -249,7 +256,7 @@ def _plain(line: str) -> tuple[str, str]:
     return re.sub(r"\s+([,;:.)])", r"\1", re.sub(r"\s+", " ", line)).strip(" .:;,"), lemma
 
 
-def meanings(page: str, code: str) -> tuple[list[str], str]:
+def meanings(page: str, code: str, most: int = 3) -> tuple[list[str], str]:
     """From the text of a Wiktionary page: what it means in this language, and the word it's a form of, if it's only a form of another."""
     found, lemma = [], ""
     for name in _CALLED.get(code, (NAMES[code],)):
@@ -261,7 +268,7 @@ def meanings(page: str, code: str) -> tuple[list[str], str]:
                 found.append(text[:80] if len(text) <= 80 else text[:80].rsplit(" ", 1)[0])
         if found or lemma:
             break
-    return found[:3], lemma
+    return found[:most], lemma
 
 
 def _same_saying(title: str, foreign: Foreign) -> bool:
@@ -272,23 +279,49 @@ def _same_saying(title: str, foreign: Foreign) -> bool:
     return len(parts) > 1 and len(shared) >= max(2, 0.7 * len(parts)) and any(len(w) > 3 for w in shared)
 
 
-async def look_up(foreign: Foreign, pages) -> str:
-    """What the dictionary says about this, on one line, sayings first. `pages(titles, search)` fetches {title: text}."""
+def _settled(foreign: Foreign, known: dict[str, str]) -> Foreign:
+    """Which language it is, now that the words have been looked up. Three words of Croatian look a lot like Albanian, until it turns out that Albanian hasn't got two of them."""
     text, words = _said(foreign)
-    known = await pages(titles(foreign), "") if titles(foreign) else {}
+    pages = [known.get(text) or known.get(text.lower()) or ""] * 2 + [(known.get(w) or "") + "\n" + (known.get(w.lower()) or "") for w in words]          # the whole line counts double
+    has = lambda code: sum(any(re.search(rf"^==\s*{re.escape(name)}\s*==\s*$", page, re.M) for name in _CALLED.get(code, (NAMES[code],))) for page in pages)
+    here = has(foreign.code)
+    best = max(foreign.others, key=has, default="")
+    kin = next((group for group in CLOSE_KIN if foreign.code in group), {foreign.code})
+    return replace(foreign, code=best) if best and best not in kin and has(best) > here + (foreign.sure > 0.6) else foreign
+
+
+@dataclass(frozen=True)
+class Entry:
+    """What the dictionary had to say."""
+    foreign: Foreign                        # with the language put right, if the words settled it
+    whole: str = ""                         # what all of it means, when all of it is in there
+    sayings: tuple[tuple[str, str], ...] = ()               # (as it's written, what it means)
+    words: tuple[tuple[str, str], ...] = ()
+
+    def line(self) -> str:
+        return "; ".join(f'"{said}" means {meaning}' for said, meaning in (*self.sayings, *self.words))
+
+
+async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
+    """What the dictionary says about this. `pages(titles, search)` fetches {title: text}. With `words_only`, the line itself is never sent, only the separate words in alphabetical order."""
+    text, words = _said(foreign)
+    wanted = sorted(t for t in titles(foreign) if len(t.split()) == 1) if words_only else titles(foreign)
+    known = await pages(wanted, "") if wanted else {}
+    foreign = _settled(foreign, known)
     told: dict[str, list[str]] = {}
     more: dict[str, str] = {}
+    count: dict[str, int] = {}                                      # how many meanings each has
 
     def note(said: str, title: str) -> bool:
-        found, lemma = meanings(known.get(title, ""), foreign.code)
+        found, lemma = meanings(known.get(title, ""), foreign.code, 9)
         if found:
-            told[said] = found
+            told[said], count[said] = found, len(found)
         elif lemma:
             more[said] = lemma
         return bool(found or lemma)
 
     whole = any(note(text, title) for title in (text, text.lower()) if title in known) if len(text.split()) > 1 or foreign.code in _UNSPACED else False
-    if not whole:
+    if not whole and not words_only:
         for search in searches(foreign):
             found = await pages([], search)
             known.update(found)
@@ -299,14 +332,19 @@ async def look_up(foreign: Foreign, pages) -> str:
     if more:                                                        # "Tassen" only says that it's more than one "Tasse", so that's looked up as well
         known.update(await pages([title for title in dict.fromkeys(more.values()) if title not in known], "") if any(title not in known for title in more.values()) else {})
         for said, lemma in list(more.items()):
-            if said not in told and (found := meanings(known.get(lemma, ""), foreign.code)[0]):
-                told[said] = found
-    sayings = [said for said in told if len(said.split()) > 1 or said == text][:2]
+            if said not in told and (found := meanings(known.get(lemma, ""), foreign.code, 9)[0]):
+                told[said], count[said] = found, len(found)
+    brief = lambda said: " / ".join(m for m in map(_short, told[said][:2]) if m)
+    if text in told:
+        meaning = re.sub(r"^\([^)]*\)\s*", "", _short(told[text][0]))
+        usable = len(meaning) > 1 and not re.match(r"(?:literally|expresses|used (?:to|for|when|as)|an? (?:expression|intensifier|exclamation)|indicates|alternative)\b", meaning, re.I)
+        return Entry(foreign, meaning if usable else "", ((text, brief(text)),))
+    sayings = [said for said in told if len(said.split()) > 1][:2]
     covered = {w.lower() for said in sayings for w in _WORD.findall(said)}
-    # The home model knows the everyday words, and being told that "tô" can mean "hello" only puts her off. It's the rude, the slangy and the long ones that she guesses at.
-    rest = [] if text in sayings else sorted((w for w in told if w not in sayings and w.lower() not in covered and (len(w) > 4 or _RUDE.search(" ".join(told[w])))),
-                                             key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:2 if sayings else 4]
-    return "; ".join(f'"{said}" means {" / ".join(_short(m) for m in told[said][:2])}' for said in sayings + [w for w in words if w in rest])
+    # The home model knows the everyday words, and being told that "tô" can mean "hello" only puts her off. It's the rare and rude ones with one plain meaning that she guesses at.
+    rest = sorted((w for w in told if w not in sayings and w.lower() not in covered and (len(w) > 4 and count.get(w, 9) <= 2 or _RUDE.search(" ".join(told[w])) and count.get(w, 9) <= 3)),
+                  key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:1 if sayings else 3]
+    return Entry(foreign, "", tuple((said, brief(said)) for said in sayings), tuple((w, brief(w)) for w in words if w in rest))
 
 
 _RUDE = re.compile(r"\((?:[^)]*\b)?(?:vulgar|slang|informal|colloquial|offensive|derogatory|idiomatic)\b")
