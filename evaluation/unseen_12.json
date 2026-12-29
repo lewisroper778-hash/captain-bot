@@ -384,10 +384,10 @@
    "lines": [
     [
      "Owen",
-     "Dave how menny minits in a day"
+     "Dave wen did the titanik go down"
     ]
    ],
-   "wants": "1,440."
+   "wants": "April 1912."
   },
   {
    "id": "t1",
@@ -505,10 +505,10 @@
    "lines": [
     [
      "Owen",
-     "Dave we only use 10 percent of our brains"
+     "Dave you lose most of your body heat through your head"
     ]
    ],
-   "wants": "A myth."
+   "wants": "A myth: about 10 percent, the same as its share of the skin."
   },
   {
    "id": "c1",
