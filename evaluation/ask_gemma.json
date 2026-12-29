@@ -1,36 +1,79 @@
 {
  "jobs": [
   {
-   "name": "new flying 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_flying.json",
+   "name": "old u12",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/unseen_12.json",
    "how": "dave",
    "online": "none",
    "go": "1"
   },
   {
-   "name": "new flying 2",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_flying.json",
-   "how": "dave",
-   "online": "none",
-   "go": "2"
-  },
-  {
-   "name": "new hard 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_hard.json",
+   "name": "new u12",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_12.json",
    "how": "dave",
    "online": "none",
    "go": "1"
   },
   {
-   "name": "new base 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_baseline.json",
+   "name": "raw u12",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_12.json",
+   "how": "raw",
+   "go": "1"
+  },
+  {
+   "name": "old u13",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/unseen_13.json",
    "how": "dave",
    "online": "none",
    "go": "1"
+  },
+  {
+   "name": "new u13",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_13.json",
+   "how": "dave",
+   "online": "none",
+   "go": "1"
+  },
+  {
+   "name": "raw u13",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_13.json",
+   "how": "raw",
+   "go": "1"
+  },
+  {
+   "name": "again u9",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_9.json",
+   "how": "dave",
+   "online": "none",
+   "go": "1"
+  },
+  {
+   "name": "again u10",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_10.json",
+   "how": "dave",
+   "online": "none",
+   "go": "1"
+  },
+  {
+   "name": "again u11",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_11.json",
+   "how": "dave",
+   "online": "none",
+   "go": "1"
+  },
+  {
+   "name": "again u8",
+   "ref": "642ee63",
+   "scenes": "evaluation/unseen_8.json"
   }
  ]
 }
