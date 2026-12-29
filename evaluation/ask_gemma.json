@@ -1,22 +1,51 @@
 {
  "jobs": [
   {
-   "name": "2.2.0",
-   "ref": "ea24768",
+   "name": "raw",
+   "how": "raw",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "raw",
+   "how": "raw",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_talk.json"
+  },
+  {
+   "name": "persona",
+   "how": "persona",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "persona",
+   "how": "persona",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_talk.json"
+  },
+  {
+   "name": "dave",
+   "how": "dave",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "dave",
+   "how": "dave",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_talk.json"
+  },
+  {
+   "name": "new",
+   "ref": "b1e3475691bfed066152b16c1bbcd166a83f8dba",
    "scenes": "evaluation/practice_family.json"
   },
   {
-   "name": "2.2.1",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_family.json"
-  },
-  {
-   "name": "2.2.1 go 2",
-   "ref": "ee4f4d8",
+   "name": "new go 2",
+   "ref": "b1e3475691bfed066152b16c1bbcd166a83f8dba",
    "scenes": "evaluation/practice_family.json",
-   "only": "^(live|again|f|m|c)",
    "go": "2"
   }
- ],
- "note": "second go, with his answers as replies"
+ ]
 }
