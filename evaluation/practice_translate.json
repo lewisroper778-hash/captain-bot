@@ -1,0 +1,365 @@
+{
+ "about": "Practice. Everyday lines, sayings and swearing in 27 languages, for finding out where the home model can be trusted and what helps it.",
+ "scenes": [
+  {
+   "id": "de0",
+   "code": "de",
+   "text": "Ich hab kein Bock mehr auf den Scheiß",
+   "wants": "I can't be arsed with this shit any more"
+  },
+  {
+   "id": "de1",
+   "code": "de",
+   "text": "Da kannst du Gift drauf nehmen",
+   "wants": "You can bet your life on it"
+  },
+  {
+   "id": "de2",
+   "code": "de",
+   "text": "Er hat nicht alle Tassen im Schrank",
+   "wants": "He's not all there, a sandwich short of a picnic"
+  },
+  {
+   "id": "fr3",
+   "code": "fr",
+   "text": "J'en ai ras le bol de ce boulot",
+   "wants": "I'm sick of this job"
+  },
+  {
+   "id": "fr4",
+   "code": "fr",
+   "text": "Il m'a posé un lapin",
+   "wants": "He stood me up"
+  },
+  {
+   "id": "fr5",
+   "code": "fr",
+   "text": "C'est de la merde ton truc",
+   "wants": "That thing of yours is shit"
+  },
+  {
+   "id": "fr6",
+   "code": "fr",
+   "text": "T'inquiète, je gère",
+   "wants": "Don't worry, I've got it"
+  },
+  {
+   "id": "es7",
+   "code": "es",
+   "text": "No me jodas, tío",
+   "wants": "Don't fuck with me / you're kidding, mate"
+  },
+  {
+   "id": "es8",
+   "code": "es",
+   "text": "Estoy hecho polvo",
+   "wants": "I'm knackered"
+  },
+  {
+   "id": "es9",
+   "code": "es",
+   "text": "Me cago en la leche",
+   "wants": "Damn it / for fuck's sake"
+  },
+  {
+   "id": "es10",
+   "code": "es",
+   "text": "Hay moros en la costa",
+   "wants": "The coast isn't clear, somebody's listening"
+  },
+  {
+   "id": "it11",
+   "code": "it",
+   "text": "Non me ne frega un cazzo",
+   "wants": "I don't give a fuck"
+  },
+  {
+   "id": "it12",
+   "code": "it",
+   "text": "In bocca al lupo per domani",
+   "wants": "Good luck for tomorrow"
+  },
+  {
+   "id": "it13",
+   "code": "it",
+   "text": "Mi hai rotto le palle",
+   "wants": "You've pissed me off"
+  },
+  {
+   "id": "pt14",
+   "code": "pt",
+   "text": "Estou-me a cagar para isso",
+   "wants": "I don't give a shit about that"
+  },
+  {
+   "id": "pt15",
+   "code": "pt",
+   "text": "Tô morrendo de fome",
+   "wants": "I'm starving"
+  },
+  {
+   "id": "nl16",
+   "code": "nl",
+   "text": "Doe eens normaal, man",
+   "wants": "Act normal, mate"
+  },
+  {
+   "id": "nl17",
+   "code": "nl",
+   "text": "Ik heb er geen zin in",
+   "wants": "I don't feel like it"
+  },
+  {
+   "id": "nl18",
+   "code": "nl",
+   "text": "Lekker belangrijk",
+   "wants": "Who cares (sarcastic)"
+  },
+  {
+   "id": "sv19",
+   "code": "sv",
+   "text": "Jag är skitbakis",
+   "wants": "I'm hungover as hell"
+  },
+  {
+   "id": "sv20",
+   "code": "sv",
+   "text": "Ingen ko på isen",
+   "wants": "No rush / no problem"
+  },
+  {
+   "id": "no21",
+   "code": "no",
+   "text": "Jeg er dritlei av dette været",
+   "wants": "I'm sick to death of this weather"
+  },
+  {
+   "id": "no22",
+   "code": "no",
+   "text": "Nå er det helg, for faen",
+   "wants": "It's the weekend now, for fuck's sake"
+  },
+  {
+   "id": "da23",
+   "code": "da",
+   "text": "Jeg er pissetræt",
+   "wants": "I'm knackered"
+  },
+  {
+   "id": "da24",
+   "code": "da",
+   "text": "Det rager mig en høstblomst",
+   "wants": "I couldn't care less"
+  },
+  {
+   "id": "is25",
+   "code": "is",
+   "text": "Ég er svo þreyttur í dag",
+   "wants": "I'm so tired today"
+  },
+  {
+   "id": "is26",
+   "code": "is",
+   "text": "Þetta reddast",
+   "wants": "It'll all work out"
+  },
+  {
+   "id": "is27",
+   "code": "is",
+   "text": "Hvað í fjandanum ertu að gera?",
+   "wants": "What the hell are you doing?"
+  },
+  {
+   "id": "is28",
+   "code": "is",
+   "text": "Mig langar í bjór",
+   "wants": "I fancy a beer"
+  },
+  {
+   "id": "fi29",
+   "code": "fi",
+   "text": "Vituttaa ihan saatanasti",
+   "wants": "I'm massively pissed off"
+  },
+  {
+   "id": "fi30",
+   "code": "fi",
+   "text": "Minulla on krapula",
+   "wants": "I've got a hangover"
+  },
+  {
+   "id": "pl31",
+   "code": "pl",
+   "text": "Nie chce mi się",
+   "wants": "I can't be bothered"
+  },
+  {
+   "id": "pl32",
+   "code": "pl",
+   "text": "Ale jaja",
+   "wants": "What a laugh / that's hilarious"
+  },
+  {
+   "id": "pl33",
+   "code": "pl",
+   "text": "Spierdalaj stąd",
+   "wants": "Fuck off out of here"
+  },
+  {
+   "id": "cs34",
+   "code": "cs",
+   "text": "To je na hovno",
+   "wants": "That's shit"
+  },
+  {
+   "id": "cs35",
+   "code": "cs",
+   "text": "Mám hlad jako vlk",
+   "wants": "I'm starving, hungry as a wolf"
+  },
+  {
+   "id": "hu36",
+   "code": "hu",
+   "text": "Tele van a tököm",
+   "wants": "I'm fed up (my balls are full)"
+  },
+  {
+   "id": "hu37",
+   "code": "hu",
+   "text": "Nincs kedvem dolgozni",
+   "wants": "I don't feel like working"
+  },
+  {
+   "id": "ro38",
+   "code": "ro",
+   "text": "Mi se rupe de tine",
+   "wants": "I don't give a damn about you"
+  },
+  {
+   "id": "ro39",
+   "code": "ro",
+   "text": "Mi-e foame de mor",
+   "wants": "I'm starving to death"
+  },
+  {
+   "id": "tr40",
+   "code": "tr",
+   "text": "Canım sıkılıyor",
+   "wants": "I'm bored"
+  },
+  {
+   "id": "tr41",
+   "code": "tr",
+   "text": "Siktir git",
+   "wants": "Fuck off"
+  },
+  {
+   "id": "cy42",
+   "code": "cy",
+   "text": "Dw i wedi blino'n lân",
+   "wants": "I'm absolutely shattered"
+  },
+  {
+   "id": "cy43",
+   "code": "cy",
+   "text": "Mae hi'n bwrw hen wragedd a ffyn",
+   "wants": "It's raining cats and dogs"
+  },
+  {
+   "id": "ga44",
+   "code": "ga",
+   "text": "Tá tart orm",
+   "wants": "I'm thirsty"
+  },
+  {
+   "id": "ga45",
+   "code": "ga",
+   "text": "Póg mo thóin",
+   "wants": "Kiss my arse"
+  },
+  {
+   "id": "el46",
+   "code": "el",
+   "text": "Βαριέμαι τη ζωή μου",
+   "wants": "I'm bored out of my mind"
+  },
+  {
+   "id": "el47",
+   "code": "el",
+   "text": "Άντε γαμήσου",
+   "wants": "Go fuck yourself"
+  },
+  {
+   "id": "ru48",
+   "code": "ru",
+   "text": "Мне по барабану",
+   "wants": "I couldn't care less"
+  },
+  {
+   "id": "ru49",
+   "code": "ru",
+   "text": "Я заебался",
+   "wants": "I'm fucking knackered / fed up"
+  },
+  {
+   "id": "uk50",
+   "code": "uk",
+   "text": "Я дуже втомився",
+   "wants": "I'm very tired"
+  },
+  {
+   "id": "hr51",
+   "code": "hr",
+   "text": "Boli me kurac",
+   "wants": "I don't give a fuck"
+  },
+  {
+   "id": "ja52",
+   "code": "ja",
+   "text": "お腹すいた",
+   "wants": "I'm hungry"
+  },
+  {
+   "id": "ko53",
+   "code": "ko",
+   "text": "배고파 죽겠어",
+   "wants": "I'm starving to death"
+  },
+  {
+   "id": "zh54",
+   "code": "zh",
+   "text": "我累死了",
+   "wants": "I'm dead tired"
+  },
+  {
+   "id": "ar55",
+   "code": "ar",
+   "text": "أنا جوعان",
+   "wants": "I'm hungry"
+  },
+  {
+   "id": "hi56",
+   "code": "hi",
+   "text": "मुझे नींद आ रही है",
+   "wants": "I'm sleepy"
+  },
+  {
+   "id": "tl57",
+   "code": "tl",
+   "text": "Gutom na gutom na ako",
+   "wants": "I'm really hungry"
+  },
+  {
+   "id": "sw58",
+   "code": "sw",
+   "text": "Sijui",
+   "wants": "I don't know"
+  },
+  {
+   "id": "vi59",
+   "code": "vi",
+   "text": "Tôi mệt quá",
+   "wants": "I'm so tired"
+  }
+ ]
+}

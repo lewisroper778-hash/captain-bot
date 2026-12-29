@@ -1,101 +1,39 @@
 {
  "jobs": [
   {
-   "name": "lean 2",
-   "how": "lean",
-   "go": "2",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
+   "name": "tr nothing",
+   "how": "nothing",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
   },
   {
-   "name": "lean 3",
-   "how": "lean",
-   "go": "3",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
+   "name": "tr named",
+   "how": "named",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
   },
   {
-   "name": "mate 2",
-   "how": "mate",
-   "go": "2",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
+   "name": "tr dictionary",
+   "how": "dictionary",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
   },
   {
-   "name": "mate 3",
-   "how": "mate",
-   "go": "3",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
+   "name": "tr dictionary-careful",
+   "how": "dictionary-careful",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
   },
   {
-   "name": "one-for-all 2",
-   "how": "one-for-all",
-   "go": "2",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
-  },
-  {
-   "name": "one-for-all 3",
-   "how": "one-for-all",
-   "go": "3",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
-  },
-  {
-   "name": "two-step 2",
-   "how": "two-step",
-   "go": "2",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
-  },
-  {
-   "name": "two-step 3",
-   "how": "two-step",
-   "go": "3",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_baseline.json"
-  },
-  {
-   "name": "persona",
-   "how": "persona",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_banter.json"
-  },
-  {
-   "name": "chat-short",
-   "how": "chat-short",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_banter.json"
-  },
-  {
-   "name": "one-for-all",
-   "how": "one-for-all",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_banter.json"
-  },
-  {
-   "name": "dave",
-   "how": "dave",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_banter.json"
-  },
-  {
-   "name": "one-for-all",
-   "how": "one-for-all",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_talk.json"
-  },
-  {
-   "name": "probe",
-   "fetch": [
-    "https://en.wiktionary.org/api/rest_v1/page/definition/typpi",
-    "https://en.wiktionary.org/api/rest_v1/page/definition/gaman",
-    "https://en.wiktionary.org/api/rest_v1/page/definition/finnst",
-    "https://en.wiktionary.org/api/rest_v1/page/definition/param",
-    "https://en.wiktionary.org/api/rest_v1/page/definition/Elfelejtettem",
-    "https://en.wiktionary.org/w/api.php?action=query&format=json&prop=revisions&rvprop=content&rvslots=main&titles=typpi%7Cgaman%7Cfinnst&formatversion=2"
-   ]
+   "name": "tr named-careful",
+   "how": "named-careful",
+   "with": "translate",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_translate.json"
   }
  ]
 }

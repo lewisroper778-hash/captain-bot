@@ -14,7 +14,7 @@ from typing import Any
 
 import aiohttp
 
-from . import VERSION, aero, codes
+from . import VERSION, aero, codes, languages
 from .config import Settings
 from .library import Library
 from .files import scrub
@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 # The US Aviation Weather Center covers the whole world. It has used both of these addresses.
 WEATHER_BASES = ("https://aviationweather.gov/api/data", "https://aviationweather.gov/api/site")
 WIKIPEDIA = "https://en.wikipedia.org/w/api.php"
+WIKTIONARY = "https://en.wiktionary.org/api/rest_v1/page/definition/"
 AGENT = f"CaptainDiscordBot/{VERSION} (private flight simulation group)"
 ICAO = re.compile(r"[A-Z][A-Z0-9]{3}")
 LIKELY_REGION = re.compile(r"E[BDEFGHIKNPSTVY]|L[BCDEFGHIKLMOPQRSTUWXYZ]|K[A-Z]|O[BEIJKLMOPRTY]|C[YZ]|V[AHIOTVY]|Y[BMPS]|G[CM]|BI|FA|RJ|Z[BGS]")
@@ -451,6 +452,22 @@ class Toolbox:
             data = await response.json(content_type=None)
         pages = sorted(((data.get("query") or {}).get("pages") or {}).values(), key=lambda p: p.get("index", 99))
         return [(f"{p.get('title')} (Wikipedia)", str(p["fullurl"]), str(p.get("extract") or "")[:longest], "") for p in pages if p.get("fullurl") and p.get("extract")]
+
+    async def dictionary(self, foreign: languages.Foreign) -> str:
+        """What the words in a line of another language mean, from Wiktionary. Free, with no key and no AI. '' if it can't be reached or doesn't know them."""
+        async def define(word: str) -> dict | None:
+            async def fetch() -> dict | None:
+                async with self.session.get(WIKTIONARY + urllib.parse.quote(word.replace(" ", "_"), safe=""), headers={"User-Agent": AGENT}, timeout=aiohttp.ClientTimeout(total=5)) as response:
+                    return await response.json(content_type=None) if response.status == 200 else None
+            try:
+                return await self._cached(("word", word), 86400, fetch)
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+                log.info("The dictionary didn't answer: %s", type(error).__name__)
+                return None
+        try:
+            return (await asyncio.wait_for(languages.look_up(foreign, define), 8))[:900]
+        except asyncio.TimeoutError:
+            return ""
 
     async def _tavily(self, query: str, recent: bool = False) -> list[tuple[str, str, str, str]]:
         body: dict[str, Any] = {"query": query, "max_results": 5, "search_depth": "basic", "include_published_date": True}

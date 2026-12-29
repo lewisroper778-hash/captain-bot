@@ -19,7 +19,7 @@ for model in {job.get("model"), job.get("online")} - {None, ""}:
     subprocess.run(["docker", "exec", "ollama", "ollama", "pull", model], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 shared = ["--code", "/tmp/version", "--scenes", job["scenes"], "--only", job.get("only", ""), "--go", job.get("go", "1"), "--meaning", "/tmp/meaning", "--ollama", "http://127.0.0.1:11434", "--out", "/tmp/out.json"]
 if job.get("how"):
-    command = [sys.executable, "evaluation/converse.py", *shared, "--as", job["how"], "--model", job.get("model", "gemma4:e2b-it-qat"), "--online", job.get("online", "")]
+    command = [sys.executable, f"evaluation/{job.get('with', 'converse')}.py", *shared, "--as", job["how"], "--model", job.get("model", "gemma4:e2b-it-qat"), "--online", job.get("online", "")]
 else:
     command = [sys.executable, "evaluation/run.py", *shared, "--answers", "/tmp/answers.json", "--ask", "/tmp/ask.json"]
 done = subprocess.run(command)
