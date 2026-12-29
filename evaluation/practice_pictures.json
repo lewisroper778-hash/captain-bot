@@ -1,0 +1,436 @@
+{
+ "about": "Practice. What people say with a picture there, and what they want. Different wording from the examples the numbers were learned from.",
+ "scenes": [
+  {
+   "id": "p0",
+   "text": "could do with being a lot lighter this",
+   "kind": "change",
+   "steps": [
+    "brighter"
+   ]
+  },
+  {
+   "id": "p1",
+   "text": "sort the focus out on this will you mate",
+   "kind": "change",
+   "steps": [
+    "sharper"
+   ]
+  },
+  {
+   "id": "p2",
+   "text": "any way of getting that up to proper 4K for the big telly?",
+   "kind": "change",
+   "steps": [
+    "size"
+   ]
+  },
+  {
+   "id": "p3",
+   "text": "pls make this less grainy",
+   "kind": "change",
+   "steps": [
+    "cleaner"
+   ]
+  },
+  {
+   "id": "p4",
+   "text": "can you do me a square one of this for discord",
+   "kind": "change",
+   "steps": [
+    "crop"
+   ]
+  },
+  {
+   "id": "p5",
+   "text": "this wants spinning round, it's on its side",
+   "kind": "change",
+   "steps": [
+    "turn"
+   ]
+  },
+  {
+   "id": "p6",
+   "text": "sun was right in my eyes, whole thing's come out too white",
+   "kind": "change",
+   "steps": [
+    "darker"
+   ]
+  },
+  {
+   "id": "p7",
+   "text": "Dave enhance",
+   "kind": "change",
+   "steps": [
+    "enhance"
+   ]
+  },
+  {
+   "id": "p8",
+   "text": "give it a bit more oomph, looks dull as dishwater",
+   "kind": "change",
+   "steps": [
+    "contrast",
+    "colour",
+    "enhance"
+   ]
+  },
+  {
+   "id": "p9",
+   "text": "run this through your enhancer thingy",
+   "kind": "change",
+   "steps": [
+    "enhance"
+   ]
+  },
+  {
+   "id": "p10",
+   "text": "my mum's sent me this from 1962, any hope for it",
+   "kind": "change",
+   "steps": [
+    "restore"
+   ]
+  },
+  {
+   "id": "p11",
+   "text": "black and white pls",
+   "kind": "change",
+   "steps": [
+    "grey"
+   ]
+  },
+  {
+   "id": "p12",
+   "text": "can you whack \"never again\" across the bottom",
+   "kind": "change",
+   "steps": [
+    "words"
+   ]
+  },
+  {
+   "id": "p13",
+   "text": "everyone looks like an oompa loompa in this, fix the colours",
+   "kind": "change",
+   "steps": [
+    "balance"
+   ]
+  },
+  {
+   "id": "p14",
+   "text": "need that as a png",
+   "kind": "change",
+   "steps": [
+    "format"
+   ]
+  },
+  {
+   "id": "p15",
+   "text": "it's 14 meg, discord won't have it, squeeze it down",
+   "kind": "change",
+   "steps": [
+    "lighter file"
+   ]
+  },
+  {
+   "id": "p16",
+   "text": "other way round please, like in a mirror",
+   "kind": "change",
+   "steps": [
+    "flip"
+   ]
+  },
+  {
+   "id": "p17",
+   "text": "bump the res up on this screenshot, can't read the fmc",
+   "kind": "change",
+   "steps": [
+    "size",
+    "sharper",
+    "enhance"
+   ]
+  },
+  {
+   "id": "p18",
+   "text": "a tiny bit warmer",
+   "kind": "change",
+   "steps": [
+    "warmer"
+   ]
+  },
+  {
+   "id": "p19",
+   "text": "make it bigger and get rid of the noise",
+   "kind": "change",
+   "steps": [
+    "size",
+    "cleaner"
+   ]
+  },
+  {
+   "id": "p20",
+   "text": "brighten it and crop it to 16:9",
+   "kind": "change",
+   "steps": [
+    "brighter",
+    "crop"
+   ]
+  },
+  {
+   "id": "p21",
+   "text": "lose the colour",
+   "kind": "change",
+   "steps": [
+    "grey"
+   ]
+  },
+  {
+   "id": "p22",
+   "text": "just wants a little sharpen",
+   "kind": "change",
+   "steps": [
+    "sharper"
+   ]
+  },
+  {
+   "id": "p23",
+   "text": "can u blur it so nobody can read my address",
+   "kind": "change",
+   "steps": [
+    "blur"
+   ]
+  },
+  {
+   "id": "p24",
+   "text": "do your best with this mate it was dark in there",
+   "kind": "change",
+   "steps": [
+    "brighter",
+    "enhance"
+   ]
+  },
+  {
+   "id": "p25",
+   "text": "can you clean up this photo of my grandad",
+   "kind": "change",
+   "steps": [
+    "restore",
+    "enhance",
+    "cleaner"
+   ]
+  },
+  {
+   "id": "p26",
+   "text": "dave can you make this look a bit less rubbish",
+   "kind": "change",
+   "steps": [
+    "enhance"
+   ]
+  },
+  {
+   "id": "p27",
+   "text": "up the contrast a touch",
+   "kind": "change",
+   "steps": [
+    "contrast"
+   ]
+  },
+  {
+   "id": "p28",
+   "text": "what engine is that",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p29",
+   "text": "how's my centreline",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p30",
+   "text": "is that ice on the wing or just the light",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p31",
+   "text": "Dave thoughts on the new kitchen",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p32",
+   "text": "what's it say on the screen there",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p33",
+   "text": "is this one any clearer than the last",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p34",
+   "text": "which runway's that",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p35",
+   "text": "look how dark it was up there",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p36",
+   "text": "this any good or shall I retake it",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p37",
+   "text": "bit blurry but you get the idea, what's that warning",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p38",
+   "text": "me and the wife in Rhodes",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p39",
+   "text": "does this need cropping do you think",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p40",
+   "text": "why's this so grainy",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p41",
+   "text": "what filter's he used on this",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p42",
+   "text": "finally finished the shed",
+   "kind": "look",
+   "steps": []
+  },
+  {
+   "id": "p43",
+   "text": "can you get my thumb out of the shot",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p44",
+   "text": "stick a moustache on him",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p45",
+   "text": "make the plane red instead",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p46",
+   "text": "put us in front of the eiffel tower",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p47",
+   "text": "get shot of the lamp post",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p48",
+   "text": "make it look like a painting",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p49",
+   "text": "turn the day into night in this",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p50",
+   "text": "add colour to this, it was took in 1940",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p51",
+   "text": "can you make her look at the camera",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p52",
+   "text": "take the background away so it's just the car",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p53",
+   "text": "do me as a simpson",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p54",
+   "text": "make this move",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p55",
+   "text": "rub out the writing on the van",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p56",
+   "text": "give me abs",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p57",
+   "text": "just blur the number plate",
+   "kind": "cannot",
+   "steps": []
+  },
+  {
+   "id": "p58",
+   "text": "draw us a pigeon in a pilot's hat",
+   "kind": "make",
+   "steps": []
+  },
+  {
+   "id": "p59",
+   "text": "knock up a logo for our VA",
+   "kind": "make",
+   "steps": []
+  },
+  {
+   "id": "p60",
+   "text": "can you do a picture of heathrow in the snow",
+   "kind": "make",
+   "steps": []
+  }
+ ]
+}

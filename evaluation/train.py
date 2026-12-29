@@ -15,9 +15,10 @@ here = pathlib.Path(__file__).parent
 sys.path[:0] = [str(here), str(here.parent)]
 import who_answers                                                  # noqa: E402
 import what_they_mean                                               # noqa: E402
+import what_they_want                                               # noqa: E402
 import who_invites                                                  # noqa: E402
 
-from captain import attention, learned, reading, routing                     # noqa: E402
+from captain import attention, doing, learned, reading, routing                     # noqa: E402
 from captain.meaning import Reader                                  # noqa: E402
 from tests import everyday                                          # noqa: E402
 
@@ -56,6 +57,45 @@ def checked(X, y):
         w, b = fit(X[kept], y[kept])
         right[out] = 1 / (1 + np.exp(-(X[out] @ w + b)))
     return right
+
+
+def several(name, texts, kinds, signs, show_from=0.0):
+    """One of several things, checked in tenths. Prints what gets mixed up with what."""
+    names = sorted(set(kinds))
+    X, Y = rows(texts, signs), np.array([[float(k == n) for n in names] for k in kinds])
+    order, P = list(range(len(texts))), np.zeros(Y.shape)
+    random.Random(1).shuffle(order)
+    for fold in range(10):
+        out = order[fold::10]
+        gone = set(out)
+        kept = [i for i in order if i not in gone]
+        W, b = fit_kinds(X[kept], Y[kept])
+        Q = np.exp(X[out] @ W + b)
+        P[out] = Q / Q.sum(1, keepdims=True)
+    best = P.argmax(1)
+    for i, n in enumerate(names):
+        meant = Y[:, i] == 1
+        print(f"{name} {n}: {int((meant & (best == i)).sum())} of {int(meant.sum())} right, {int((~meant & (best == i)).sum())} others taken for it")
+    if args.show:
+        for i in sorted(range(len(texts)), key=lambda i: -P[i].max()):
+            if not Y[i, best[i]]:
+                print(f"   {P[i].max():.2f} {names[best[i]]} (is {kinds[i]}): {texts[i]}")
+    W, b = fit_kinds(X, Y)
+    body = {"about": f"Made by evaluation/train.py from {len(texts)} example messages, for all-MiniLM-L6-v2", "kinds": {n: {"weights": [round(float(v), 2) for v in W[:, i]], "start": round(float(b[i]), 2)} for i, n in enumerate(names)}}
+    (here.parent / "captain" / f"{name}.json").write_text(json.dumps(body))
+
+
+def wants():
+    """What sort of thing they want done. The everyday messages from the other sets are here too, as talk."""
+    pairs = what_they_want.rows() + [(t, "talk") for t in (*who_invites.INVITING, *who_invites.NOT_HIS, *who_answers.ONLINE, *who_answers.HOME)]
+    pairs = list({learned.plainer(t): k for t, k in reversed(pairs)}.items())
+    several("wanting", [t for t, _ in pairs], [k for _, k in pairs], doing.signs)
+
+
+def step_by_step():
+    texts = [learned.plainer(t) for ts in what_they_want.STEPS.values() for t in ts]
+    where = [k for k, ts in what_they_want.STEPS.items() for _ in ts]
+    learn("steps", doing.hints, {k: [int(w == k) for w in where] for k in what_they_want.STEPS}, texts, lines=(0.35, 0.5))
 
 
 def learn(name, signs, kinds, texts, lines=(0.5, 0.6, 0.7, 0.8)):
@@ -129,6 +169,6 @@ def meanings():
     (here.parent / "captain" / "reading.json").write_text(json.dumps(body))
 
 
-for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings)):
+for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings), ("wanting", wants), ("steps", step_by_step)):
     if args.only in ("", name):
         job()

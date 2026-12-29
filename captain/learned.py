@@ -26,16 +26,21 @@ def plainer(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"^\W*(?:(?:hey|hi|oi|right|so|ok|mate)\W+)?(?:dave|captain|skipper)\b\W*", "", text, flags=re.I)).strip()[:400].lower()
 
 
-def scores(name: str, vector, signs) -> dict[str, float]:
-    """From 0 to 1 for each thing it might be, adding up to 1 if there are several, or nothing at all if that can't be worked out."""
+def sums(name: str, vector, signs) -> dict[str, float]:
+    """The raw totals. Above nought is more likely than not, when each thing was learned by itself."""
     if not vector:
         return {}
     row = [*vector, *signs]
-    sums = {kind: start + sum(w * v for w, v in zip(weights, row)) for kind, (weights, start) in _numbers(name).items() if len(weights) == len(row)}
-    if len(sums) == 1:
-        return {kind: 1 / (1 + math.exp(-total)) for kind, total in sums.items()}
-    top = max(sums.values(), default=0.0)
-    parts = {kind: math.exp(total - top) for kind, total in sums.items()}
+    return {kind: start + sum(w * v for w, v in zip(weights, row)) for kind, (weights, start) in _numbers(name).items() if len(weights) == len(row)}
+
+
+def scores(name: str, vector, signs) -> dict[str, float]:
+    """From 0 to 1 for each thing it might be, adding up to 1 if there are several, or nothing at all if that can't be worked out."""
+    totals = sums(name, vector, signs)
+    if len(totals) == 1:
+        return {kind: 1 / (1 + math.exp(-total)) for kind, total in totals.items()}
+    top = max(totals.values(), default=0.0)
+    parts = {kind: math.exp(total - top) for kind, total in totals.items()}
     return {kind: part / sum(parts.values()) for kind, part in parts.items()}
 
 
