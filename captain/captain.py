@@ -138,7 +138,9 @@ async def weigh(request: Request, meaning) -> None:
         technical, other = await meaning.of([routing.plainer(text), said])
         request.lean, request.wants = routing.leaning(text, technical), 1.0 if flying.asks_meaning(text) else await routing.wants_an_answer(said, meaning)
         request.getting_at = reading.of(said, other)
-        if request.getting_at.joke and request.getting_at.plain < 0.15 and "?" not in text and not request.job:       # "relaxing holiday that, only got food poisoning twice" isn't asking for help with it
+        if human.urgent(text):
+            request.wants = 1.0
+        elif request.getting_at.joke and request.getting_at.plain < 0.15 and not re.search(r"\?|\b(?:how (?:many|much|long|do|can)|what(?:'s)?(?! an? )|when|where|which|who)\b", text, re.I) and not request.job:       # "relaxing holiday that, only got food poisoning twice" isn't asking for help with it
             request.wants = min(request.wants, 0.5)
         if not request.job and len(text.split()) <= 14:
             await _from_the_chat(request, meaning)
@@ -336,9 +338,9 @@ class Captain:
             request.into = (job.asked, named)
         if request.into[0]:
             return
-        asked = request.wants_english = languages.asks_for_english(text)
+        asked = request.wants_english = languages.asks_for_english(routing.respelt(text))
         request.foreign = languages.spot(text)
-        if not request.foreign and languages.points_back(text):                      # "translate that", and it's further up
+        if not request.foreign and languages.points_back(routing.respelt(text)):                      # "translate that", and it's further up
             lines = [*([request.quoted] if request.quoted else []), *reversed(request.history[-6:])]
             request.foreign = next((found for line in lines if not line.mine and (found := languages.look(unmark(line.text)))), None)
         if request.foreign and not asked:
@@ -506,7 +508,7 @@ class Captain:
         if (working or not chatter) and not hard and not flying.look(request.text) and (routing.is_question(request.text) or request.wants >= 0.5 or not chatter):
             request.could_be = await flying.nearest(CALLED.sub("", request.text), self.meaning)
         join = lambda notes, chatty: (" " if chatty else "]\n[").join(note if not chatty or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
-        brief = join([request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text)),
+        brief = join([request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" and not request.carrying else "", human.plainly(request.text), self._urgent(request), plans.calendar(request.text) or human.today(CALLED.sub("", request.text)),
                       "" if chatter else self._diagnosis(request), self._flying(request), f"What you know about {request.speaker}, if it helps: {'; '.join([*request.basics, *request.memories])}" if not chatter and (request.basics or request.memories) else ""], True)
         whole = brief if working else join(self._manner(request, mood, kin, chatter, hard, effort), chatter)
         if chatter:
@@ -550,6 +552,8 @@ class Captain:
                         text = quality.fewer_tics(text, [line.text for line in request.history if line.mine][-4:])
                         self.lines[request.place].append(text)
                     reply = self._finish(name, text, sources, doubts)
+                    if (ring := human.urgent(request.text)) and not re.search(r"\b(?:999|111|vet)\b", reply.text[:160]):
+                        reply.text = f"{ring}\n{reply.text}"             # nobody should have to read past a joke to get to this
                     if IN_DANGER.search(request.text) and "116" not in reply.text:
                         reply.text += "\n" + quality.HELPLINE              # whichever model wrote it, this is always there
                     reply.private = at_home and (home_only or marked(messages))
@@ -634,6 +638,10 @@ class Captain:
         return "You don't remember anything about this, so say so. Don't guess." if re.search(r"\bremember\b|\blast time\b", request.text, re.I) else f"{who} has never told you this, so say so, and don't guess."
 
     @staticmethod
+    def _urgent(request: Request) -> str:
+        return "This could be an emergency. No jokes. Say what to do first, in plain words" if human.urgent(request.text) else ""
+
+    @staticmethod
     def _flying(request: Request) -> str:
         """What the flying words in it mean, for the home model. Without it she got 8 of 24 flying basics right, and one of the wrong ones was what to do about a stall. She's only told that it's about flying when it is, because told every time she said that she was a captain and not a chef."""
         text = " ".join(CALLED.sub("", unmark(t)) for t in (request.redo.job.asked if request.redo else "", request.text) if t)
@@ -647,11 +655,14 @@ class Captain:
     @staticmethod
     def _still_on_about(request: Request) -> str:
         """Which conversation this belongs to, when there are two going on at once: "it's about 6 years old" is about Callum's laptop, though Beth has been asking about songs."""
-        if not request.carrying or request.redo or not request.job:
+        if request.redo:
             return ""
-        since = next((i for i, line in enumerate(reversed(request.history)) if line.speaker == request.speaker and not line.mine), 0)
-        others = any(not line.mine and line.speaker != request.speaker for line in request.history[-max(since, 1) - 6:])
-        return f'{request.speaker} is still on about this: "{unmark(request.job.asked)[:200]}"' if others else ""
+        asked = f'{request.speaker} is still on about this: "{unmark(request.job.asked)[:200]}"' if request.carrying and request.job else ""
+        lately = request.history[-14:]
+        if not any(not line.mine and line.speaker != request.speaker for line in lately):
+            return ""
+        theirs = [unmark(line.text)[:140] for line in lately if not line.mine and line.speaker == request.speaker and line.text != request.text and not (asked and line.text == request.job.asked)][-3:]
+        return ". ".join(p for p in (asked, f"There are other conversations going on. {request.speaker}'s own side of it so far: " + " / ".join(f'"{t}"' for t in theirs) if theirs else "") if p)
 
     @staticmethod
     def _again(request: Request) -> str:
@@ -1009,6 +1020,8 @@ class Captain:
             history = self._from_the_same_place(request.place, history, budget)
         chosen: list[Line] = []
         for line in reversed(history[-keep:] if keep else []):
+            if working and line.mine and quality.PUZZLED.search(line.text):         # having said that he doesn't know what she's on about, he'd say it again for the rest of the chat
+                continue
             text = line.text[:700 if size != 4 else 400]
             if budget - len(text) < 0:
                 break

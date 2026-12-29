@@ -69,7 +69,7 @@ def plan(effort: Effort) -> str:
     return ". ".join(ways) + "."
 
 
-_LEAD = r"^[\s'\"]*(?:what(?:'s| is)|whats|work out|calculate|how much is|do|can you (?:work out|calculate))?\s*"
+_LEAD = r"^[\s'\"]*(?:what(?:'s| is)|whats|wats|wots|wot is|work out|calculate|how much is|do|can you (?:work out|calculate))?\s*"
 _N = r"-?[\d,]*\.?\d+"
 
 
@@ -97,6 +97,37 @@ def sums(text: str) -> str:
         return aero.arithmetic(text).rsplit("= ", 1)[-1]
     except aero.BadInput:
         return ""
+
+
+_CARRY = re.compile(rf"^\W*(?:ok |right |and |then |now |so |what'?s that |wats that |what about |whats that )*(?:(?P<op>plus|add|minus|less|take(?: away| off)?|subtract|times|multipl(?:y|ied)(?: (?:it|that))? by|divided? (?:it |that )?by|split (?:it |that )?(?:between|by)|\+|-|x|\*|/|÷) ?(?:another )?(?P<n>{_N}) ?(?:%|per ?cent)?(?: (?:to|from|off) (?:it|that))?|take (?P<off>{_N}) ?(?:%|per ?cent)? ?(?:off|away)(?: (?:it|that))?"
+                    rf"|(?P<part>half|double|twice|triple|a third of|a quarter of|a tenth of)(?: (?:it|that|of (?:it|that)))?|(?:it|that) (?P<how>doubled|halved|squared|tripled))\W*(?:again|now|then|please|mate|dave)?\W*$", re.I)
+_SQUARE = re.compile(rf"^\W*(?:ok |right |and |so |now )*(?:what(?:'?s| is|s)|wats|wots)? ?(?P<n>{_N}) (?P<how>squared|cubed)\W*$", re.I)
+
+
+def sums_on(text: str, before: str, asked: str = "") -> str:
+    """"Minus 60", "half that": a sum that starts from his last answer. Left to it, she made 540 minus 60 into 384. '' unless his last answer had one figure in it and nothing else to mistake for one."""
+    shown = lambda v: f"{v:,.4f}".rstrip("0").rstrip(".")
+    if (again := re.fullmatch(rf"\W*(?:and|what about|how about|ok and) (?P<n>{_N})\W*", text, re.I)) and (squared := _SQUARE.match(asked)):         # "what's 13 squared", "and 14"
+        text = f"{again['n']} {squared['how']}"
+    if square := _SQUARE.match(text):
+        value = float(square["n"].replace(",", ""))
+        return shown(value ** (2 if square["how"].lower() == "squared" else 3)) if abs(value) < 1e6 else ""
+    found, had = _CARRY.match(text), re.findall(r"(?<![\w.])[£$€]?\d[\d,]*(?:\.\d+)?(?![\w:]|\.\d)", before)
+    if not found or len(set(had)) != 1 or len(before) > 80:
+        return ""
+    money = lambda v: f"{v:,.2f}".removesuffix(".00") if unit else shown(v)
+    unit, last = ("£$€"[["£", "$", "€"].index(had[0][0])] if had[0][0] in "£$€" else ""), float(had[0].lstrip("£$€").replace(",", ""))
+    if found["part"] or found["how"]:
+        by = {"half": 0.5, "halved": 0.5, "double": 2, "doubled": 2, "twice": 2, "triple": 3, "tripled": 3, "a third of": 1 / 3, "a quarter of": 0.25, "a tenth of": 0.1}.get((found["part"] or found["how"]).lower())
+        return unit + money(last * by if by else last * last)
+    op, n = (found["op"] or "minus").lower(), float((found["n"] or found["off"]).replace(",", ""))
+    if "%" in text or re.search(r"\bper ?cent\b", text, re.I):       # "plus 10%" is a tenth more, not 10 more
+        n = last * n / 100
+        if op.startswith(("div", "split", "/", "÷", "times", "mult", "x", "*")):
+            return ""
+    if op.startswith(("div", "split", "/", "÷")):
+        return unit + money(last / n) if n else ""
+    return unit + money(last + n if op in ("plus", "add", "+") else last * n if op.startswith(("times", "mult", "x", "*")) else last - n)
 
 
 def clock_in(text: str) -> str:

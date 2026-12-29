@@ -53,6 +53,15 @@ def test_whats_that_is_not_always_about_a_language(tongues):
         assert languages.spot(text).code == code, text
 
 
+@needs_language
+@needs_meaning
+def test_what_is_she_on_about(tongues):
+    """A gran's blessing on a card, "Bóg zapłać", went through with "on the card" stuck to it and came out filthy."""
+    found = languages.spot("my gran wrote Bóg zapłać on the card what's she on about")
+    assert found.text == "Bóg zapłać" and found.code == "pl" and languages.asks_for_english("my gran wrote Bóg zapłać on the card what's she on about")
+    assert not languages.spot("what's he on about")
+
+
 def test_whats_in_quotes_is_asking_what_it_means():
     assert languages.asks_for_english('what\'s "je ne sais quoi"') and languages.asks_for_english("Dave what's 'Feierabend'") and not languages.asks_for_english("what's a feierabend party like")
 
@@ -248,3 +257,13 @@ async def test_how_to_say_a_word_comes_from_the_dictionary(abroad):
     abroad.nas.parrot = lambda body: gemma("ja")
     await abroad.tell("Tom", "Dave how do you say what time does the last train go in norwegian")
     assert abroad.nas.chats, "a whole sentence isn't in a dictionary"
+
+
+@needs_language
+@needs_meaning
+async def test_what_did_she_say(abroad):
+    """Somebody says something in Danish, and somebody else asks him what it was, without his name."""
+    abroad.nas.parrot = lambda body: gemma("You're a right silly sod.") if "Danish" in str(body) else gemma("Alright.")
+    await abroad.tell("Lewis", "Dave what's the capital of Denmark")
+    abroad.say("Tom", "Du er sgu en rigtig fjollerik hva")
+    assert "silly sod" in " ".join((await abroad.tell("Lewis", "wot did she say")).replies)

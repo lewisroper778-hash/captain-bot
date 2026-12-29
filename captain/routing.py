@@ -129,6 +129,18 @@ def sentences(text: str) -> list[str]:
     return [text, *parts[-4:]] if len(parts) > 1 else [text]
 
 
+_SPELT = {"wots": "what's", "wats": "what's", "wot": "what", "wat": "what", "wut": "what", "wen": "when", "whn": "when", "wich": "which", "wher": "where", "were's": "where's", "hw": "how", "hu": "who", "hoo": "who", "dus": "does", "dose": "does", "duz": "does", "shud": "should", "cud": "could", "wud": "would",
+          "meny": "many", "menny": "many", "mutch": "much", "bigest": "biggest", "smalest": "smallest", "langwidge": "language", "languge": "language", "becos": "because", "coz": "because", "cos": "because"}
+
+
+def respelt(text: str) -> str:
+    """With the little words that people spell their own way put right: "wots", "y do we", "how meny". Only for working out what they're after. Dave still sees what they typed."""
+    text = re.sub(r"\b(?:y|wy|whi)(?= (?:do|does|did|dus|is|are|am|can|cant|can't|would|dont|don't|isnt|isn't|has|have)\b)", "why", text, flags=re.I)
+    if not re.search(r"\b(?:what|how|which|when|why|who|wot|wat|wich|wen|hw|hu)\b", text, re.I):
+        return re.sub(r"[\w']+", lambda word: _SPELT.get(word[0].lower(), word[0]) if word[0].lower() != "dose" else word[0], text)          # "a dose of flu" isn't "does"
+    return re.sub(r"[\w']+", lambda word: _SPELT.get(word[0].lower(), word[0]), text)
+
+
 def needs_an_answer(text: str, vector) -> float:
     return learned.score("answering", vector, wanting(text))
 
@@ -136,6 +148,8 @@ def needs_an_answer(text: str, vector) -> float:
 async def wants_an_answer(text: str, meaning) -> float:
     """The most that any part of it reads like a question with a right answer."""
     parts = sentences(text)
+    if (plain := respelt(text)) != text:
+        parts += sentences(plain)
     return max(needs_an_answer(part, vector) for part, vector in zip(parts, await meaning.of(parts)))
 
 

@@ -184,7 +184,8 @@ def _who(name: str) -> str:
 
 
 def _tidy(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("’", "'").replace("‘", "'")).strip()
+    text = re.sub(r"\s+", " ", text.replace("’", "'").replace("‘", "'")).strip()
+    return re.sub(r"\b(chardonnay|harry|kevin|barry)s\b(?!')", r"\1's", text, flags=re.I)         # "Chardonnays your sister right" got "yeah, she is"
 
 
 def mentioned(text: str) -> list[str]:
@@ -371,6 +372,8 @@ def hear(text: str, before: Iterable[tuple[str, bool]] = ()) -> Heard:
         heard.claims += claims
         heard.theirs = heard.theirs or theirs
     heard.claims = list(dict.fromkeys(heard.claims))
+    if points and focus and len(heard.claims) == 1 and not heard.claims[0].who and re.match(rf"\W*(?:your|ur|yer) (?!(?:\w+ )?(?:dog|cat|pet|puppy|kitten|hamster|goldfish|rabbit)\b)(?:{_ADJ})?{_REL}\b", text, re.I):          # "your flatmate sounds fun", straight after he'd mentioned Harry
+        heard.claims = [replace(heard.claims[0], who=focus)]
     if heard.theirs and not heard.claims:                    # "my brother Harry"
         names, focus = [], ""
     heard.short = bool(points and focus and heard.claims)

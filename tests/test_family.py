@@ -152,3 +152,16 @@ def test_so_your_nephew():
     assert hear("so your nephew", [("Barry's got jam in the toaster", True)]).claims[0].who == "Barry Biscuit"
     assert hear("ah your brother", [("Harry's under the desk", True)]).claims[0].who == "Harry"
     assert hear("how's single life treating you").claims[0].tie == "single" and not hear("I love being single").claims
+
+
+@pytest.mark.parametrize("text,who,tie", [("Chardonnays your sister right", "Chardonnay", "sibling"), ("chardonnays your wife yeah", "Chardonnay", "couple"), ("Harrys your brother innit", "Harry", "sibling"), ("kevins your nephew", "Kevin McNugget", "kin")])
+def test_leaving_the_apostrophe_out_does_not_get_past_him(text, who, tie):
+    """"Chardonnays your sister right" got "yeah, she is"."""
+    heard = hear(text)
+    assert heard.claims[0].who == who and heard.claims[0].tie == tie and heard.wrong
+
+
+def test_your_flatmate_sounds_fun():
+    heard = hear("your flatmate sounds fun", [("Harry's under the desk with a screwdriver.", True)])
+    assert heard.wrong and "Harry is your husband" in facts(heard)
+    assert not hear("Harrys a legend").wrong and not hear("your dog sounds fun", [("Harry's out", True)]).wrong

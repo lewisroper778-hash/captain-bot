@@ -352,3 +352,17 @@ def test_flying_sums_are_done_by_the_program(text, has):
 def test_half_a_lookup_is_never_an_answer():
     assert quality.look('flight_math{inputs:{descent:{"from_altitude":36000,"angle":3}},operation:<|"|>descent<|"|>}', said="how do I work out my top of descent")
     assert not quality.look("It's about 108 miles, mate. Three for every thousand.", said="how do I work out my top of descent")
+
+
+def test_text_speak_is_put_right_only_for_reading():
+    assert routing.respelt("wots the bigest planet") == "what's the biggest planet" and routing.respelt("y do we sneeze") == "why do we sneeze" and routing.respelt("hw meny legs dus a spider hav") == "how many legs does a spider hav"
+    assert routing.respelt("he had a dose of flu") == "he had a dose of flu"
+
+
+@needs_meaning
+@pytest.mark.parametrize("text", ["wots the bigest animal", "wen did the war end", "I've got 4 packs of 6 and 5 are gone, how many left"])
+async def test_spelling_does_not_make_it_banter(meaning, text):
+    from captain.captain import weigh
+    request = Request([], "Tom", text)
+    await weigh(request, meaning)
+    assert route_of(request).answer, (request.wants, route_of(request))

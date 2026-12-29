@@ -178,7 +178,7 @@ def look(text: str, asked: bool = False) -> Foreign | None:
 
 _ENGLISH_BONES = re.compile(r"\b(?:the|what|wot|how|my|you|this|where|when|who|why|its|it|does|can|to)\b|\b(?:\w*ud|should|could|would|do|did|am|if|have|than|shall) i\b|^i\b", re.I)         # not any old "i", which is "in" from Norway to Italy
 _CODE = re.compile(r"\w\(\w*[,)]|[{}=;]|\bdef \w|</|\w+\.\w+\(")
-_ASKS = re.compile(r"\btranslat\w*|\b(?:in|into|to) english\b|\bwhat(?:'?s| is| does| do| did| was)?\b(?:(?!\bi mean\b).){0,80}\b(?:mean(?:s|ing)?|say(?:ing)?|english)\b|\bwhat (?:language|lingo)\b|\bwhich language\b|\bwhat'?s that\b|^\W*(?:\w+\W+)?what(?:'?s| is)\s+[\"“'‘][^\"”’']{2,}[\"”’']", re.I)
+_ASKS = re.compile(r"\btranslat\w*|\b(?:in|into|to) english\b|\bwhat(?:'?s| is| does| do| did| was)?\b(?:(?!\bi mean\b).){0,80}\b(?:mean(?:s|ing)?|say(?:ing)?|english)\b|\bwhat (?:language|lingo)\b|\bwhich language\b|\bwhat'?s that\b|\bwhat(?:'?s| is| are|s)? (?:he|she|they|it|that|this|all that) (?:on|going on|banging on|wittering) about\b|^\W*(?:\w+\W+)?what(?:'?s| is)\s+[\"“'‘][^\"”’']{2,}[\"”’']", re.I)
 _QUOTED = re.compile(r"[\"“”„«»]([^\"“”„«»]{2,}?)[\"“”„«»]|(?<!\w)['‘]([^'‘’]{2,}(?:['’]\w[^'‘’]*)*)['’](?!\w)|\*\*?([^*]{3,})\*\*?|`([^`]{3,})`")
 # The English round the edges of "what does X mean mate". These come off both ends, but never out of the middle.
 _ENDS = frozenset("what whats what's does do did is it its it's that thats that's this the a an i my me to in into english mean means meaning say says said saying translate translated translation please pls mate dave captain skipper for of and or "
@@ -193,6 +193,11 @@ def _trimmed(found: Foreign, asked: bool) -> Foreign:
         if not part or part.code != found.code or part.sure < found.sure + (-0.02 if _spelt_english(_WORD.findall(pieces[0]) or ["a"]) and pieces[0].isascii() and found.sure < 0.9 else 0.01):
             break
         found, pieces = part, pieces[1:]
+    while asked and len(pieces) > 1 and pieces[-1].isascii() and _spelt_english(_WORD.findall(pieces[-1]) or ["a"]):          # and off the end: "Bóg zapłać on the card"
+        part = look(" ".join(pieces[:-1]), asked)
+        if not part or part.code != found.code or part.sure < found.sure - 0.02:
+            break
+        found, pieces = part, pieces[:-1]
     return found
 
 

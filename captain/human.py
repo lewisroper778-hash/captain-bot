@@ -47,6 +47,30 @@ _HIS_MIND = re.compile(r"\bwho (?:made|built|created|programmed|coded|trained|de
 _HOW_TO = re.compile(r"\bhow (?:do|would|can|could|should) (?:you|u) (?:\w+ly )?(?:say|spell|pronounce|write|use|make|get|cook|build|create|train|teach|code|program|fix|clean|tie|play|turn|set|stop|start|find|tell|know if)\b", re.I)
 
 
+_SWALLOWED = re.compile(r"\b(?:ate|eats|eaten|eating|swallow\w*|drank|drunk|drinking|lick\w*|chew\w*|necked|got into|had a whole|had some)\b", re.I)
+_PET = re.compile(r"\b(?:dogs?|cats?|pupp(?:y|ies)|kittens?|rabbits?|pets?|labrador|spaniel|terrier|hamster|ferret)\b", re.I)
+_BAD_FOR_PETS = re.compile(r"\b(?:choc\w*|grapes?|raisins?|sultanas?|currants?|onions?|garlic|xylitol|chewing gum|antifreeze|anti-freeze|slug pellets?|rat poison|bleach|lil(?:y|ies)|ibuprofen|paracetamol|tablets?|pills?|batter(?:y|ies)|macadamia\w*|mince pies?|christmas (?:cake|pudding))\b", re.I)
+_SOMEBODY_IN_IT = re.compile(r"\b(?:baby|toddler|bab(?:y|ies)|kid|child|son|daughter|little (?:one|un|lad|girl|boy)|grandson|granddaughter|he|she|i|i've|we|nan|mum|dad|brother|sister|mate|wife|husband)\b", re.I)
+_BAD_FOR_ANYBODY = re.compile(r"\b(?:bleach|antifreeze|anti-freeze|(?:button |watch |coin )?batter(?:y|ies)|magnets?|washing (?:capsule|pod|tab\w*|powder)|dishwasher tab\w*|(?:too many|loads of|a load of|a whole (?:pack|packet|box|bottle) of|all (?:my|his|her|the)) (?:tablets|pills|paracetamol|ibuprofen|medicine|calpol)|weed ?killer|rat poison|slug pellets?|drain cleaner)\b", re.I)
+_NOW = re.compile(r"\b(?:(?:he|she|baby|mum|dad|nan|mate|wife|husband|brother|sister|kid|son|daughter) ?(?:'s|s|is|has)? (?:not breathing|stopped breathing|choking|unconscious|having a (?:stroke|heart attack|seizure|fit)|collapsed)|can'?t (?:get (?:his|her|my) )?breath\w*)\b", re.I)
+_GAS = re.compile(r"\b(?:smell(?:s|ing)? (?:of )?gas|gas leak|(?:carbon monoxide|co) alarm(?:'s| is| has)? (?:going|gone|beeping|went))\b", re.I)
+
+
+def urgent(text: str) -> str:
+    """What to do first, when somebody could be in danger and might not know it, or "". Asked about a dog that had eaten a bar of chocolate, he made a joke. No model gets a say in this line."""
+    if re.search(r"\b(?:in the film|in fortnite|in minecraft|in the game|last year|years ago|when i was|as a kid|used to|lo+l|lmf?ao|rofl|(?:ha){2,}|laugh\w*|joking|what (?:happens|would happen) if|imagine)\b", text, re.I):
+        return ""
+    if _GAS.search(text):
+        return "Get everybody outside now, don't touch any switches, and ring 0800 111 999 from out there. It's the gas emergency line, it's free and it's always open."
+    if _NOW.search(text):
+        return "Ring 999 now, if you haven't already. They'll talk you through what to do."
+    if _SWALLOWED.search(text) and _PET.search(text) and _BAD_FOR_PETS.search(text):
+        return "Ring your vet now, or the nearest emergency vet if they're shut. Don't wait to see how it goes."
+    if _SWALLOWED.search(text) and _BAD_FOR_ANYBODY.search(text) and _SOMEBODY_IN_IT.search(text):
+        return "Ring 999 now if they're drowsy, struggling to breathe or being sick. If they seem fine, ring 111 straight away all the same, with the packet in your hand."
+    return ""
+
+
 def about_his_mind(text: str) -> bool:
     """Asking what he is or how he works, which he should be straight about, unlike asking what he thinks of Boeing."""
     return bool(_HIS_MIND.search(text)) and not _HOW_TO.search(text)

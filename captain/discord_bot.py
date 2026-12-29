@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION, album, codes, doing, family, files, human, jobs, learned, pictures, plans, quality, routing, thinking
+from . import VERSION, album, codes, doing, family, files, human, jobs, languages, learned, pictures, plans, quality, routing, thinking
 from .attention import LEVELS, NEEDED, REACTION, SENSITIVITY, WAIT, Attention, Decision, Heard, Setting, inviting
 from .banter import LINES, Banter
 from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, between, route_of, small_talk, thread, upset, weigh
@@ -339,7 +339,10 @@ class CaptainBot(discord.Client):
         talk = self.attention.talks[place]
         meant, his = (await self.meaning.of([plainer(text), plainer(talk.last)[:300]]) if text and self.meaning else (None, None))
         alike = max(0.0, sum(a * b for a, b in zip(meant, his))) if meant and his and talk.last else 0.0
-        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, await routing.wants_an_answer(plainer(text), self.meaning) if text and self.meaning else 0.0)
+        wanted = await routing.wants_an_answer(plainer(text), self.meaning) if text and self.meaning else 0.0
+        if languages.points_back(routing.respelt(text)) and any(languages.look(line.text) for line in list(self.attention.lines[place])[-4:] if not line.mine and line.person != person):
+            wanted = 1.0                                            # "wot did she say", straight after somebody's said something in Danish
+        score, signs = self.attention.carrying_on(place, person, text, alike, setting.sensitivity, this, wanted)
         if read_name(message.content, self._names(message.guild), self._others(message)).how == "about" and self.attention.in_touch(place):
             score, signs = score + 0.25, (*signs, "talks about him")
         if score >= NEEDED[setting.sensitivity]:
@@ -518,7 +521,8 @@ class CaptainBot(discord.Client):
                                 line = "-# Already tried, from memory: " + "; ".join(request.tried)
                                 reply.footer = f"{reply.footer}\n{line}" if reply.footer else line
                     except BrainUnavailable as error:
-                        reply = None if uninvited else self._without_ai(message, request)         # one of his own lines beats an apology
+                        ring = human.urgent(request.text)
+                        reply = Reply(ring) if ring else None if uninvited else self._without_ai(message, request)         # one of his own lines beats an apology
                         if not reply:
                             raise
                         reply.trace = Trace("program", "one of his own lines, because no model could answer", fallback=str(error)[:160], seconds=tally.seconds, requests=tally.online)
@@ -754,12 +758,18 @@ class CaptainBot(discord.Client):
         """Everything he can answer from code or his own lines: instant, free, and the same whichever model is running."""
         names = self._names(message.guild)
         said = without_name(message.content, names)
+        if human.urgent(said):                                      # none of his own one-liners for this
+            return None
         exact = codes.answer(said, request.quoted.text if request.quoted else "")
         if exact:
             return Reply(exact)
         if there := thinking.clock_in(said):
             return Reply(there)
         if not request.files and not request.images and (total := thinking.sums(said)):
+            return Reply(f"{total}.")
+        his = request.quoted if request.quoted and request.quoted.mine else request.history[-1] if request.history and request.history[-1].mine and request.history[-1].to in ("", request.speaker) else None
+        asked = next((line.text for line in reversed(request.history) if not line.mine and line.speaker == request.speaker), "")
+        if not request.files and not request.images and (total := thinking.sums_on(said, his.text if his else "", without_name(asked, names))):
             return Reply(f"{total}.")
         if request.note.startswith(CANT_READ):
             return Reply(request.note.removeprefix(CANT_READ))

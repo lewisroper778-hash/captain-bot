@@ -166,15 +166,36 @@ async def test_anything_worked_out_from_memories_is_looked_at_again_at_home(mean
 
 # What the unseen conversations showed ----------------------------------------------------------------------------------------
 @needs_meaning
-async def test_a_sum_that_carries_on_is_still_a_sum(able):
-    """"What's 13 squared", then "and 14". Harry had been mentioned just before, so it was taken as being about him."""
-    able.nas.parrot = None
-    able.nas.replies = [gemma("Can't order one, mate. Ask Harry."), gemma("169."), gemma("196.")]
+async def test_a_sum_that_carries_on_is_done_by_the_program(able):
+    """"What's 13 squared", then "and 14". Harry had been mentioned just before, so it was taken as being about him. In another, 540 minus 60 came to 384."""
+    able.nas.parrot = lambda body: gemma("Can't order one, mate. Ask Harry.")
     await able.tell("Lewis", "Dave can you order me a pizza")
-    await able.tell("Lewis", "ok what's 13 squared")
-    await able.tell("Lewis", "and 14")
-    messages = able.nas.chats[-1]["messages"]
-    assert messages[0]["content"].startswith("You are Dave, answering a friend") and "husband" not in messages[-1]["content"] and "13 squared" in str(messages)
+    able.nas.chats.clear()
+    said = [(await able.tell("Lewis", text)).replies[0] for text in ("ok what's 13 squared", "and 14", "minus 60", "half that")]
+    assert said == ["169.", "196.", "136.", "68."] and not able.nas.chats
+
+
+@pytest.mark.parametrize("text,before,asked,answer", [
+    ("minus 60", "540.", "", "480"), ("half that", "That's 480, mate.", "", "240"), ("times 3", "£12.50.", "", "£37.50"), ("plus 10%", "50", "", "55"), ("take 5 off that", "20", "", "15"), ("split that between 4", "£86", "", "£21.50"), ("and 14", "169.", "what's 13 squared", "196"),
+    ("and 14", "206.", "how many bones have you got", ""), ("minus 60", "It takes 3 hours and 20 minutes.", "", ""), ("half", "Nah, mate.", "", ""), ("minus 5 outside", "12.", "", ""), ("double or quits", "12.", "", ""), ("plus one", "9.", "", "")])
+def test_carrying_a_sum_on(text, before, asked, answer):
+    from captain.thinking import sums_on
+    assert sums_on(text, before, asked) == answer
+
+
+@needs_meaning
+async def test_her_side_of_it_when_several_are_talking(able):
+    """Lena's roast and Tom's bike chain. "How long does it go in for" got "what are you asking about", and then the same again for the rest of the chat, because that's what he'd said last time."""
+    able.nas.parrot = lambda body: gemma("I'm not sure what you're asking about, Tom.") if "chicken" in body["messages"][-1]["content"] and len(able.nas.chats) < 5 else gemma("About an hour and three quarters.")
+    await able.tell("Tom", "Dave doing a roast for the first time on sunday, 6 people")
+    await able.tell("Lewis", "Dave why does my bike chain keep slipping")
+    await able.tell("Tom", "Dave what size chicken do I need")
+    await able.tell("Lewis", "Dave how much is a new chain")
+    able.nas.chats.clear()
+    await able.tell("Tom", "Dave how long does it go in the oven for")
+    sent = able.nas.chats[-1]["messages"]
+    assert '"Dave doing a roast for the first time on sunday, 6 people"' in sent[-1]["content"].replace("Dave Dave", "Dave") or "doing a roast for the first time on sunday" in sent[-1]["content"]
+    assert "bike chain" not in sent[-1]["content"] and not any(m["role"] == "assistant" and "not sure what you're asking" in m["content"] for m in sent)
 
 
 @needs_meaning
