@@ -255,9 +255,15 @@ _DENIES = re.compile(r"\b(?:can'?t|cannot|can not|couldn'?t|won'?t|not able|unab
 _LATER = re.compile(r"\bi(?:'ll| will) (?:get|come) back to you\b|\bi(?:'ll| will) (?:let you know|keep you posted|find out (?:and|for)|dig|do some (?:digging|research)|look into (?:it|that))\b|\b(?:give me|gimme) (?:a |one |two )?(?:sec|second|minute|min|mo|moment|tick)s?\b|\bbear with me\b", re.I)
 
 
+_CHECKING = re.compile(r"\bi(?:'ll| will) (?:just |quickly |go and )?(?:check|look (?:it|that|this) up|look into|see (?:what|if)|have a look|find out)\b", re.I)
+_NOTHING_ELSE = re.compile(r"^\W*(?:(?:alright|right|ok|okay|yeah|no worries|no problem|sure|hang on|one sec\w*),? ?(?:mate|lad|love|pal|then)?)\W*$", re.I)
+
+
 def puts_off(answer: str) -> bool:
-    """Whether he says he'll come back with it. He only gets the one reply, so he never does."""
-    return bool(_LATER.search(answer.replace("’", "'")))
+    """Whether he says he'll come back with it. He only gets the one reply, so he never does. "I'll check that. It's six" is fine, and "I'll check that for you" with nothing after it isn't."""
+    answer = answer.replace("’", "'")
+    parts = [p for p in re.split(r"(?<=[.!?])\s+|\n+", re.sub(r"(?m)^-#.*$", "", answer)) if p.strip()]
+    return bool(_LATER.search(answer)) or any(_CHECKING.search(p) for p in parts) and all(_CHECKING.search(p) or _NOTHING_ELSE.search(p) for p in parts)
 
 
 def pretends(answer: str) -> bool:

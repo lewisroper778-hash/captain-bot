@@ -17,8 +17,20 @@ Dave as an AI airline captain. He sits in your Discord server and talks like one
 - **Knows aviation**, sims and add-ons, with live METARs, TAFs and runway winds worldwide, exact flight maths, web search with sources, and your own manuals by page number.
 - **Reads screenshots**, such as an ECAM page or an MCDU error. Personal details in them are painted over before they go online, and personal pictures are only looked at on your own server.
 - **Troubleshoots** logs, settings files, PCs and code, including public GitHub repositories you mention. He can suggest commands but has no way to run them, and the program adds a warning to dangerous ones.
-- **Translates.** "Dave, translate this to Spanish", `/translate`, or right-click a message > Apps > Translate to English.
+- **Changes pictures.** "Dave enhance this", "make it 4K", "too dark, sort it out", "crop it square", "a bit less than that". It's done on your own server. He can't make a picture from nothing, or take somebody out of one, and he says so. See [Pictures](#pictures).
+- **Knows when something's in another language**, about 70 of them, without being told. "Dave, translate this to Spanish", "what's she on about", `/translate`, or right-click a message > Apps > Translate to English. He says when he isn't sure.
+- **Goes back to it.** "Try again", "that's wrong" and "are you sure?" are about the last thing he answered for you. He checks it, and doesn't change a right answer to please you.
+- **Puts emergencies first.** If a pet or a child has swallowed something dangerous, somebody has collapsed or there's a smell of gas, the first line is who to ring.
 - **Decodes and encodes** without using any AI: binary, hexadecimal, octal, ASCII decimal, Base32, Base58, Base64, Base85, Morse, NATO phonetic, URL, HTML entities, Unicode escapes, ROT13, Caesar, Atbash and Vigenere. He also reads JWTs, names common hashes, works out which code something is, and peels off several layers.
+
+## Pictures
+
+Post one and say what you want, reply to somebody else's, or carry on about the last one. He can enhance, enlarge to any size up to 4K, sharpen, take the grain out, fix the light and colour, make it black and white or sepia, blur, crop, turn, flip, add words, change the format, and get the file under a size.
+
+- Changes always start again from the picture as you posted it, so they don't pile up.
+- It keeps the format and the camera details, but takes out where the photo was taken.
+- Enlarging to 1080p takes a couple of seconds, and 1080p to 4K about half a minute. He does one at a time, and it gives way to people chatting.
+- Enhancing sharpens what's there. It can't bring back a face or a word that was never in the picture.
 
 ## Memory
 
@@ -169,9 +181,11 @@ Tell him what you've got coming up ("I'm off to Tenerife on Friday") and he'll a
 
 ### Who answers what
 
-Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
+Gemma answers unless there's a reason not to. These go online: aviation questions, technical faults, code, files and technical pictures, things that change (news, prices, scores), health, legal, money and safety, planning, sums with several steps, and hard questions with several parts. Memories, personal pictures and anyone having a hard time always stay at home.
 
 You don't have to ask a question. "My A320 won't hold the localiser" is enough, because he goes by what a message means as well as its words. He learned that from about 690 written examples in `evaluation/who_answers.py` and `tests/everyday.py`. After changing any of the examples in `evaluation/`, run `python evaluation/train.py --meaning FOLDER`, where the folder has the MiniLM files that the `Dockerfile` downloads.
+
+Once the 50 requests are gone, Gemma stands in and says so. The program looks things up for her first, and gives her what the flying words mean from its own dictionary (`captain/flying.json`, which you can add to). She's reliable on ordinary questions and flying terms, and not on faults, limits or anything obscure. He won't guess an aircraft limit.
 
 Say "look it up" to send the last question online. Ask "what model answered that?" to find out who did, from the record. `/routing` shows the totals, the reasons and what each answer cost.
 
@@ -184,7 +198,8 @@ When he starts he unloads whatever else is in Ollama's memory, downloads Gemma i
 ## Limits and privacy
 
 - OpenRouter's free models allow 50 requests a day, or 1,000 once 10 credits have been bought. Most real questions take one or two. After that Gemma answers until midnight UTC.
-- Questions that go online take the recent chat and any picture with them, but never memories (see [above](#it-never-leaves-the-server)). The free model's provider logs what it is sent, so keep personal details out of questions. Web searches go to Tavily. Let your friends know.
+- Questions that go online take the recent chat and any picture with them, but never memories (see [above](#it-never-leaves-the-server)). The free model's provider logs what it is sent, so keep personal details out of questions. Web searches go to Tavily, and Wikipedia is used without a key. Words he's asked to translate are looked up in Wiktionary. None of them is told who asked. Let your friends know.
+- Changing pictures never sends them anywhere. Reading a technical screenshot can, as before, with personal details painted out.
 - To use a stronger paid model, set `AI_MODELS` (see `.env.example`).
 
 ## Changing him

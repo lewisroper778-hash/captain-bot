@@ -294,6 +294,12 @@ def test_catching_him_pretending(text, claims):
     assert doing.pretends(text) is claims, text
 
 
+@pytest.mark.parametrize("text,off", [("Alright mate, I'll check that for you. I'll see what the weather is doing at Gatwick right now.", True), ("I'll find out and let you know.", True), ("Right, I'll check that again. A hexagon has six sides.", False), ("Give me a sec.", True), ("Yeah, mate.", False), ("It's 351.", False)])
+def test_saying_he_will_check_and_then_not(text, off):
+    """He only gets one reply, so "I'll check that for you" is a promise that he can't keep."""
+    assert doing.puts_off(text) is off, text
+
+
 @needs_meaning
 async def test_looking_at_a_picture_brings_nothing_else_up(able):
     """A picture and a question about it are all that's needed. What was being talked about before isn't."""

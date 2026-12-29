@@ -2,6 +2,38 @@
 
 Newest first. Each entry says what was decided, why, and what it costs.
 
+## 2.3.0
+
+The measurements behind these are in [REVIEW-2.3.md](REVIEW-2.3.md).
+
+**Two briefs, not one.** A question with a right answer goes to the home model with a hundred words of instruction and no personality. Banter keeps the long brief. With his personality in front of her, Gemma got 13 of 38 practice questions right. Without it she got 31. Even a couple of hundred words about who he is cost her eight answers. One brief for everything was tried, and it was worse at both. Cost: his answers to questions are plainer than his banter.
+
+**The program decides which brief, from written examples.** It used to need a question mark or a question word at the front, so "my phone won't charge" was banter. The score is learned from about 870 lines, using the model that already finds memories.
+
+**The brief only mentions flying when the question does.** Told every time that it was a flying group, he said he was a captain and not a chef when somebody asked about a jacket potato. Never told, he said that TCAS was how you apply to university.
+
+**A flying dictionary, not a longer brief.** The home model doesn't know what a go-around is, and no wording fixes that. So the program looks the words up and hands her the meaning. It isn't a list of answers: what he says is still hers. It only helps when the word is there, or something close to it.
+
+**Look it up before asking her, not after.** Over 48 tries she used her own tools once. When she stands in for the online model, the program does the looking up.
+
+**No figure is better than a wrong one.** Asked for the A320's flap speed, she gave 140, 150 or 250 knots, seven times out of seven. It's 177. With no manual and no online model, he says that he won't guess.
+
+**The program does the carrying on in sums.** "Minus 60" after 540 came to 384. He also stands by a sum when somebody says it's wrong, because a model can be talked out of it.
+
+**His family is checked, not remembered.** His story is a table. The program works out what's being claimed, says what's true, and reads the answer for mistakes. Trusting the model with the facts in front of it was tried first, and it still agreed that Chardonnay was his wife.
+
+**"Try again" belongs to a job, not to the chat.** The program keeps a note of the last thing he did for each person, in memory only, for half an hour. After a restart it's read off the screen.
+
+**Pictures are changed by ordinary code and one small network.** Real-ESRGAN's compact model (4.9 MB) does the enlarging, at low priority and one picture at a time. Bigger models would need a graphics card. Making pictures from nothing, or painting things out, isn't possible on this server, so he says so.
+
+**Gemma doesn't choose what to do to a picture.** Filling in a form, she got 47 of 61 right in 1.6 seconds. The learned scores got 51 at once. Asking both gained one more, which wasn't worth the wait.
+
+**Wiktionary, not a translation model.** The dedicated translation model got 5 of 11 lines right, and needed several more gigabytes. The dictionary has the sayings and the rude words. What's sent to it is the words being asked about, never who asked.
+
+**Emergencies are the program's job.** A dog had eaten a bar of chocolate and he made a joke. The first line is now fixed text, and no model gets a say in it. The list is short on purpose, so it will miss some.
+
+**Tried and dropped.** Asking her to work in steps (34 of 48 sums against 29, for twice the wait). Letting her think out loud first (no better, 18 seconds). Answering plainly and then rewriting it in his voice (27 to 29 of 38, against 31). One short brief for everything. The bigger home model: as good, but it needs 2 GB more memory and twice as long.
+
 ## 2.2.1
 
 **Whether to speak is worked out by the program.** His name, replies and mentions settle most messages. For the rest it adds up signs: who he was just talking to, how long ago, whether anybody has spoken since, whether it's a question, whether it carries on from something, and how close it is in meaning to what he last said. It takes about 6 ms, nearly all of it the little model reading the message, and never asks a model that writes. Cost: a score can be wrong in ways that are hard to put into a rule, which is why every decision keeps its reasons for `/participation why`.
