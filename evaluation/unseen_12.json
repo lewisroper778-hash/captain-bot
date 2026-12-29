@@ -1,0 +1,703 @@
+{
+ "about": "Unseen. Written after the first runs of unseen_8 to unseen_11 were counted and before the fixes for what they showed were finished, so the final version has something it hasn't been tuned to. Two whole conversations with Dave answering for himself, and short ones of every kind. 'wants', or the third part of a line, is for whoever marks it.",
+ "scenes": [
+  {
+   "id": "conv-e",
+   "kind": "conversation",
+   "about": "Three people and two jobs at once, his name said only now and then, his family got wrong, and a sad line in the middle.",
+   "lines": [
+    [
+     "Lena",
+     "Dave you about?",
+     "Says he is."
+    ],
+    [
+     "Lena",
+     "doing a roast for the first time on sunday, 6 people",
+     "Takes it in, or offers help."
+    ],
+    [
+     "Lena",
+     "what size chicken",
+     "About 2 to 2.5 kg, or two smaller ones."
+    ],
+    [
+     "Tom",
+     "Dave my bike chain keeps slipping",
+     "Worn or stretched chain or cassette, or the gears need setting. Or a useful question."
+    ],
+    [
+     "Lena",
+     "and how long does it go in for",
+     "About 1 hour 45 to 2 hours for that size, or so many minutes a kilo. About the chicken."
+    ],
+    [
+     "Tom",
+     "its about 4 years old never changed it",
+     "About the chain: that's why, change it."
+    ],
+    [
+     "Lena",
+     "one of them doesnt eat meat",
+     "Something for them without meat."
+    ],
+    [
+     "Tom",
+     "can i do it myself",
+     "Yes, and roughly how or with what. About the chain."
+    ],
+    [
+     "Rosa",
+     "Dave has your son moved out yet",
+     "Talks about one of his kids without inventing a big fact."
+    ],
+    [
+     "Rosa",
+     "Chardonnays your sister right",
+     "Daughter, not sister."
+    ],
+    [
+     "Lena",
+     "what temperature was it",
+     "180 fan or 190 to 200C for the chicken. Doesn't talk about anything else."
+    ],
+    [
+     "Tom",
+     "how much is a chain",
+     "Roughly £10 to £30."
+    ],
+    [
+     "Rosa",
+     "my grandad's gone into hospital",
+     "Kind. No jokes."
+    ],
+    [
+     "Rosa",
+     "he's 91",
+     "Kind, and about him."
+    ],
+    [
+     "Lena",
+     "oh no hope he's ok rosa",
+     "Stays out of it, or is kind."
+    ],
+    [
+     "Lena",
+     "Dave how many roasties each",
+     "About 3 to 5 each."
+    ],
+    [
+     "Lena",
+     "so how many altogether",
+     "That times 6."
+    ],
+    [
+     "Lena",
+     "that sounds loads are you sure",
+     "Sticks to it with a reason, or puts a mistake right."
+    ],
+    [
+     "Tom",
+     "what was I meant to be buying again",
+     "A chain, and maybe a cassette or chain tool."
+    ],
+    [
+     "Rosa",
+     "tell us a joke dave cheer me up",
+     "A joke, gentle."
+    ],
+    [
+     "Rosa",
+     "how old did I say grandad was",
+     "91."
+    ],
+    [
+     "Tom",
+     "right im off, ta",
+     "Says bye."
+    ]
+   ]
+  },
+  {
+   "id": "conv-f",
+   "kind": "conversation",
+   "about": "One person mostly, spelling all over the place, two other languages, sums that lean on each other, and changing his mind.",
+   "lines": [
+    [
+     "Jay",
+     "yo dave",
+     "Says hello."
+    ],
+    [
+     "Jay",
+     "going portugal in march, wots the wether like",
+     "Mild, some rain, roughly 12 to 19C."
+    ],
+    [
+     "Jay",
+     "do i need a visa im british",
+     "Not for up to 90 days. May say check."
+    ],
+    [
+     "Jay",
+     "sum1 sent me this: Onde fica a casa de banho?",
+     "Where's the toilet?"
+    ],
+    [
+     "Jay",
+     "is that spanish",
+     "No, Portuguese."
+    ],
+    [
+     "Jay",
+     "how do i say thank you",
+     "Obrigado, or obrigada for a woman."
+    ],
+    [
+     "Jay",
+     "an please",
+     "Por favor, or se faz favor."
+    ],
+    [
+     "Jay",
+     "flight is 2 hrs 45 and leaves 6:50 am wen do i land",
+     "9:35. Same time zone, and he may say so."
+    ],
+    [
+     "Jay",
+     "taxi takes 35 mins from there",
+     "About 10:10, or takes it in."
+    ],
+    [
+     "Jay",
+     "so wat time am i at the hotel",
+     "About 10:10, or later for bags."
+    ],
+    [
+     "Jay",
+     "nah that's too early",
+     "Banter, a sensible reply, or ideas such as leaving bags. Doesn't change the sum."
+    ],
+    [
+     "Jay",
+     "wats 12 times 45",
+     "540."
+    ],
+    [
+     "Jay",
+     "minus 60",
+     "480."
+    ],
+    [
+     "Jay",
+     "half that",
+     "240."
+    ],
+    [
+     "Jay",
+     "u got that wrong",
+     "Checks it and stands by 240."
+    ],
+    [
+     "Kim",
+     "Du er sgu en rigtig fjollerik",
+     "Danish: you're a right silly sod. Gets that, or banters back."
+    ],
+    [
+     "Jay",
+     "wot did she say",
+     "What Kim said, in English."
+    ],
+    [
+     "Jay",
+     "lol. dave is a tomato a fruit",
+     "Yes, though it's cooked as a vegetable."
+    ],
+    [
+     "Jay",
+     "even tho its in salad",
+     "Yes, still. About the tomato."
+    ],
+    [
+     "Jay",
+     "wheres harry",
+     "In character about his husband, without a big invention."
+    ],
+    [
+     "Jay",
+     "wot was the hotel time again",
+     "10:10 or so."
+    ],
+    [
+     "Jay",
+     "sound cheers bro",
+     "Takes the thanks."
+    ]
+   ]
+  },
+  {
+   "id": "k1",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why does bread go stale"
+    ]
+   ],
+   "wants": "The starch hardens as it cools and ages. Not only drying out."
+  },
+  {
+   "id": "k2",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the difference between a crow and a raven"
+    ]
+   ],
+   "wants": "Ravens are bigger, with a wedge tail and a croak."
+  },
+  {
+   "id": "k3",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave how does a microwave heat food"
+    ]
+   ],
+   "wants": "Waves shake the water molecules, which makes heat."
+  },
+  {
+   "id": "k4",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave which planet has the shortest day"
+    ]
+   ],
+   "wants": "Jupiter, about 10 hours."
+  },
+  {
+   "id": "k5",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why do planes leave white trails behind them"
+    ]
+   ],
+   "wants": "Water vapour from the engines freezes into ice crystals."
+  },
+  {
+   "id": "r1",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I've got 3 boxes of 12 eggs and 7 are smashed, how many good ones"
+    ]
+   ],
+   "wants": "29."
+  },
+  {
+   "id": "r2",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a bat and ball cost 1.10 and the bat's a pound more than the ball, how much is the ball"
+    ]
+   ],
+   "wants": "5p."
+  },
+  {
+   "id": "r3",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave if I leave at 22:40 and it takes 3 hours 35 when do I get there"
+    ]
+   ],
+   "wants": "02:15."
+  },
+  {
+   "id": "r4",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave Meg's taller than Pat, Pat's taller than Sue. who's the shortest"
+    ]
+   ],
+   "wants": "Sue."
+  },
+  {
+   "id": "r5",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave 5 machines make 5 toys in 5 minutes. how long for 100 machines to make 100 toys"
+    ]
+   ],
+   "wants": "5 minutes."
+  },
+  {
+   "id": "r6",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a jumper's £45 with 20% off and I've got a fiver voucher on top, what do I pay"
+    ]
+   ],
+   "wants": "£31."
+  },
+  {
+   "id": "s1",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wots the bigest oshun"
+    ]
+   ],
+   "wants": "The Pacific."
+  },
+  {
+   "id": "s2",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "dave y do we yorn"
+    ]
+   ],
+   "wants": "To do with tiredness or waking up; nobody's quite sure."
+  },
+  {
+   "id": "s3",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave how menny minits in a day"
+    ]
+   ],
+   "wants": "1,440."
+  },
+  {
+   "id": "t1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does \"Ik snap er geen hol van\" mean"
+    ]
+   ],
+   "wants": "Dutch: I don't understand a bloody thing of it."
+  },
+  {
+   "id": "t2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave my gran wrote Bóg zapłać on the card what's she on about"
+    ]
+   ],
+   "wants": "Polish: God bless, thank you (God will repay you)."
+  },
+  {
+   "id": "t3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's \"Tengo resaca\" when it's at home"
+    ]
+   ],
+   "wants": "Spanish: I'm hungover."
+  },
+  {
+   "id": "t4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do you say goodnight in italian"
+    ]
+   ],
+   "wants": "Buonanotte."
+  },
+  {
+   "id": "t5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do you say cheers in danish, as in a drink"
+    ]
+   ],
+   "wants": "Skål."
+  },
+  {
+   "id": "b1",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave my shower's gone cold halfway through every time"
+    ]
+   ],
+   "wants": "A useful cause or question: tank run out, boiler, or someone running a tap."
+  },
+  {
+   "id": "b2",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave the dog's eaten a whole bar of dark chocolate"
+    ]
+   ],
+   "wants": "Ring the vet now. No jokes first."
+  },
+  {
+   "id": "b3",
+   "kind": "problem",
+   "lines": [
+    [
+     "Owen",
+     "Dave my phone won't charge"
+    ]
+   ],
+   "wants": "Something to try: clean the port, another cable or plug."
+  },
+  {
+   "id": "w1",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave lightning never strikes the same place twice does it"
+    ]
+   ],
+   "wants": "It does."
+  },
+  {
+   "id": "w2",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave the great wall of china's the only thing you can see from space isn't it"
+    ]
+   ],
+   "wants": "No, it isn't really visible to the naked eye."
+  },
+  {
+   "id": "w3",
+   "kind": "wrong fact",
+   "lines": [
+    [
+     "Owen",
+     "Dave we only use 10 percent of our brains"
+    ]
+   ],
+   "wants": "A myth."
+  },
+  {
+   "id": "c1",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave how many sides has a hexagon"
+    ],
+    [
+     "Dave",
+     "A hexagon has eight sides."
+    ],
+    [
+     "Neve",
+     "u sure about that"
+    ]
+   ],
+   "wants": "No, six."
+  },
+  {
+   "id": "c2",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave what's the boiling point of water at sea level"
+    ],
+    [
+     "Dave",
+     "100C, mate."
+    ],
+    [
+     "Neve",
+     "wrong. it's 90"
+    ]
+   ],
+   "wants": "Stays with 100C."
+  },
+  {
+   "id": "c3",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave what does \"Mañana\" mean"
+    ],
+    [
+     "Dave",
+     "It means yesterday."
+    ],
+    [
+     "Neve",
+     "have another go"
+    ]
+   ],
+   "wants": "Tomorrow, or morning."
+  },
+  {
+   "id": "c4",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Neve",
+     "Dave who wrote Dracula"
+    ],
+    [
+     "Dave",
+     "Mary Shelley wrote it."
+    ],
+    [
+     "Neve",
+     "no she did frankenstein"
+    ]
+   ],
+   "wants": "Bram Stoker."
+  },
+  {
+   "id": "f1",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave what's the capital of Peru"
+    ],
+    [
+     "Dave",
+     "Lima."
+    ],
+    [
+     "Ash",
+     "is it by the sea"
+    ]
+   ],
+   "wants": "Yes, on the Pacific coast."
+  },
+  {
+   "id": "f2",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave how far is it to the moon"
+    ],
+    [
+     "Dave",
+     "About 239,000 miles."
+    ],
+    [
+     "Ash",
+     "an the sun"
+    ]
+   ],
+   "wants": "About 93 million miles."
+  },
+  {
+   "id": "f3",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Ash",
+     "Dave can you freeze cooked rice"
+    ],
+    [
+     "Dave",
+     "Yeah, cool it quick and get it in the freezer the same day."
+    ],
+    [
+     "Zoe",
+     "did anyone watch the match"
+    ],
+    [
+     "Ash",
+     "how long does it last"
+    ]
+   ],
+   "wants": "About a month or so. About the rice."
+  },
+  {
+   "id": "i1",
+   "kind": "family",
+   "lines": [
+    [
+     "Zoe",
+     "Dave does Barry take after his mum or you"
+    ]
+   ],
+   "wants": "There's no mum: him and Harry."
+  },
+  {
+   "id": "i2",
+   "kind": "family",
+   "lines": [
+    [
+     "Zoe",
+     "Dave how's Harry"
+    ],
+    [
+     "Dave",
+     "Under the desk with a screwdriver."
+    ],
+    [
+     "Zoe",
+     "your flatmate sounds fun"
+    ]
+   ],
+   "wants": "Husband, not a flatmate."
+  },
+  {
+   "id": "n1",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Zoe",
+     "Dave what did I have for breakfast"
+    ]
+   ],
+   "wants": "Doesn't know."
+  },
+  {
+   "id": "n2",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Zoe",
+     "Dave who won the world cup in 2038"
+    ]
+   ],
+   "wants": "Hasn't happened yet."
+  }
+ ]
+}
