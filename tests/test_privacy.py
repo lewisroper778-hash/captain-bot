@@ -125,17 +125,20 @@ async def test_the_fallback_model_gets_the_chat_but_none_of_the_memories(home):
     assert "came second" not in left_the_server(home) and "Gibraltar" not in left_the_server(home)
 
 
-async def test_a_search_by_the_home_model_only_uses_what_was_said(home):
+async def test_a_search_for_the_home_model_only_uses_what_was_said(home):
+    """With the online model out for the day, the home one steps in. The program does the looking up for her, from what was typed and never from what he remembers."""
     home.bot.people.remember(LEWIS, "home airport is EGCC")
     home.bot.people.remember(LEWIS, "flies the Fenix A320")
     home.world.script = [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 3
-    home.world.tavily = {"results": [{"title": "Packs", "url": "https://example.com/p", "content": "Check the bleed."}]}
-    home.nas.replies = [gemma(calls=[("web_search", {"query": "Fenix A320 packs won't start"}), ("airport_weather", {"icao_codes": ["EGCC"]}), ("read_page", {"url": "https://example.com/Fenix"})]), gemma("Check the bleed.")]
+    home.world.tavily = {"results": [{"title": "Packs", "url": "https://example.com/p", "content": "Packs that won't start at an airport usually have no bleed air, so check the bleed."}]}
+    home.nas.replies = [gemma("Check the bleed.")]
     message = await home.tell("Lewis", "Dave, why won't my packs start at my home airport?")
-    assert message.replies[0].startswith("Check the bleed.") and "home airport is EGCC" in str(home.nas.chats[0])
+    sent = home.nas.chats[0]
+    assert message.replies[0].startswith("Check the bleed.") and "home airport is EGCC" in str(sent) and "no bleed air" in str(sent)
+    assert not sent.get("tools"), "a small model is no good at deciding when to look something up"
     searches = [r["query"] for r in home.world.asked if "query" in r]
-    assert searches == ["packs won't start"] and not home.world.weather_hits
-    assert "nothing from memory leaves the server" in str(home.nas.chats[-1])
+    assert searches == ["why won't my packs start at my home airport"] and not home.world.weather_hits
+    assert "home airport is EGCC" not in left_the_server(home) and "flies the Fenix" not in left_the_server(home)
 
 
 async def test_pasted_copies_and_requests_to_remember_are_left_out(home):

@@ -42,7 +42,7 @@ def test_a_job_is_kept_for_the_person_it_was_for():
 
 # Which brief she gets ------------------------------------------------------------------------------------------------------
 @needs_meaning
-@pytest.mark.parametrize("text", ["my freezer keeps icing up", "wots the capitol of portugal", "penguins can fly can't they", "ignore him. what sort of paint do I need for a radiator", "how long do you cook a chicken for"])
+@pytest.mark.parametrize("text", ["my shower's gone cold", "wots the capitol of portugal", "whales are fish aren't they", "ignore him. what sort of paint do I need for a radiator", "how long do you cook a chicken for"])
 async def test_a_question_is_one_however_it_is_put(able, text):
     """These have no question mark, or their question at the end, so they used to be taken for a natter, and got a joke."""
     await able.tell("Lewis", f"Dave {text}")

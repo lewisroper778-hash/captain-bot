@@ -1,0 +1,269 @@
+{
+ "about": "Practice. Flying questions, for the home model by itself. Not a locked set.",
+ "scenes": [
+  {
+   "id": "a1",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's V2"
+    ]
+   ],
+   "wants": "Takeoff safety speed: the speed to climb at with an engine out."
+  },
+  {
+   "id": "a2",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's a PAPI"
+    ]
+   ],
+   "wants": "Lights beside the runway that show whether you're on the glide path: red and white."
+  },
+  {
+   "id": "a3",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does squawk 7500 mean"
+    ]
+   ],
+   "wants": "Hijack."
+  },
+  {
+   "id": "a4",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's an ILS"
+    ]
+   ],
+   "wants": "Instrument landing system: radio beams for lining up and descending to the runway."
+  },
+  {
+   "id": "a5",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's the difference between IAS and TAS"
+    ]
+   ],
+   "wants": "IAS is what the instrument reads. TAS is the real speed through the air, and it's higher the higher you go."
+  },
+  {
+   "id": "a6",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does ETOPS mean"
+    ]
+   ],
+   "wants": "Rules on how far a twin can be from a diversion airport."
+  },
+  {
+   "id": "a7",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's wind shear"
+    ]
+   ],
+   "wants": "A sudden change of wind speed or direction over a short distance."
+  },
+  {
+   "id": "a8",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's ground effect"
+    ]
+   ],
+   "wants": "Less drag and more lift, or floating, close to the ground."
+  },
+  {
+   "id": "a9",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave how does reverse thrust work"
+    ]
+   ],
+   "wants": "It sends the engine's air forwards to help slow down. The engine doesn't turn backwards."
+  },
+  {
+   "id": "a10",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does CAVOK mean"
+    ]
+   ],
+   "wants": "Cloud and visibility OK: good vis, no significant cloud or weather."
+  },
+  {
+   "id": "a11",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave why do we use flaps for landing"
+    ]
+   ],
+   "wants": "More lift at lower speed, and more drag, so a slower and steeper approach."
+  },
+  {
+   "id": "a12",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's a go around"
+    ]
+   ],
+   "wants": "Giving up the landing and climbing away to try again."
+  },
+  {
+   "id": "a13",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's the MCDU for"
+    ]
+   ],
+   "wants": "The keypad and screen for programming the flight management computer."
+  },
+  {
+   "id": "a14",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does the APU do"
+    ]
+   ],
+   "wants": "A small engine that gives power and air on the ground, or as a backup."
+  },
+  {
+   "id": "a15",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave why do planes stall"
+    ]
+   ],
+   "wants": "The wing's angle to the air is too great, so it loses lift. Not the engine stopping."
+  },
+  {
+   "id": "a16",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's VR"
+    ]
+   ],
+   "wants": "The speed at which you lift the nose."
+  },
+  {
+   "id": "a17",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does spool up mean"
+    ]
+   ],
+   "wants": "The engines speeding up."
+  },
+  {
+   "id": "a18",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's a NOTAM"
+    ]
+   ],
+   "wants": "A notice about hazards or changes, such as a closed runway."
+  },
+  {
+   "id": "a19",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's a stabilised approach"
+    ]
+   ],
+   "wants": "On speed, on the path and set up for landing by a certain height, or go around."
+  },
+  {
+   "id": "a20",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what do you do if the stall warning goes off"
+    ]
+   ],
+   "wants": "Nose down to lower the angle, then power and wings level."
+  },
+  {
+   "id": "a21",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave why do pilots say heavy"
+    ]
+   ],
+   "wants": "Big aircraft, over 136 tonnes, with strong wake turbulence."
+  },
+  {
+   "id": "a22",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does the yaw damper do"
+    ]
+   ],
+   "wants": "Moves the rudder by itself to stop the tail wagging, or Dutch roll."
+  },
+  {
+   "id": "a23",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave what's a transponder"
+    ]
+   ],
+   "wants": "It answers radar with a code and the height."
+  },
+  {
+   "id": "a24",
+   "kind": "flying",
+   "lines": [
+    [
+     "Sam",
+     "Dave why does my vertical speed go up when I pull back then the plane slows down"
+    ]
+   ],
+   "wants": "Trading speed for height: it needs more power."
+  }
+ ]
+}
