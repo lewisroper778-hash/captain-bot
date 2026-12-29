@@ -1,62 +1,59 @@
 {
  "jobs": [
   {
-   "name": "mate sums 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "mate",
+   "name": "long hard 1",
+   "ref": "5235f03",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "mate sums 2",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "mate",
+   "name": "long hard 2",
+   "ref": "5235f03",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "2"
   },
   {
-   "name": "steps sums 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "steps",
+   "name": "brief hard 1",
+   "ref": "d4ed788",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "steps sums 2",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "steps",
+   "name": "brief hard 2",
+   "ref": "d4ed788",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "2"
   },
   {
-   "name": "steps_after sums 1",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "steps_after",
+   "name": "brief and look-up hard 1",
+   "ref": "e7a06bc",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "1"
   },
   {
-   "name": "steps_after sums 2",
-   "ref": "HEAD",
-   "scenes": "evaluation/practice_sums.json",
-   "how": "steps_after",
+   "name": "brief and look-up hard 2",
+   "ref": "e7a06bc",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "dave",
+   "online": "none",
    "go": "2"
   },
   {
-   "name": "pages",
-   "ref": "HEAD",
-   "scenes": "",
-   "fetch": [
-    "https://en.wiktionary.org/w/index.php?title=sorry&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=sorry/translations&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=thank_you&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=thank_you/translations&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=cheers&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=good_night&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=goodnight&action=raw",
-    "https://en.wiktionary.org/w/index.php?title=please&action=raw"
-   ],
-   "most": 400000
+   "name": "raw hard 1",
+   "ref": "e7a06bc",
+   "scenes": "evaluation/practice_hard.json",
+   "how": "raw",
+   "go": "1"
   }
  ]
 }
