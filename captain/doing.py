@@ -150,7 +150,7 @@ def _shape(text: str) -> tuple:
     if side == "middle":
         return ("middle", 0.6)
     half = bool(re.search(r"\bhalf\b", text, re.I))
-    goes = re.search(rf"\b(?:off|out|remove|lose|get rid of|chop|cut|take|trim|without)\b", text, re.I) and not re.search(r"\b(?:just|only|keep|so it'?s)\b", text, re.I)
+    goes = re.search(r"\b(?:off|out|remove|lose|get rid of|chop|cut|take|trim|without)\b", text, re.I) and not re.search(r"\b(?:just|only|keep|so it'?s)\b", text, re.I)
     return ({"left": "right", "right": "left", "top": "bottom", "bottom": "top"}[side], 0.5 if half else 0.75) if goes else (side, 0.5)
 
 
@@ -178,3 +178,68 @@ def _format(text: str) -> tuple:
 def _file_size(text: str) -> tuple:
     found = re.search(r"\b(?:under|below|less than|down to|to|max(?:imum)?|about)\s+(\d+(?:\.\d+)?)\s*([mk])b?\b", text, re.I)
     return (int(float(found[1]) * (1_000_000 if found[2].lower() == "m" else 1000) * 0.98),) if found else ()
+
+
+# Going back to a picture he has already done -----------------------------------------------------------------------
+_OPPOSITE = {"brighter": "darker", "darker": "brighter", "contrast": "softer", "softer": "contrast", "warmer": "cooler", "cooler": "warmer", "colour": "muted", "muted": "colour", "sharper": "blur", "blur": "sharper"}
+_LESS = re.compile(r"\b(?:too much|not (?:that|so|quite) much|less|overdone|over the top|bit much|tone it down|calm it down|half that|worse|unnatural|fake|plastic)\b", re.I)
+_MORE = re.compile(r"\b(?:more|again|further|stronger|harder|another|properly|better|still)\b", re.I)
+_UNDO = re.compile(r"\b(?:undo|put it back|go back|the original|how it was|before you|take (?:that|it) off)\b", re.I)
+
+
+def again(before: tuple[Step, ...], new: tuple[Step, ...], text: str) -> tuple[Step, ...]:
+    """The whole list of steps for another go, always starting from the picture as it was first posted. "Too bright now" halves the brightening he did. It doesn't darken a picture he has already bleached."""
+    steps = {step.name: step for step in before}
+    if _LESS.search(text) and not any(step.name not in steps and step.name not in (_OPPOSITE.get(n) for n in steps) for step in new):
+        return tuple(replace(step, much=step.much * 0.5) for step in before)
+    if not new:
+        return tuple(replace(step, much=min(2.0, step.much * 1.5)) for step in before) if _MORE.search(text) or not before else before
+    for step in new:
+        other = _OPPOSITE.get(step.name)
+        if other in steps:
+            steps[other] = replace(steps[other], much=steps[other].much * 0.5)
+            if steps[other].much < 0.3:
+                del steps[other]
+        elif step.name in steps and not step.how:
+            steps[step.name] = replace(steps[step.name], much=min(2.0, steps[step.name].much * (0.6 if step.much < 1 and re.search(r"\bless\b", text, re.I) else 1.5)))
+        else:
+            steps[step.name] = step
+    return tuple(steps.values())
+
+
+def undo(text: str) -> bool:
+    return bool(_UNDO.search(text))
+
+
+# What he can do, which is all he's ever told he can do ------------------------------------------------------------
+PICTURES = ("change a whole picture: enhance it, make it bigger (up to 4K), sharpen it, clean the grain out, make it lighter or darker, fix the colours, make it black and white, freshen up an old photo, crop it, turn it, mirror it, blur it, "
+            "put words on it, or make the file smaller")
+NOT_PICTURES = "add, remove, move or replace anything in a picture, change somebody's face, hair or clothes, change the background, colour in a black and white photo, make a cartoon or a video, or draw anything from nothing"
+ELSE = ("answer questions, do sums, look things up online and in the group's manuals, read files and look at pictures, get live airport weather, translate, work in codes, remember what people tell you, and send photos of yourself")
+NOT_ELSE = ("set alarms, timers or reminders, send messages or emails, ring anybody, play music, join a voice chat, run the server or anybody's computer, ban, kick or mute people, delete or pin messages, order or pay for anything, or do anything at all outside this chat")
+
+
+def told(want: Want, who: str) -> str:
+    """What to tell whoever's answering, when it's something he can't do, or they've asked what he can."""
+    if want.kind == "cannot":
+        return f"{who} wants something in the picture changed, and you can't do that. You can't {NOT_PICTURES}. Say straight off that you can't, in your own way. Then say what you could do: you can {PICTURES}. Name one or two that would help, not all of them"
+    if want.kind == "make":
+        return f"{who} wants a picture made, and you can't make pictures. Say straight off that you can't draw or make them, in your own way. If somebody posts one, you can {PICTURES}, but don't list it all"
+    if want.kind == "able":
+        return f"{who} is asking what you can do. All of it: you can {ELSE}, and {PICTURES}. You can't {NOT_PICTURES}, and you can't {NOT_ELSE}. Answer what they asked, truthfully, and don't claim anything that isn't there"
+    if want.kind == "act":
+        return f"{who} wants you to do something outside this chat, or to do with the server. You can't {NOT_ELSE}. If that's what they mean, say straight off that you can't, in your own way, and say who or what could. Don't pretend that you have, or that you will"
+    return ""
+
+
+_DID = (r"(?:set|sent|booked|ordered|enhanced|sharpened|upscaled|enlarged|resized|brightened|darkened|edited|cropped|rotated|flipped|restored|retouched|removed|added|attached|uploaded|downloaded|scheduled|emailed|e-mailed|messaged|texted|rung|rang|called|reminded|"
+        r"updated|deleted|banned|kicked|muted|unmuted|pinned|saved|posted|created|generated|drawn|drew|made|designed|installed|restarted|rebooted|switched|turned|put|changed|fixed|sorted|cleaned|printed|paid|bought|invited|joined|started|played|recorded)")
+_CLAIMS = re.compile(rf"\b(?:i(?:'ve| have|'ve just| just)?(?: just| already| now| gone and| went and)? {_DID}\b(?! (?:off|out|my (?:mind|heart)|you should|to (?:be|have)))|(?:that'?s|it'?s|all) (?:been |all |now )?(?:done|sorted|enhanced|sharpened|upscaled|set|sent|booked|ordered|fixed)\b|"
+                     rf"(?:here(?:'s| is)|there(?:'s| is)) (?:your|the|a|that) (?:\w+ ){{0,2}}(?:enhanced|sharpened|upscaled|edited|new|bigger|brighter|finished|picture|image|photo|version|drawing|logo)|(?:consider it|job'?s|all) done\b|^\W*done\b|"
+                     r"i(?:'ll| will|'m going to|'m gonna| am going to) (?:just |now |get )?(?:enhance|sharpen|upscale|edit|crop|remind|set|send|book|order|email|message|text|ring|wake|ban|kick|mute|delete|pin|play|join|draw|generate|create|turn|switch|restart|add|get (?:that|it|right on))\b)", re.I)
+_DENIES = re.compile(r"\b(?:can'?t|cannot|can not|couldn'?t|won'?t|not able|unable|no way (?:of|to)|don'?t (?:do|have)|haven'?t got|isn'?t something|not something|beyond me|not my (?:thing|department|job)|wish i could|if i could)\b", re.I)
+
+
+def pretends(answer: str) -> bool:
+    """Whether he makes out that he has done something, or is about to, when all he has done is talk. Only asked when he was asked to do something and nothing was done."""
+    return any(_CLAIMS.search(part) and not _DENIES.search(part) for part in re.split(r"(?<=[.!?])\s+|\n+", answer.replace("’", "'")))

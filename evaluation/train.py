@@ -15,6 +15,7 @@ here = pathlib.Path(__file__).parent
 sys.path[:0] = [str(here), str(here.parent)]
 import who_answers                                                  # noqa: E402
 import how_they_follow                                              # noqa: E402
+import what_needs_an_answer                                         # noqa: E402
 import what_they_mean                                               # noqa: E402
 import what_they_want                                               # noqa: E402
 import who_invites                                                  # noqa: E402
@@ -109,6 +110,13 @@ def following():
     several("following", list(pairs), list(pairs.values()), jobs.signs, (2.0, 0.5))
 
 
+def answers():
+    """Whether there's something to get right in it."""
+    talk = [*what_needs_an_answer.JUST_TALK, *who_invites.NOT_HIS[::2], *(t for k in ("innuendo", "windup", "sarcasm", "hint", "flirting") for t, kind in zip(*what_they_mean.rows()) if kind == k)]
+    yes, no = {learned.plainer(t) for t in what_needs_an_answer.NEEDS}, {learned.plainer(t) for t in talk}
+    learn("answering", routing.wanting, {"": [1] * len(yes) + [0] * len(no - yes)}, sorted(yes) + sorted(no - yes))
+
+
 def step_by_step():
     texts = [learned.plainer(t) for ts in what_they_want.STEPS.values() for t in ts]
     where = [k for k, ts in what_they_want.STEPS.items() for _ in ts]
@@ -186,6 +194,6 @@ def meanings():
     (here.parent / "captain" / "reading.json").write_text(json.dumps(body))
 
 
-for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings), ("wanting", wants), ("picture", about_pictures), ("following", following), ("steps", step_by_step)):
+for name, job in (("leaning", router), ("inviting", invites), ("reading", meanings), ("wanting", wants), ("picture", about_pictures), ("following", following), ("answering", answers), ("steps", step_by_step)):
     if args.only in ("", name):
         job()

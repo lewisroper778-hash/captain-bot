@@ -17,7 +17,7 @@ if job.get("fetch"):                      # whether a public page can be reached
             print("RESULT " + json.dumps({"job": job["name"], "url": url, "status": str(error)}))
     sys.exit()
 subprocess.run(["git", "worktree", "add", "-q", "/tmp/version", job["ref"]], check=True)
-for model in {job.get("model"), job.get("online")} - {None, ""}:
+for model in {job.get("model"), job.get("online")} - {None, "", "none"}:
     subprocess.run(["docker", "exec", "ollama", "ollama", "pull", model], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 shared = ["--code", "/tmp/version", "--scenes", job["scenes"], "--only", job.get("only", ""), "--go", job.get("go", "1"), "--meaning", "/tmp/meaning", "--ollama", "http://127.0.0.1:11434", "--out", "/tmp/out.json"]
 if job.get("how"):

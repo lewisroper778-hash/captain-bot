@@ -274,6 +274,8 @@ def meanings(page: str, code: str, most: int = 3) -> tuple[list[str], str]:
 def _same_saying(title: str, foreign: Foreign) -> bool:
     """Whether a page found by searching is what they said, give or take a "to have" on the end."""
     parts, said = ([w.lower() for w in _WORD.findall(t)] for t in (title, foreign.text))
+    if bool(_NOT & set(parts)) != bool(_NOT & set(said)):           # "the coast is clear" isn't what somebody means by "the coast isn't clear"
+        return False
     alike = lambda a, b: a == b or len(a) > 3 and len(b) > 3 and a[:max(3, min(len(a), len(b)) - 2)] == b[:max(3, min(len(a), len(b)) - 2)]
     shared = [w for w in parts if any(alike(w, s) for s in said)]
     return len(parts) > 1 and len(shared) >= max(2, 0.7 * len(parts)) and any(len(w) > 3 for w in shared)
@@ -290,11 +292,16 @@ def _settled(foreign: Foreign, known: dict[str, str]) -> Foreign:
     return replace(foreign, code=best) if best and best not in kin and has(best) > here + (foreign.sure > 0.6) else foreign
 
 
+_NOT = frozenset("no not nicht kein keine nie ne pas non não nao niet geen ikke inte ingen ei ekki не ни nem nu nie nav ne ddim ní değil δεν μην".split())
+_EMPTY = re.compile(r"(?:ego|self|i|me|my|you|he|she|it|this|that|am|is|are|to be|to have|the|hello|of me|on me|used|forms?|indicat\w*|expresses|marks)\b", re.I)
+
+
 @dataclass(frozen=True)
 class Entry:
     """What the dictionary had to say."""
     foreign: Foreign                        # with the language put right, if the words settled it
     whole: str = ""                         # what all of it means, when all of it is in there
+    about: str = ""                         # or how it's used, when that's all the dictionary says
     sayings: tuple[tuple[str, str], ...] = ()               # (as it's written, what it means)
     words: tuple[tuple[str, str], ...] = ()
 
@@ -335,16 +342,19 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
             if said not in told and (found := meanings(known.get(lemma, ""), foreign.code, 9)[0]):
                 told[said], count[said] = found, len(found)
     brief = lambda said: " / ".join(m for m in map(_short, told[said][:2]) if m)
-    if text in told:
-        meaning = re.sub(r"^\([^)]*\)\s*", "", _short(told[text][0]))
-        usable = len(meaning) > 1 and not re.match(r"(?:literally|expresses|used (?:to|for|when|as)|an? (?:expression|intensifier|exclamation)|indicates|alternative)\b", meaning, re.I)
-        return Entry(foreign, meaning if usable else "", ((text, brief(text)),))
-    sayings = [said for said in told if len(said.split()) > 1][:2]
+    sayings = [said for said in told if len(said.split()) > 1 or said == text][:2]
+    share = lambda said: sum(any(w.lower()[:3] == v.lower()[:3] for v in _WORD.findall(said)) for w in _WORD.findall(text)) / max(1, len(_WORD.findall(text)))
+    if sayings and (text in told or share(sayings[0]) >= 0.75):     # the dictionary has all of it, so there's nothing left for a model to get wrong
+        said = text if text in told else sayings[0]
+        meaning = re.sub(r"^\([^)]*\)\s*", "", _short(told[said][0]))
+        usage = bool(re.match(r"(?:literally|expresses|used (?:to|for|when|as|in)|an? (?:expression|intensifier|exclamation)|indicates|alternative)\b", meaning, re.I))
+        if len(meaning) > 1:
+            return Entry(foreign, "" if usage else meaning, meaning if usage else "", ((said, brief(said)),))
     covered = {w.lower() for said in sayings for w in _WORD.findall(said)}
-    # The home model knows the everyday words, and being told that "tô" can mean "hello" only puts her off. It's the rare and rude ones with one plain meaning that she guesses at.
-    rest = sorted((w for w in told if w not in sayings and w.lower() not in covered and (len(w) > 4 and count.get(w, 9) <= 2 or _RUDE.search(" ".join(told[w])) and count.get(w, 9) <= 3)),
-                  key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:1 if sayings else 3]
-    return Entry(foreign, "", tuple((said, brief(said)) for said in sayings), tuple((w, brief(w)) for w in words if w in rest))
+    # The home model knows the everyday words of the languages she's good at, and being told that "tô" can mean "hello" only puts her off. In the others, it's the rare and rude ones with one plain meaning that she guesses at.
+    rest = [] if foreign.code in AT_HOME else sorted((w for w in told if w not in sayings and w.lower() not in covered and not _EMPTY.match(brief(w))
+                                                      and (len(w) > 3 and count.get(w, 9) <= 3 or _RUDE.search(" ".join(told[w])))), key=lambda w: (bool(_RUDE.search(" ".join(told[w]))), len(w)), reverse=True)[:1 if sayings else 3]
+    return Entry(foreign, "", "", tuple((said, brief(said)) for said in sayings), tuple((w, brief(w)) for w in words if w in rest))
 
 
 _RUDE = re.compile(r"\((?:[^)]*\b)?(?:vulgar|slang|informal|colloquial|offensive|derogatory|idiomatic)\b")

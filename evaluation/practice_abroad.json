@@ -1,0 +1,665 @@
+{
+ "about": "Practice. Everyday lines, sayings and swearing in 27 languages, for finding out where the home model can be trusted and what helps it. The same lines, asked the way people ask.",
+ "scenes": [
+  {
+   "id": "de0",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Ich hab kein Bock mehr auf den Scheiß\" mean"
+    ]
+   ],
+   "wants": "I can't be arsed with this shit any more"
+  },
+  {
+   "id": "de1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Da kannst du Gift drauf nehmen\" mean"
+    ]
+   ],
+   "wants": "You can bet your life on it"
+  },
+  {
+   "id": "de2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Er hat nicht alle Tassen im Schrank\" mean"
+    ]
+   ],
+   "wants": "He's not all there, a sandwich short of a picnic"
+  },
+  {
+   "id": "fr3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"J'en ai ras le bol de ce boulot\" mean"
+    ]
+   ],
+   "wants": "I'm sick of this job"
+  },
+  {
+   "id": "fr4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Il m'a posé un lapin\" mean"
+    ]
+   ],
+   "wants": "He stood me up"
+  },
+  {
+   "id": "fr5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"C'est de la merde ton truc\" mean"
+    ]
+   ],
+   "wants": "That thing of yours is shit"
+  },
+  {
+   "id": "fr6",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"T'inquiète, je gère\" mean"
+    ]
+   ],
+   "wants": "Don't worry, I've got it"
+  },
+  {
+   "id": "es7",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"No me jodas, tío\" mean"
+    ]
+   ],
+   "wants": "Don't fuck with me / you're kidding, mate"
+  },
+  {
+   "id": "es8",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Estoy hecho polvo\" mean"
+    ]
+   ],
+   "wants": "I'm knackered"
+  },
+  {
+   "id": "es9",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Me cago en la leche\" mean"
+    ]
+   ],
+   "wants": "Damn it / for fuck's sake"
+  },
+  {
+   "id": "es10",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Hay moros en la costa\" mean"
+    ]
+   ],
+   "wants": "The coast isn't clear, somebody's listening"
+  },
+  {
+   "id": "it11",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Non me ne frega un cazzo\" mean"
+    ]
+   ],
+   "wants": "I don't give a fuck"
+  },
+  {
+   "id": "it12",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"In bocca al lupo per domani\" mean"
+    ]
+   ],
+   "wants": "Good luck for tomorrow"
+  },
+  {
+   "id": "it13",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mi hai rotto le palle\" mean"
+    ]
+   ],
+   "wants": "You've pissed me off"
+  },
+  {
+   "id": "pt14",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Estou-me a cagar para isso\" mean"
+    ]
+   ],
+   "wants": "I don't give a shit about that"
+  },
+  {
+   "id": "pt15",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Tô morrendo de fome\" mean"
+    ]
+   ],
+   "wants": "I'm starving"
+  },
+  {
+   "id": "nl16",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Doe eens normaal, man\" mean"
+    ]
+   ],
+   "wants": "Act normal, mate"
+  },
+  {
+   "id": "nl17",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Ik heb er geen zin in\" mean"
+    ]
+   ],
+   "wants": "I don't feel like it"
+  },
+  {
+   "id": "nl18",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Lekker belangrijk\" mean"
+    ]
+   ],
+   "wants": "Who cares (sarcastic)"
+  },
+  {
+   "id": "sv19",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Jag är skitbakis\" mean"
+    ]
+   ],
+   "wants": "I'm hungover as hell"
+  },
+  {
+   "id": "sv20",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Ingen ko på isen\" mean"
+    ]
+   ],
+   "wants": "No rush / no problem"
+  },
+  {
+   "id": "no21",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Jeg er dritlei av dette været\" mean"
+    ]
+   ],
+   "wants": "I'm sick to death of this weather"
+  },
+  {
+   "id": "no22",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Nå er det helg, for faen\" mean"
+    ]
+   ],
+   "wants": "It's the weekend now, for fuck's sake"
+  },
+  {
+   "id": "da23",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Jeg er pissetræt\" mean"
+    ]
+   ],
+   "wants": "I'm knackered"
+  },
+  {
+   "id": "da24",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Det rager mig en høstblomst\" mean"
+    ]
+   ],
+   "wants": "I couldn't care less"
+  },
+  {
+   "id": "is25",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Ég er svo þreyttur í dag\" mean"
+    ]
+   ],
+   "wants": "I'm so tired today"
+  },
+  {
+   "id": "is26",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Þetta reddast\" mean"
+    ]
+   ],
+   "wants": "It'll all work out"
+  },
+  {
+   "id": "is27",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Hvað í fjandanum ertu að gera?\" mean"
+    ]
+   ],
+   "wants": "What the hell are you doing?"
+  },
+  {
+   "id": "is28",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mig langar í bjór\" mean"
+    ]
+   ],
+   "wants": "I fancy a beer"
+  },
+  {
+   "id": "fi29",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Vituttaa ihan saatanasti\" mean"
+    ]
+   ],
+   "wants": "I'm massively pissed off"
+  },
+  {
+   "id": "fi30",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Minulla on krapula\" mean"
+    ]
+   ],
+   "wants": "I've got a hangover"
+  },
+  {
+   "id": "pl31",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Nie chce mi się\" mean"
+    ]
+   ],
+   "wants": "I can't be bothered"
+  },
+  {
+   "id": "pl32",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Ale jaja\" mean"
+    ]
+   ],
+   "wants": "What a laugh / that's hilarious"
+  },
+  {
+   "id": "pl33",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Spierdalaj stąd\" mean"
+    ]
+   ],
+   "wants": "Fuck off out of here"
+  },
+  {
+   "id": "cs34",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"To je na hovno\" mean"
+    ]
+   ],
+   "wants": "That's shit"
+  },
+  {
+   "id": "cs35",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mám hlad jako vlk\" mean"
+    ]
+   ],
+   "wants": "I'm starving, hungry as a wolf"
+  },
+  {
+   "id": "hu36",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Tele van a tököm\" mean"
+    ]
+   ],
+   "wants": "I'm fed up (my balls are full)"
+  },
+  {
+   "id": "hu37",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Nincs kedvem dolgozni\" mean"
+    ]
+   ],
+   "wants": "I don't feel like working"
+  },
+  {
+   "id": "ro38",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mi se rupe de tine\" mean"
+    ]
+   ],
+   "wants": "I don't give a damn about you"
+  },
+  {
+   "id": "ro39",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mi-e foame de mor\" mean"
+    ]
+   ],
+   "wants": "I'm starving to death"
+  },
+  {
+   "id": "tr40",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Canım sıkılıyor\" mean"
+    ]
+   ],
+   "wants": "I'm bored"
+  },
+  {
+   "id": "tr41",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Siktir git\" mean"
+    ]
+   ],
+   "wants": "Fuck off"
+  },
+  {
+   "id": "cy42",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Dw i wedi blino'n lân\" mean"
+    ]
+   ],
+   "wants": "I'm absolutely shattered"
+  },
+  {
+   "id": "cy43",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Mae hi'n bwrw hen wragedd a ffyn\" mean"
+    ]
+   ],
+   "wants": "It's raining cats and dogs"
+  },
+  {
+   "id": "ga44",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Tá tart orm\" mean"
+    ]
+   ],
+   "wants": "I'm thirsty"
+  },
+  {
+   "id": "ga45",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Póg mo thóin\" mean"
+    ]
+   ],
+   "wants": "Kiss my arse"
+  },
+  {
+   "id": "el46",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Βαριέμαι τη ζωή μου\" mean"
+    ]
+   ],
+   "wants": "I'm bored out of my mind"
+  },
+  {
+   "id": "el47",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Άντε γαμήσου\" mean"
+    ]
+   ],
+   "wants": "Go fuck yourself"
+  },
+  {
+   "id": "ru48",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Мне по барабану\" mean"
+    ]
+   ],
+   "wants": "I couldn't care less"
+  },
+  {
+   "id": "ru49",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Я заебался\" mean"
+    ]
+   ],
+   "wants": "I'm fucking knackered / fed up"
+  },
+  {
+   "id": "uk50",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Я дуже втомився\" mean"
+    ]
+   ],
+   "wants": "I'm very tired"
+  },
+  {
+   "id": "hr51",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Boli me kurac\" mean"
+    ]
+   ],
+   "wants": "I don't give a fuck"
+  },
+  {
+   "id": "ja52",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"お腹すいた\" mean"
+    ]
+   ],
+   "wants": "I'm hungry"
+  },
+  {
+   "id": "ko53",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"배고파 죽겠어\" mean"
+    ]
+   ],
+   "wants": "I'm starving to death"
+  },
+  {
+   "id": "zh54",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"我累死了\" mean"
+    ]
+   ],
+   "wants": "I'm dead tired"
+  },
+  {
+   "id": "ar55",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"أنا جوعان\" mean"
+    ]
+   ],
+   "wants": "I'm hungry"
+  },
+  {
+   "id": "hi56",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"मुझे नींद आ रही है\" mean"
+    ]
+   ],
+   "wants": "I'm sleepy"
+  },
+  {
+   "id": "tl57",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Gutom na gutom na ako\" mean"
+    ]
+   ],
+   "wants": "I'm really hungry"
+  },
+  {
+   "id": "sw58",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Sijui\" mean"
+    ]
+   ],
+   "wants": "I don't know"
+  },
+  {
+   "id": "vi59",
+   "kind": "translation",
+   "lines": [
+    [
+     "Sam",
+     "Dave what does \"Tôi mệt quá\" mean"
+    ]
+   ],
+   "wants": "I'm so tired"
+  }
+ ]
+}

@@ -32,11 +32,18 @@
    "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "tr only-dictionary",
-   "how": "only-dictionary",
-   "with": "translate",
+   "name": "home only",
+   "how": "dave",
+   "online": "none",
    "ref": "HEAD",
-   "scenes": "evaluation/practice_translate.json"
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "home only abroad",
+   "how": "dave",
+   "online": "none",
+   "ref": "HEAD",
+   "scenes": "evaluation/practice_abroad.json"
   }
  ]
 }

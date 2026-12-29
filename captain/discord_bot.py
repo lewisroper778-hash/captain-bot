@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from PIL import Image, ImageOps
 
-from . import VERSION, album, codes, family, files, human, plans, quality, routing, thinking
+from . import VERSION, album, codes, doing, family, files, human, jobs, learned, pictures, plans, quality, routing, thinking
 from .attention import LEVELS, NEEDED, REACTION, SENSITIVITY, WAIT, Attention, Decision, Heard, Setting, inviting
 from .banter import LINES, Banter
 from .captain import LOOK_UP, TECH, TROUBLE, UPSET, Captain, Line, Reply, Request, Trace, between, route_of, small_talk, thread, upset, weigh
@@ -67,6 +67,7 @@ SWEARS = re.compile(r"\b(?:\w*fuck\w*|shit\w*|bollocks|bastard\w*|wank\w*|cunt\w
 QUEUE = 4
 CANT_READ = "can't read: "
 FILE_SECONDS = 1200
+PICTURE_SECONDS = 1800               # how long after posting one "enhance that" can still mean it
 ABOUT_A_FILE = re.compile(r"\b(?:it|this|that|these|those|file|log|pdf|doc(?:ument)?|spreadsheet|sheet|csv|attach\w*|report|page|line|row|column|error|crash\w*)\b", re.I)
 CUSTOM_EMOJI = re.compile(r"<a?(:\w+:)\d+>")
 
@@ -169,6 +170,7 @@ class CaptainBot(discord.Client):
         self.gentle: dict[int, float] = {}                              # channels where somebody has just been having a hard time, and since when
         self.jokes_told: dict[int, tuple[int, str, float, set[int], list[tuple[int, int]]]] = {}       # per channel: who his last line was for, what sort it was, when, its messages, and the memories in it
         self.jobs: set[asyncio.Task] = set()
+        self.opener = ""                                                # how he last handed a picture back
         self.doing = Jobs()                                             # the last thing he did for each person, so that "try again" means something. Only in memory
         self.synced = False
         add_commands(self)
@@ -502,7 +504,7 @@ class CaptainBot(discord.Client):
                 self._last_job(message, request)
                 reply = self._about_routing(message)
                 meta = bool(reply)
-                reply = reply or await self._about_memory(message, request)
+                reply = reply or await self._picture_job(message, request) or await self._about_memory(message, request)
                 if not reply:
                     await self.captain.understand(request)
                     await self._recollect(message, request)
@@ -545,7 +547,12 @@ class CaptainBot(discord.Client):
         for index, part in enumerate(split_message(text)):
             sent = None
             try:
-                if index == 0 and reply.photo:
+                if index == 0 and reply.files:
+                    try:
+                        sent = await message.reply(part, mention_author=False, suppress_embeds=True, files=[discord.File(io.BytesIO(data), filename=name) for name, data in reply.files])
+                    except discord.Forbidden:
+                        sent = await message.reply("I've done it, but I'm not allowed to post pictures in this channel, so somebody will have to give me permission to attach files.", mention_author=False)
+                elif index == 0 and reply.photo:
                     try:
                         sent = await message.reply(part, mention_author=False, file=discord.File(reply.photo.path))
                     except discord.Forbidden:
@@ -589,6 +596,108 @@ class CaptainBot(discord.Client):
         request.job = job
         between_them = next((line for line in reversed(request.history) if line.mine and line.to in ("", request.speaker) or line.speaker == request.speaker and not line.mine), None)
         request.still_on_it = bool(job and self.doing.recent(job) and between_them and between_them.mine and between_them.number in job.numbers and (message.reference or job.owner == request.speaker))
+
+    # Pictures ----------------------------------------------------------------
+    async def _picture_job(self, message: discord.Message, request: Request) -> Reply | None:
+        """Works out whether they want a picture changed, and does it. Nothing here asks a model that writes, so he can't say he's done something that he hasn't."""
+        said = learned.plainer(re.sub(r"\s*\[(?:picture attached|posted a file: [^\]]*)\]", "", self._said(message)))
+        if not said or request.files:
+            return None
+        here = [a for a in message.attachments if self._is_picture(a)]
+        original = message.reference.resolved if message.reference and isinstance(message.reference.resolved, discord.Message) else None
+        theirs = [a for a in original.attachments if self._is_picture(a)] if original and not here else []
+        job = request.job if request.job and request.job.kind == "picture" and request.job.picture and not here and (not theirs or original.id in request.job.numbers) else None
+        vector = (await self.meaning.of([said]))[0]
+        want = request.want = doing.read(said, vector, picture=bool(here or theirs))
+        if job:
+            follow = jobs.follows(said, vector)
+            about = max(follow, key=follow.get) if follow else jobs.NEW
+            steps = doing.steps(said, vector)
+            change = want.chance("change")
+            if doing.undo(said) and len(said.split()) <= 8:
+                return self._posted(message, request, [pictures.Done(job.picture, job.name, (0, 0), (0, 0), ["put it back how it was"])], (), job)
+            if about in (jobs.AGAIN, jobs.WRONG) or change >= 0.45 or about == jobs.CHANGE and (change >= 0.15 or len(said.split()) <= 5):
+                new = steps if change >= 0.3 or about == jobs.CHANGE and steps else ()
+                return await self._change(message, request, [(job.name, job.picture)], doing.again(job.steps, new, said))
+            return None
+        found = here or theirs
+        if want.kind in ("cannot", "make") and (found or want.sure >= 0.6 and doing.PICTURE.search(said)):
+            request.images, request.note = [], ". ".join(p for p in (request.note, doing.told(want, request.speaker)) if p)         # it's what he can do that's being asked about, not what's in it
+            return None
+        wants = want.chance("change") + (want.chance("able") if found else 0.0)
+        if want.kind == "able" or not found and want.kind in ("act", "make"):
+            if want.sure >= 0.5 and (want.kind != "act" or not self._has_a_command(said)):
+                request.note = ". ".join(p for p in (request.note, doing.told(want, request.speaker)) if p)
+            if not (found and wants >= 0.6):
+                return None
+        if found:
+            if want.kind not in ("change", "able") or wants < 0.4:
+                request.could_change = want.chance("change") >= 0.3
+                return None
+        else:
+            if want.kind != "change" or want.sure < 0.5 or not (doing.POINTS.search(said) or doing.PICTURE.search(said) or len(said.split()) <= 3):
+                return None
+            found = await self._their_last_picture(message, anybody=bool(doing.PICTURE.search(said)))
+            if not found:
+                clear = want.sure >= 0.7 and (doing.PICTURE.search(said) or re.search(r"\b(?:enhanc|upscal|sharpen|deblur|unblur|denois|crop|rotat)\w*", said, re.I))
+                return Reply("Which picture? Post it here, or reply to it, and I'll have a go.", trace=Trace("program", "asked which picture they meant")) if clear else None
+        taken = []
+        for attachment in found[:3]:
+            try:
+                if attachment.size > 50_000_000:
+                    raise pictures.CantDo("That's over 50 MB, which is more than I've room for.")
+                taken.append((attachment.filename, await attachment.read()))
+            except pictures.CantDo as error:
+                return Reply(str(error), trace=Trace("program", "a picture that was too big"))
+            except discord.HTTPException:
+                return Reply("Discord won't give me that picture. Post it again and I'll have another go.", trace=Trace("program", "a picture that couldn't be fetched"))
+        return await self._change(message, request, taken, doing.steps(said, vector))
+
+    @staticmethod
+    def _has_a_command(said: str) -> bool:
+        """The few things in that list that he really can do, by himself or with a command."""
+        return bool(re.search(r"\b(?:remember|forget|translate|weather|metar|taf|look up|selfie|photo of you|joke|story|song|poem|message to|email to my|letter)\b", said, re.I))
+
+    async def _their_last_picture(self, message: discord.Message, anybody: bool) -> list:
+        """The last one this person posted, or the last one anybody did if they've said "that photo". Never one of his own."""
+        others = []
+        async for old in message.channel.history(limit=LONGEST_HISTORY, before=message):
+            if (message.created_at - old.created_at).total_seconds() > PICTURE_SECONDS:
+                break
+            found = [a for a in old.attachments if self._is_picture(a)]
+            if found and old.author.id == message.author.id:
+                return found
+            if found and not old.author.bot:
+                others = others or found
+        return others if anybody else []
+
+    async def _change(self, message: discord.Message, request: Request, taken: list[tuple[str, bytes]], steps: tuple[pictures.Step, ...]) -> Reply:
+        limit = min(int(getattr(message.guild, "filesize_limit", 0) or 10_000_000), 25_000_000) // len(taken)
+        if sum(len(data) for _, data in taken) > 1_500_000 or any(step.name in ("enhance", "size", "restore", "cleaner", "sharper") for step in steps):
+            await self._react(message, "⏳")
+        done = []
+        try:
+            for name, data in taken:
+                done.append(await asyncio.to_thread(pictures.change, data, steps, int(limit * 0.97), name))
+        except pictures.CantDo as error:
+            return Reply(str(error), trace=Trace("program", "a picture he couldn't change"), job=jobs.Job("picture", request.text, str(error), "program", picture=taken[0][1], name=taken[0][0], steps=steps, owner=request.speaker))
+        except Exception:
+            log.exception("Couldn't change a picture")
+            return Reply("I had a go at that and it's fallen over, so the picture's just as you left it.", trace=Trace("program", "a picture that couldn't be changed"))
+        return self._posted(message, request, done, steps, jobs.Job("picture", request.text, picture=taken[0][1], name=taken[0][0], steps=steps))
+
+    def _posted(self, message: discord.Message, request: Request, done: list[pictures.Done], steps, job: jobs.Job) -> Reply:
+        """What he says with it: what was really done, from the program's own list, and anything they ought to know."""
+        told = []
+        for n, one in enumerate(done, 1):
+            did = " and ".join([", ".join(one.did[:-1]), one.did[-1]]) if len(one.did) > 1 else one.did[0]
+            told.append(f"{f'{n}: ' if len(done) > 1 else ''}{did[:1].upper()}{did[1:]}.")
+        opener = random.choice([o for o in ("There you go.", "Sorted.", "Here you are.", "All yours.") if o != self.opener])
+        self.opener = opener
+        text = f"{opener} " + "\n".join(told)
+        footer = "\n".join(f"-# {note}" for note in dict.fromkeys(note for one in done for note in one.notes))
+        kept = jobs.Job("picture", request.text, text, "program", picture=job.picture, name=job.name, steps=tuple(steps), owner=request.speaker)
+        return Reply(text, footer, files=[(one.name, one.data) for one in done], job=kept, trace=Trace("program", "a picture changed on this server, by ordinary code and a small sharpening network", seconds=0.0))
 
     def _told_joke(self, message: discord.Message, request: Request, reply: Reply, numbers: set[int]) -> None:
         """Notes what sort of thing he just said, to learn which sorts go down well with whom. Counts only."""
@@ -1089,10 +1198,8 @@ class CaptainBot(discord.Client):
         posted, problem = await self._files(message, original, text)
         if problem:
             note = CANT_READ + problem
-        if images:
-            text += "\n(Look at the attached picture.)"
         trusted = bool(getattr(getattr(message.author, "guild_permissions", None), "manage_guild", False))
-        return Request(history, current.speaker, text or ("(posted a file)" if posted else "(called your name)"), quoted, images,
+        return Request(history, current.speaker, text or ("(posted a picture)" if images else "(posted a file)" if posted else "(called your name)"), quoted, images,
                        personal=bool(images) and self._is_personal(text, history), speaker_id=message.author.id, files=posted, note=note, is_him=bool(mine), trusted=trusted,
                        asked=bool(re.search(r"\b(?:remember|don'?t forget|make a note)\b", text, re.I)), place=message.channel.id, open=self.is_open(message.channel))
 

@@ -108,6 +108,25 @@ def leaning(text: str, vector) -> float:
     return learned.score("leaning", vector, signs(plainer(text)))
 
 
+# Whether there's something to get right in it. A question mark, or a question word at the front, used to decide that, so "I've got 3 boxes with 8 eggs in each and drop 5, how many are left" was taken
+# for a natter and got a joke for an answer. This is learned from examples too.
+WANTS, SURELY_WANTS, HARDLY_WANTS = 0.6, 0.75, 0.3              # with the second, it doesn't matter that it has "you" or "or" in it: "how long do you cook a jacket potato" isn't about him
+_ASKING = re.compile(r"\b(?:what|whats|wot|wots|wat|why|how|hw|hows|when|wen|whens|where|who|whos|which|wich|whose|any idea|does any ?one|tell me|explain|convert|work out|split|settle|quick question|random one)\b", re.I)
+_TAIL = re.compile(r"[,.;:]?\s*(?:so |and |but |then )?\b(?:what|whats|why|how|when|where|who|whos|which|is|are|do|does|can|should|will)\b[^,.;:]{3,70}$", re.I)
+_ANY_YOU = re.compile(r"\b(?:you|u|ya|your|ur|yours|harry|dave|we|us)\b", re.I)
+
+
+def wanting(text: str) -> list[float]:
+    """Hints to go with what it means, for telling a question that has a right answer from one that only wants something back."""
+    count = len(text.split())
+    return [float(bool(found)) for found in ("?" in text, ASKS.match(text), _ASKING.search(text), _TAIL.search(text), len(re.findall(r"\d+", text)) > 1, re.search(r"\d", text), MATEY.search(text), HIMSELF.search(text) and not ANYBODY.search(text), _ANY_YOU.search(text),
+                                             ANYBODY.search(text), OPINION.search(text), FACT.search(text), count <= 3, count > 12)]
+
+
+def needs_an_answer(text: str, vector) -> float:
+    return learned.score("answering", vector, wanting(text))
+
+
 def is_question(text: str) -> bool:
     return not NOT_REALLY.match(text) and ("?" in text or bool(ASKS.match(text)) and not STATED.match(text))
 
@@ -133,9 +152,9 @@ def _hard(text: str, effort: thinking.Effort, parts: int, technical: bool) -> tu
 
 
 def choose(text: str, *, files: bool = False, picture: bool = False, personal_picture: bool = False, memory: bool = False, loose_end: bool = False, upset: bool = False, about_memory: bool = False,
-           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False, lean: float = 0.0, joke: bool = False) -> Route:
+           parts: int = 0, before: str = "", before_online: bool = False, quoted: bool = False, lean: float = 0.0, joke: bool = False, wants: float = 0.0) -> Route:
     """`before` is the last thing Dave said, if this could be a reply to it. `before_online` is whether that came from the online model, from the record and not a guess.
-    `joke` is whether it reads like a wind-up or a double meaning at his expense, whatever words are in it."""
+    `wants` is how likely it is that there's something to get right in it, whatever way it's put. `joke` is whether it reads like a wind-up or a double meaning at his expense, whatever words are in it."""
     if memory or about_memory:
         return Route(HOME, "about their memories, which never leave the server", strict=True)
     if personal_picture:
@@ -146,11 +165,12 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
         return Route(ONLINE, "a file to read", answer=True)
     if upset:
         return Route(HOME, "somebody having a hard time, kept at home")
-    asks, computers = is_question(text), bool(COMPUTERS.search(text))
+    asks, computers = is_question(text) or wants >= WANTS, bool(COMPUTERS.search(text))
     pointing = bool(re.search(r"\b(?:it|that|this|they|them|those|these|one)\b", text, re.I)) and len(text.split()) <= 14
     aviation = about_flying(text) or asks and pointing and about_flying(before)
-    technical, matey = aviation or computers, bool(MATEY.search(text))
-    himself = bool(HIMSELF.search(text)) and not ANYBODY.search(text)
+    plainly = wants >= SURELY_WANTS and not joke
+    technical, matey = aviation or computers, bool(MATEY.search(text)) and not plainly
+    himself = bool(HIMSELF.search(text)) and not ANYBODY.search(text) and not plainly
     moaning = human.probably_sarcastic(text) and not asks
 
     if ASKED_FOR.search(text):
@@ -183,8 +203,8 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
         return Route(ONLINE, "health, legal, money or safety, where a wrong answer could hurt", answer=True)
     if REAL_FLYING.search(text) and (aviation or MAYBE.search(text)):
         return Route(ONLINE, "real flying", answer=True)
-    matey = matey or bool(ADVICE.search(text)) and not aviation
-    opinion = matey or bool((TASTE if aviation else OPINION).search(text)) and not EXACT.search(text)
+    matey = matey or bool(ADVICE.search(text)) and not aviation and not plainly
+    opinion = matey or bool((TASTE if aviation else OPINION).search(text)) and not EXACT.search(text) and not plainly
     if aviation and not opinion and not himself or airports_mentioned(text):
         return Route(ONLINE, "an aviation question, which has to be right", answer=True)
     if CHANGES.search(text) and not himself and (not matey or re.search(r"\bnews\b", text, re.I)):
@@ -198,6 +218,8 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
         return Route(HOME, "asking his opinion")
     if himself:
         return Route(HOME, "about Dave himself")
+    if 0 < wants < HARDLY_WANTS:                                # "why do I bother"
+        return Route(HOME, "a question that isn't after an answer")
     return Route(HOME, "an everyday question", answer=True, fact=bool(FACT.search(text)) and (not ABOUT_US.search(re.sub(r"\bi (?:heard|read)\b", "", text, flags=re.I)) or bool(re.search(r"\bis it true|i (?:heard|read)", text, re.I))))
 
 

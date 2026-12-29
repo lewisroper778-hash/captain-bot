@@ -147,7 +147,7 @@ class Answer:
     async def json(self, content_type=None):
         if "/api/chat" not in self.url:
             self.wire.online.append(self.payload)
-            if args.online:
+            if args.online and args.online != "none":
                 got = await ollama({"model": args.online, "messages": [{"role": m["role"] if m["role"] != "tool" else "user", "content": m["content"] if isinstance(m["content"], str) else m["content"][0].get("text", "")} for m in self.payload["messages"] if m.get("content")],
                                     "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 500, "temperature": 0.3}})
                 return {"choices": [{"message": {"role": "assistant", "content": got["message"]["content"]}}]}
@@ -171,7 +171,7 @@ async def whole(scene: dict, meaning) -> list[dict]:
     from captain.tools import Toolbox
     moved[0], wire, out = 0.0, Wire(), []
     random.seed(f"{scene['id']}{args.go}")
-    os.environ.update({"DISCORD_TOKEN": "x" * 60, "OLLAMA_URL": "http://home:11434", "OPENROUTER_API_KEY": "none", "AI_MODELS": "openrouter:nvidia/nemotron-3.5-super-vl:free,ollama:gemma4:e2b-it-qat",
+    os.environ.update({"DISCORD_TOKEN": "x" * 60, "OLLAMA_URL": "http://home:11434", "OPENROUTER_API_KEY": "none", "AI_MODELS": ("" if args.online == "none" else "openrouter:nvidia/nemotron-3.5-super-vl:free,") + "ollama:gemma4:e2b-it-qat",
                        "AI_VISION_MODELS": "ollama:gemma4:e2b-it-qat", "DATA_DIR": tempfile.mkdtemp()})
     settings = config.load()
     discord.Message = REAL

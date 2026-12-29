@@ -15,7 +15,7 @@ from .banter import Banter
 from .character import STORY, lore
 from .config import Settings
 from .files import Posted, present
-from . import diagnose, family, human, jobs, languages, learned, names, plans, quality, reading, routing, screenshots, social, thinking
+from . import diagnose, doing, family, human, jobs, languages, learned, names, plans, quality, reading, routing, screenshots, social, thinking
 from .library import Library
 from .index import EPISODE, FACT, words
 from .people import SENSITIVE, Manners, Memory
@@ -126,7 +126,7 @@ def route_of(request: Request) -> Route:
         shown = before if before and not before.private else None
         request.route = routing.choose(
             text, files=bool(request.files), picture=bool(request.images) and not request.personal, personal_picture=request.personal, memory=stays_home(request), loose_end=bool(request.loose_end),
-            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine), lean=request.lean, joke=request.getting_at.about_him)
+            upset=upset(request), parts=len(parts_of(text)), before=shown.text if shown else "", before_online=bool(shown and (shown.went == ONLINE or not shown.went and routing.about_flying(shown.text))), quoted=bool(request.quoted and request.quoted.mine), lean=request.lean, joke=request.getting_at.about_him, wants=request.wants)
     return request.route
 
 
@@ -135,10 +135,28 @@ async def weigh(request: Request, meaning) -> None:
     if request.route is None and not request.lean and meaning and request.text:
         text, said = CALLED.sub("", request.text), learned.plainer(names.read(request.text, ("Dave", "Captain")).rest or request.text)
         technical, other = await meaning.of([routing.plainer(text), said])
-        request.lean = routing.leaning(text, technical)
+        request.lean, request.wants = routing.leaning(text, technical), routing.needs_an_answer(said, other)
         request.getting_at = reading.of(said, other)
+        if not request.job and len(text.split()) <= 14:
+            await _from_the_chat(request, meaning)
         if request.job:
             _pick_up(request, jobs.follows(said, other), text)
+
+
+async def _from_the_chat(request: Request, meaning) -> None:
+    """The job in hand, worked out from what's on the screen, for when he has restarted since and has no note of it. Only for something that had a right answer: "that's wrong" about a joke is just part of the fun."""
+    lines = [line for line in request.history[-12:] if line.mine and line.to in ("", request.speaker) or line.speaker == request.speaker]
+    his = request.quoted if request.quoted and request.quoted.mine else lines[-1] if lines and lines[-1].mine else None
+    asked = next((line for line in reversed(lines) if not line.mine and line is not his), None)
+    if not his or not asked or his.private:
+        return
+    said = learned.plainer(names.read(asked.text, ("Dave", "Captain")).rest or asked.text)
+    foreign = languages.spot(CALLED.sub("", asked.text)) if languages.asks_for_english(asked.text) else None
+    if foreign:
+        request.job = jobs.Job("translation", asked.text, his.text, his.went, foreign=foreign, owner=request.speaker)
+    elif routing.needs_an_answer(said, (await meaning.of([said]))[0]) >= routing.WANTS:
+        request.job = jobs.Job("answer", asked.text, his.text, his.went, owner=request.speaker)
+    request.still_on_it = bool(request.job)
 
 
 def _pick_up(request: Request, likely: dict[str, float], text: str) -> None:
@@ -212,6 +230,8 @@ class Request:
     wants_english: bool = False                          # and whether they've asked what it means
     original: str = ""                                   # what they really typed, when `text` is what it means in English
     understood: bool = False
+    could_change: bool = False                           # they've posted a picture, and might want it changed and not just looked at
+    want: doing.Want = field(default_factory=doing.Want)             # what they want done, if it's anything but an answer
     into: tuple[str, str] = ("", "")                     # what they want put into another language, and which
     heard: list[str] = field(default_factory=list)       # what was said earlier in this chat, when that's what they're asking about
     family: family.Heard = field(default_factory=family.Heard)       # what they make out about his own family, which is never up for discussion
@@ -219,6 +239,7 @@ class Request:
     clean: bool = False                                  # nothing flirty or rude for this one, because they've said they're under 18
     getting_at: reading.Reading = field(default_factory=reading.Reading)          # what they seem to be getting at
     lean: float = 0.0                                    # how technical it reads, from 0 to 1
+    wants: float = 0.0                                   # how much it reads like a question with a right answer
     retried: str = ""                                    # why he had to have another go
     told: "Reply | None" = None                          # already answered in a direct message
     second_go: bool = False                              # one try at putting an answer right is the most he gets
@@ -246,7 +267,7 @@ class Reply:
     withheld: bool = False          # the online model answered, and didn't know something about them that might have helped
     trace: Trace | None = None      # what it took to answer
     job: jobs.Job | None = None     # what he did, so that "try again" has something to go back to
-    file: tuple[str, bytes] | None = None                # a picture he has changed, with its name
+    files: list[tuple[str, bytes]] = field(default_factory=list)         # pictures he has changed, with their names
 
 
 @dataclass
@@ -365,6 +386,9 @@ class Captain:
             entry = languages.Entry(request.foreign) if home_only else await self.toolbox.dictionary(request.foreign)
             foreign = entry.foreign
             weak = foreign.code not in languages.AT_HOME
+            if entry.about and not redo:
+                return Reply(f"That's {foreign.name}. It's a saying, and the dictionary has it as: {entry.about}.", f'-# Wiktionary, under "{entry.sayings[0][0]}".', trace=Trace("program", "a saying, straight from the dictionary"),
+                             job=jobs.Job("translation", request.text, entry.about, "program", foreign=foreign, owner=request.speaker))
             said, went, model = await self._english(foreign, entry, home_only, can_ask and (weak and not entry.whole or looked_up or len(foreign.text.split()) > SHORT_TRANSLATION), wrong)
             if not said:
                 return Reply(f"That's {foreign.name}, but I can't make out what it says, and I'm not going to guess.", trace=Trace("program", "a translation nobody could do", seconds=tally.seconds, requests=tally.online))
@@ -478,6 +502,8 @@ class Captain:
                         reply.footer = "\n".join(p for p in (warned, reply.footer) if p)
                     if answering and at_home and cloud and (quality.unsure(reply.text) or route.fact and not reference and re.search(r"\d", reply.text)):
                         reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.OFFER if quality.unsure(reply.text) else quality.UNCHECKED) if p)
+                    if request.could_change:
+                        reply.footer = "\n".join(p for p in (reply.footer, "-# If you wanted it changed, not just looked at, say how: enhance it, brighter, sharper, bigger, cropped, that sort of thing.") if p)
                     reply.withheld = bool(request.basics or request.memories) and not (at_home or chatter or hard)
                     if route.answer and not home_only and not reply.private and not request.memory_question or working:          # something that can be tried again, or put right
                         old = request.redo.job if request.redo else None
@@ -508,7 +534,7 @@ class Captain:
             return []
         wanted = words(request.text) - {"say", "said", "tell", "told"}
         score = [sum(a * b for a, b in zip(asked, v)) + 0.15 * len(wanted & words(line.text)) if v else 0.0 for line, v in zip(lines, said)]
-        best = sorted((i for i in range(len(lines)) if score[i] >= 0.3), key=lambda i: -score[i])[:3]
+        best = sorted((i for i in range(len(lines)) if score[i] >= 0.2), key=lambda i: -score[i])[:3]
         return [private(f"{'you' if about_him else request.speaker} said a few minutes ago: \"{unmark(lines[i].text)[:240]}\"") for i in sorted(best)]
 
     def _manner(self, request: Request, mood, kin: str, chatter: bool, hard: bool, effort) -> list[str]:
@@ -544,13 +570,12 @@ class Captain:
         if not redo:
             return ""
         who, job = request.speaker, redo.job
-        about = f'They asked: "{unmark(job.asked)[:400]}" You answered: "{unmark(job.answer)[:500]}"'
+        about = f'You were asked "{unmark(job.asked)[:400]}" and you said "{unmark(job.answer)[:500]}"'
         if redo.how == jobs.WRONG:
-            return (f"{who} says that's wrong. {about} Work it out again from the start, as if you'd never answered. If it was wrong, own up in a few words and give the right answer. If it comes out the same, "
-                    "say you've checked and you're sticking with it, and why")
+            return f"{who} says that's wrong. {about} Check it from the start"
         if redo.how == jobs.SURE:
-            return f"{who} is asking whether you're sure. {about} Work it out again from the start. If it comes out the same, say yes and why. If it doesn't, say so and give the right answer. If you can't be sure, say that"
-        return f"{who} wants another go at this. {about} Do it again from the start, better, and don't just say the same thing"
+            return f"{who} is asking whether you're sure. {about} Check it from the start, and say yes only if it comes out the same"
+        return f"{who} wants another go at it. {about} Do it again from the start, better"
 
     @staticmethod
     def _who_is_who(request: Request) -> None:
@@ -680,6 +705,8 @@ class Captain:
             found.append(quality.Problem("let it stand", f"{request.speaker} has your family wrong and you didn't say so. " + ". ".join(family.facts(request.family)), bad=False))
         if request.family.theirs and not request.family.names and (mixed := family.mentioned(text)) and not family.mentioned(unmark(" ".join([request.text, *(line.text for line in request.history[-4:])]))):
             found.append(quality.Problem("mixed up whose family", f"{request.speaker} is talking about their own family, and {mixed[0]} is yours. Leave yours out of it", bad=False))
+        if (request.want.kind in ("cannot", "make", "act", "change") or request.images) and doing.pretends(text):          # nothing was done, or the program would have answered
+            found.append(quality.Problem("pretended to do something", "you made out that you'd done it, or would, and you can't. Say plainly that you can't"))
         if chatter and home and request.memory_question and not request.timeline and (slip := self._misremembered(text, request)):
             found.append(slip)
         if chatter and not without_inventions(text, self._known(request, home)):
