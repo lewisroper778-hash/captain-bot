@@ -183,8 +183,12 @@ async def play(scene: dict, answers: dict, meaning) -> dict:
             bot.people.switch(people[who].id, False)
         moved[0] = 0.0
         before = len(wire.home), len(wire.online)
+        latest = None
         for who, text in scene["chat"][:-1]:
             message = say(who, text, "general")
+            if who == "Dave" and latest:                    # his answers are replies, and that's how he knows who he was talking to
+                message.reference = NS(resolved=latest, message_id=latest.id)
+            latest = message
             if who != "Dave":
                 getattr(bot, "_notice", lambda m: None)(message)     # not in versions before 2.2
                 last = message.author.id
