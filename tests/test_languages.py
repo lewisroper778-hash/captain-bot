@@ -265,5 +265,5 @@ async def test_what_did_she_say(abroad):
     """Somebody says something in Danish, and somebody else asks him what it was, without his name."""
     abroad.nas.parrot = lambda body: gemma("You're a right silly sod.") if "Danish" in str(body) else gemma("Alright.")
     await abroad.tell("Lewis", "Dave what's the capital of Denmark")
-    abroad.say("Tom", "Du er sgu en rigtig fjollerik hva")
+    assert not (await abroad.tell("Tom", "Du er sgu en rigtig fjollerik hva")).replies, "that wasn't to him"
     assert "silly sod" in " ".join((await abroad.tell("Lewis", "wot did she say")).replies)

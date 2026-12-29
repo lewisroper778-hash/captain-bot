@@ -360,7 +360,7 @@ def test_text_speak_is_put_right_only_for_reading():
 
 
 @needs_meaning
-@pytest.mark.parametrize("text", ["wots the bigest animal", "wen did the war end", "I've got 4 packs of 6 and 5 are gone, how many left"])
+@pytest.mark.parametrize("text", ["wots the bigest animal", "y do cats purr", "I've got 4 packs of 6 and 5 are gone, how many left"])
 async def test_spelling_does_not_make_it_banter(meaning, text):
     from captain.captain import weigh
     request = Request([], "Tom", text)

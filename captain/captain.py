@@ -176,7 +176,7 @@ def _pick_up(request: Request, likely: dict[str, float], text: str) -> None:
         request.route = Route(HOME, "about their memories, which never leave the server", strict=True) if job.private else Route(ONLINE if online else HOME, "another look at his last answer", answer=True)
     elif routing.ASKED_FOR.search(text) and len(text.split()) <= 9 and not job.private:          # "look it up"
         request.redo, request.route = jobs.Redo(jobs.AGAIN, job), Route(ONLINE, "they asked him to look it up or check", answer=True)
-    elif job.kind == "answer" and (request.still_on_it or request.just_now and request.wants >= 0.5) and likely.get(jobs.DONE, 0.0) < 0.5 and not request.getting_at.joke:
+    elif job.kind in ("answer", "sum") and (request.still_on_it or request.just_now and request.wants >= 0.5) and likely.get(jobs.DONE, 0.0) < 0.5 and not request.getting_at.joke:
         request.carrying = True
 
 
@@ -458,6 +458,9 @@ class Captain:
     async def _answer(self, name: str, request: Request) -> Reply:
         await self.understand(request)
         await weigh(request, self.meaning)
+        if request.redo and request.redo.job.kind == "sum":        # nobody has to be persuaded about this one, and a model could be talked out of it
+            return Reply(f"Checked it, and it's still {request.redo.job.answer}. It's a calculator that does those, not me, so I'm sticking with it. If you meant a different sum, give me the whole thing.",
+                         trace=Trace("program", "standing by a sum"), job=request.redo.job)
         if (request.into[0] or request.foreign or request.redo) and not request.memory_question and (told := await self._translated(request)):
             return told
         reply = await self._think(name, request)

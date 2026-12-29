@@ -173,6 +173,7 @@ async def test_a_sum_that_carries_on_is_done_by_the_program(able):
     able.nas.chats.clear()
     said = [(await able.tell("Lewis", text)).replies[0] for text in ("ok what's 13 squared", "and 14", "minus 60", "half that")]
     assert said == ["169.", "196.", "136.", "68."] and not able.nas.chats
+    assert "still 68" in (await able.tell("Lewis", "u got that wrong")).replies[0] and not able.nas.chats, "no model gets the chance to be talked out of it"
 
 
 @pytest.mark.parametrize("text,before,asked,answer", [
@@ -256,3 +257,16 @@ async def test_he_does_not_say_what_he_is_unless_somebody_asks(able):
     able.nas.replies = [gemma("I'm an AI playing Dave, mate.")]
     able.nas.chats.clear()
     assert "I'm an AI" in (await able.tell("Lewis", "Dave are you an AI")).replies[0] and len(able.nas.chats) == 1, "and when they do ask, he's straight about it the first time"
+
+
+@needs_meaning
+async def test_him_is_the_baby_and_not_harry(able):
+    """A mum with a new baby asked how to get him to sleep. "Him" was taken for Harry, who'd been mentioned before, so she got a joke about loud music."""
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Harry says have a sit down, love."), gemma("That's hard going. Get some kip when you can."), gemma("Swaddle him, keep it dark, and always on his back.")]
+    await able.tell("Lewis", "Dave I feel a bit rubbish today")
+    assert "be kind" in able.nas.chats[-1]["messages"][-1]["content"].lower()
+    await able.tell("Lewis", "just tired. new baby")
+    await able.tell("Lewis", "any tips for getting him to sleep")
+    sent = able.nas.chats[-1]["messages"]
+    assert sent[0]["content"].startswith("You are Dave, answering a friend") and "Harry is your husband" not in sent[-1]["content"]

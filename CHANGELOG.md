@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.3.0.dev1 (29 December 2026, development only)
+
+Four faults found in live use of 2.2.1, a comparison of Dave with the bare model, and a review of how he's built. The findings, the results and what's still wrong are in [docs/REVIEW-2.3.md](docs/REVIEW-2.3.md). Nothing about the memory file changes, so you can go back to 2.2.1 at any time.
+
+### His family
+- Fixed, **live**: "Who is Chardonnay?", then "Wife?", got "She's my wife, yeah."
+- What he knows about his family comes from his story. The program works out what somebody has just claimed or asked, gives the model the facts, and checks the answer before it's sent. This is the same for every model.
+- Short follow-ups are taken with what came before: "wife?", "brother?", "so your nephew", "your flatmate sounds fun".
+- A missing apostrophe doesn't get past him: "Chardonnays your sister right".
+- Other people's families are left alone.
+
+### Pictures
+- Fixed, **live**: "Dave enhance this" got a description, a joke and something about Windows updates.
+- He can change pictures: enhance, enlarge (up to 4K), sharpen, clean up grain, brighten, darken, contrast, colour, black and white, sepia, crop, turn, flip, add words, change format, make the file smaller. It's all done on your own server, and pictures never leave it for this.
+- Ask in your own words. It works on a picture in the message, in the one you reply to, or your last one. "A bit more", "too much", "undo that" and "go 4K instead" carry on from the original.
+- He says what he did. He says so when he can't do something, such as removing a person, or making a picture from nothing.
+- Where a photo was taken is removed from anything he sends back.
+
+### Doing things, or talking about them
+- He tells "remind me at 6" from "how do I set a reminder". When he can't do something he says so, and never says that he has or will.
+
+### Languages
+- Fixed, **live**: "Mér finnst gaman í typpi" got a line about nothing, then a wrong translation, and "try again" got something about pictures.
+- He notices when something's in another language, without being told. It knows about 70 languages, and takes well under a thousandth of a second.
+- Sayings and rude words are looked up in Wiktionary. Single words and set phrases ("how do you say sorry in Norwegian") come straight from it.
+- He says when his version of a language is shaky, and offers to ask the online model.
+
+### Keeping track
+- "Try again", "that's wrong" and "are you sure?" go back to the last thing he answered for you. He works it out again, and the second time he asks the online model. He sticks to a right answer.
+- Sums carry on exactly: "minus 60", "half that".
+- With two conversations going at once, he keeps each person's side separate.
+
+### Getting it right
+- Fixed: anything without a question mark could be answered as banter, such as "I've got 12 sweets and give away 5, how many have I got", "my phone won't charge" or "whales are fish aren't they".
+- Questions with a right answer now go to the home model with a short brief, without his personality. It doubled how often he's right.
+- Sums with several steps go to the online model while there's any allowance left.
+- A flying dictionary of 114 entries. Without it the home model said that you pull back when the stall warning goes off.
+- When the online model is out and the home one steps in, he says so. He won't guess an aircraft limit.
+
+### Emergencies
+- When a pet or a person may have swallowed something harmful, somebody has collapsed, or there's a smell of gas, the first line is who to ring. The program writes it, not the model.
+
+### Also fixed
+- "Dave can a 737 land itself" was ignored.
+- Photos taken sideways were the wrong way up in some answers.
+- Good answers were thrown away for having "alright" or "instructions" in them.
+
+### Testing
+- Six new locked sets, 194 scenes in all, with every first answer and mark in `evaluation/results/`.
+- 1,275 tests. Each new part was broken on purpose to see that a test noticed.
+
 ## 2.2.1 (28 December 2026)
 
 Two faults found in live use of 2.2.0: he often didn't notice he was being talked to, and he missed the joke.

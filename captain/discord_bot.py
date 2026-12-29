@@ -766,11 +766,11 @@ class CaptainBot(discord.Client):
         if there := thinking.clock_in(said):
             return Reply(there)
         if not request.files and not request.images and (total := thinking.sums(said)):
-            return Reply(f"{total}.")
+            return Reply(f"{total}.", job=jobs.Job("sum", said, total, "program", owner=request.speaker))
         his = request.quoted if request.quoted and request.quoted.mine else request.history[-1] if request.history and request.history[-1].mine and request.history[-1].to in ("", request.speaker) else None
         asked = next((line.text for line in reversed(request.history) if not line.mine and line.speaker == request.speaker), "")
         if not request.files and not request.images and (total := thinking.sums_on(said, his.text if his else "", without_name(asked, names))):
-            return Reply(f"{total}.")
+            return Reply(f"{total}.", job=jobs.Job("sum", said, total, "program", owner=request.speaker))
         if request.note.startswith(CANT_READ):
             return Reply(request.note.removeprefix(CANT_READ))
         if request.is_him and len(request.text.split("\n")[0].split()) <= 7:

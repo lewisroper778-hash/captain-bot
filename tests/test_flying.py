@@ -67,7 +67,7 @@ def test_it_carries_over_when_they_say_that_he_is_wrong():
 
 
 @needs_meaning
-@pytest.mark.parametrize("text,name", [("why does it take so long for the engines to give me power", "spool up"), ("it's shouting pull up at me on landing", "GPWS"), ("the plane won't climb on a hot day from a high airport", "density altitude"), ("the levers don't move on the airbus but the power changes", "autothrottle")])
+@pytest.mark.parametrize("text,name", [("why does it take so long for the engines to give me power", "spool up"), ("it's shouting pull up at me on landing", "GPWS"), ("the plane won't climb on a hot day from a high airport", "density altitude"), ("the levers don't move on the airbus but the power changes", "autothrottle"), ("what are those white lines behind a plane when it's up high", "contrails")])
 async def test_what_they_describe_without_knowing_the_word(meaning, text, name):
     assert not flying.look(text) and (await flying.nearest(text, meaning))[0].startswith(name)
 

@@ -210,7 +210,7 @@ def on_about(text: str, before: Iterable[tuple[str, bool]]) -> str:
         who, clue = _subject(line)
         if who:
             return who if not sex or SEX[who] in ("", sex) else ""
-        if not his and re.search(rf"\b(?i:my|our) {_ADJ}{_REL}\b", line):              # they've moved on to somebody of their own
+        if not his and re.search(rf"\b(?i:my|our) {_ADJ}{_REL}\b|\b(?:baby|newborn|toddler|little (?:one|un))\b", line):              # they've moved on to somebody of their own
             return ""
         sex = sex or clue
     return ""

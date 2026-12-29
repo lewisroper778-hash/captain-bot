@@ -42,7 +42,7 @@ def follows(text: str, vector) -> dict[str, float]:
 
 @dataclass
 class Job:
-    kind: str                               # "answer", "translation" or "picture"
+    kind: str                               # "answer", "sum" (done by the program), "translation" or "picture"
     asked: str                              # what they said, in their own words
     answer: str = ""                        # what he came back with
     went: str = ""
