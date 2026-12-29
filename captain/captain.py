@@ -178,6 +178,17 @@ def _pick_up(request: Request, likely: dict[str, float], text: str) -> None:
         request.carrying = True
 
 
+_MACHINE = re.compile(r"\bi(?:'?m| am) (?:just |only |actually )?(?:an? )?(?:ai\b|(?:large )?language model)|\bas an? (?:ai|language model)\b", re.I)
+
+
+def guessed_limit(text: str, request: Request) -> bool:
+    """Whether there's a figure for an aircraft's limits in it that came from nowhere. Asked for the flap speed of an A320 seven times over, the home model said 140, 150 and 250 knots, and never once the right one."""
+    if not (routing.EXACT.search(request.text) and routing.about_flying(request.text)):
+        return False
+    given = set(re.findall(r"\d{2,}", " ".join([request.text, request.note, *(line.text for line in request.history)])))
+    return bool(set(re.findall(r"\d{2,}", re.sub(r"\b(?:a3\d\d|7\d7|e1[79]\d|\d+-\d+)\w*", " ", text, flags=re.I))) - given)
+
+
 def small_talk(request: Request) -> bool:
     """A natter, which gets everything he remembers and none of the working-out."""
     route = route_of(request)
@@ -546,7 +557,9 @@ class Captain:
                         reply.footer = "\n".join(p for p in (warned, reply.footer) if p)
                     if answering and at_home and cloud and (quality.unsure(reply.text) or route.fact and not reference and re.search(r"\d", reply.text)):
                         reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.OFFER if quality.unsure(reply.text) else quality.UNCHECKED) if p)
-                    if stepping_in and cloud and not sum_ and not flying.look(request.text):
+                    if stepping_in and not reference and guessed_limit(text, request):
+                        reply = Reply("I'm not guessing at a number like that, mate. " + ("My online brain's out for now, and it" if cloud else "It") + " isn't in any manual I've got. " + ("Try me again later, or stick" if cloud else "Stick") + " the manual in with `/manual add`.")
+                    elif stepping_in and cloud and not sum_ and not flying.look(request.text):
                         reply.footer = "\n".join(p for p in (reply.footer.replace(NO_SOURCE_NOTE, "").strip(), quality.STOOD_IN) if p)
                     if request.could_change:
                         reply.footer = "\n".join(p for p in (reply.footer, "-# If you wanted it changed, not just looked at, say how: enhance it, brighter, sharper, bigger, cropped, that sort of thing.") if p)
@@ -790,6 +803,8 @@ class Captain:
             found.append(quality.Problem("let it stand", f"{request.speaker} has your family wrong and you didn't say so. " + ". ".join(family.facts(request.family)), bad=False))
         if request.family.theirs and not request.family.names and (mixed := family.mentioned(text)) and not family.mentioned(unmark(" ".join([request.text, *(line.text for line in request.history[-4:])]))):
             found.append(quality.Problem("mixed up whose family", f"{request.speaker} is talking about their own family, and {mixed[0]} is yours. Leave yours out of it", bad=False))
+        if _MACHINE.search(text) and not human.about_his_mind(request.text) and not re.search(r"\b(?:ai|bot|robot|human|real|language model|chatgpt|computer|machine|what are you|who are you|you a)\b", request.text, re.I):
+            found.append(quality.Problem("said he was a language model", "nobody asked what you are. Just answer the question", bad=False))
         if (request.want.chance("cannot", "make", "act", "change") >= 0.25 or request.images) and doing.pretends(text):          # nothing was done, or the program would have answered
             found.append(quality.Problem("pretended to do something", "you made out that you'd done it, or would, and you can't. Say plainly that you can't"))
         elif doing.puts_off(text):

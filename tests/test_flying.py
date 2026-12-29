@@ -101,3 +101,20 @@ async def test_go_around_is_a_question_and_not_banter(able):
     able.nas.parrot = lambda body: gemma("Giving up on the landing and climbing away.")
     await able.tell("Tom", "Dave what's a go around")
     assert able.nas.chats[-1]["messages"][0]["content"].startswith("You are Dave, answering a friend")
+
+
+@needs_meaning
+@pytest.mark.parametrize("answer,sent", [("It's 250 knots, mate.", "not guessing at a number"), ("No idea without the book, mate. Have a look in the manual.", "No idea without the book")])
+async def test_he_does_not_make_up_a_limit(able, answer, sent):
+    """With the online model out he gave a different flap speed for the A320 every time, and all of them were wrong."""
+    able.world.script = [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 3
+    able.nas.parrot = lambda body: gemma(answer)
+    message = await able.tell("Tom", "Dave what's the max speed for full flaps on an A320")
+    assert sent in message.replies[0] and "250" not in message.replies[0]
+
+
+@needs_meaning
+async def test_a_figure_that_was_worked_out_is_not_a_guess(able):
+    able.world.script = [(429, {"error": {"message": "limit"}}, {"retry-after": "4000"})] * 3
+    able.nas.parrot = lambda body: gemma("About 108 miles out, and 10 more to slow down.")
+    assert "108" in (await able.tell("Tom", "Dave what's my top of descent from 36000 feet")).replies[0]
