@@ -518,6 +518,8 @@ class Captain:
             # Meant for the online model, and it couldn't. The home model does far better with the short brief than with the long one, and a good deal quicker. Only something with a file in it still needs the room.
             stepping_in = at_home and not chatter and not hard and not request.files
             request.note = brief if stepping_in else whole
+            if stepping_in and not reference and not request.images and not home_only and not request.redo:
+                reference = await self._quick_fact(request, sources)      # the program does the looking up, since a small model is no good at deciding when to
             for size in range(4 if chatter or stepping_in else 1 if at_home else -1 if roomy else 0, 5 if chatter or stepping_in else 4):
                 messages = self._messages(name, request, reference, size, chatter or stepping_in, home=at_home, working=working or stepping_in)
                 lively = chatter and not working and not hard and (not mood or mood.joking)
