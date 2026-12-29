@@ -1,0 +1,21 @@
+{
+ "jobs": [
+  {
+   "name": "2.2.0",
+   "ref": "ea24768",
+   "scenes": "evaluation/practice_family.json"
+  },
+  {
+   "name": "2.2.1",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_family.json"
+  },
+  {
+   "name": "2.2.1 go 2",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_family.json",
+   "only": "^(live|again|f|m|c)",
+   "go": "2"
+  }
+ ]
+}

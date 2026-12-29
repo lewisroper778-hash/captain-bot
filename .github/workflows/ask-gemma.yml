@@ -1,0 +1,54 @@
+# Puts written-out chats to the real home model, the same one the TrueNAS runs, and prints what Dave says. It publishes nothing and has no keys. Only invented people are in the chats.
+# It runs when evaluation/ask_gemma.json changes on develop: {"jobs": [{"name": "live", "ref": "ee4f4d8", "scenes": "evaluation/practice_family.json", "only": "", "go": "1"}]}
+name: Ask Gemma
+
+on:
+  push:
+    branches: [develop]
+    paths: [evaluation/ask_gemma.json]
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "jobs=$(python3 -c 'import json; print(json.dumps(json.load(open("evaluation/ask_gemma.json"))["jobs"]))')" >> "$GITHUB_OUTPUT"
+  ask:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.list.outputs.jobs) }}
+    env:
+      JOB: ${{ toJson(matrix.job) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -q -r requirements.txt
+      # The little model for meaning, pinned in the Dockerfile
+      - run: |
+          mkdir -p /tmp/meaning
+          grep -oE 'sha256:[0-9a-f]{64} https://\S+ /opt/meaning/\S+' Dockerfile | while read -r sum url place; do
+            curl -fsSL -o "/tmp/meaning/$(basename "$place")" "$url"
+            echo "${sum#sha256:}  /tmp/meaning/$(basename "$place")" | sha256sum -c
+          done
+      - run: |
+          docker run -d --name ollama -p 11434:11434 ollama/ollama
+          sleep 5
+          docker exec ollama ollama pull gemma4:e2b-it-qat > /dev/null 2>&1
+          docker exec ollama ollama list
+      - run: python3 .github/ask_gemma.py

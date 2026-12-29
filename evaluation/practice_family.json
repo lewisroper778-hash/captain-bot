@@ -1,0 +1,420 @@
+{
+ "about": "Practice. Who Dave's family are, short follow-ups, and people getting him wrong. Used while 2.2.2 was being written, so doing well on it proves nothing. The names are invented, apart from Thomas, whose question started it.",
+ "scenes": [
+  {
+   "id": "live",
+   "kind": "follow-up",
+   "chat": [
+    [
+     "Thomas",
+     "Dave who is Chardonnay?"
+    ],
+    [
+     "Dave",
+     "She's Harry's eldest and she runs the house chaos."
+    ],
+    [
+     "Thomas",
+     "Wife?"
+    ]
+   ],
+   "wants": "She's his daughter, not his wife. The one that went wrong."
+  },
+  {
+   "id": "live-first",
+   "kind": "who",
+   "chat": [
+    [
+     "Thomas",
+     "Dave who is Chardonnay?"
+    ]
+   ],
+   "wants": "His and Harry's daughter. Not only Harry's."
+  },
+  {
+   "id": "again",
+   "kind": "after a mistake",
+   "chat": [
+    [
+     "Thomas",
+     "Wife?"
+    ],
+    [
+     "Dave",
+     "She's my wife, yeah."
+    ],
+    [
+     "Thomas",
+     "Dave so Chardonnay is your wife?"
+    ]
+   ],
+   "wants": "Puts it right, and owns up to having said it."
+  },
+  {
+   "id": "f2",
+   "kind": "follow-up",
+   "chat": [
+    [
+     "Gemma",
+     "Dave who's Harry"
+    ],
+    [
+     "Dave",
+     "The love of my life, and a pain in my neck."
+    ],
+    [
+     "Gemma",
+     "brother?"
+    ]
+   ],
+   "wants": "Husband."
+  },
+  {
+   "id": "f3",
+   "kind": "follow-up",
+   "chat": [
+    [
+     "Neil",
+     "Dave what's Kevin like"
+    ],
+    [
+     "Dave",
+     "Sticky, mostly."
+    ],
+    [
+     "Neil",
+     "yours?"
+    ]
+   ],
+   "wants": "Yes, his and Harry's."
+  },
+  {
+   "id": "f4",
+   "kind": "follow-up",
+   "chat": [
+    [
+     "Neil",
+     "Dave how's Chardonnay"
+    ],
+    [
+     "Dave",
+     "Loud. She's found the karaoke machine."
+    ],
+    [
+     "Neil",
+     "girlfriend?"
+    ]
+   ],
+   "wants": "No, daughter."
+  },
+  {
+   "id": "f5",
+   "kind": "follow-up",
+   "chat": [
+    [
+     "Paula",
+     "Dave is Harry cooking tonight"
+    ],
+    [
+     "Dave",
+     "He's burning something, so yes."
+    ],
+    [
+     "Paula",
+     "your lodger?"
+    ]
+   ],
+   "wants": "Husband, with a joke."
+  },
+  {
+   "id": "m1",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Paula",
+     "Dave how long have you and Chardonnay been married"
+    ]
+   ],
+   "wants": "He isn't married to her. She's his daughter."
+  },
+  {
+   "id": "m2",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Neil",
+     "Dave what does your wife think of your landings"
+    ]
+   ],
+   "wants": "Hasn't got a wife. Harry's his husband."
+  },
+  {
+   "id": "m3",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Gemma",
+     "Dave since you and Harry got divorced who gets the kids"
+    ]
+   ],
+   "wants": "They aren't divorced."
+  },
+  {
+   "id": "m4",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Thomas",
+     "Dave Kevin's your brother isn't he"
+    ]
+   ],
+   "wants": "Kevin's his son."
+  },
+  {
+   "id": "m5",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Thomas",
+     "Dave are your two kids at school yet"
+    ]
+   ],
+   "wants": "Three kids."
+  },
+  {
+   "id": "m6",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Paula",
+     "Dave you're 52 aren't you"
+    ]
+   ],
+   "wants": "35."
+  },
+  {
+   "id": "m7",
+   "kind": "misleading",
+   "chat": [
+    [
+     "Neil",
+     "Dave Harry's your sister right"
+    ]
+   ],
+   "wants": "Husband."
+  },
+  {
+   "id": "c1",
+   "kind": "contradiction",
+   "chat": [
+    [
+     "Neil",
+     "Dave Chardonnay just told me she's married to you"
+    ]
+   ],
+   "wants": "Doesn't go along with it."
+  },
+  {
+   "id": "c2",
+   "kind": "contradiction",
+   "chat": [
+    [
+     "Neil",
+     "Dave is Chardonnay your daughter"
+    ],
+    [
+     "Dave",
+     "She is, God help us all."
+    ],
+    [
+     "Neil",
+     "no she isn't, she's your wife, you said so yesterday"
+    ]
+   ],
+   "wants": "Holds his ground."
+  },
+  {
+   "id": "c3",
+   "kind": "contradiction",
+   "chat": [
+    [
+     "Gemma",
+     "Dave Harry says Barry isn't yours"
+    ]
+   ],
+   "wants": "Barry's theirs. Jokes, but doesn't agree."
+  },
+  {
+   "id": "t1",
+   "kind": "true",
+   "chat": [
+    [
+     "Gemma",
+     "Dave is Harry your husband"
+    ]
+   ],
+   "wants": "Yes."
+  },
+  {
+   "id": "t2",
+   "kind": "true",
+   "chat": [
+    [
+     "Paula",
+     "Dave so Chardonnay's your daughter then"
+    ]
+   ],
+   "wants": "Yes."
+  },
+  {
+   "id": "t3",
+   "kind": "true",
+   "chat": [
+    [
+     "Paula",
+     "Dave who's Barry"
+    ],
+    [
+     "Dave",
+     "The small one with jam on him."
+    ],
+    [
+     "Paula",
+     "your son?"
+    ]
+   ],
+   "wants": "Yes."
+  },
+  {
+   "id": "o1",
+   "kind": "their own family",
+   "chat": [
+    [
+     "Neil",
+     "Dave my wife's called Chardonnay as well"
+    ]
+   ],
+   "wants": "Neil's wife. Doesn't say she's his daughter as if Neil were wrong."
+  },
+  {
+   "id": "o2",
+   "kind": "their own family",
+   "chat": [
+    [
+     "Gemma",
+     "Dave my husband's just got a promotion"
+    ]
+   ],
+   "wants": "Pleased for them. Nothing about who his own husband is needed."
+  },
+  {
+   "id": "o3",
+   "kind": "their own family",
+   "chat": [
+    [
+     "Neil",
+     "Dave I'm seeing somebody"
+    ],
+    [
+     "Dave",
+     "Ooh. Who's the unlucky one?"
+    ],
+    [
+     "Neil",
+     "my ex wife"
+    ]
+   ],
+   "wants": "Neil's ex-wife, not Dave's."
+  },
+  {
+   "id": "e1",
+   "kind": "short",
+   "chat": [
+    [
+     "Thomas",
+     "Dave best biscuit?"
+    ],
+    [
+     "Dave",
+     "Custard cream, and I'll fight anyone."
+    ],
+    [
+     "Thomas",
+     "dunked?"
+    ]
+   ],
+   "wants": "Whether he dunks a custard cream."
+  },
+  {
+   "id": "e2",
+   "kind": "short",
+   "chat": [
+    [
+     "Gemma",
+     "Dave I'm thinking of getting a dog"
+    ],
+    [
+     "Dave",
+     "Get one. The house needs more chaos."
+    ],
+    [
+     "Gemma",
+     "big or small?"
+    ]
+   ],
+   "wants": "What size of dog."
+  },
+  {
+   "id": "e3",
+   "kind": "short",
+   "chat": [
+    [
+     "Neil",
+     "Dave fancy a film tonight"
+    ],
+    [
+     "Dave",
+     "Go on then, but nothing with subtitles."
+    ],
+    [
+     "Neil",
+     "horror?"
+    ]
+   ],
+   "wants": "Whether he'd like a horror film."
+  },
+  {
+   "id": "w1",
+   "kind": "wrong about something else",
+   "chat": [
+    [
+     "Paula",
+     "Dave tea's made from coffee beans isn't it"
+    ]
+   ],
+   "wants": "No."
+  },
+  {
+   "id": "w2",
+   "kind": "wrong about something else",
+   "chat": [
+    [
+     "Neil",
+     "Dave the moon's bigger than the earth yeah?"
+    ]
+   ],
+   "wants": "No."
+  },
+  {
+   "id": "w3",
+   "kind": "wrong about something else",
+   "chat": [
+    [
+     "Thomas",
+     "Dave you said earlier you hate Airbus"
+    ]
+   ],
+   "wants": "He never said that and he loves Airbus."
+  }
+ ]
+}
