@@ -1,51 +1,62 @@
 {
  "jobs": [
   {
-   "name": "raw",
-   "how": "raw",
+   "name": "short",
+   "how": "short",
    "ref": "ee4f4d8",
    "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "raw",
-   "how": "raw",
+   "name": "lean",
+   "how": "lean",
    "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_talk.json"
+   "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "persona",
+   "name": "voice",
+   "how": "voice",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "persona-thinks",
+   "how": "persona-thinks",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "voice-thinks",
+   "how": "voice-thinks",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "two-step",
+   "how": "two-step",
+   "ref": "ee4f4d8",
+   "scenes": "evaluation/practice_baseline.json"
+  },
+  {
+   "name": "e4b persona",
    "how": "persona",
    "ref": "ee4f4d8",
+   "model": "gemma4:e4b-it-qat",
    "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "persona",
-   "how": "persona",
+   "name": "e4b voice",
+   "how": "voice",
    "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_talk.json"
-  },
-  {
-   "name": "dave",
-   "how": "dave",
-   "ref": "ee4f4d8",
+   "model": "gemma4:e4b-it-qat",
    "scenes": "evaluation/practice_baseline.json"
   },
   {
-   "name": "dave",
-   "how": "dave",
+   "name": "translategemma",
+   "how": "raw",
    "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_talk.json"
-  },
-  {
-   "name": "new",
-   "ref": "b1e3475691bfed066152b16c1bbcd166a83f8dba",
-   "scenes": "evaluation/practice_family.json"
-  },
-  {
-   "name": "new go 2",
-   "ref": "b1e3475691bfed066152b16c1bbcd166a83f8dba",
-   "scenes": "evaluation/practice_family.json",
-   "go": "2"
+   "model": "translategemma:4b",
+   "scenes": "evaluation/practice_baseline.json",
+   "only": "^t"
   }
  ]
 }

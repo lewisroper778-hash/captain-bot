@@ -22,4 +22,5 @@ for r in json.load(open("/tmp/out.json")):
         continue
     keep = {k: r.get(k) for k in ("id", "kind", "chat", "wants", "answer", "went", "calls", "retried", "auto")}
     print("RESULT " + json.dumps({"job": job["name"], **keep, "told": r.get("asked", "")[-900:]}, ensure_ascii=False))
+sys.stdout.flush()
 subprocess.run("docker exec ollama ollama ps; free -m", shell=True)

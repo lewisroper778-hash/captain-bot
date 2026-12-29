@@ -49,7 +49,7 @@ async def ollama(payload: dict) -> dict:
         return await response.json()
 
 
-async def alone(scene: dict, persona: str) -> list[dict]:
+async def alone(scene: dict, persona: str, how: dict = {}) -> list[dict]:
     """The model by itself, or with only who he is."""
     messages, out = [{"role": "system", "content": persona}] if persona else [], []
     lines = scene["lines"]
@@ -62,10 +62,14 @@ async def alone(scene: dict, persona: str) -> list[dict]:
         if scene.get("kind") != "conversation" and n < len(lines) - 1:
             continue
         started = real_clock()
-        got = await ollama({"model": args.model, "messages": messages, "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 400, "temperature": 0.7, "seed": int(args.go)}})
-        said = got["message"]["content"].strip()
+        got = await ollama({"model": args.model, "messages": messages, "stream": False, "think": how.get("think", False), "options": {"num_ctx": 8192, "num_predict": 1200 if how.get("think") else 400, "temperature": how.get("temperature", 0.7), "seed": int(args.go)}})
+        said, wrote, plain = got["message"]["content"].strip(), got.get("eval_count", 0), ""
+        if how.get("then"):
+            plain = said
+            again = await ollama({"model": args.model, "messages": [{"role": "system", "content": how["then"]}, {"role": "user", "content": f"{who} said: {text}\nThe answer: {said}"}], "stream": False, "think": False, "options": {"num_ctx": 8192, "num_predict": 200, "temperature": 0.5, "seed": int(args.go)}})
+            said, wrote = again["message"]["content"].strip(), wrote + again.get("eval_count", 0)
         messages.append({"role": "assistant", "content": said})
-        out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": said, "seconds": round(real_clock() - started, 1), "read": got.get("prompt_eval_count", 0), "went": "home", "calls": 1})
+        out.append({"n": n, "who": who, "text": text, "wants": more[0] if more else scene.get("wants", ""), "answer": said, "seconds": round(real_clock() - started, 1), "read": got.get("prompt_eval_count", 0), "wrote": wrote, "plain": plain, "went": "home", "calls": 1})
     return out
 
 
@@ -208,9 +212,10 @@ async def main():
         meaning = Meaning.inside(pathlib.Path(args.meaning)) if args.meaning else Meaning.inside()
     else:
         from captain.persona import CHAT_PROMPT, SWEARING_ON
-        persona = CHAT_PROMPT.format(name="Dave", swearing=SWEARING_ON, fucking="") if args.how == "persona" else ""
+        how = json.load(open(pathlib.Path(__file__).parent / "variants.json"))[args.how] if args.how not in ("raw", "persona") else {}
+        persona = CHAT_PROMPT.format(name="Dave", swearing=SWEARING_ON, fucking="") if args.how == "persona" or how.get("persona") else how.get("system", "")
     for scene in scenes:
-        answers = await whole(scene, meaning) if args.how == "dave" else await alone(scene, persona)
+        answers = await whole(scene, meaning) if args.how == "dave" else await alone(scene, persona, how)
         results.append({"id": scene["id"], "kind": scene.get("kind", ""), "lines": scene["lines"], "answers": answers})
     json.dump(results, open(args.out, "w"), indent=1, ensure_ascii=False)
 
