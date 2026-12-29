@@ -1,81 +1,28 @@
 {
  "jobs": [
   {
-   "name": "final u9",
-   "ref": "ee0f66d",
+   "name": "last u9",
+   "ref": "b1dab94",
    "scenes": "evaluation/unseen_9.json",
    "how": "dave",
    "online": "none",
-   "go": "1"
+   "go": "2"
   },
   {
-   "name": "final u10",
-   "ref": "ee0f66d",
+   "name": "last u10",
+   "ref": "b1dab94",
    "scenes": "evaluation/unseen_10.json",
    "how": "dave",
    "online": "none",
-   "go": "1"
+   "go": "2"
   },
   {
-   "name": "final u11",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/unseen_11.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "final u12",
-   "ref": "ee0f66d",
+   "name": "last u12",
+   "ref": "b1dab94",
    "scenes": "evaluation/unseen_12.json",
    "how": "dave",
    "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "final u13",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/unseen_13.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "final u8",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/unseen_8.json"
-  },
-  {
-   "name": "final hard",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/practice_hard.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "final flying",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/practice_flying.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "final banter",
-   "ref": "ee0f66d",
-   "scenes": "evaluation/practice_banter.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
-  },
-  {
-   "name": "old banter",
-   "ref": "ee4f4d8",
-   "scenes": "evaluation/practice_banter.json",
-   "how": "dave",
-   "online": "none",
-   "go": "1"
+   "go": "2"
   }
  ]
 }
