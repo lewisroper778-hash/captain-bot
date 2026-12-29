@@ -398,6 +398,7 @@ async def look_up(foreign: Foreign, pages, words_only: bool = False) -> Entry:
 
 
 _WRITTEN_AS = {"Norwegian": ("nb", "no", "nn"), "Croatian": ("sh", "hr"), "Mandarin": ("cmn",), "Chinese": ("cmn",), "Latin": ("la",), "Gaelic": ("gd", "ga"), "Scottish Gaelic": ("gd",)}
+_SAID_ALONE = re.compile(r"(?:an? |informal: |formal: )*(?:interjection|expression|toast|farewell|greeting|polite|request|response|answer|exclamation|used (?:to|as|when))\b", re.I)
 _GENDER = {"m": "masculine", "f": "feminine"}
 
 
@@ -408,10 +409,10 @@ def translations(page: str, language: str) -> list[tuple[str, bool, list[str]]]:
     for line in page.split("\n"):
         if heading := re.match(r"^=+\s*([^=]+?)\s*=+\s*$", line):
             said_alone = heading[1] in ("Interjection", "Phrase") if heading[1] not in ("Translations", "Synonyms", "Derived terms") else said_alone
-        elif top := re.match(r"\{\{trans-top(?:-also)?\|(.*?)\}\}\s*$", line):
+        elif top := re.match(r"\{\{trans-top(?:-see|-also)?\|(.*?)\}\}(?:\s*$|\s*\{\{multitrans)", line):
             about = [part for part in re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|\{\{[^{}]*\}\}", r"\1", top[1]).split("|") if not re.match(r"\w+=", part)]
             words = []
-            found.append((about[-1].strip() if about else "", said_alone, words))
+            found.append((about[0].strip() if about else "", said_alone or bool(about and _SAID_ALONE.match(about[0])), words))
         elif line.startswith(("{{trans-bottom", "{{checktrans-top")):
             words = None
         elif words is not None:

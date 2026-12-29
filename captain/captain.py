@@ -489,11 +489,10 @@ class Captain:
         reference = await self._look_ahead(request, sources) if not chatter else await self._quick_fact(request, sources) if (route.fact or self._worth_checking(request)) and not request.family.names else ""
         recalling = chatter and request.memory_question and not hard           # what they've told him has to be right as well, so it's asked for the same plain way
         working = working or recalling
-        if working:
-            notes = [request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text))]
-        else:
-            notes = self._manner(request, mood, kin, chatter, hard, effort)
-        request.note = (" " if chatter else "]\n[").join(note if not chatter or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
+        join = lambda notes, chatty: (" " if chatty else "]\n[").join(note if not chatty or note.endswith((".", "!", "?", ")")) else note + "." for note in notes if note)
+        brief = join([request.note, self._manners(request), kin, self._again(request), self._still_on_about(request), mood.note if mood and mood.name == "pointing" else "", human.plainly(request.text), plans.calendar(request.text) or human.today(CALLED.sub("", request.text)),
+                      "" if chatter else self._diagnosis(request), f"What you know about {request.speaker}, if it helps: {'; '.join([*request.basics, *request.memories])}" if not chatter and (request.basics or request.memories) else ""], True)
+        whole = brief if working else join(self._manner(request, mood, kin, chatter, hard, effort), chatter)
         if chatter:
             # Home first. Online only if home can't answer something that deserves one, and only while there's plenty of the allowance left for real work.
             models = local if home_only else local + (cloud if hard or answering and self._spare(cloud) else ()) if local else cloud
@@ -516,11 +515,14 @@ class Captain:
             sources.secrets = [*request.heard, *request.basics, *request.memories, request.loose_end, request.company] if at_home else []
             # Online services that count requests, not words, may as well hear the whole conversation.
             roomy = not chatter and all(model.provider in ("openrouter", "openai") for model in chosen)
-            for size in range(4 if chatter else 1 if at_home else -1 if roomy else 0, 4 if not chatter else 5):
-                messages = self._messages(name, request, reference, size, chatter, home=at_home, working=working)
+            # Meant for the online model, and it couldn't. The home model does far better with the short brief than with the long one, and a good deal quicker. Only something with a file in it still needs the room.
+            stepping_in = at_home and not chatter and not hard and not request.files
+            request.note = brief if stepping_in else whole
+            for size in range(4 if chatter or stepping_in else 1 if at_home else -1 if roomy else 0, 5 if chatter or stepping_in else 4):
+                messages = self._messages(name, request, reference, size, chatter or stepping_in, home=at_home, working=working or stepping_in)
                 lively = chatter and not working and not hard and (not mood or mood.joking)
                 try:
-                    text = await self._converse(chosen, messages, sources, size, tools=not chatter, chatter=chatter, room=effort.tokens, lively=lively)
+                    text = await self._converse(chosen, messages, sources, size, tools=not (chatter or stepping_in), chatter=chatter or stepping_in, room=effort.tokens, lively=lively)
                     doubts: list[Doubt] = []
                     if not chatter or reference:
                         text, doubts = await self._second_look(chosen, messages, text, sources, request)
@@ -1002,7 +1004,7 @@ class Captain:
             text = f'(replying to {who}, who said: "{quoted.text[:(1500, 1000, 600, 300, 500, 4000)[size]]}")\n{text}'
         if chatter:
             if reference:                                           # before the direction, for the same reason
-                text += "\n[From the encyclopaedia, looked up just now. Use it if it answers this, and ignore it if it doesn't.\n" + reference[:1400] + "]"
+                text += "\n[Looked up just now. Use it if it answers this, and ignore it if it doesn't.\n" + reference[:1400 if route_of(request).where == HOME else 3000] + "]"
             if working:
                 told = " ".join(p for p in (self._remembering(request) if home and request.memory_question else "", request.note) if p)
                 text += f"\n[{told}]" if told else ""

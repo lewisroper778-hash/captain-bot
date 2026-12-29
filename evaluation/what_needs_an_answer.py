@@ -215,7 +215,21 @@ any tips on keeping a toddler busy
 any advice for a first marathon
 is it normal for a car to use a bit of oil
 is it normal for a kitten to sleep all day
-is it ok to put trainers in the wash""".split("\n")
+is it ok to put trainers in the wash
+the iron's stopped steaming
+my watch has stopped
+the shower head's stopped spraying properly
+my laptop's stopped charging
+the kettle's stopped switching itself off
+door's started sticking
+the toilet won't stop running
+my bread never rises
+the lawn's gone all yellow
+my tomatoes have got black bits on
+how long do you steam broccoli for
+how long do you roast a leg of lamb for
+how do you cook a steak medium
+how do you make gravy""".split("\n")
 
 JUST_TALK = """what are you like
 what time do you call this

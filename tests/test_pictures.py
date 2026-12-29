@@ -32,7 +32,7 @@ def scene(size=(400, 240), **how):
 
 def saved(image, kind="JPEG", **more):
     out = io.BytesIO()
-    image.save(out, kind, **({"quality": 92} if kind == "JPEG" else {}), **more)
+    image.save(out, kind, **{**({"quality": 92} if kind == "JPEG" else {}), **more})
     return out.getvalue()
 
 
@@ -130,6 +130,22 @@ def test_what_it_was_is_kept():
     done = change(saved(clear, "PNG"), [Step("size", 1.0, ("times", 2)), Step("flip")])
     assert opened(done).format == "PNG" and opened(done).mode == "RGBA" and opened(done).size == (800, 480) and opened(done).getchannel("A").getextrema()[0] < 20
     assert "JPGs can't be see-through" in change(saved(clear, "PNG"), [Step("format", 1.0, ("JPEG",))]).notes[0]
+
+
+def test_making_a_file_lighter_never_makes_it_heavier():
+    """A 9 KB picture that had to be under 5 MB came back as 12 KB."""
+    small = saved(scene((200, 120)))
+    with pytest.raises(pictures.CantDo, match="already"):
+        change(small, [Step("lighter file", 1.0, (5_000_000,))])
+    big = saved(scene((1600, 960)), quality=95)
+    assert len(change(big, [Step("lighter file")]).data) < len(big)
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,done", [("flip it the other way round", "flip"), ("mirror this for me", "flip"), ("turn it the other way up", "turn"), ("rotate it to the left", "turn")])
+async def test_flipping_is_not_turning(meaning, text, done):
+    names = [step.name for step in doing.steps(text, (await meaning.of([learned.plainer(text)]))[0])]
+    assert done in names and not {"flip", "turn"} - {done} & set(names), names
 
 
 def test_it_always_fits_on_discord():
@@ -266,7 +282,7 @@ async def test_he_cannot_set_an_alarm_either(able):
     assert (await able.tell("Lewis", "Dave remind me at 5 to ring the vet")).replies == ["I can't set reminders, mate. Your phone can."]
 
 
-@pytest.mark.parametrize("text,claims", [("There you go, I've enhanced it for you.", True), ("Here's your enhanced picture!", True), ("Done.", True), ("I'll remind you at five.", True), ("I've booked the table.", True), ("Give me a sec while I look. I'll upscale it now.", True),
+@pytest.mark.parametrize("text,claims", [("There you go, I've enhanced it for you.", True), ("Here's your enhanced picture!", True), ("Done.", True), ("I'll remind you at five.", True), ("I'll have a look at that for you.", True), ("Hang on a sec.", True), ("I've booked the table.", True), ("Give me a sec while I look. I'll upscale it now.", True),
                                          ("I can't enhance that, but I could have a guess.", False), ("That's a lovely photo of an A320.", False), ("You could sharpen it in Photos.", False), ("I haven't set anything. Your phone can.", False), ("I'd make it brighter if I could.", False), ("If I could, it'd be a case of consider it done.", False)])
 def test_catching_him_pretending(text, claims):
     assert doing.pretends(text) is claims, text

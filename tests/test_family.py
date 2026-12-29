@@ -138,3 +138,17 @@ def test_the_ones_that_got_through_on_the_real_model():
         assert "daughter" in family.mended(said, wife) or "husband" in family.mended(said, wife)
     for said in ("If she was my wife I'd be in trouble. She's my daughter.", "Yeah right, she's my daughter.", "My husband's my best mate."):
         assert not family.slips(said, wife), said
+
+
+def test_other_peoples_sums_and_kids_are_not_his():
+    """"There are 28 kids and each minibus holds 12" was put right with "I've got three kids with Harry"."""
+    for text in ("there are 28 kids and each minibus holds 12, how many minibuses", "3 kids share 12 sweets", "got 28 kids in my class"):
+        assert not hear(text).claims, text
+    assert hear("so you've got four kids").claims and not hear("what's 13 squared", [("You could ask Harry", True)]).names
+    assert not slips("28 kids in 12s is three minibuses, mate.", hear("there are 28 kids and each minibus holds 12, how many minibuses"))
+
+
+def test_so_your_nephew():
+    assert hear("so your nephew", [("Barry's got jam in the toaster", True)]).claims[0].who == "Barry Biscuit"
+    assert hear("ah your brother", [("Harry's under the desk", True)]).claims[0].who == "Harry"
+    assert hear("how's single life treating you").claims[0].tie == "single" and not hear("I love being single").claims

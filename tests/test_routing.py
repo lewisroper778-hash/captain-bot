@@ -8,7 +8,7 @@ from captain import human, learned, quality, routing, thinking
 from captain.captain import Line, Request, parts_of, route_of
 from captain.discord_bot import routing_report, routing_share
 from captain.providers import TALLY, Tally
-from tests.conftest import say
+from tests.conftest import needs_meaning, say
 from tests.everyday import EVERYDAY, HARD
 from tests.test_discord import png, room  # noqa: F401
 from tests.test_local import GEMMA, nas  # noqa: F401
@@ -315,3 +315,26 @@ async def test_the_benchmark_weighs_its_questions_too(home, monkeypatch):  # noq
     home.bot.captain.meaning = home.bot.meaning
     request = Request([], "Lewis", "my toe brakes only work on one side")
     assert "pedal axis" in (await home.bot.captain.answer("Dave", request)).text and request.route.where == "online"
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,where", [
+    ("a plumber's £40 to turn up and £25 an hour, what's 3 hours", "online"), ("if I set off at 7:20 and it takes 50 minutes when do I get there", "online"),
+    ("what's 12 times 9", "home"), ("what's ten percent of 350", "home"), ("fancy a pint at 7 or 8", "home"), ("Harry's had 3 burgers and 2 pints", "home")])
+async def test_a_sum_with_several_steps_goes_to_the_bigger_model(meaning, text, where):
+    from captain.captain import Request, route_of, weigh
+    request = Request([], "Tom", text)
+    await weigh(request, meaning)
+    assert route_of(request).where == where, route_of(request)
+
+
+@needs_meaning
+@pytest.mark.parametrize("text,plain", [
+    ("our hoover's stopped working", True), ("my webcam won't turn on", True), ("whales are fish aren't they", True), ("the moon landing was in 1996 wasn't it", True),
+    ("gorgeous day for a picnic that, only got struck by lightning once", False), ("it's a laugh in here isn't it", False), ("the wife's mother is coming for a fortnight", False)])
+async def test_a_problem_or_a_wrong_fact_gets_a_proper_answer(meaning, text, plain):
+    """Neither has a question in it, so both used to be taken for banter."""
+    from captain.captain import Request, route_of, weigh
+    request = Request([], "Tom", text)
+    await weigh(request, meaning)
+    assert route_of(request).answer == plain, (request.wants, route_of(request))

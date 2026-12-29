@@ -88,7 +88,7 @@ async def room(world, monkeypatch):
             m.replies.append(content)
             for file in how.get("files") or []:
                 m.posted.append(Picture(id=next(ids), filename=file.filename, content_type="image/jpeg", size=1000, data=file.fp.read()))
-            return message("me", content, files=m.posted)
+            return message("me", content, m, files=m.posted)            # as Discord does, so that it says who he was talking to
 
         async def react(emoji):
             m.reactions.append(emoji)

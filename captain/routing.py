@@ -143,6 +143,15 @@ def is_question(text: str) -> bool:
     return not NOT_REALLY.match(text) and ("?" in text or bool(ASKS.match(text)) and not STATED.match(text))
 
 
+_FIGURE = re.compile(r"(?<![\w-])[£$€]?\d[\d.,:]*(?:%|p|k|kg|g|m|km|cm|ml|l|mph|am|pm)?\b|\b(?:half|quarter|third|twice|double|dozen|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred)\b", re.I)
+_ADDS_UP = re.compile(r"\bhow (?:many|much|long|far|fast|old|big|heavy)\b|\bwhat(?:'?s| is| do| does| would| will| am)?\b.{0,50}\b(?:left|total|altogether|each|cost|pay|get|owe|change|now|time|percent|worth|average|trip)\b|\bwhat(?:'?s| is| are) (?:a |an |the |for )?\d|\bwhen (?:do|does|will|should|would|did)\b|\bwhich (?:is|one|works out)\b.{0,20}\b(?:more|less|cheaper|better|bigger|value)\b", re.I)
+
+
+def adds_up(text: str) -> bool:
+    """Whether it takes more than one step to work out: "a taxi's £3 plus £2 a mile, what's 7 miles". The home model gets about six in ten of these right however she's asked, so they go to the bigger one while there's any of the day's allowance left."""
+    return len(text.split()) >= 7 and len(_FIGURE.findall(text)) >= 2 and bool(_ADDS_UP.search(text)) and not thinking.sums(text)
+
+
 def _hard(text: str, effort: thinking.Effort, parts: int, technical: bool) -> tuple[int, list[str]]:
     """How much there is to work out. One sign means nothing: "why is my tea cold?" has a why in it."""
     signs = []
@@ -224,6 +233,8 @@ def choose(text: str, *, files: bool = False, picture: bool = False, personal_pi
     score, signs = _hard(text, thinking.assess(text), parts, technical)
     if score >= 3 and not matey:
         return Route(ONLINE, "hard: " + ", ".join(signs), answer=True)
+    if wants >= WANTS and not himself and adds_up(text):
+        return Route(ONLINE, "a sum with more than one step", answer=True)
     if matey:
         return Route(HOME, "a question for a mate")
     if opinion:

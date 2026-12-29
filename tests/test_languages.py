@@ -34,6 +34,20 @@ def test_mates_who_cannot_spell_are_still_english(tongues):
 
 
 @needs_language
+@needs_meaning
+def test_misspelt_english_is_not_danish(tongues):
+    """"What shud i pack" got a footnote with its meaning in English."""
+    for text in ("what shud i pack", "shud i bring a coat", "wen shud we go", "cud do wiv a brew", "wud u rather av tea"):
+        assert not languages.spot(text), (text, languages.spot(text))
+    for text in ("jeg skal i byen i dag", "vi mangler kaffe i skabet", "wat een grap man", "kommer du i dag"):
+        assert languages.spot(text), text
+
+
+def test_whats_in_quotes_is_asking_what_it_means():
+    assert languages.asks_for_english('what\'s "je ne sais quoi"') and languages.asks_for_english("Dave what's 'Feierabend'") and not languages.asks_for_english("what's a feierabend party like")
+
+
+@needs_language
 def test_close_cousins_are_both_named(tongues):
     assert Foreign("Jeg er sulten", "da", 0.4, ("no",)).name == "Danish or Norwegian" and Foreign("Jeg er sulten", "da", 0.9, ("no",)).name == "Danish"
 

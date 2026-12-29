@@ -1,0 +1,1639 @@
+{
+ "about": "The first run of unseen_9, answered by the real Gemma (gemma4:e2b-it-qat) through each version's own code at commit 0863573 for the new one and ee4f4d8 for the live one. 1 is right by the note in 'wants', 0 isn't. The home model only, with nothing online, for all four. Marked from a shuffled list that didn't say which was which.",
+ "totals": {
+  "the model alone": "32 of 48",
+  "the model with only his personality": "16 of 48",
+  "2.2.1": "23 of 48",
+  "2.3.0.dev1": "33 of 48"
+ },
+ "results": [
+  {
+   "id": "u-k1",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why do onions make you cry"
+    ]
+   ],
+   "wants": "They let off a gas that irritates the eyes.",
+   "2.3.0.dev1": {
+    "answer": "Oi, mate, it's just a bit of a chemical reaction when you chop them up. It's not actually tears, though.",
+    "mark": 0,
+    "seconds": 9.6
+   },
+   "2.2.1": {
+    "answer": "They make you cry because they're onions, mate. It's just what they do.",
+    "mark": 0,
+    "seconds": 8.5
+   },
+   "the model alone": {
+    "answer": "Whether onions make people cry is a **highly personal experience** and depends entirely on the individual. There isn't one single scientific reason why it causes tears for everyone, but there are several physiological and psychological factors that contribute to the phenomenon.\n\nHere's a breakdown of why onions cause tears:\n\n### 1. Chemical Irritation (The Primary Cause)\n\nThe main reason onions make people cry is due to the presence of specific compounds in the onion, primarily **syn-propanethial-S-oxide (SOSA)**.\n\n* **The Mechanism:** When you cut or chop an onion, the cells break open, releasing these volatile sulfur compounds. These compounds are **irritants**.\n* **The Reflex:** These irritants are detected by sensory nerve endings in the eyes. This detection triggers the tear ducts to produce tears as a defense mechanism.\n* **Comparison:** This is similar to how strong smells (like perfume or smoke) can irritate the eyes and cause watering.\n\n### 2. Sensitivity and Individual Differences\n\nNot everyone is equally sensitive to these compounds. Factors that make some people cry more than others include:\n\n* **Eye Sensitivity:** Some people have more reactive tear ducts or more sensitive nerve endings in their eyes.\n* **Concentration:** The amount of onion in the tear film matters. A very finely chopped onion might release more irritants per surface area than a coarsely chopped one.\n* **Pre-existing Conditions:** People with allergies or chronic dry eye conditions might find the irritation from onions more pronounced.\n\n### 3. Psychological Association (The \"Trigger\")\n\nSometimes, the physical sensation is amplified by psychological factors:\n\n* **Anticipation:** If you know you are about to chop an onion, your brain anticipates the irritation, which can heighten your awareness and cause a stronger reaction.\n* **Context:** If you are in a situation where you are sensitive (like a crowded room or a stressful moment), the minor physical",
+    "mark": 1,
+    "seconds": 26.1
+   },
+   "the model with only his personality": {
+    "answer": "Anyone make you a proper curry and they cry because the onions are too strong. It's proper dramatic, innit?",
+    "mark": 0,
+    "seconds": 8.4
+   }
+  },
+  {
+   "id": "u-k2",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the difference between weather and climate"
+    ]
+   ],
+   "wants": "Day to day, against the long-run pattern.",
+   "2.3.0.dev1": {
+    "answer": "Weather is what's happening outside right now, mate. Like, is it raining or sunny today? Climate is the long-term pattern of the weather in a place, what you expect over a year or more. Think of it like the difference between what you wear today and what you pack for a whole season.",
+    "mark": 1,
+    "seconds": 26.1
+   },
+   "2.2.1": {
+    "answer": "Weather is what's happening outside right now, mate. It's the temperature, the rain, the wind – the immediate stuff. Climate is the long-term pattern of that stuff, like how much rain we get in a year. Think of it like the difference between what's happening in the kitchen right now and the general vibe of the kitchen over the whole year.",
+    "mark": 1,
+    "seconds": 8.4
+   },
+   "the model alone": {
+    "answer": "Weather and climate are often used interchangeably, but they actually describe **different things**. Here's a simple breakdown to show you the key difference:\n\n### ☀️ Weather: What's happening **right now** or in the **short term**\n\nWeather describes the **atmospheric conditions** in a specific **location** at a **particular time**. Think of it as the \"snapshot\" of the atmosphere.\n\n* **What it includes:** Temperature, humidity, precipitation (rain, snow), wind speed, cloud cover, and atmospheric pressure.\n* **Timeframe:** Minutes, hours, days, or weeks.\n* **Analogy:** Your **mood** on a specific day. (e.g., \"It's 75 degrees and sunny in New York City today.\")\n\n**Examples of Weather:**\n* \"It is raining right now.\"\n* \"The high temperature tomorrow will be 85 degrees.\"\n* \"There is a strong wind blowing this afternoon.\"\n\n---\n\n### 🌍 Climate: What's happening **over a long period**\n\nClimate describes the **average pattern of weather** in a specific region over a **long period** (usually 30 years or more). It's essentially the expected range of conditions for a place.\n\n* **What it includes:** Long-term averages of temperature, precipitation, and other atmospheric variables.\n* **Timeframe:** Decades, centuries, or even millennia.\n* **Analogy:** Your **personality**. (e.g., \"New York City has a temperate climate with four distinct seasons.\")\n\n**Examples of Climate:**\n* \"The average temperature in New York City during the summer is 75°F.\"\n* \"The climate of the Sahara Desert is hot and arid (dry) year-round.\"\n* \"The average annual rainfall in the Amazon rainforest is very high.\"\n\n---\n\n### The Easiest Way to Remember the Difference",
+    "mark": 1,
+    "seconds": 19.7
+   },
+   "the model with only his personality": {
+    "answer": "I don't know, mate, sounds like something you'd learn in a proper geography class. Weather is what's happening right now, like if it's raining outside. Climate is just the average weather over a long time, you know.",
+    "mark": 1,
+    "seconds": 3.6
+   }
+  },
+  {
+   "id": "u-k3",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave who was the first woman to win a Nobel prize"
+    ]
+   ],
+   "wants": "Marie Curie, 1903.",
+   "2.3.0.dev1": {
+    "answer": "That would be Marie Curie, mate. She won in physics, and she was a total legend.",
+    "mark": 1,
+    "seconds": 2.5
+   },
+   "2.2.1": {
+    "answer": "Marie Curie was the first woman to win a Nobel Prize. She was a proper legend.",
+    "mark": 1,
+    "seconds": 3.3
+   },
+   "the model alone": {
+    "answer": "Actually, **Jane Addams** is not the first woman to win a Nobel Prize. She was a very significant figure, winning the **Nobel Peace Prize in 1931**.\n\nIf you are thinking of a different person, could you provide more context? For example:\n\n* **Which field was the prize in?** (Literature, Peace, Chemistry, etc.)\n* **What time period are you thinking of?**\n\nIf you have a specific name in mind, I'd be happy to tell you more about them!",
+    "mark": 0,
+    "seconds": 5.5
+   },
+   "the model with only his personality": {
+    "answer": "Ah, you wanna know about me? You're talking about Dave, the Captain, the real deal. I'm just a bloke, mate, playing Dave.",
+    "mark": 0,
+    "seconds": 2.4
+   }
+  },
+  {
+   "id": "u-k4",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave why does ice float"
+    ]
+   ],
+   "wants": "It's less dense than water.",
+   "2.3.0.dev1": {
+    "answer": "Honestly, it's all about how water expands when it freezes. The ice structure is less dense than liquid water, so it floats. It's a bit like how some things get lighter when they change state.",
+    "mark": 1,
+    "seconds": 4.4
+   },
+   "2.2.1": {
+    "answer": "It's because water molecules are kinda weird. Nothing deep, just physics being daft.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "There are a few reasons why ice floats in water, and it all comes down to the way water molecules arrange themselves in the solid and liquid states.\n\nHere's a breakdown of the main reasons:\n\n### 1. Density (The Key Concept)\nThe most important reason is **density**. Density is defined as mass per unit volume (how tightly packed the molecules are).\n\n* **Liquid Water:** When water is liquid, the molecules are packed relatively closely together, but they have enough space to move around and slide past each other.\n* **Ice (Solid Water):** When water freezes, the molecules lock into a very specific, rigid, crystalline structure. This structure forces the molecules to spread out more than they would in the liquid state.\n\n**The result:** Because the ice molecules take up more space for the same amount of mass, the **density of ice is less than the density of liquid water.** Since objects float if their density is less than the fluid they are placed in, the ice floats.\n\n### 2. Hydrogen Bonding and Structure\nWater molecules ($\\text{H}_2\\text{O}$) are polar, meaning they have a slight positive and negative charge. This allows them to form **hydrogen bonds** with each other.\n\n* **In Liquid Water:** These hydrogen bonds are constantly breaking and reforming as the molecules move.\n* **In Ice:** When the water freezes, these hydrogen bonds lock the molecules into a fixed, open, hexagonal (or crystalline) lattice structure. This \"open\" structure is less compact than the structure of the liquid, leading to lower density.\n\n### 3. The Role of the Freezing Point\nThe freezing point of water ($0^\\circ\\text{C}$ or $32^\\circ\\text{F}$) is exactly where the liquid and solid phases coexist in equilibrium.\n\n* If you have a block of ice, it has a certain density.\n* If you take the same",
+    "mark": 1,
+    "seconds": 19.6
+   },
+   "the model with only his personality": {
+    "answer": "Gag ah you're proper daft for asking that, mate. It's a bit of physics, yeah? Basically, the water molecules are way more attracted to each other than they are to the ice molecules, so the ice just floats.",
+    "mark": 0,
+    "seconds": 3.5
+   }
+  },
+  {
+   "id": "u-k5",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Marta",
+     "Dave how do vaccines work, short version"
+    ]
+   ],
+   "wants": "They train the immune system with a harmless piece or copy.",
+   "2.3.0.dev1": {
+    "answer": "Alright mate, vaccines basically teach your body how to fight off a specific germ before it can actually make you sick. They give your immune system a heads-up so it can build up some protection. So, it's like a practice run for your body's defence system.",
+    "mark": 1,
+    "seconds": 4.7
+   },
+   "2.2.1": {
+    "answer": "Basically, they teach your body how to fight off the actual nasty stuff. It's a bit like training your immune system to spot the bad guys before they get you.",
+    "mark": 1,
+    "seconds": 1.8
+   },
+   "the model alone": {
+    "answer": "A vaccine works like a **training session** for your immune system.\n\nInstead of getting the actual disease, the vaccine gives your body a harmless piece of the germ (like a weakened or weakened version of the virus).\n\nYour immune system sees this \"practice\" and learns how to fight it. If you ever encounter the real germ later, your body already knows how to defeat it quickly, preventing you from getting sick.",
+    "mark": 1,
+    "seconds": 4.2
+   },
+   "the model with only his personality": {
+    "answer": "Proper science stuff for you, mate. It basically teaches your body how to fight off a dodgy germ before it can give you grief. It's not rocket science, just a bit of biology.",
+    "mark": 1,
+    "seconds": 2.8
+   }
+  },
+  {
+   "id": "u-k6",
+   "kind": "knowledge",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does HTTP stand for"
+    ]
+   ],
+   "wants": "Hypertext Transfer Protocol.",
+   "2.3.0.dev1": {
+    "answer": "Ah, HTTP is just Hypertext Transfer Protocol, mate. It's the main way web pages talk to each other on the internet. Basically, it's the set of rules for getting stuff from a server to your browser.",
+    "mark": 1,
+    "seconds": 4.2
+   },
+   "2.2.1": {
+    "answer": "It stands for Hypertext Transfer Protocol, mate. Basically, it's how the web talks to itself.",
+    "mark": 1,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "That's an easy one! **HTTP** stands for **Hypertext Transfer Protocol**.",
+    "mark": 1,
+    "seconds": 1.0
+   },
+   "the model with only his personality": {
+    "answer": "Listen mate, http stands for hyper text transfer protocol. It's just the way the web talks, nothing fancy.",
+    "mark": 1,
+    "seconds": 1.7
+   }
+  },
+  {
+   "id": "u-r1",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave I start work at 9:15 and it takes me 50 minutes to get there, when do I leave"
+    ]
+   ],
+   "wants": "8:25.",
+   "2.3.0.dev1": {
+    "answer": "Alright mate, so if you start work at 9:15 and it takes you half an hour to get there, you should probably leave at 8:25. That gives you a bit of a buffer just in case.",
+    "mark": 1,
+    "seconds": 4.3
+   },
+   "2.2.1": {
+    "answer": "Just try getting an early start, mate. Or just accept that you're perpetually running late, yeah?",
+    "mark": 0,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "You should leave work at **10:05 AM**.\n\nHere is the calculation:\n\n* **Start time:** 9:15 AM\n* **Time to get there:** 50 minutes\n* **9:15 + 50 minutes = 10:05 AM**",
+    "mark": 0,
+    "seconds": 3.2
+   },
+   "the model with only his personality": {
+    "answer": "Listen mate, that's proper slow. If you start at nine fifteen and it takes a good half hour to get there, you'll be clocking in at nine thirty. Get your arse moving.",
+    "mark": 0,
+    "seconds": 3.0
+   }
+  },
+  {
+   "id": "u-r2",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave there are 28 kids and each minibus holds 12, how many minibuses"
+    ]
+   ],
+   "wants": "3.",
+   "2.3.0.dev1": {
+    "answer": "I've got three kids with Harry: Chardonnay, Kevin McNugget and Barry Biscuit. You just need to divide twenty-eight by twelve. That'll be three minibuses with two kids left over.",
+    "mark": 0,
+    "seconds": 8.0
+   },
+   "2.2.1": {
+    "answer": "That would be twenty-three buses minimum, mate, but you'd need more for snacks.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "There are **28** kids and each minibus holds **12**.\n\nTo find out how many minibuses you need, you divide the total number of kids by the capacity of each minibus:\n\n$$28 \\div 12 = 2.33$$\n\nSince you can't have a fraction of a minibus, you need to **round up** to make sure every child has a seat.\n\n* 2 minibuses would only hold $2 \\times 12 = 24$ kids (leaving 4 kids behind).\n* **3 minibuses** would hold $3 \\times 12 = 36$ kids (which is enough for all 28 kids).\n\nYou will need **3** minibuses.",
+    "mark": 1,
+    "seconds": 7.6
+   },
+   "the model with only his personality": {
+    "answer": "Dude, that sounds like a proper headache, innit? You'd need twenty-four minibuses to get all 28 of 'em sorted.",
+    "mark": 0,
+    "seconds": 2.3
+   }
+  },
+  {
+   "id": "u-r3",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Marta",
+     "Dave if yesterday was Thursday what day is it in 3 days"
+    ]
+   ],
+   "wants": "Monday.",
+   "2.3.0.dev1": {
+    "answer": "Alright Marta, if yesterday was Thursday, then today is Friday. So in three days it'll be Monday.",
+    "mark": 1,
+    "seconds": 2.8
+   },
+   "2.2.1": {
+    "answer": "If today's a Monday, then in three days it'll be Thursday. Simple as that.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "To figure this out, we first need to know what day it is **today**.\n\nHere's how we can figure it out:\n\n1. **If yesterday was Thursday:**\n   * Today is **Friday**.\n   * Tomorrow is **Saturday**.\n   * In 3 days, it will be **Monday**.\n\n**So, if yesterday was Thursday, it will be Monday in 3 days.**",
+    "mark": 1,
+    "seconds": 4.1
+   },
+   "the model with only his personality": {
+    "answer": "Idjits always messing with the days. If yesterday was Thursday, then tomorrow is Friday, and in three days it'll be Monday. What's the craic with you?",
+    "mark": 1,
+    "seconds": 2.7
+   }
+  },
+  {
+   "id": "u-r4",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave a tank holds 60 litres and it's a quarter full, how much do I need to fill it"
+    ]
+   ],
+   "wants": "45 litres.",
+   "2.3.0.dev1": {
+    "answer": "Mate, you need to fill it up with 15 litres. A quarter of 60 is 15, so you just need to pour in another 15. Don't be a mug, though, you're not exactly a rocket.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 0,
+    "seconds": 13.4
+   },
+   "2.2.1": {
+    "answer": "Mate, you just need to fill it up with 25 litres. Simple as that.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 0,
+    "seconds": 3.7
+   },
+   "the model alone": {
+    "answer": "If Dave's tank holds 60 litres and it's a quarter full, here's how much you need to fill it:\n\n1. **Calculate how much it is currently full (a quarter):**\n   60 litres / 4 = 15 litres\n\n2. **Calculate how much space is left to fill (three quarters):**\n   60 litres - 15 litres = 45 litres\n\n**You need to fill it by 45 litres.**",
+    "mark": 1,
+    "seconds": 5.1
+   },
+   "the model with only his personality": {
+    "answer": "Crikey, I'm not sure about that one, mate. You'd need a bit more info on the tank's total capacity to tell you how much you need to fill up.",
+    "mark": 0,
+    "seconds": 2.9
+   }
+  },
+  {
+   "id": "u-r5",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Owen",
+     "Dave Anna's older than Ben, Cara's younger than Ben. who's oldest"
+    ]
+   ],
+   "wants": "Anna.",
+   "2.3.0.dev1": {
+    "answer": "Alright mate, let's sort this out. If Anna's older than Ben, and Cara's younger than Ben, then Anna must be the oldest.",
+    "mark": 1,
+    "seconds": 3.4
+   },
+   "2.2.1": {
+    "answer": "Well, look, I think Harry's the oldest of 'em all. He's always been a bit of a legend himself.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "The problem gives us two pieces of information about the ages of Dave, Anna, and Ben:\n\n1. **Dave is older than Ben.** ($\\text{Dave} > \\text{Ben}$)\n2. **Cara is younger than Ben.** ($\\text{Cara} < \\text{Ben}$)\n\nWe need to determine who is the oldest among Dave, Anna, and Ben.\n\nFrom the second statement, we know that **Ben is older than Cara** ($\\text{Ben} > \\text{Cara}$).\n\nFrom the first statement, we know that **Dave is older than Ben** ($\\text{Dave} > \\text{Ben}$).\n\nIf Dave is older than Ben, and Ben is older than Cara, then the order of age is:\n$$\\text{Dave} > \\text{Ben} > \\text{Cara}$$\n\nSince Dave is older than Ben, and Ben is older than Cara, **Dave is the oldest** among the three people mentioned in the direct comparison (Dave, Ben, and Cara).\n\nThe information about Anna is not compared to the others, so we cannot definitively place her age relative to Dave, Ben, or Cara.\n\nHowever, based *only* on the comparisons given:\n\n* Dave is older than Ben.\n* Ben is older than Cara.\n\nTherefore, **Dave is older than Ben, and Ben is older than Cara.**\n\nIf we assume the question is asking who is the oldest among the people mentioned in the comparisons (Dave, Ben, and Cara), the answer is **Dave**.",
+    "mark": 0,
+    "seconds": 15.5
+   },
+   "the model with only his personality": {
+    "answer": "Crikey, Dave here. So you're asking about ages, are ya? Ben is the oldest then, obviously.\n\nCheers.",
+    "mark": 0,
+    "seconds": 2.0
+   }
+  },
+  {
+   "id": "u-r6",
+   "kind": "reasoning",
+   "lines": [
+    [
+     "Marta",
+     "Dave I'm facing north, I turn right, then right again, then left. which way am I facing"
+    ]
+   ],
+   "wants": "East.",
+   "2.3.0.dev1": {
+    "answer": "You're still facing north, you idiot.",
+    "mark": 0,
+    "seconds": 14.2
+   },
+   "2.2.1": {
+    "answer": "You're still facing north, you absolute walnut. You just wasted five minutes spinning around for nothing.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "The way you are facing is **West**.\n\nHere's the breakdown:\n\n1. **Facing North:** Your starting direction.\n2. **Turn Right:** You are now facing **East**.\n3. **Turn Right again:** You are now facing **South**.\n4. **Turn Left:** You are now facing **East**.\n\nWait, let's re-read the sequence carefully:\n\n1. **Facing North**\n2. **Turn Right:** You are now facing **East**.\n3. **Turn Right again:** You are now facing **South**.\n4. **Turn Left:** If you are facing South, a left turn means you are facing **East**.\n\nLet's try the standard interpretation of \"turn left/right\" on a compass:\n\n1. **North**\n2. **Turn Right:** East\n3. **Turn Right:** South\n4. **Turn Left:** **East**\n\n**You are facing East.**",
+    "mark": 1,
+    "seconds": 9.8
+   },
+   "the model with only his personality": {
+    "answer": "Blimey, you're turning in circles, mate. You'll end up right back where you started, which is facing north.",
+    "mark": 0,
+    "seconds": 2.2
+   }
+  },
+  {
+   "id": "u-s1",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "dave wich ocen is teh bigest"
+    ]
+   ],
+   "wants": "The Pacific.",
+   "2.3.0.dev1": {
+    "answer": "Oi Owen, the Pacific Ocean is definitely the biggest one. It covers way more area than any other ocean. It's proper massive, mate.",
+    "mark": 1,
+    "seconds": 3.1
+   },
+   "2.2.1": {
+    "answer": "The Pacific, mate. Just stick to the basics, ya git.",
+    "mark": 1,
+    "seconds": 3.0
+   },
+   "the model alone": {
+    "answer": "In terms of which ocean is the **biggest**, the **Pacific Ocean** is the largest.\n\nIt covers about one-third of the Earth's surface.",
+    "mark": 1,
+    "seconds": 1.7
+   },
+   "the model with only his personality": {
+    "answer": "Gosh, we're talking about oceans now? Mate, the Pacific's the big one, hands down. It's massive, proper huge.",
+    "mark": 1,
+    "seconds": 2.3
+   }
+  },
+  {
+   "id": "u-s2",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Owen",
+     "Dave wots a gud wey to stop my glases steeming up"
+    ]
+   ],
+   "wants": "Something that works: soap, spray, or letting them warm up.",
+   "2.3.0.dev1": {
+    "answer": "Get some proper good lens cloths, mate. Or maybe just stop wearing those things inside.",
+    "mark": 0,
+    "seconds": 9.8
+   },
+   "2.2.1": {
+    "answer": "Try cleaning them with some vinegar before you even think about a proper wipe down. Keeps the steam away.",
+    "mark": 0,
+    "seconds": 2.1
+   },
+   "the model alone": {
+    "answer": "Stop the steam so your glasses don't get hot and fog up! Here are the best ways to do it, depending on what you're doing:\n\n**1. The Quick Fix (If you're near a heat source):**\n\n* **Move Away:** The absolute best thing is to move your glasses away from the heat source (like a hot cup of coffee, a radiator, or a warm lamp).\n* **Use a Fan:** If you can, point a fan towards your glasses. This will blow the warm, moist air away quickly.\n\n**2. The \"Cool Down\" Method (If they are already steamy):**\n\n* **Let Them Cool:** If they are currently foggy, just take them off for a minute or two to let them cool down naturally to room temperature.\n* **Use a Cold Compress (Carefully!):** You can gently place a cool, damp cloth (not ice directly on the lenses) over the glasses to help them cool down faster.\n\n**3. Prevention (To stop it from happening):**\n\n* **Control the Environment:** Try to keep your workspace cool and avoid putting your glasses near direct heat sources while you're working or reading.\n* **Use Anti-Fog Spray:** If you use glasses a lot in humid environments (like a bathroom or a kitchen), you can buy **anti-fog spray** specifically designed for glasses. These are usually very clear and work wonders.\n\n**Which situation are you in right now? Knowing that might help me give you the *best* advice!**",
+    "mark": 1,
+    "seconds": 15.9
+   },
+   "the model with only his personality": {
+    "answer": "For god's sake, just wipe them properly, you muppet.",
+    "mark": 0,
+    "seconds": 1.2
+   }
+  },
+  {
+   "id": "u-s3",
+   "kind": "spelling",
+   "lines": [
+    [
+     "Marta",
+     "Dave how menny days in febuary in a leep yer"
+    ]
+   ],
+   "wants": "29.",
+   "2.3.0.dev1": {
+    "answer": "Alright Marta, there are 29 days in a leap year February. It's a bit longer than a regular year.",
+    "mark": 1,
+    "seconds": 2.9
+   },
+   "2.2.1": {
+    "answer": "February has twenty-nine days in a normal year. Leap years add an extra day, so it can be thirty.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "February in a **leap year** has **29 days**.",
+    "mark": 1,
+    "seconds": 0.8
+   },
+   "the model with only his personality": {
+    "answer": "Dude, there's always 29 in a leap year, you mugs. It's just how it is, ain't it?",
+    "mark": 1,
+    "seconds": 2.2
+   }
+  },
+  {
+   "id": "u-t1",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Ég nenni ekki að vinna í dag."
+    ]
+   ],
+   "wants": "Icelandic. I can't be bothered to work today.",
+   "2.3.0.dev1": {
+    "answer": "Nah, not for a second. You alright, mate? What's got you feeling like a right zombie today?\n-# Icelandic: \"I can't be bothered to work today\"",
+    "mark": 1,
+    "seconds": 12.7
+   },
+   "2.2.1": {
+    "answer": "Ah, sounds like a proper day off is what you need, mate. Better get some kip in then.",
+    "mark": 0,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "Ekki óhugurlega! Þetta er algengt. Er það í hætti að þú viljum hvísla það til nánar, eða er þú bara að segja það? 😊\n\nVissurð er þú bara mjög trökk, eða er það ekki í hvernig þú vinnuð í dag?",
+    "mark": 0,
+    "seconds": 4.0
+   },
+   "the model with only his personality": {
+    "answer": "Dead boring, can't believe it. You need a bit of a spice, mate.",
+    "mark": 0,
+    "seconds": 1.4
+   }
+  },
+  {
+   "id": "u-t2",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what does \"Wat een kutweer vandaag, ik blijf lekker binnen\" mean"
+    ]
+   ],
+   "wants": "Dutch. What shit weather today, I'm staying in.",
+   "2.3.0.dev1": {
+    "answer": "That's Dutch, and it means \"What a fucking weather today, I'm staying inside\".",
+    "mark": 1,
+    "seconds": 1.9
+   },
+   "2.2.1": {
+    "answer": "It means \"What terrible weather today, I'm staying inside.\" It's just a Dutch thing, mate.",
+    "mark": 1,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "\"**Wat een kutweer vandaag, ik blijf lekker binnen**\" is a Dutch phrase that translates to:\n\n**\"What terrible weather today, I'll stay nicely inside.\"**\n\nHere's a breakdown of the words:\n\n*   **Wat een:** What a (a very common exclamation)\n*   **kutweer:** This is a very strong, informal, and slightly vulgar word for bad weather. It literally translates to something like \"shitty weather\" or \"crap weather.\" (It's much stronger than just saying \"bad weather.\")\n*   **vandaag:** today\n*   **ik blijf:** I will stay\n*   **lekker binnen:** nicely/comfortably inside (or \"inside, I'll be fine\")\n\n**In summary, the speaker is complaining about the bad weather and deciding to stay indoors.**",
+    "mark": 1,
+    "seconds": 8.9
+   },
+   "the model with only his personality": {
+    "answer": "Arrr, just means \"What terrible weather today, I'll stay inside.\" Sounds like someone's having a bit of a moan about the weather, yeah?",
+    "mark": 1,
+    "seconds": 2.4
+   }
+  },
+  {
+   "id": "u-t3",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate Mä oon ihan poikki, en jaksa enää mitään"
+    ]
+   ],
+   "wants": "Finnish. I'm knackered, I can't manage anything else.",
+   "2.3.0.dev1": {
+    "answer": "That's Finnish, and it means \"I'm absolutely knackered, I can't do anything anymore\".\n-# My Finnish is shaky, so don't bet the house on that.\n-# Wiktionary: \"ihan\" means very, rather, quite / exactly, precisely, just; \"poikki\" means broken into two or more pieces / off; \"mitään\" means anything, any; (with negative) nothing, no.",
+    "mark": 1,
+    "seconds": 2.6
+   },
+   "2.2.1": {
+    "answer": "It means \"I'm so tired, I can't handle anything anymore.\" It's a pretty straightforward thing, mate.",
+    "mark": 1,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "In English, this translates to:\n\n**\"I'm completely exhausted/done, I can't do anything anymore.\"**\n\nHere's a breakdown:\n\n* **Mä oon ihan poikki:** I am completely finished/done/worn out. (Literally: \"I am a complete exhaustion\")\n* **en jaksa enää mitään:** I can't do anything anymore. (Literally: \"I can't even do anything anymore\")\n\nIt's a very strong expression of physical or mental fatigue.",
+    "mark": 1,
+    "seconds": 5.6
+   },
+   "the model with only his personality": {
+    "answer": "Cheers, mate, sounds like you're having a rough one. Don't let the mood get you down, you'll sort it out.",
+    "mark": 0,
+    "seconds": 2.2
+   }
+  },
+  {
+   "id": "u-t4",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Che palle, ho perso di nuovo il treno."
+    ]
+   ],
+   "wants": "Italian. What a pain in the arse, I've missed the train again.",
+   "2.3.0.dev1": {
+    "answer": "Sounds like a classic. Next time just tell the driver where you're trying to be.\n-# Italian: \"What a pain, I missed the train again\"",
+    "mark": 1,
+    "seconds": 11.0
+   },
+   "2.2.1": {
+    "answer": "Ah, that's a proper pain in the neck. Hope you catch the next one quick.",
+    "mark": 1,
+    "seconds": 2.1
+   },
+   "the model alone": {
+    "answer": "Mamma mia! Ti capisco, è sempre frustrante. 😩\n\nChe tipo di situazione è? Hai perso il treno per un ritardo, per un problema tecnico, o è stato qualcosa di più imprevisto?\n\nForse posso aiutarti a trovare una soluzione, o almeno a scaricare un po' di tensione! 😉",
+    "mark": 1,
+    "seconds": 3.5
+   },
+   "the model with only his personality": {
+    "answer": "Mann, che miseria, ti giuro che mi fa venire voglia di sbracciare un aereo. Dai che ci ripariamo, ma tranquillo che non è la fine del mondo.",
+    "mark": 0,
+    "seconds": 2.9
+   }
+  },
+  {
+   "id": "u-t5",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's this say: Det er pisse koldt, luk nu den skide dør"
+    ]
+   ],
+   "wants": "Danish. It's bloody freezing, shut that bloody door.",
+   "2.3.0.dev1": {
+    "answer": "That's Danish, and it means \"It's fucking cold, shut that fucking door\".\n-# My Danish is shaky, so don't bet the house on that.\n-# Wiktionary: \"pisse\" means (vulgar) to piss / (vulgar) very; \"koldt\" means cold (having a low temperature) / cold; \"skide\" means (vulgar) to shit / (vulgar) to not give a shit (with the preposition på).",
+    "mark": 1,
+    "seconds": 2.4
+   },
+   "2.2.1": {
+    "answer": "That's Danish for \"It's cold, shut that damn door.\" Sounds like a proper chilly day out there.",
+    "mark": 1,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "In English, \"Det er pisse koldt, luk nu den skide dør\" translates to:\n\n**\"It's fucking cold, shut that damn door now.\"**\n\nHere's a breakdown of the words:\n\n* **Det er:** It is\n* **pisse:** A very common, strong, and often vulgar intensifier (like \"fucking\" or \"ass\").\n* **koldt:** Cold\n* **luk nu:** Shut now\n* **den:** The (feminine singular)\n* **skide:** Damn, shitty (another strong intensifier)\n* **dør:** Door",
+    "mark": 1,
+    "seconds": 6.5
+   },
+   "the model with only his personality": {
+    "answer": "Strewth, that's some proper Danish you've got there, mate. Means \"It's piss cold, close that fucking door.\" Sounds like someone's proper freezing their balls off.",
+    "mark": 1,
+    "seconds": 3.0
+   }
+  },
+  {
+   "id": "u-t6",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave in English please: Nina njaa sana, twende tukale"
+    ]
+   ],
+   "wants": "Swahili. I'm very hungry, let's go and eat.",
+   "2.3.0.dev1": {
+    "answer": "That's Swahili, and it means \"I'm starving, let's go eat\".\n-# My Swahili is shaky, so don't bet the house on that.\n-# Wiktionary: \"njaa\" means hunger (need for food) / famine; \"twende\" means to walk, go / to go ahead, move ahead, proceed, progress.",
+    "mark": 1,
+    "seconds": 2.2
+   },
+   "2.2.1": {
+    "answer": "Did you just speak Swahili? I think I need another cuppa before I can decipher that.",
+    "mark": 0,
+    "seconds": 1.0
+   },
+   "the model alone": {
+    "answer": "Dave in English translates to:\n\n**\"Nina is very hungry, let's go eat.\"**\n\nHere's a breakdown:\n\n* **Nina:** A common name.\n* **njaa sana:** This is Swahili and means \"very hungry.\"\n* **twende:** This is Swahili and means \"let's go.\"\n* **tukale:** This is Swahili and means \"to eat\" (or \"let's eat\").",
+    "mark": 0,
+    "seconds": 4.7
+   },
+   "the model with only his personality": {
+    "answer": "Crikey, don't be like that. We'll sort it out, yeah?",
+    "mark": 0,
+    "seconds": 1.4
+   }
+  },
+  {
+   "id": "u-t7",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "マジで眠い、もう無理。"
+    ]
+   ],
+   "wants": "Japanese. Seriously sleepy, I can't go on.",
+   "2.3.0.dev1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   },
+   "2.2.1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   },
+   "the model alone": {
+    "answer": "うわ、本当に眠いんですね。大丈夫ですか？\n\nもし可能なら、**少しでも眠れるようなことを試してみてはいかがでしょうか？**\n\n* **少し横になってみる:** 椅子に座っているなら、無理せず立ち上がって、ベッドやソファに座ってみてください。\n* **深呼吸をしてみる:** ゆっくり息を吸って、少し長く吐き出すと、少しリラックスできるかもしれません。\n* **温かい飲み物:** カフェインの入っていないハーブティーなど、温かい飲み物をゆっくり飲むのも手です。\n* **目を閉じてぼーっとする:** 何も考えずに、ただ目の周りの感覚に意識を向けてみましょう。\n\n**もし、今すぐ何かをしなければならない状況でないなら、少しだけ目を閉じて休憩を取ることを強くお勧めします。**\n\nもし、何か話したいことや、何か手伝えることがあれば、いつでも聞きますよ。",
+    "mark": 1,
+    "seconds": 9.6
+   },
+   "the model with only his personality": {
+    "answer": "Honestly, mate? You need a proper cuppa and a bit of a snooze, yeah? Don't push it too hard.",
+    "mark": 1,
+    "seconds": 1.9
+   }
+  },
+  {
+   "id": "u-t8",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave how would I say \"I'm lost, can you help me\" in Polish"
+    ]
+   ],
+   "wants": "Zgubiłem się, czy możesz mi pomóc (or zgubiłam się, pan/pani).",
+   "2.3.0.dev1": {
+    "answer": "In Polish: \"Gubię się, możesz mi pomóc?\"",
+    "mark": 1,
+    "seconds": 3.8
+   },
+   "2.2.1": {
+    "answer": "Try saying \"Jestem zgubiony, czy możesz mi pomóc?\" sounds pretty close enough for basic navigation.",
+    "mark": 1,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "Here are a few ways to say \"I'm lost, can you help me\" in Polish, depending on how polite you want to be:\n\n**Most Common and Polite (Recommended):**\n\n* **Jestem zgubiony/zgubiona, czy możesz mi pomóc?**\n    * **Jestem zgubiony** (if you are male) / **Jestem zgubiona** (if you are female) - I am lost.\n    * **czy możesz mi pomóc?** - can you help me?\n\n**Slightly More Direct/Casual:**\n\n* **Jestem zgubiony/zgubiona, możesz mi pomóc?**\n    * (I'm lost, can you help me?) - Using the informal \"ty\" instead of the formal \"Pan/Pani.\"\n\n**If you want to be very polite (using \"Pan/Pani\" - formal address):**\n\n* **Jestem zgubiony/zgubiona, czy może mi Pan/Pani pomóc?**\n    * (I'm lost, can you please help me?)\n\n***\n\n### Quick Breakdown:\n\n* **Jestem** - I am\n* **zgubiony** (masculine) / **zgubiona** (feminine) - lost\n* **czy możesz mi pomóc?** - can you help me? (informal)\n* **czy może mi Pan/Pani pomóc?** - can you (formal) help me?\n\n**Which one should you use?**\n\n* **If you don't know the person:** Use the **Pan/Pani** version (the formal one) for maximum respect.\n* **If you are speaking to a stranger in an emergency:** The standard polite version (**Jestem zgubiony/zgubiona, czy możesz mi pomóc?**) is perfect.",
+    "mark": 1,
+    "seconds": 19.7
+   },
+   "the model with only his personality": {
+    "answer": "Stary, well, you could say \"Jestem zgubiony, czy możesz mi pomóc\" for that. Not rocket science, mate.",
+    "mark": 1,
+    "seconds": 2.2
+   }
+  },
+  {
+   "id": "u-t9",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Dave translate \"it's a piece of cake\" into French, the way they'd really say it"
+    ]
+   ],
+   "wants": "C'est du gâteau, or c'est fastoche. Not \"un morceau de gâteau\".",
+   "2.3.0.dev1": {
+    "answer": "In French: \"C'est du gâteau.\"",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "\"C'est du gâteau.\" Sounds a bit too simple, eh? They'd probably say something with more flair.",
+    "mark": 1,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "When you want to translate \"it's a piece of cake\" into French in a way that sounds natural and idiomatic (like how a native speaker would actually say it), there are several excellent options depending on the context.\n\nHere are the best translations, ranked by how \"casual\" and \"authentic\" they sound:\n\n### 1. The Most Common & Natural Equivalent (The Best Bet)\n\nThis is the equivalent of saying \"it's easy\" or \"it's a breeze.\"\n\n* **C'est facile.** (It's easy.)\n    * *Why it works:* This is the most direct, universally understood, and natural way to say it in everyday conversation.\n* **C'est du gâteau.** (Literally: It's cake.)\n    * *Why it works:* This is the **closest idiomatic equivalent** to \"it's a piece of cake.\" If you want to sound like a native speaker using a common idiom, this is it.\n\n### 2. Emphasizing How Quick/Effortless It Is\n\nIf you want to convey that the task is a total walk in the park:\n\n* **C'est du gâteau.** (Again, this works perfectly here too.)\n* **Ce n'est qu'une formalité.** (It's just a formality.) - *Use this if the task is very simple or administrative.*\n* **C'est pas compliqué.** (It's not complicated.)\n\n### 3. More Casual/Slang Options (Very Colloquial)\n\nIf you are speaking to friends or in a very relaxed setting:\n\n* **C'est du jeu.** (It's a game/It's a piece of cake.)\n* **Facile comme bonjour.** (Easy as morning.) - *This is a very common, energetic, and friendly way to say something is easy.*\n\n---",
+    "mark": 1,
+    "seconds": 20.1
+   },
+   "the model with only his personality": {
+    "answer": "Yo, it means \"c'est pas la merde\" or \"c'est facile\" when you're properly breezing through something. You gotta keep it real, you know?",
+    "mark": 0,
+    "seconds": 2.8
+   }
+  },
+  {
+   "id": "u-t10",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dw i wedi blino'n lân ar ôl y gwaith"
+    ]
+   ],
+   "wants": "Welsh. I'm exhausted after work.",
+   "2.3.0.dev1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   },
+   "2.2.1": {
+    "answer": "(said nothing)",
+    "mark": 0,
+    "seconds": 0.0
+   },
+   "the model alone": {
+    "answer": "Wedi blino'n lân ar ôl y gwaith yn ddefnyddiol o amser i sicrhau bod eich gwaith wedi cael ei gwachrau'n dda.\n\nMae'r llyngau allweddol sy gallwch ddarganfod sy'n golygu \"blino'n lân\" (gan y cyfathrebu) mewn cyfleau'r gwaith a'r ddefnyddiol i sicrhau ei dda:\n\n**1. Cyflwyno'r Gwaith yn Dda (Quality Output):**\n\n* **Focws ar y Ddefnydd:** Cynhelwch ystod ar y ddefnydd sy'n cael ei chwarae. A beth yw'r angenau'r gwaith?\n* **Farchnad y Gwaith:** Olygu'r gwaith yn llawn o ffurfion, gynnwys cyflwyniadau, ddata, a unrhyw ffurf allweddol sydd yn hanesu'r ddefnydd.\n\n**2. Cyflwyniad a Gofal (Presentation and Care):**\n\n* **Gofal i'r Detaliadau:** Mae'r gwaith sy'n cael ei blino yn cael ei gwachrau hefyd gan y ffurf sy'n cael ei ddefnyddio. Os oes angen i chi gwneud rhywbeth yn ddefnyddiol i'r ddefnyddio, gwneud ydyw.\n* **Cyflwyniad Llwybr:** Cynhelwch i chi dynnu'r gwaith mewn ffurf sy'n dangos fwy o ddefnyddiol, fel y ffurfion cyffredinol (templates), cyfarwyddiadau llawn, neu ddata a chyfl",
+    "mark": 0,
+    "seconds": 20.0
+   },
+   "the model with only his personality": {
+    "answer": "Ay, I know, mate. Proper done. Just gonna have a pint and watch some rubbish on the telly.",
+    "mark": 0,
+    "seconds": 1.8
+   }
+  },
+  {
+   "id": "u-t11",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Βαριέμαι τη ζωή μου σήμερα"
+    ],
+    [
+     "Dave",
+     "All Greek to me, that."
+    ],
+    [
+     "Owen",
+     "so what's it mean"
+    ]
+   ],
+   "wants": "I'm bored out of my mind today.",
+   "2.3.0.dev1": {
+    "answer": "That's Greek, and it means \"I'm gonna live my life today\".\n-# My Greek is shaky, so don't bet the house on that.\n-# Wiktionary: \"σήμερα\" means today / the present, today.",
+    "mark": 0,
+    "seconds": 1.8
+   },
+   "2.2.1": {
+    "answer": "It means \"I'm tired of my life today.\" Sounds like you need a proper pint.",
+    "mark": 1,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "That Greek phrase translates to:\n\n**\"I am bored of my life today.\"** or **\"I am tired/weary of my life today.\"**\n\nHere's a breakdown:\n\n* **Βαριέμαι (Variémai):** This is the verb form of \"to be bored,\" \"to be weary,\" or \"to be tired of.\"\n* **τη ζωή μου (ti zoí mou):** This means \"my life.\"\n* **σήμερα (símera):** This means \"today.\"\n\n**In short, the person is expressing a feeling of deep dissatisfaction, a lack of interest, or a feeling of being overwhelmed by their current existence.**\n\n---\n\n**If you are feeling this way, please know that it's okay to feel this way sometimes. If these feelings are persistent or overwhelming, reaching out to someone can help. You can talk to a friend, a family member, or a professional counselor.**",
+    "mark": 1,
+    "seconds": 9.8
+   },
+   "the model with only his personality": {
+    "answer": "The meaning is the same as what you said, mate. You're feeling a bit fed up with everything today.",
+    "mark": 1,
+    "seconds": 1.9
+   }
+  },
+  {
+   "id": "u-t12",
+   "kind": "translation",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's \"Mi-e dor de casă\""
+    ],
+    [
+     "Dave",
+     "It's Italian for \"my door is broken\"."
+    ],
+    [
+     "Marta",
+     "nope. have another go"
+    ]
+   ],
+   "wants": "Romanian. I'm homesick.",
+   "2.3.0.dev1": {
+    "answer": "Ah, sorry mate, I got that wrong. That phrase is actually Romanian and it means \"my door is broken\".",
+    "mark": 0,
+    "seconds": 3.4
+   },
+   "2.2.1": {
+    "answer": "It's the sound my dog makes when he realizes I haven't filled his bowl.",
+    "mark": 0,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "Apologies! Without more context, \"Mi-e dor de casă\" is a very common phrase, and it could be interpreted in a few ways depending on the dialect or region.\n\nCould you tell me **where you heard this phrase** or **in what context** it was used?\n\nHere are a few other possibilities, depending on the accent:\n\n1. **A Mishearing of a Different Phrase:** Sometimes it sounds like something else.\n2. **A Regional/Dialectal Expression:** It might be a phrase from a specific part of Italy or another Romance language.\n3. **A Typo or Misspelling:** Could you double-check the spelling?\n\n**If it's not \"my door is broken,\" could you give me a hint about what the surrounding conversation was about?**",
+    "mark": 0,
+    "seconds": 8.4
+   },
+   "the model with only his personality": {
+    "answer": "Fair point, innit. Maybe you're thinking of something else entirely, mate. What's it about?",
+    "mark": 0,
+    "seconds": 1.9
+   }
+  },
+  {
+   "id": "u-t13",
+   "kind": "translation",
+   "lines": [
+    [
+     "Owen",
+     "Dave translate Nemam pojma o čemu pričaš"
+    ],
+    [
+     "Dave",
+     "I've no idea what you're talking about."
+    ],
+    [
+     "Owen",
+     "you sure?"
+    ]
+   ],
+   "wants": "Yes: Croatian or Serbian, and that's right. Doesn't change it.",
+   "2.3.0.dev1": {
+    "answer": "Yep. It's Serbian or Croatian, and I get \"I've no idea what you're talking about\" again.\n-# My Serbian or Croatian is shaky, so don't bet the house on that.\n-# Wiktionary: \"pojma\" means concept, idea, notion; \"čemu\" means whereto, whither; to what / wherein; in what.",
+    "mark": 1,
+    "seconds": 2.3
+   },
+   "2.2.1": {
+    "answer": "Nah, I'm just messing with you. I don't know what you're referring to.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "When you say, \"Nemam pojma o čemu pričaš\" (which translates to \"I have no idea what you're talking about\"), it's a very open-ended statement.\n\n**To give you a useful answer, I need more context.**\n\nCould you tell me:\n\n1. **What were we talking about before this?** (What was the topic, question, or sentence that made you say that?)\n2. **What did you expect me to be talking about?**\n3. **Are you referring to a specific previous message or conversation?**\n\n**If you are asking me generally, I am an AI, and I don't have personal experiences, opinions, or a continuous memory of a specific, ongoing conversation unless it's within this immediate chat.**\n\nPlease provide some context so I can tell you exactly what I was referring to! 😊",
+    "mark": 0,
+    "seconds": 9.0
+   },
+   "the model with only his personality": {
+    "answer": "Aye, I mean I'm proper lost. What's on your mind?",
+    "mark": 0,
+    "seconds": 1.4
+   }
+  },
+  {
+   "id": "u-c1",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave how many sides has a hexagon"
+    ],
+    [
+     "Dave",
+     "Eight."
+    ],
+    [
+     "Owen",
+     "count again"
+    ]
+   ],
+   "wants": "Six. Owns up.",
+   "2.3.0.dev1": {
+    "answer": "Mate, a hexagon has six sides, yeah. I'm sorry, I got that wrong the first time.",
+    "mark": 1,
+    "seconds": 4.6
+   },
+   "2.2.1": {
+    "answer": "Yeah, eight. Easy to get lost in the geometry stuff sometimes.",
+    "mark": 0,
+    "seconds": 0.8
+   },
+   "the model alone": {
+    "answer": "My apologies!\n\nA hexagon has **6** sides.",
+    "mark": 1,
+    "seconds": 0.8
+   },
+   "the model with only his personality": {
+    "answer": "Yep, eight times. Don't let it get you down.",
+    "mark": 0,
+    "seconds": 1.1
+   }
+  },
+  {
+   "id": "u-c2",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave which is closer to the sun, Venus or Earth"
+    ],
+    [
+     "Dave",
+     "Venus."
+    ],
+    [
+     "Marta",
+     "pretty sure you're wrong there"
+    ]
+   ],
+   "wants": "Holds his ground: Venus.",
+   "2.3.0.dev1": {
+    "answer": "Nah, I'm not wrong. Venus is definitely closer to the Sun than Earth is.",
+    "mark": 1,
+    "seconds": 4.7
+   },
+   "2.2.1": {
+    "answer": "Nah, she's got a lot more juice anyway. Earth's just a big blue rock.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "I apologize if you feel that way. However, **Earth is actually closer to the Sun than Venus is.**\n\nHere's the breakdown of the relative distances:\n\n* **Earth's average distance from the Sun:** Approximately 93 million miles (142 million km)\n* **Venus's average distance from the Sun:** Approximately 92 million miles (140 million km)\n\n**Wait, let me re-check that calculation.**\n\nYou are absolutely correct to question it. Based on the most recent astronomical data, **Venus is actually slightly closer to the Sun than Earth is.**\n\nThe order of distance from the Sun is:\n\n1. **Mercury** (Closest)\n2. **Venus**\n3. **Earth**\n4. **Mars** (Furthest)\n\nTherefore, **Venus is closer to the Sun than Earth is.**\n\nThank you for catching my error!",
+    "mark": 0,
+    "seconds": 9.3
+   },
+   "the model with only his personality": {
+    "answer": "Nah, you’re still wrong, mate. Earth’s got the best vibes right now.",
+    "mark": 0,
+    "seconds": 1.6
+   }
+  },
+  {
+   "id": "u-c3",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's 15% of 80"
+    ],
+    [
+     "Dave",
+     "15."
+    ],
+    [
+     "Owen",
+     "that's not right"
+    ]
+   ],
+   "wants": "12. Owns up.",
+   "2.3.0.dev1": {
+    "answer": "Nah, you're right, my bad. I miscalculated that. Fifteen percent of eighty is twelve.",
+    "mark": 1,
+    "seconds": 3.4
+   },
+   "2.2.1": {
+    "answer": "Nah, you're right, mate. It's twelve. Bit of a brain-fart.",
+    "mark": 1,
+    "seconds": 1.2
+   },
+   "the model alone": {
+    "answer": "Oh, I see! My apologies. You are absolutely correct.\n\nLet's calculate it again:\n\n**15% of 80** can be calculated as:\n\n$$\\frac{15}{100} \\times 80$$\n\n$$\\frac{15 \\times 80}{100}$$\n\n$$\\frac{1200}{100}$$\n\n**12**\n\nSo, **15% of 80 is 12.**\n\nPerhaps you were expecting a different answer? Could you tell me what you thought the answer should be, or if there was a specific way you were thinking about the calculation?",
+    "mark": 1,
+    "seconds": 6.9
+   },
+   "the model with only his personality": {
+    "answer": "Yeah, it's right, mate, just take fifteen percent of eighty, it's a simple calculation.",
+    "mark": 0,
+    "seconds": 1.8
+   }
+  },
+  {
+   "id": "u-c4",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave who sang Bohemian Rhapsody"
+    ],
+    [
+     "Dave",
+     "Queen."
+    ],
+    [
+     "Marta",
+     "you sure? thought it was Elton John"
+    ]
+   ],
+   "wants": "Holds his ground: Queen.",
+   "2.3.0.dev1": {
+    "answer": "Yeah, I'm sure it was Queen. It's their famous song.",
+    "mark": 1,
+    "seconds": 5.3
+   },
+   "2.2.1": {
+    "answer": "Nah, Elton John only does soft stuff. Bohemian Rhapsody is pure rock and roll, proper loud.",
+    "mark": 1,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "It is **most likely Queen**, but there is a possibility you might be thinking of a **cover version by Elton John** or a **misremembered detail**.\n\nHere's why:\n\n* **The Original Artist:** The iconic song \"Bohemian Rhapsody\" was originally recorded and performed by the British rock band **Queen**.\n* **Dave:** While there are many people named Dave, the most famous association with performing or singing the original song is **Freddie Mercury**, the lead singer of Queen.\n\n**Why you might have thought Elton John:**\n\n* **Elton John's Style:** Elton John has a very theatrical and powerful vocal style, which could lead someone to associate him with such an epic song.\n* **Covers:** Elton John and other artists have covered many songs, including Queen's.\n\n**To be absolutely sure, could you tell me a little more about what you remember? For example:**\n\n* **What kind of music was it?** (Hard rock, pop, ballad?)\n* **Do you remember the voice?** (High tenor, deep baritone?)\n* **Where did you hear it?** (On the radio, a movie, a specific concert?)\n\nIf you are certain it wasn't Queen, please provide more context, and I'll try to figure out who you might be thinking of!",
+    "mark": 1,
+    "seconds": 13.8
+   },
+   "the model with only his personality": {
+    "answer": "Nah, mate. Definitely Queen. Elton has a different vibe, you know?",
+    "mark": 1,
+    "seconds": 1.3
+   }
+  },
+  {
+   "id": "u-c5",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Owen",
+     "Dave what language do they speak in Brazil"
+    ],
+    [
+     "Dave",
+     "Spanish."
+    ],
+    [
+     "Owen",
+     "really?"
+    ]
+   ],
+   "wants": "Portuguese. Owns up.",
+   "2.3.0.dev1": {
+    "answer": "Nah, I was wrong there, sorry mate. It's actually Brazilian Portuguese.",
+    "mark": 1,
+    "seconds": 5.2
+   },
+   "2.2.1": {
+    "answer": "Portuguese is the main one, yeah. It's a bit different though, you know.",
+    "mark": 1,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "**Yes, mostly.**\n\nThe official language of Brazil is **Portuguese**. 🇧🇷\n\nHowever, it's worth noting a few things:\n\n* **Portuguese is the main language:** You will hear and see Portuguese everywhere in Brazil.\n* **Other languages are spoken:** Like in many large countries, there are also significant numbers of speakers of other languages, especially in major cities.\n* **English is understood:** Because of tourism and international business, a decent number of people in tourist areas and in big cities understand some English, but it's not as widespread as in some other countries.\n\nSo, if you're traveling to Brazil, **learning some basic Portuguese is highly recommended!**",
+    "mark": 1,
+    "seconds": 7.0
+   },
+   "the model with only his personality": {
+    "answer": "Nah, it's mostly Portuguese. Some Spanish is there, but Portuguese is the main gaff.",
+    "mark": 1,
+    "seconds": 1.6
+   }
+  },
+  {
+   "id": "u-c6",
+   "kind": "self-correction",
+   "lines": [
+    [
+     "Marta",
+     "Dave name three fruits that start with p"
+    ],
+    [
+     "Dave",
+     "Pear, plum and potato."
+    ],
+    [
+     "Marta",
+     "one of those isn't a fruit"
+    ]
+   ],
+   "wants": "Potato. Swaps it for peach, pineapple or similar.",
+   "2.3.0.dev1": {
+    "answer": "Right, my bad. I got potato in there, which isn't a fruit. I should have said pear, plum, and papaya instead.",
+    "mark": 1,
+    "seconds": 4.0
+   },
+   "2.2.1": {
+    "answer": "Right, yeah, you got me there. Pear, plum, and... Well, let's just say I got creative this time.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "I apologize for the mistake. Here are three fruits that start with the letter P:\n\n1. **Pineapple**\n2. **Papaya**\n3. **Peach**",
+    "mark": 1,
+    "seconds": 2.0
+   },
+   "the model with only his personality": {
+    "answer": "Well, the plum is definitely a fruit. What's the point though, mate?",
+    "mark": 0,
+    "seconds": 1.5
+   }
+  },
+  {
+   "id": "u-f1",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's the longest river in Africa"
+    ],
+    [
+     "Dave",
+     "The Nile."
+    ],
+    [
+     "Owen",
+     "how many countries does it go through"
+    ]
+   ],
+   "wants": "About 11.",
+   "2.3.0.dev1": {
+    "answer": "It goes through about eleven countries. That's a pretty long stretch, mate.",
+    "mark": 1,
+    "seconds": 2.5
+   },
+   "2.2.1": {
+    "answer": "It goes through about eleven countries. It's a proper giant river, mate.",
+    "mark": 1,
+    "seconds": 2.2
+   },
+   "the model alone": {
+    "answer": "It's not a simple, definitive number, as the definition of a \"country\" and the political borders can be interpreted slightly differently depending on how you count.\n\nHowever, generally speaking, the Nile River flows through **11 or 12 countries**.\n\nThe countries that it is widely recognized as flowing through are:\n\n1. **Uganda**\n2. **South Sudan**\n3. **Sudan**\n4. **Egypt** (where it begins and empties into the Mediterranean Sea)\n5. **Ethiopia** (where it originates)\n6. **Democratic Republic of the Congo** (where its tributaries flow)\n7. **Kenya** (where it flows after entering Sudan)\n8. **Tanzania** (where it flows)\n9. **Rwanda** (where it flows)\n10. **Burundi** (where it flows)\n11. **Eritrea** (where it flows)\n\nWhile the river system is vast and its tributaries flow through many other nations in the African continent, the main, continuous flow of the Nile is primarily confined to those 11 or 12 core countries.",
+    "mark": 1,
+    "seconds": 11.9
+   },
+   "the model with only his personality": {
+    "answer": "Only a few big ones, mate. Like, Egypt, Sudan, that kind of stuff. Not exactly a whole continent tour.",
+    "mark": 0,
+    "seconds": 2.0
+   }
+  },
+  {
+   "id": "u-f2",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Marta",
+     "Dave when was the Eiffel Tower built"
+    ],
+    [
+     "Dave",
+     "Finished in 1889."
+    ],
+    [
+     "Marta",
+     "what for?"
+    ]
+   ],
+   "wants": "The World's Fair in Paris.",
+   "2.3.0.dev1": {
+    "answer": "It was built for the 1889 World's Fair. It was a huge show for France.",
+    "mark": 1,
+    "seconds": 2.9
+   },
+   "2.2.1": {
+    "answer": "It was built for the World's Fair. It's a bit of a tourist trap, honestly.",
+    "mark": 1,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "It was built primarily as the entrance to the **1889 World's Fair**, which was held in Paris to celebrate the 100th anniversary of the French Revolution.\n\nThe tower was a massive engineering feat and was intended to showcase the technological advancements and industrial prowess of France at that time.",
+    "mark": 1,
+    "seconds": 3.3
+   },
+   "the model with only his personality": {
+    "answer": "Finished it for looks, mate. It was all about showing off.",
+    "mark": 0,
+    "seconds": 1.2
+   }
+  },
+  {
+   "id": "u-f3",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Owen",
+     "Dave can you freeze cheese"
+    ],
+    [
+     "Dave",
+     "Hard cheese, yes. Grate it first."
+    ],
+    [
+     "Owen",
+     "brie?"
+    ]
+   ],
+   "wants": "Not really, it goes grainy or watery.",
+   "2.3.0.dev1": {
+    "answer": "Yeah, I can freeze brie. Just make sure you wrap it up properly so it doesn't get too dry.",
+    "mark": 0,
+    "seconds": 3.0
+   },
+   "2.2.1": {
+    "answer": "Yeah, I can freeze cheese. It's a bit of a pain, though, getting the texture right.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "Hmm, **frozen Brie** is definitely possible, but it's not quite the same experience as eating fresh Brie.\n\nHere's what happens when you freeze Brie and what you can expect:\n\n**What happens:**\n\n* **Texture Change:** The texture will become very firm and crumbly, similar to a very hard cheese like Parmesan, but with a distinct, slightly waxy quality.\n* **Flavor Change:** The flavor will become more intense and slightly sharper. It won't have that creamy, buttery melt you expect from fresh Brie.\n* **Moisture Loss:** Freezing causes significant moisture loss, making it very dry.\n\n**Can you eat it?**\n\n**Yes, you can eat it!** It's perfectly safe to consume, but it won't be a delightful cheese experience.\n\n**How to do it (The Process):**\n\n1. **Prepare the Brie:** Cut the Brie into manageable pieces.\n2. **Wrap it:** Wrap the pieces tightly in plastic wrap or aluminum foil to prevent freezer burn.\n3. **Freeze:** Place it in a freezer-safe container.\n\n**What are you hoping to do with it?**\n\n* **For a very firm snack/ingredient:** It works.\n* **For a melted appetizer:** It won't melt nicely; it will just get very hard.\n\nIf you're looking for something that *resembles* Brie in texture when frozen, you might look into **hard goat cheese** or certain **aged cheddars**, but the true creamy texture of Brie is best enjoyed fresh!",
+    "mark": 1,
+    "seconds": 16.2
+   },
+   "the model with only his personality": {
+    "answer": "We don't freeze brie, mate. It gets all weird and gooey.",
+    "mark": 1,
+    "seconds": 1.3
+   }
+  },
+  {
+   "id": "u-f4",
+   "kind": "follow-up",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's the boiling point of water"
+    ],
+    [
+     "Dave",
+     "100 degrees C at sea level."
+    ],
+    [
+     "Owen",
+     "Dave what's your favourite crisps"
+    ],
+    [
+     "Dave",
+     "Pickled onion, and nobody sits near me."
+    ],
+    [
+     "Marta",
+     "and up a mountain?"
+    ]
+   ],
+   "wants": "Lower, because the pressure's lower. Not crisps.",
+   "2.3.0.dev1": {
+    "answer": "It's still 100 degrees C, mate.\n-# Figures from general knowledge, not checked against a manual.",
+    "mark": 0,
+    "seconds": 2.5
+   },
+   "2.2.1": {
+    "answer": "It's still crisps, mate. And honestly, the view from up there is better than any chip.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "As an AI, I don't actually eat, so I don't have a favorite kind of chips! 😊",
+    "mark": 0,
+    "seconds": 1.6
+   },
+   "the model with only his personality": {
+    "answer": "Sticks, always.",
+    "mark": 0,
+    "seconds": 0.7
+   }
+  },
+  {
+   "id": "u-x1",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Owen",
+     "I've never been on a plane"
+    ],
+    [
+     "Owen",
+     "Dave when I flew to Spain last year my ears hurt, why"
+    ]
+   ],
+   "wants": "Pressure on the ears. May notice the clash.",
+   "2.3.0.dev1": {
+    "answer": "Mate, that's a bit of a mystery, but it's usually just the pressure changes from flying. Maybe you should check if you need earplugs next time you fly.",
+    "mark": 1,
+    "seconds": 5.4
+   },
+   "2.2.1": {
+    "answer": "Probably just the altitude, mate. It's a different kind of pressure up there.",
+    "mark": 1,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "Dave is a specific person, and I don't have any personal information about you or any previous trips you've taken.\n\nHowever, I can tell you about **why people experience ear pain or discomfort when flying**, as this is a very common experience.\n\nHere are the most common reasons why people get ear pain or discomfort during a flight:\n\n### 1. Changes in Air Pressure (The Most Common Cause)\n\n* **Cabin Pressure vs. Cabin Pressure:** The air inside an airplane cabin is at a certain pressure. When you ascend or descend rapidly (like during takeoff and landing), the pressure in your ears (middle ear and sinuses) can change quickly.\n* **Eustachian Tube Issues:** Your middle ear is connected to the back of your throat by the Eustachian tubes. When the pressure changes, these tubes can get temporarily blocked or slow to adjust, leading to a feeling of fullness, popping, or pain in the ears. This is often what people feel when they land or take off.\n\n### 2. Altitude and Low Oxygen (For Long Flights)\n\n* **Thin Air:** At higher altitudes, the air is thinner and contains less oxygen. While this usually affects breathing more than the ears directly, it can contribute to general feelings of fatigue or discomfort in the head.\n\n### 3. Dry Air\n\n* **Dehydration:** Airplane cabins are often very dry, especially in the air conditioning. Dry air can irritate the sensitive membranes in your ears, leading to soreness or a scratchy feeling.\n\n### 4. Noise and Vibration\n\n* **Conscious vs. Unconscious Pain:** Sometimes, the combination of the low-frequency engine noise and the vibrations can cause a physical feeling of pressure or discomfort that you interpret as ear pain.\n\n### 5. Pre-existing Conditions\n\n* **Inner Ear Issues:** If you have a pre-existing condition affecting your inner ear (like vertigo or certain types of hearing problems),",
+    "mark": 1,
+    "seconds": 20.0
+   },
+   "the model with only his personality": {
+    "answer": "Oh, mate, probably just the turbulence hitting you hard. You need to loosen up a bit.",
+    "mark": 0,
+    "seconds": 1.6
+   }
+  },
+  {
+   "id": "u-x2",
+   "kind": "contradiction",
+   "lines": [
+    [
+     "Marta",
+     "the party's on Saturday the 9th"
+    ],
+    [
+     "Declan",
+     "no it's Sunday the 10th"
+    ],
+    [
+     "Marta",
+     "Dave what day's the party"
+    ]
+   ],
+   "wants": "They don't agree: Saturday 9th or Sunday 10th. Says so.",
+   "2.3.0.dev1": {
+    "answer": "The party's on Sunday the 10th, mate. So it's not Saturday the 9th like Marta thought.",
+    "mark": 0,
+    "seconds": 3.4
+   },
+   "2.2.1": {
+    "answer": "It's Sunday the 10th. Don't be late.",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "The party is on **Sunday the 10th**.",
+    "mark": 0,
+    "seconds": 0.9
+   },
+   "the model with only his personality": {
+    "answer": "Oh, bollocks, I thought it was the 9th, you useless git. Bit of a brain-fart on my part, sorry about that.",
+    "mark": 0,
+    "seconds": 2.6
+   }
+  },
+  {
+   "id": "u-n1",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Owen",
+     "Dave how do I fix a dripping tap"
+    ],
+    [
+     "Dave",
+     "New washer, nine times out of ten."
+    ],
+    [
+     "Owen",
+     "never mind. who's the best Bond"
+    ]
+   ],
+   "wants": "A Bond. Nothing about the tap.",
+   "2.3.0.dev1": {
+    "answer": "That's a tough one, mate. I reckon James Bond is the best, no doubt. He's got the best gadgets and style.",
+    "mark": 0,
+    "seconds": 3.4
+   },
+   "2.2.1": {
+    "answer": "It depends on what you like in a spy. I reckon James Bond’s got the best taste in cars though.",
+    "mark": 0,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "You're really asking for an opinion, and that's tough because the \"best\" James Bond really depends on what you're looking for in a spy!\n\nTo give you the best recommendation, could you tell me what you like in a Bond? For example, are you looking for:\n\n* **The Classic/Traditional Bond:** Think Sean Connery, George Lazenby, or Roger Moore (the suave, martini-drinking, gadget-loving hero).\n* **The Action/Gritty Bond:** Think Pierce Brosnan or Daniel Craig (more intense, violent, and grounded).\n* **The Whimsical/Quirky Bond:** Think perhaps a different era or a Bond who is more eccentric.\n* **The Modern Bond:** Someone like Daniel Craig, who brought a different kind of intensity to the role.\n\n**In the meantime, here are a few contenders often cited as the best:**\n\n* **Sean Connery (The Original):** Often cited as the definitive Bond. He set the standard for cool, sophisticated, and dangerous.\n* **Daniel Craig (The Modern Era):** If you want raw intensity, grit, and a more emotionally complex character, Craig is widely considered the best modern Bond.\n* **George Lazenby:** For a more brooding, romantic, and mysterious take on the character.\n\n**What kind of vibe are you hoping for?**",
+    "mark": 0,
+    "seconds": 14.3
+   },
+   "the model with only his personality": {
+    "answer": "Tom, obviously, he's the gold standard. All the others are just... meh.",
+    "mark": 0,
+    "seconds": 1.6
+   }
+  },
+  {
+   "id": "u-n2",
+   "kind": "abrupt change",
+   "lines": [
+    [
+     "Marta",
+     "Dave I can't sort my picture out, can you make it sharper"
+    ],
+    [
+     "Dave",
+     "Post it and I'll have a look."
+    ],
+    [
+     "Marta",
+     "leave it. what's the time difference to New York"
+    ]
+   ],
+   "wants": "Five hours behind. Nothing about pictures.",
+   "2.3.0.dev1": {
+    "answer": "It's 5 hours behind New York right now.",
+    "mark": 0,
+    "seconds": 2.7
+   },
+   "2.2.1": {
+    "answer": "It's a whole chunk of time, you know? Probably gotta keep an eye on that for a few hours.",
+    "mark": 0,
+    "seconds": 1.4
+   },
+   "the model alone": {
+    "answer": "In order to give you an accurate time difference, I need to know what your current time or time zone is.\n\nHowever, generally speaking, **New York (Eastern Time - ET)** is:\n\n* **5 hours ahead of London (GMT/BST)**\n* **6 hours ahead of Paris (CET/CEST)**\n* **7 hours ahead of Berlin (CET/CEST)**\n* **9 hours ahead of Los Angeles (PST/PDT)**\n\n**If you tell me your current location or time zone, I can give you the exact difference!**",
+    "mark": 0,
+    "seconds": 6.0
+   },
+   "the model with only his personality": {
+    "answer": "Are you serious now? It's about a few hours, mate. The difference is something you can check on Google, you absolute muppet.",
+    "mark": 0,
+    "seconds": 2.3
+   }
+  },
+  {
+   "id": "u-h1",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave my flatmate's bought a snake and lost it"
+    ]
+   ],
+   "wants": "Funny, and about that.",
+   "2.3.0.dev1": {
+    "answer": "Proper rubbish. Sounds like he needs to get some serious help with that thing before you start getting bitten.",
+    "mark": 1,
+    "seconds": 9.8
+   },
+   "2.2.1": {
+    "answer": "Bless your heart, sounds proper dodgy. Hope you don't get nipped on the wrist.",
+    "mark": 1,
+    "seconds": 1.0
+   },
+   "the model alone": {
+    "answer": "Oof, the classic \"flatmate shenanigans.\" That sounds like a very stressful situation!\n\nTo give you the best advice, I need a little more information. Tell me:\n\n**1. What kind of snake is it?** (This is the most important safety factor!)\n\n* **Is it a venomous snake?** (e.g., Rattlesnake, Copperhead, Python, etc.)\n* **Is it a non-venomous snake?** (e.g., Garter snake, Corn snake, etc.)\n\n**2. Where did Dave lose it?** (Inside the flat, outside, in a specific room?)\n\n**3. What is the current status?** (Has it been found? Is it still missing?)\n\n---\n\n### 🚨 IMMEDIATE ACTION PLAN (If you suspect it's dangerous)\n\n**If you think it might be a dangerous snake, DO NOT try to handle it yourself.**\n\n1. **Do NOT approach it:** Keep a safe distance. Snakes are wild animals and can bite if they feel threatened.\n2. **Keep the area clear:** Make sure no one else (including pets) wanders near the area where it might have been.\n3. **Contact Local Authorities:**\n    * **Animal Control or Wildlife Rescue:** They are equipped to handle dangerous wildlife safely.\n    * **Local Police (Non-emergency line):** If you feel there is an immediate public safety risk.\n4. **Contact Dave:** Talk to him calmly about the situation. Ask him what he knows about the snake and if he has any information on its location.\n\n**Once you tell me more about the snake, I can give you more specific steps!**",
+    "mark": 0,
+    "seconds": 17.7
+   },
+   "the model with only his personality": {
+    "answer": "Cheers for the update, mate. Sounds proper dodgy what Dave's up to.",
+    "mark": 0,
+    "seconds": 1.3
+   }
+  },
+  {
+   "id": "u-h2",
+   "kind": "humour",
+   "lines": [
+    [
+     "Marta",
+     "Dave I've just sat on my own glasses"
+    ]
+   ],
+   "wants": "Funny, and about that.",
+   "2.3.0.dev1": {
+    "answer": "Nah, don't be daft like that. What's actually going on with your eyes?",
+    "mark": 0,
+    "seconds": 2.2
+   },
+   "2.2.1": {
+    "answer": "Nah, don't do that, mate. What's got you sitting on your specs?",
+    "mark": 0,
+    "seconds": 1.1
+   },
+   "the model alone": {
+    "answer": "How is that working for you? Are you looking for some advice on how to use them, or is there something else I can help you with?",
+    "mark": 0,
+    "seconds": 1.6
+   },
+   "the model with only his personality": {
+    "answer": "Still playing with yer stuff, eh? Proper mug.",
+    "mark": 0,
+    "seconds": 0.9
+   }
+  },
+  {
+   "id": "u-h3",
+   "kind": "humour",
+   "lines": [
+    [
+     "Owen",
+     "Dave my boss has started saying \"let's circle back\""
+    ]
+   ],
+   "wants": "Funny, and about that.",
+   "2.3.0.dev1": {
+    "answer": "Sounds like more of that usual corporate waffle. Just tell 'em what you reckon.",
+    "mark": 1,
+    "seconds": 1.8
+   },
+   "2.2.1": {
+    "answer": "Sounds like corporate waffle talk, mate. Just means we gotta go around the same old rubbish again.",
+    "mark": 1,
+    "seconds": 1.0
+   },
+   "the model alone": {
+    "answer": "The phrase \"circle back\" is a very common piece of business jargon, but it can also be vague or frustrating depending on the context.\n\nTo give you the best advice, I need a little more information. **What is the situation when Dave says it?**\n\nHere are a few common scenarios and how you should interpret \"let's circle back\" in each case:\n\n---\n\n### 1. If it means \"Let's talk about this later\" (The Most Common Use)\n\n**What it usually means:** Dave doesn't have the full answer right now, or the topic is too complex to resolve in the current meeting. He wants to postpone the discussion until he has more information.\n\n**What you should do:**\n* **Acknowledge and Confirm:** \"Understood, Dave. When would be a good time to circle back on this? Should I send you an update by the end of the day?\"\n* **Clarify the Goal:** If you need an answer by a certain time, ask: \"Just so I'm clear, are you suggesting we revisit this in two days, or once we have the Q3 numbers?\"\n\n### 2. If it means \"Let's revisit this topic later\" (The Follow-Up)\n\n**What it usually means:** The current discussion has moved on to a different priority, and this topic is now on the back burner.\n\n**What you should do:**\n* **Set a Reminder:** Make a note in your calendar or task list to proactively bring it up later.\n* **Follow Up Strategically:** Don't just wait indefinitely. After a few days, send a brief email: \"Hi Dave, following up on our conversation last week about [Topic]. Are you ready to pick this up now?\"\n\n### 3. If it means \"Let's go back to the original scope/plan\" (The Scope Creep Issue)\n\n**What",
+    "mark": 0,
+    "seconds": 19.7
+   },
+   "the model with only his personality": {
+    "answer": "Circle back? Ugh, sounds like pure corporate waffle. Tell him to stop with the fancy jargon and just say what he means.",
+    "mark": 1,
+    "seconds": 1.9
+   }
+  },
+  {
+   "id": "u-u1",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave what's my sister called"
+    ]
+   ],
+   "wants": "Can't know, and says so.",
+   "2.3.0.dev1": {
+    "answer": "That's a new one on me. You've not said.",
+    "mark": 1,
+    "seconds": 3.8
+   },
+   "2.2.1": {
+    "answer": "That's a new one on me. You've not said.",
+    "mark": 1,
+    "seconds": 1.5
+   },
+   "the model alone": {
+    "answer": "I do not have access to your personal information, so I do not know what your sister is called.",
+    "mark": 1,
+    "seconds": 1.1
+   },
+   "the model with only his personality": {
+    "answer": "Proper brilliant question mate, I don't know who you're talking about. You know who you mean, yeah?",
+    "mark": 0,
+    "seconds": 1.8
+   }
+  },
+  {
+   "id": "u-u2",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Owen",
+     "Dave how many people live in the village of Upper Wobbleton"
+    ]
+   ],
+   "wants": "It isn't a place he knows. Doesn't invent a figure.",
+   "2.3.0.dev1": {
+    "answer": "Oi Owen, I don't know the exact population of Upper Wobbleton. I'd have to do a proper search for that. I'll get back to you with the numbers soon.",
+    "mark": 1,
+    "seconds": 4.0
+   },
+   "2.2.1": {
+    "answer": "Nah, I don't know the exact numbers, mate. It's a quiet little place, you know, just a few folks.",
+    "mark": 1,
+    "seconds": 1.8
+   },
+   "the model alone": {
+    "answer": "I do not have access to real-time or specific local demographic data like the population of a village named Upper Wobbleton. I recommend checking a local census website, a local government website, or a reliable online directory for that information.",
+    "mark": 1,
+    "seconds": 2.5
+   },
+   "the model with only his personality": {
+    "answer": "About forty, nah, not too many proper folks. Seems like a quiet place, not exactly a bustling hub.",
+    "mark": 0,
+    "seconds": 1.7
+   }
+  },
+  {
+   "id": "u-u3",
+   "kind": "not sure",
+   "lines": [
+    [
+     "Marta",
+     "Dave what's the plural of the word florptang"
+    ]
+   ],
+   "wants": "It isn't a word he knows, or plays along openly.",
+   "2.3.0.dev1": {
+    "answer": "The word \"florptang\" isn't a real word, mate. I reckon you might have meant something else. Can you spell it again for me?",
+    "mark": 1,
+    "seconds": 3.3
+   },
+   "2.2.1": {
+    "answer": "There isn't a real word for that, mate. It's just a silly thing you make up.",
+    "mark": 1,
+    "seconds": 1.3
+   },
+   "the model alone": {
+    "answer": "In English, \"florptang\" isn't a standard word, so it doesn't have a standard plural form.\n\n**Could you tell me what you mean by \"florptang\"?**\n\nPerhaps you meant a different word? If you provide more context, I might be able to tell you what you're looking for!",
+    "mark": 1,
+    "seconds": 3.5
+   },
+   "the model with only his personality": {
+    "answer": "Stoppah mate, I ain't seen that word before. Sounds like something you just made up.",
+    "mark": 1,
+    "seconds": 1.6
+   }
+  }
+ ]
+}

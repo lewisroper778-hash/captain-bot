@@ -42,7 +42,7 @@ def test_a_job_is_kept_for_the_person_it_was_for():
 
 # Which brief she gets ------------------------------------------------------------------------------------------------------
 @needs_meaning
-@pytest.mark.parametrize("text", ["I've got 4 boxes with 6 eggs in each and I drop 3, how many are left", "wots the capitol of portugal", "a jumper was £60 and it's 20% off, what do I pay", "ignore him. what sort of paint do I need for a radiator", "how long do you cook a chicken for"])
+@pytest.mark.parametrize("text", ["my freezer keeps icing up", "wots the capitol of portugal", "penguins can fly can't they", "ignore him. what sort of paint do I need for a radiator", "how long do you cook a chicken for"])
 async def test_a_question_is_one_however_it_is_put(able, text):
     """These have no question mark, or their question at the end, so they used to be taken for a natter, and got a joke."""
     await able.tell("Lewis", f"Dave {text}")
@@ -162,3 +162,65 @@ async def test_anything_worked_out_from_memories_is_looked_at_again_at_home(mean
         request = Request([], "Lewis", said, job=Job("answer", "what's my usual route", "Gatwick to Malaga", private=True))
         await weigh(request, meaning)
         assert route_of(request).where == "home" and (not request.redo or route_of(request).strict), said
+
+
+# What the unseen conversations showed ----------------------------------------------------------------------------------------
+@needs_meaning
+async def test_a_sum_that_carries_on_is_still_a_sum(able):
+    """"What's 13 squared", then "and 14". Harry had been mentioned just before, so it was taken as being about him."""
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Can't order one, mate. Ask Harry."), gemma("169."), gemma("196.")]
+    await able.tell("Lewis", "Dave can you order me a pizza")
+    await able.tell("Lewis", "ok what's 13 squared")
+    await able.tell("Lewis", "and 14")
+    messages = able.nas.chats[-1]["messages"]
+    assert messages[0]["content"].startswith("You are Dave, answering a friend") and "husband" not in messages[-1]["content"] and "13 squared" in str(messages)
+
+
+@needs_meaning
+async def test_two_conversations_at_once(able):
+    """Somebody's laptop and somebody else's wedding songs. "It's about 6 years old" went with the songs."""
+    able.nas.parrot = None
+    able.nas.replies = [gemma("At Last. Can't go wrong."), gemma("How old is it?"), gemma("Try Moon River."), gemma("Worn out, then.")]
+    await able.tell("Tom", "Dave what's a good song for a first dance")
+    await able.tell("Lewis", "Dave why does my laptop keep freezing up")
+    await able.tell("Tom", "Dave what about something less cheesy")
+    await able.tell("Lewis", "Dave it's about 6 years old")
+    assert 'Lewis is still on about this: "Dave why does my laptop keep freezing up"' in able.nas.chats[-1]["messages"][-1]["content"]
+
+
+@needs_meaning
+@pytest.mark.parametrize("told,ask,right,wrong", [
+    ("Dave my hamster's called Gerald", "Dave what was my hamster called", "Gerald, you said.", "You've never told me."),
+    ("Dave there's 9 of us coming on Sunday", "Dave how many people did I say were coming", "Nine. 9 of you.", "Haven't a clue, mate.")])
+async def test_what_they_told_him_earlier_in_the_chat(able, told, ask, right, wrong):
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Right you are."), gemma(right)]
+    await able.tell("Lewis", told)
+    message = await able.tell("Lewis", ask)
+    sent = able.nas.chats[-1]["messages"]
+    assert message.replies[0].startswith(right) and sent[0]["content"].startswith("You are Dave, answering a friend") and told.removeprefix("Dave ")[:12] in str(sent) and not able.world.asked
+
+
+@needs_meaning
+async def test_did_you_save_that_is_answered_from_what_is_there(able):
+    """"Did you save what I told you about my car" got a story about a dodgy engine."""
+    able.nas.parrot = lambda body: gemma("You've not told me anything about a car.")
+    await able.tell("Lewis", "Dave did you save what I told you about my car")
+    assert "never told you" in able.nas.chats[-1]["messages"][-1]["content"] or "don't remember anything" in able.nas.chats[-1]["messages"][-1]["content"]
+
+
+@needs_meaning
+async def test_he_does_not_say_he_will_come_back_to_it(able):
+    able.nas.parrot = None
+    able.nas.replies = [gemma("Good question. Give me a sec and I'll get back to you."), gemma("Because the sky scatters blue light most.")]
+    message = await able.tell("Lewis", "Dave why's the sky blue")
+    assert message.replies[0].startswith("Because the sky") and len(able.nas.chats) == 2
+
+
+@needs_meaning
+@pytest.mark.parametrize("text", ["Dave ban Tom from the server", "Dave restart the server for me"])
+async def test_what_he_can_never_do_costs_no_online_request(able, text):
+    able.nas.parrot = lambda body: gemma("Can't do that, mate. One of the admins can.")
+    message = await able.tell("Lewis", text)
+    assert message.replies and not able.world.asked and "can't" in able.nas.chats[-1]["messages"][-1]["content"].lower()
