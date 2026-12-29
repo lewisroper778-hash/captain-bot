@@ -154,3 +154,18 @@ async def test_into_another_language_and_back_to_check(abroad):
 @pytest.mark.parametrize("text,words,language", [("how do you say good luck in Welsh", "good luck", "Welsh"), ('translate "two beers please" into german', "two beers please", "German"), ("is Welsh hard to learn", "", "")])
 def test_what_to_put_into_what(text, words, language):
     assert human.put_into(text) == (words, language)
+
+
+@pytest.mark.parametrize("text,back", [("translate that please", True), ("Dave what does that mean", True), ("what's he saying", True), ("in english?", True), ("what's that noise", False), ("what's that you're eating", False), ("what do you say we go to the pub", False)])
+def test_pointing_at_something_further_up(text, back):
+    assert languages.points_back(text) is back
+
+
+@needs_language
+@needs_meaning
+async def test_somebody_elses_polish_can_be_pointed_at(abroad):
+    abroad.say("Tom", "Nie chce mi się dzisiaj pracować")
+    abroad.nas.replies = [gemma("I can't be bothered working today.")]
+    assert "Polish" in (await abroad.tell("Lewis", "Dave what does that mean")).replies[0]
+    abroad.nas.replies = [gemma("Probably the boiler, that.")]
+    assert (await abroad.tell("Lewis", "Dave what's that noise")).replies == ["Probably the boiler, that."]

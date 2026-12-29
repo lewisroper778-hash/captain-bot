@@ -171,6 +171,11 @@ def asks_for_english(text: str) -> bool:
     return bool(_ASKS.search(text))
 
 
+def points_back(text: str) -> bool:
+    """ "translate that", "what's he saying": they want something further up put into English. "What's that noise?" isn't that."""
+    return len(text.split()) <= 12 and bool(re.search(r"\btranslat\w*|\b(?:in|into|to) english\b|\bwhat (?:language|lingo)\b|\bwhat(?:'?s| is| does| did| was)? (?:that|this|it|he|she|they|all that)\b.{0,12}\b(?:mean\w*|say(?:ing|s)?|said)\b", text, re.I))
+
+
 def spot(text: str) -> Foreign | None:
     """The part of this that's in another language, if any of it is. "What does 'Jeg gider ikke' mean" is mostly English, so the bit they're asking about is looked at by itself."""
     asked = asks_for_english(text)
